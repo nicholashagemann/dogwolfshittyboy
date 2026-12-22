@@ -7,7 +7,7 @@ import { Buttons, place } from './buttons.ts';
 import { endingOf, endingPage, isShowing, noiseOfEnding, older, paintBehind, paintEnding, resumed, skipped, slams, tuneAfter } from './ending.ts';
 import type { Ending } from './ending.ts';
 import { recordPage } from './record.ts';
-import { paintEffect, paintNumber } from './effects.ts';
+import { paintEffect, paintLetters } from './effects.ts';
 import type { Effect } from './effects.ts';
 import { canvas, form, input, stage, turn, world } from './elements.ts';
 import { corners, paintHeader } from './header.ts';
@@ -15,7 +15,7 @@ import { lean } from './lean.ts';
 import { chimeFor, paintNews, showOff, thumps } from './levelup.ts';
 import { chew, noiseOf, paintMeal, startMeal } from './meal.ts';
 import type { Meal } from './meal.ts';
-import { paintMood } from './moods.ts';
+import { fearAfter, paintMood } from './moods.ts';
 import { hurry, newsOf, SILENT, tell } from './news.ts';
 import type { Ticker } from './news.ts';
 import { afresh, aimAfter, FIELD_BOX, UNDECIDED } from './page.ts';
@@ -23,13 +23,14 @@ import type { Choice, Page, Showing } from './page.ts';
 import { mealPage, pageFor, whoPage } from './pages.ts';
 import { FONTS, Pen } from './pen.ts';
 import { tidy } from './players.ts';
-import { advance, changeEffects, effectsOf, fightIn, lastEffects, show } from './playback.ts';
+import { advance, show } from './playback.ts';
 import type { Playback } from './playback.ts';
 import { homeOf, tally } from './records.ts';
 import type { Records } from './records.ts';
 import { relive, restart } from './save.ts';
 import type { Saved } from './save.ts';
 import { fresh, names, reseat, seat, store, unseat } from './seats.ts';
+import { appearing } from './stack.ts';
 import { recall, remember } from './store.ts';
 import { paintTurn } from './touch.ts';
 import { dotsFor, jolt } from './camera.ts';
@@ -77,7 +78,8 @@ const play = (action: Action): void => {
   app.records = tally(app.records, before, app.game);
   app.saved = { ...app.saved, picks: [...app.saved.picks, index] };
   app.choice = afresh({ ...choice, aim: aimAfter(before.scene, app.game.scene, choice.aim), focus: false, compare: false }, app.game.scene);
-  app.playback = app.game.events.length > 0 ? { game: before, events: app.game.events, t: 0 } : null;
+  app.playback = app.game.events.length > 0 ? { game: before, events: app.game.events, t: 0, focused: action.do === 'turn' && action.plan.focus } : null;
+  app.effects = []; // whatever the last turn still had to say
   if ((action.do === 'feast' || action.do === 'lick') && before.scene.at === 'spoils') app.meal = startMeal(before.scene, action.do, app.dots);
   if (action.do === 'mutate') say('mutate');
   if (app.name !== null) store(app.name, app);
@@ -117,7 +119,7 @@ const manage = (what: SeatDeed): void => {
 const happen = (what: Exclude<Deed, SeatDeed>): void => {
   switch (what.kind) {
     case 'act': { play(what.action); break; }
-    case 'skip': { Object.assign(app, { meal: null, ending: skipped(app.ending) }); break; }
+    case 'skip': { Object.assign(app, { meal: null, effects: [], ending: skipped(app.ending) }); break; }
     case 'sound': {
       speaker.mute(!speaker.muted);
       remember(MUTED, speaker.muted ? 'yes' : 'no');
@@ -166,7 +168,7 @@ const paintInside = (inside: Brush, page: Page): void => {
 const isEnding = (): boolean => isShowing(app.ending) && app.playback === null && !away();
 const paintOver = (zoom: number): void => {
   if (away()) return;
-  for (const effect of app.effects) paintNumber(pen, effect, zoom);
+  for (const effect of app.effects) paintLetters(pen, effect, zoom);
   if (app.playback !== null) return;
   if (app.ending !== null) paintEnding(pen, app.ending, calm.matches);
   if (!isEnding() && app.meal === null) paintNews(pen, app.news, { x: 424, y: 82 });
@@ -194,16 +196,12 @@ const stepFight = (playing: Playback): void => {
   const { playback, landed } = advance(playing);
   const { scene } = playing.game;
   app.playback = playback;
+  app.effects = appearing(app.effects, { playing, playback, landed, game: app.game, dots: app.dots });
   if (landed !== null) {
-    if (scene.at === 'fight') {
-      app.effects.push(...effectsOf(landed, scene.fight), ...changeEffects(playing.events, fightIn(app.game)));
-      speaker.play(cuesFor(landed, scene.fight));
-    }
+    if (scene.at === 'fight') speaker.play(cuesFor(landed, scene.fight));
     if (landed.kind === 'move' && landed.damage > 0 && !calm.matches) app.shake = 4;
   }
-  if (playback !== null) return;
-  app.effects = lastEffects(app.game);
-  if (app.effects.length > 0) say('fear');
+  if (playback === null && fearAfter(app.game).length > 0) say('fear');
 };
 const stepNews = (): void => {
   const [news] = app.news.list;

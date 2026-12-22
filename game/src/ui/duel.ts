@@ -133,7 +133,7 @@ export const fightPage = (game: Game, scene: At<'fight'>, choice: Choice, showin
       { kind: 'plate', x: 336, fighter: foe, level: levelIn(run) },
       chip([280, 26, 26, 20], { title: '', icon: 'compare', label: '', hint: 'compare stats', on: choice.compare, press: { kind: 'compare' } }),
       ...signs(118, you), ...signs(336, foe),
-      ...(choice.compare && idle ? [{ kind: 'chart', x: 292, y: 93, creatures: [you.creature, foe.creature] } as const] : []),
+      ...(choice.compare && idle ? [{ kind: 'chart', x: 292, y: 93, animals: [you, foe] } as const] : []),
       { kind: 'words', x: 292, y: 230, words: caption },
       ...(idle ? controls(game, fight, choice, boxes) : []),
     ],

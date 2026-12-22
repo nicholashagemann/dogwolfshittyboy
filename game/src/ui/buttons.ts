@@ -8,6 +8,7 @@ import type { Press, Widget } from './widgets.ts';
 export type Button = Extract<Widget, { press: Press | null }>;
 type Hands = { readonly press: (what: Press) => void; readonly over: (button: Button | null) => void; readonly stir: () => void }; // stir: it looks different now
 const FINGER = 44;
+const ARROWS: ReadonlyMap<string, string> = new Map([['ArrowLeft', '<'], ['ArrowRight', '>']]);
 export const place = (element: HTMLElement, [x, y, w, h]: Box): void => {
   element.style.cssText = `left:${x / 4.8}%;top:${y / 2.7}%;width:${w / 4.8}%;height:${h / 2.7}%`;
 };
@@ -35,8 +36,10 @@ export class Buttons {
     this.hands = hands;
   }
 
-  // 1 is the first card, and Escape is whichever card goes back.
+  // 1 is the first card, Escape is whichever card goes back, and the arrow keys are the arrows.
   forKey(key: string): Press | null {
+    const arrow = ARROWS.get(key);
+    if (arrow !== undefined) return this.now.find((widget) => widget.kind === 'chip' && widget.title === arrow)?.press ?? null;
     const cards = this.now.filter((widget) => widget.kind === 'card');
     return (key === 'Escape' ? cards.find(({ title }) => title === 'back') : cards[Number(key) - 1])?.press ?? null;
   }

@@ -4,7 +4,7 @@ import type { Part } from '../rules/moves.ts';
 import { WORLD } from '../places/plot.ts';
 import { standFor } from './camera.ts';
 import type { Standing } from './camera.ts';
-import { CHANGE, DUST, LIFE, STAND } from './effects.ts';
+import { DUST, LIFE } from './effects.ts';
 import type { Effect } from './effects.ts';
 import type { Doing } from './motion.ts';
 import { lengthOf, motion, motionOf } from './motions.ts';
@@ -13,11 +13,10 @@ import { anchorOf, BURST, burstsFor, fearAfter } from './moods.ts';
 import type { Burst } from './moods.ts';
 import type { Showing } from './page.ts';
 import { pointsLost } from './points.ts';
-import { changesOf } from './tags.ts';
 
 // Playing back a turn. `game` is what the screen shows: it catches up with each event as that event lands.
-export type Playback = { readonly game: Game; readonly events: readonly FightEvent[]; readonly t: number };
-type Frame = { readonly playback: Playback | null; readonly landed: FightEvent | null };
+export type Playback = { readonly game: Game; readonly events: readonly FightEvent[]; readonly t: number; readonly focused?: boolean }; // focused: you spent focus on this turn, which shows when it begins
+export type Frame = { readonly playback: Playback | null; readonly landed: FightEvent | null };
 
 const NOTE = 9; // frames spent on anything that is not an attack
 const PAUSE = 5;
@@ -87,7 +86,7 @@ export const show = ({ events: [event], t }: Playback, tick: number): Shown => {
 };
 
 // Where a part of someone is in the world. The parts of a giant that are off the screen are hit at its edge.
-const spotOn = ({ x, reach: { spots }, growth }: Standing, d: number, part: Part): { readonly x: number; readonly y: number } => {
+export const spotOn = ({ x, reach: { spots }, growth }: Standing, d: number, part: Part): { readonly x: number; readonly y: number } => {
   const [along, up] = spots[part];
   return { x: Math.min(WORLD.middle + 175, Math.max(WORLD.middle - 165, x + along * growth * d)), y: WORLD.floor - Math.min(140, up * growth) };
 };
@@ -105,32 +104,15 @@ const blowEffects = (event: FightEvent, before: Fight): Effect[] => {
   const spot = { ...spotOn(them, -d, event.aim), d };
   const front = spotOn(them, -d, 'body');
   const shield: Effect[] = event.result === 'guarded' ? [{ kind: 'guard', x: front.x - 26 * d, y: front.y, d: -d, life: 7 }] : [];
-  return [...shield, { ...spot, kind, life }, { ...spot, kind: 'spark', life: 9 }, { kind: 'number', x: spot.x, y: Math.max(WORLD.floor - 150, spot.y - 30), life: 13, words: String(pointsLost(before[other(event.by)].hp, event.damage)) }];
+  return [...shield, { ...spot, kind, life }, { ...spot, kind: 'spark', life: 9 }, ...(event.result === 'guarded' ? [] : [{ kind: 'number' as const, on: other(event.by), x: spot.x, y: Math.max(WORLD.floor - 150, spot.y - 30), life: 13, words: String(pointsLost(before[other(event.by)].hp, event.damage)) }])];
 };
 
 // Statuses burst when they do something, and whoever falls raises the dust.
 const burstOn = (after: Fight, { on, status }: Burst): Effect => ({ kind: 'mood', status, life: BURST, ...spotOn(standFor(after)[on], FACING[on], anchorOf(status)) });
-// Said over whoever should have died, above anything else said there.
-const standEffect = (event: FightEvent): Effect[] => {
-  if (event.kind !== 'last') return [];
-  const { x, y } = spotOn(standFor(event.after)[event.on], FACING[event.on], 'head');
-  return [{ kind: 'stand', words: 'Last Stand', x, y: Math.max(WORLD.floor - 150, y - 56), life: STAND }];
-};
 export const effectsOf = (event: FightEvent, before: Fight): Effect[] => [
-  ...blowEffects(event, before), ...standEffect(event), ...burstsFor(event).map((burst) => burstOn(event.after, burst)),
+  ...blowEffects(event, before), ...burstsFor(event).map((burst) => burstOn(event.after, burst)),
   ...(['you', 'foe'] as const).filter((side) => isDown(event, side)).map((side): Effect => ({ kind: 'dust', x: spotOn(standFor(event.after)[side], FACING[side], 'body').x, y: WORLD.floor, d: 1, life: DUST + FALL })),
 ];
-// Numbers that were pushed say so over the animal they belong to.
-// The turn is recorded just before they change, so they show in whatever came next: another event, or the end of the turn.
-export const changeEffects = ([event, following]: readonly FightEvent[], end: Fight | null): Effect[] => {
-  const next = following?.after ?? end;
-  if (event === undefined || next === null) return [];
-  const stand = standFor(event.after);
-  return changesOf(event, next).map(({ on, words, up }, i) => {
-    const { x, y } = spotOn(stand[on], FACING[on], 'head');
-    return { kind: 'change', words, up, x, y: Math.max(WORLD.floor - 135, y - 34) - i * 13, life: CHANGE };
-  });
-};
 export const fightIn = ({ scene }: Game): Fight | null => (scene.at === 'fight' ? scene.fight : null);
 export const lastEffects = (game: Game): Effect[] => {
   const { scene } = game;

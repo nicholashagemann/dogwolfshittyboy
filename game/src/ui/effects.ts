@@ -4,10 +4,17 @@ import type { Pen } from './pen.ts';
 import { INK, TINTS } from './brush.ts';
 import type { Gesture } from './motions.ts';
 import { paintBurst } from './moods.ts';
+import type { Side } from '../rules/fight.ts';
+import type { Tone } from './letters.ts';
 import type { Status } from '../rules/moves.ts';
 
 type Spot = { readonly x: number; readonly y: number; readonly d: number }; // where, and which way it faces
-export type Effect = Spot & { readonly kind: Gesture | 'spark' | 'dust'; readonly life: number } | { readonly kind: 'mood'; readonly status: Status; readonly x: number; readonly y: number; readonly life: number } | { readonly kind: 'change'; readonly words: string; readonly up: boolean; readonly x: number; readonly y: number; readonly life: number } | { readonly kind: 'number' | 'stand'; readonly x: number; readonly y: number; readonly life: number; readonly words: string };
+type Words = { readonly on: Side; readonly words: string; readonly x: number; readonly y: number; readonly life: number }; // on: whose it is
+export type Effect =
+  | (Spot & { readonly kind: Gesture | 'spark' | 'dust'; readonly life: number })
+  | { readonly kind: 'mood'; readonly status: Status; readonly x: number; readonly y: number; readonly life: number }
+  | (Words & { readonly kind: 'number' })
+  | (Words & { readonly kind: 'said'; readonly tone: Tone; readonly span: readonly [from: number, to: number] }); // this one is placed on the screen, not in the world
 export const LIFE: Readonly<Record<Gesture, number>> = { bite: 6, claw: 7, slam: 8, howl: 11, guard: 10 };
 const FANGS = [[-15, 15, 5], [-7, 6, 3], [-1, 6, 3], [5, 6, 3], [13, 15, 5]] as const;
 
@@ -93,22 +100,22 @@ export const paintEffect = (brush: Brush, effect: Effect): void => {
   if (effect.kind === 'mood') paintBurst(brush, effect.status, effect.x, effect.y, effect.life);
   else PAINTERS[effect.kind](brush, effect, effect.life);
 };
-export const CHANGE = 24; // two seconds to read it
+// Letters: how long there is to read them, and one colour for each kind of news.
+export const SAID = 24; // two seconds
 export const STAND = 26;
-const RISEN = '#a5ecb4';
-const FALLEN = '#ff9a8c';
-type Letters = Extract<Effect, { words: string }>;
-const styleOf = (effect: Letters): readonly [size: number, colour: string, age: number] => {
-  if (effect.kind === 'number') return [1.8, '#fff6d8', 13 - effect.life];
-  if (effect.kind === 'change') return [1.25, effect.up ? RISEN : FALLEN, CHANGE - effect.life];
-  const age = STAND - effect.life;
-  return [2.3 + Math.max(0, 3 - age) * 0.5, '#ffd35c', age]; // it lands big, and settles
+export const TONES: Readonly<Record<Tone, string>> = {
+  up: '#a5ecb4', down: '#ff9a8c', status: '#dcb3ff', guard: '#a5e3f0', dodge: '#ffffff', part: '#ffb056', focus: '#ffe98a', charge: '#ff9fd6', over: '#cbc3d8', stand: '#ffd35c',
 };
-export const paintNumber = (pen: Pen, effect: Effect, zoom: number): void => {
-  if (!('words' in effect)) return;
-  const { words } = effect;
-  const [size, colour, age] = styleOf(effect);
-  const [x, y] = toScreen([effect.x, effect.y - Math.min(4, age) * 3], zoom);
-  const half = pen.width(words, { size, face: 'bold' }) / 2 + 4;
-  pen.text(words, Math.max(FIELD.x + half, Math.min(FIELD.x + FIELD.w - half, x)), y, colour, { size, align: 'middle', edge: INK, face: 'bold' });
+const paintSaid = (pen: Pen, { words, tone, x, y, life, span: [from, to] }: Extract<Effect, { kind: 'said' }>): void => {
+  const grown = tone === 'stand' ? 2.3 + Math.max(0, 3 - (STAND - life)) * 0.5 : 1.25; // a Last Stand lands big, and settles
+  const room = to - from - 6;
+  const half = Math.min(room, pen.width(words, { size: grown, face: 'bold' })) / 2 + 3;
+  pen.text(words, Math.max(from + half, Math.min(to - half, x)), y, TONES[tone], { size: grown, align: 'middle', edge: INK, face: 'bold', room });
+};
+export const paintLetters = (pen: Pen, effect: Effect, zoom: number): void => {
+  if (effect.kind === 'said') paintSaid(pen, effect);
+  if (effect.kind !== 'number') return;
+  const [x, y] = toScreen([effect.x, effect.y], zoom);
+  const half = pen.width(effect.words, { size: 1.8, face: 'bold' }) / 2 + 4;
+  pen.text(effect.words, Math.max(FIELD.x + half, Math.min(FIELD.x + FIELD.w - half, x)), y - Math.min(4, 13 - effect.life) * 3, '#fff6d8', { size: 1.8, align: 'middle', edge: INK, face: 'bold' });
 };

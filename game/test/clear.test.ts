@@ -17,8 +17,7 @@ import { UNDECIDED } from '../src/ui/page.ts';
 import type { Choice, Showing } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
 import { spoken } from '../src/ui/pen.ts';
-import { changeEffects } from '../src/ui/playback.ts';
-import { tagsOf } from '../src/ui/tags.ts';
+import { changesOf, tagsOf } from '../src/ui/tags.ts';
 import { flagsOf } from '../src/ui/attack.ts';
 import { signOn } from '../src/ui/controls.ts';
 import { AREAS, GROWTHS, KINS, MOVES, SHUT } from '../src/ui/pill.ts';
@@ -67,13 +66,13 @@ check('a mutation shows on the move it changes', () => {
 const named = (duel: Pick<Fight, 'you' | 'foe'>, id: MoveId): string[] => effectsFor(duel, id).map(({ word }) => word);
 check('a card names every status and says how far each number would move right now', () => {
   const dog = facing(born(purebred('dog')));
-  assert.deepEqual(named(dog, 'call'), ['-2 attack']);
+  assert.deepEqual(named(dog, 'call'), ['-2 Attack']);
   dog.foe.mods.attack = -2;
-  assert.deepEqual(named(dog, 'call'), ['-1 attack']);
+  assert.deepEqual(named(dog, 'call'), ['-1 Attack']);
   dog.foe.mods.attack = -3;
-  assert.deepEqual(named(dog, 'call'), ['0 attack']);
+  assert.deepEqual(named(dog, 'call'), ['0 Attack']);
   assert.match(hintFor(dog, 'call'), /its attack can't go lower/);
-  assert.deepEqual(named(facing(born(purebred('dog'), 0, ['dread'])), 'call'), ['frightens', '-2 attack']);
+  assert.deepEqual(named(facing(born(purebred('dog'), 0, ['dread'])), 'call'), ['frightens', '-2 Attack']);
 });
 const bite = ({ you }: Pick<Fight, 'you'>, focus = false): number => Number(powerOf(you, 'bite', focus));
 check('the number on a card is up to you alone: charge, focus, level and attack, whoever the enemy is', () => {
@@ -103,12 +102,12 @@ check('only moves that strike show a level', () => {
 
 const said = (prepare: (fight: Fight) => void, move: MoveId, foeMove: MoveId = 'guard'): string[] => {
   const { events, fight } = landed({ you: 'wolf', foe: 'moose', move, foeMove, prepare });
-  return events.flatMap((_, i) => changeEffects(events.slice(i), fight)).flatMap((effect) => (effect.kind === 'change' ? [effect.words] : []));
+  return events.flatMap((event, i) => changesOf(event, events[i + 1]?.after ?? fight)).map(({ words }) => words);
 };
 check('a call says which number it moved and how far, for you and for the enemy', () => {
-  assert.deepEqual(said(() => {}, 'call'), ['attack +2']);
-  assert.deepEqual(said(() => {}, 'guard', 'call'), ['attack -2']);
-  assert.deepEqual(said(({ you }) => { you.mods.attack = 2; }, 'call'), ['attack +1']);
+  assert.deepEqual(said(() => {}, 'call'), ['+2 Attack']);
+  assert.deepEqual(said(() => {}, 'guard', 'call'), ['-2 Attack']);
+  assert.deepEqual(said(({ you }) => { you.mods.attack = 2; }, 'call'), ['+1 Attack']);
   assert.deepEqual(said(({ you }) => { you.mods.attack = 3; }, 'call'), ["attack can't go higher"]);
 });
 check('statuses and changed numbers stay under the health bar, each explained, and stay on the screen', () => {

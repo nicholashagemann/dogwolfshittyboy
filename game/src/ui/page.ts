@@ -12,7 +12,7 @@ import type { Icon } from './icons.ts';
 import { standAlone } from './camera.ts';
 import type { Doing } from './motion.ts';
 import { poseFor } from './motion.ts';
-import type { Gene, Kin, Pips, Press, Widget } from './widgets.ts';
+import type { Gene, Kin, Origin, Pips, Press, Widget } from './widgets.ts';
 
 // What every page is made of.
 
@@ -71,8 +71,8 @@ export const cards = (list: readonly CardText[]): Widget[] => {
 };
 
 type ChipText = { readonly title: string; readonly icon?: Icon; readonly label?: string; // read aloud, when the title is only a sign
-  readonly note?: string; readonly on?: boolean; readonly meter?: number; readonly hint?: string; readonly press: Press | null; readonly kin?: Kin; readonly price?: string; readonly left?: Pips; readonly gene?: Gene };
-const PLAIN_CHIP = { icon: null, note: '', price: '', on: false, meter: -1, hint: '', kin: 'plain', left: null, gene: null } as const satisfies Partial<Omit<Extract<Widget, { kind: 'chip' }>, 'kind'>>;
+  readonly note?: string; readonly on?: boolean; readonly meter?: number; readonly hint?: string; readonly press: Press | null; readonly kin?: Kin; readonly price?: string; readonly left?: Pips; readonly gene?: Gene; readonly origin?: Origin };
+const PLAIN_CHIP = { icon: null, note: '', price: '', on: false, meter: -1, hint: '', kin: 'plain', left: null, gene: null, origin: null } as const satisfies Partial<Omit<Extract<Widget, { kind: 'chip' }>, 'kind'>>;
 export const chip = (box: readonly [number, number, number, number], text: ChipText): Widget => {
   const all = { ...PLAIN_CHIP, ...text };
   return { ...all, kind: 'chip', box, label: text.label ?? [all.title, all.note, all.price].filter((words) => words !== '').join(', ') };

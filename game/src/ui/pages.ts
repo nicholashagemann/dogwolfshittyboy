@@ -8,7 +8,7 @@ import type { Game } from '../rules/game.ts';
 import { mutation, PARTS } from '../rules/moves.ts';
 import { secret, SECRET_IDS } from '../rules/secrets.ts';
 import { unique, UNIQUE_IDS } from '../rules/uniques.ts';
-import { AREA_IDS, species, STARTERS } from '../rules/species.ts';
+import { area, AREA_IDS, species, STARTERS } from '../rules/species.ts';
 import type { SpeciesId } from '../rules/species.ts';
 import { fightPage } from './duel.ts';
 import type { Beast } from './beast.ts';
@@ -17,7 +17,7 @@ import { CROSSING } from './news.ts';
 import { act, anOf, asItIs, cards, chip, FIELD_BOX, FIELDWIDE, picking, resting, SIDE, placeName, whereabouts } from './page.ts';
 import type { At, CardText, Choice, Page, Showing } from './page.ts';
 import { points } from './points.ts';
-import type { Press, Widget } from './widgets.ts';
+import type { Origin, Press, Widget } from './widgets.ts';
 import { spoken } from './pen.ts';
 import { winPage, wonAt } from './win.ts';
 
@@ -35,16 +35,26 @@ const rumor = ({ found }: Game, { secret: hidden }: Creature): string => {
   return found.includes(hidden) ? ` - ${secret(hidden).name}: ${secret(hidden).text}` : ' - ???';
 };
 
-// A few animals at a time, opening where the chosen one is. The arrow goes round and round.
+// Tame animals come from the farm; everyone else from the area they live in, or were the last of.
+const originOf = (id: SpeciesId): Origin => {
+  const home = AREA_IDS.find((each) => area(each).boss === id || area(each).prey.includes(id)) ?? 'farm';
+  return { home, extinct: home !== 'farm' && area(home).boss === id };
+};
+
+// A few animals at a time, opening where the chosen one is. The arrows on both sides go round and round.
 const LEAF = 8;
 const parentChips = (unlocked: readonly SpeciesId[], { parents, leaf }: Choice): Widget[] => {
   const ids = [...unlocked.filter((id) => !STARTERS.includes(id)), ...STARTERS]; // what you beat comes first
   const page = leaf ?? Math.max(0, Math.floor(ids.indexOf(parents[1]) / LEAF));
-  const next = chip([445, 66, 24, 20], { title: '>', label: 'more animals', press: { kind: 'leaf', page: (page + 1) % Math.ceil(ids.length / LEAF) } });
+  const pages = Math.ceil(ids.length / LEAF);
+  const turn = (x: number, title: '<' | '>', by: number): Widget =>
+    chip([x, 18, 16, 44], { title, label: `${by < 0 ? 'previous' : 'next'} animals`, press: { kind: 'leaf', page: (page + by + pages) % pages } });
+  const [from, pitch] = pages > 1 ? [127, 82] : [110, 91]; // the arrows need room
   return [
+    ...(pages > 1 ? [turn(108, '<', -1)] : []),
     ...ids.slice(page * LEAF, (page + 1) * LEAF).map((id, i) =>
-      chip([110 + (i % 4) * 91, 18 + Math.floor(i / 4) * 24, 89, 20], { title: species(id).name, on: parents.includes(id), hint: specialText(id), press: { kind: 'parent', id } })),
-    ...(ids.length > LEAF ? [next] : []),
+      chip([from + (i % 4) * pitch, 18 + Math.floor(i / 4) * 24, pitch - 2, 20], { title: species(id).name, on: parents.includes(id), hint: specialText(id), press: { kind: 'parent', id }, origin: originOf(id) })),
+    ...(pages > 1 ? [turn(458, '>', 1)] : []),
   ];
 };
 
@@ -87,7 +97,7 @@ const labPage = (game: Game, { parents }: At<'lab'>, choice: Choice, showing: Sh
     widgets: [
       ...cards(labCards(game, choice, genome)),
       ...parentChips(parents, choice),
-      { kind: 'chart', x: 198, y: 170, creatures: [creature] },
+      { kind: 'chart', x: 198, y: 170, animals: [{ creature }] },
       { kind: 'words', x: 292, y: 68, words: `${[...new Set(leaning.parents)].map((id) => species(id).name).join(' + ')}${leaning === choice ? '' : '? Not picked yet'}` },
       { kind: 'words', x: 292, y: 228, words: showing.caption === '' ? words : showing.caption },
       ...PARTS.map((part, i) => chip([110 + i * 91, 246, 89, 22], { title: part, note: species(shown[part]).name, press: null })),
@@ -152,7 +162,7 @@ const mapPage = (game: Game, { run, self }: At<'map'>, showing: Showing): Page =
         hint: game.grave?.area === id ? 'your last body lies here' : '', press: act(open.find((action) => action.do === 'hunt' && action.area === id)),
       }))),
       { kind: 'plate', x: 118, fighter: self, level: levelIn(run) },
-      { kind: 'chart', x: 198, y: 150, creatures: [self.creature] },
+      { kind: 'chart', x: 198, y: 150, animals: [{ creature: self.creature }] },
       { kind: 'icon', x: 420, y: 26, icon: 'helix' },
       { kind: 'words', x: 448, y: 24, words: String(run.dna) },
       { kind: 'words', x: 330, y: 201, words: showing.caption },
@@ -170,7 +180,7 @@ const spoilsPage = (game: Game, scene: At<'spoils'>, showing: Showing): Page => 
   const { run, self } = scene;
   const list = options(game).flatMap((action): CardText[] => {
     const press = act(action);
-    if (action.do === 'lick') return [{ icon: 'heart', title: 'lick wounds', press, hint: 'heal' }];
+    if (action.do === 'lick') return [{ icon: 'heart', title: 'lick wounds', press, hint: 'heals you and your injuries' }];
     if (action.do === 'feast') return [{ icon: 'helix', title: 'feast', press, hint: 'more DNA' }];
     if (action.do === 'stalk') return [{ icon: 'eye', title: 'stalk', press, hint: 'start the next fight charged' }];
     if (action.do === 'leave') return [{ icon: 'back', title: 'retreat', press, hint: 'go home, this area starts over' }];

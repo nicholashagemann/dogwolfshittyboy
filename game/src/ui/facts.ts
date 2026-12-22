@@ -8,6 +8,7 @@ import type { FullMove, MoveId, Status } from '../rules/moves.ts';
 import { species, STATS } from '../rules/species.ts';
 import { shift } from '../rules/wounds.ts';
 import { points } from './points.ts';
+import { pushed, signed } from './tags.ts';
 
 // What a move does besides damage: a word for its card and a few more for when you point at it. Both come from the move's own numbers, so they cannot drift from the rules.
 type Fact = { readonly short: string; readonly words: string; readonly status?: Status };
@@ -32,7 +33,6 @@ const KNOBS: readonly { readonly short: string; readonly when: (move: FullMove) 
 ];
 
 type Duel = Pick<Fight, 'you' | 'foe'>;
-const signed = (value: number): string => (value > 0 ? `+${value}` : String(value));
 // How far it would move each number now: less near the limit, and nothing at it.
 const shifts = ({ you, foe }: Duel, { sap, lift }: FullMove, times: number): Fact[] =>
   ([[foe, sap, 'its'], [you, lift, 'your']] as const).flatMap(([who, by, whose]) => {
@@ -40,7 +40,7 @@ const shifts = ({ you, foe }: Duel, { sap, lift }: FullMove, times: number): Fac
     shift(after, by, times);
     return STATS.filter((stat) => by[stat] !== undefined).map((stat) => {
       const moved = after.mods[stat] - who.mods[stat];
-      return { short: `${signed(moved)} ${stat}`, words: `${whose} ${stat} ${moved === 0 ? `can't go ${(by[stat] ?? 0) < 0 ? 'lower' : 'higher'}` : signed(moved)}` };
+      return { short: pushed(moved, stat), words: `${whose} ${stat} ${moved === 0 ? `can't go ${(by[stat] ?? 0) < 0 ? 'lower' : 'higher'}` : signed(moved)}` };
     });
   });
 
@@ -61,7 +61,7 @@ const plainly = (creature: Creature, id: MoveId, facts: readonly Fact[]): string
   const { special } = species(creature.genome.special);
   const [first] = inflicts(creature, id);
   if (id === 'special') return special.text + (first === undefined ? '' : ` (needs ${RULES.ripe[first]} charge)`);
-  if (id === 'guard') return 'goes first, stops attacks of its charge or less, halves the rest';
+  if (id === 'guard') return 'goes first; stops attacks of its charge or less for 1 focus; halves the rest, no focus';
   const call = id === 'call' ? CALLED[moveOf(creature, id)?.name ?? ''] : undefined;
   const said = [...facts.map(({ words }) => words).slice(0, 3), ...(call === undefined ? [] : [call])];
   return said.length === 0 ? 'your hardest basic hit' : said.join(', ');

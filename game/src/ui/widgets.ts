@@ -1,15 +1,16 @@
-import { titleOf, statOf } from '../rules/creature.ts';
+import { titleOf } from '../rules/creature.ts';
 import type { AreaPlace } from '../places/places.ts';
 import type { Creature } from '../rules/creature.ts';
 import { standsOf } from '../rules/fight.ts';
 import type { Fighter } from '../rules/fight.ts';
 import type { Action } from '../rules/game.ts';
 import type { MoveId, MutationId, Part } from '../rules/moves.ts';
-import { STATS } from '../rules/species.ts';
-import type { SpeciesId } from '../rules/species.ts';
+import type { AreaId, SpeciesId } from '../rules/species.ts';
 import { CREAM, GOLD, INK } from './brush.ts';
 import type { Effect } from './facts.ts';
 import type { Icon } from './icons.ts';
+import { paintChart } from './chart.ts';
+import type { Rated } from './chart.ts';
 import type { Desk } from './page.ts';
 import type { Pen } from './pen.ts';
 import { paintCard, paintChip } from './controls.ts';
@@ -48,13 +49,14 @@ export type Pips = readonly [full: number, all: number, extra?: number]; // extr
 type Box = readonly [number, number, number, number];
 type Pressable = { readonly box: Box; readonly label: string; readonly hint: string; readonly press: Press | null; readonly on: boolean };
 export type Gene = { readonly creature: Creature; readonly id: MutationId }; // a mutation, and the animal that would grow it
+export type Origin = { readonly home: AreaId | 'farm'; readonly extinct: boolean }; // where an animal comes from
 export type Kin = 'plain' | 'heal'; // what a chip is for, told by its colour
 export type Widget =
   | (Pressable & { readonly kind: 'card'; readonly icon: Icon; readonly title: string; readonly note: string; readonly level: number; readonly move: MoveId | null; readonly place: AreaPlace | null; readonly effects: readonly Effect[]; readonly kills: Pips; readonly pips: Pips }) // move: which attack it is; kills: how many it still needs for its next level
-  | (Pressable & { readonly kind: 'chip'; readonly kin: Kin; readonly icon: Icon | null; readonly title: string; readonly note: string; readonly price: string; readonly meter: number; readonly left: Pips | null; readonly gene: Gene | null })
+  | (Pressable & { readonly kind: 'chip'; readonly kin: Kin; readonly icon: Icon | null; readonly title: string; readonly note: string; readonly price: string; readonly meter: number; readonly left: Pips | null; readonly gene: Gene | null; readonly origin: Origin | null })
   | (Pressable & { readonly kind: 'spot' })
   | { readonly kind: 'plate'; readonly x: number; readonly fighter: Fighter; readonly level: number }
-  | { readonly kind: 'chart'; readonly x: number; readonly y: number; readonly creatures: readonly Creature[] }
+  | { readonly kind: 'chart'; readonly x: number; readonly y: number; readonly animals: readonly Rated[] }
   | { readonly kind: 'words'; readonly x: number; readonly y: number; readonly words: string }
   | { readonly kind: 'icon'; readonly x: number; readonly y: number; readonly icon: Icon }
   | { readonly kind: 'field'; readonly box: Box; readonly words: string; readonly blink: boolean };
@@ -92,48 +94,6 @@ const paintPlate = (pen: Pen, { x, fighter, level }: Of<'plate'>): void => {
     pen.slab([x + 8, 39.25, hp * 118.5 - 2.5, 1], bright, 0.5);
   }
   for (const { words, mood, box } of tagsOf(fighter, x)) paintTag(pen, words, mood, box);
-};
-
-const ring = (cx: number, cy: number, radius: (i: number) => number): (readonly [number, number])[] =>
-  STATS.map((_, i) => [cx + Math.sin((i / 6) * Math.PI * 2) * radius(i), cy - Math.cos((i / 6) * Math.PI * 2) * radius(i)]);
-
-const trace = ({ context }: Pen, points: readonly (readonly [number, number])[], stroke: string, fill: string): void => {
-  context.beginPath();
-  for (const [x, y] of points) context.lineTo(x, y);
-  context.closePath();
-  context.fillStyle = fill;
-  context.fill();
-  context.strokeStyle = stroke;
-  context.lineWidth = 1;
-  context.lineJoin = 'round';
-  context.stroke();
-};
-
-const INKS = [['#1f7a3d', 'rgba(63,186,106,.55)'], ['#a81f3c', 'rgba(226,61,91,.4)']] as const;
-// Whose shape is whose: each name on its own side, in the colour of its shape.
-const paintRivals = (pen: Pen, [mine, theirs]: readonly Creature[], x: number, y: number): void => {
-  if (mine === undefined || theirs === undefined) return;
-  pen.slab([x - 89, y - 55, 178, 24], INK, 6);
-  pen.slab([x - 88, y - 54, 176, 24], CREAM, 5);
-  pen.text(titleOf(mine), x - 82, y - 50, INKS[0][0], { room: 78, face: 'bold' });
-  pen.text(titleOf(theirs), x + 82, y - 50, INKS[1][0], { room: 78, face: 'bold', align: 'right' });
-};
-const LABELS = [[0, -36], [54, -20], [54, 13], [0, 28], [-54, 13], [-54, -20]] as const;
-const paintChart = (pen: Pen, { x, y, creatures }: Of<'chart'>): void => {
-  pen.slab([x - 89, y - 42, 178, 84], INK, 6);
-  pen.slab([x - 88, y - 41, 176, 82], CREAM, 5);
-  paintRivals(pen, creatures, x, y);
-  trace(pen, ring(x, y, () => 26), '#a58fa0', '#e4d3b1');
-  for (const [i, creature] of creatures.entries()) {
-    const [stroke, fill] = INKS[i % 2] ?? INKS[0];
-    trace(pen, ring(x, y, (k) => (Math.min(6, statOf(creature, STATS[k] ?? 'health')) / 6) * 26), stroke, fill);
-  }
-  const [only, rival] = creatures;
-  for (const [i, name] of STATS.entries()) {
-    const [dx, dy] = LABELS[i] ?? [0, 0];
-    const value = only === undefined || rival !== undefined ? '' : ` ${Math.round(statOf(only, name) * 10) / 10}`;
-    pen.text(name + value, x + dx, y + dy, '#2b1d3f', { align: 'middle' });
-  }
 };
 
 // What you are typing. The real text box lies over it, unseen.

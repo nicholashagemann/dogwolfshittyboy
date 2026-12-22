@@ -13,11 +13,12 @@ import { NOTHING, relive } from '../src/ui/save.ts';
 import { spread } from '../src/ui/touch.ts';
 import { at, check, finish, hunting } from './arena.ts';
 
+const STILL = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' } as const;
 const MANY: readonly SpeciesId[] = [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey.slice(0, 3).concat(area(id).boss))];
 const lab = (parents: readonly SpeciesId[]): Game => ({ ...newGame(1), mixing: true, scene: { at: 'lab', parents } });
 const open = (parents: readonly SpeciesId[], choice: Choice) => {
   const presses = pageFor(lab(parents), choice, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' }).widgets.flatMap((widget) => ('press' in widget && widget.press !== null ? [widget.press] : []));
-  return { shown: presses.flatMap((press) => (press.kind === 'parent' ? [press.id] : [])), next: presses.find((press) => press.kind === 'leaf')?.page };
+  return { shown: presses.flatMap((press) => (press.kind === 'parent' ? [press.id] : [])), back: presses.find((press) => press.kind === 'leaf')?.page, next: presses.findLast((press) => press.kind === 'leaf')?.page };
 };
 
 check('the lab shows eight animals at a time, and the arrow goes past every one and back to the start', () => {
@@ -30,6 +31,24 @@ check('the lab shows eight animals at a time, and the arrow goes past every one 
     leaf = next ?? 0;
   } while (leaf !== 0);
   assert.deepEqual(seen, [...MANY.slice(STARTERS.length), ...STARTERS]); // what you beat comes first
+});
+check('one arrow on each side of the animals: the left one undoes the right one, and from the first page it goes to the last', () => {
+  const last = Math.ceil(MANY.length / 8) - 1;
+  for (let leaf = 0; leaf <= last; leaf++) {
+    const { back, next } = open(MANY, { ...UNDECIDED, leaf });
+    assert.deepEqual([back, next], [leaf === 0 ? last : leaf - 1, leaf === last ? 0 : leaf + 1]);
+  }
+  const boxes = pageFor(lab(MANY), UNDECIDED, STILL).widgets.flatMap((widget) => ('press' in widget && ['parent', 'leaf'].includes(widget.press?.kind ?? '') ? [widget.box] : []));
+  const [left, right] = [boxes[0], boxes.at(-1)];
+  assert.ok(left !== undefined && right !== undefined);
+  for (const [x, , w] of boxes.slice(1, -1)) assert.ok(x > left[0] + left[2] && x + w < right[0]);
+});
+check('every animal button knows where the animal lives and whether it is extinct', () => {
+  const origins = MANY.flatMap((_, leaf) => pageFor(lab(MANY), { ...UNDECIDED, leaf }, STILL).widgets.flatMap((widget) => (widget.kind === 'chip' && widget.press?.kind === 'parent' ? [[widget.press.id, widget.origin] as const] : [])));
+  const found = new Map(origins);
+  assert.equal(found.size, MANY.length);
+  assert.deepEqual([found.get('dog'), found.get('wolf'), found.get('irishelk')], [{ home: 'farm', extinct: false }, { home: 'woods', extinct: false }, { home: 'woods', extinct: true }]);
+  assert.equal([...found.values()].filter((origin) => origin?.extinct === true).length, AREA_IDS.length);
 });
 check('the lab opens where the chosen animal is', () => {
   for (const id of MANY) assert.ok(open(MANY, { ...UNDECIDED, parents: ['dog', id] }).shown.includes(id), id);
@@ -110,6 +129,6 @@ const fingerRoom = (parents: readonly SpeciesId[]): number[] => {
 };
 check('every animal on the starting screen is big enough for a finger in a small window', () => {
   const [few, many] = [fingerRoom(STARTERS), fingerRoom(MANY)];
-  assert.deepEqual([few.length, many.length], [STARTERS.length, 9]);
+  assert.deepEqual([few.length, many.length], [STARTERS.length, 10]);
   assert.ok(Math.min(...few, ...many) >= 44, [...few, ...many].join());
 });

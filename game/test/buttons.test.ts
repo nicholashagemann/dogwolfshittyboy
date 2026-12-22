@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { born, purebred } from '../src/rules/creature.ts';
+import { newGame } from '../src/rules/game.ts';
+import { area, AREA_IDS, STARTERS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { Buttons } from '../src/ui/buttons.ts';
 import type { Button } from '../src/ui/buttons.ts';
@@ -106,4 +108,15 @@ check('after a win you can also retreat, which says what it costs, and escape do
   buttons.show(found, 2);
   assert.equal(buttons.forKey('Escape'), null);
   assert.deepEqual(buttons.forKey('4'), last.press);
+});
+
+const arrowKeys = (parents: readonly SpeciesId[]) => {
+  const { buttons } = pointing();
+  const { widgets } = pageFor({ ...newGame(1), scene: { at: 'lab', parents } }, { ...UNDECIDED, leaf: 1 }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' });
+  buttons.show(widgets.flatMap((widget) => ('press' in widget ? [widget] : [])), 2);
+  return [buttons.forKey('ArrowLeft'), buttons.forKey('ArrowRight')];
+};
+check('the arrow keys turn the page of animals, and do nothing when they all fit on one', () => {
+  assert.deepEqual(arrowKeys([...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey.slice(0, 3))]), [{ kind: 'leaf', page: 0 }, { kind: 'leaf', page: 2 }]);
+  assert.deepEqual(arrowKeys(STARTERS), [null, null]);
 });
