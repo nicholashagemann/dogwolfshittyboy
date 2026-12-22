@@ -18,13 +18,10 @@ export const PICKED = {
   unbreakable: 'Built to last',
   hogzilla: 'Growing boy',
   awakening: 'Poked the bear',
+  zen: 'Happy place',
+  fortress: 'Immovable object',
+  evergreen: 'Back in bloom', // Nick is still confirming this spelling
+  devil: 'Jump scare',
+  ego: 'Showing off',
+  stampede: 'Another one', // Nick is still confirming this spelling
 };
-// Still open: what the ability does after the next rules batch, and the names to choose from.
-export const NAMES = [
-  ['zen', 'Zen', ['capybara', 'camel'], 'Guarding a real hit heals it', ['Happy place', 'Enlightened', 'Nirvana']],
-  ['fortress', 'Fortress', ['armadillo', 'mammoth'], 'Guarding uses up only 2 of its charge', ["Won't budge", 'Go around', 'Hold the door']],
-  ['evergreen', 'Evergreen', ['irishelk', 'moose'], 'Every third turn, broken parts grow back halfway and it heals a little', ['Good as new', 'Back in bloom', 'Just a trim', 'Regrowth']],
-  ['devil', 'Devil horns', ['goat', 'sable'], 'The enemy starts every fight scared, losing charge', ['First impression', 'Jump scare', 'Hell of a hello', 'Stage fright']],
-  ['ego', 'Big ego', ['cat', 'lion'], 'Hits harder until it is badly hurt', ['Best in show', 'Showing off', 'Too pretty to die']],
-  ['stampede', 'Stampede', ['bison', 'boar'], 'Each attack in a row hits harder', ['And another one', 'Momentum', 'Pile-up']],
-];
