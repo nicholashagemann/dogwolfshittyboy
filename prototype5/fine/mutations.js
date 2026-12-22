@@ -45,11 +45,12 @@ const ridge = (k, t) => {
 // and each one is a raised bump with its own light and shade.
 const SUN = [-.447, -.745, .496], MIX = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], H3 = Math.sqrt(3);
 const cellOf = (x, y, s) => { const q = x * 2 / 3 / s, r = (-x / 3 + H3 / 3 * y) / s; let a = Math.round(q), c = Math.round(r); const e = Math.round(-q - r), da = Math.abs(a - q), dc = Math.abs(c - r), de = Math.abs(e + q + r); if (da > dc && da > de) a = -c - e; else if (dc > de) c = -a - e; return [s * 1.5 * a, s * H3 * (c + a / 2)]; };
+const EDGE = Math.sin(1.35); // no skin is lit as if it faced further away than this
 // Every pixel of a round part, with where it sits on the skin: u along it, phi round it (0 faces you, -1.57 is the top), and the way the skin faces there.
 const skin = (k, S, { thin, R, allow, reach = 1.08, start = 1, end = 1 }, visit) => {
   const { out, zx, zy } = k, size = zy(1) - zy(0), U = [0], n = S.length - 1;
   for (let i = 1; i <= n; i++) U.push(U[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]) * R / Math.max(thin, (S[i][2] + S[i - 1][2]) / 2));
-  const box = q => [Math.min(...S.map(v => v[q] - v[2] * reach)), Math.max(...S.map(v => v[q] + v[2] * reach))], [x0, x1] = box(0), [y0, y1] = box(1), tall = allow ? 26 : 0, SX = Float64Array.from(S, v => v[0]), order = inOrder(SX), spot = { X: 0, Y: 0, i: 0, u: .1, phi: .1, v: .1, px: .1, long: U[n], ax: .1, ay: .1, qx: .1, qy: .1 }; let row = -1, m0 = 0, at = 0, q = -1, m = 1, ax = 0, ay = 0, qx = 0, qy = 0, sx = 0, sy = 0, r = 1;
+  const box = q => [Math.min(...S.map(v => v[q] - v[2] * reach)), Math.max(...S.map(v => v[q] + v[2] * reach))], [x0, x1] = box(0), [y0, y1] = box(1), tall = allow ? 26 : 0, SX = Float64Array.from(S, v => v[0]), order = inOrder(SX), spot = { X: 0, Y: 0, i: 0, u: .1, phi: .1, v: .1, px: .1, long: U[n], ax: .1, ay: .1, qx: .1, qy: .1, sn: .1, cs: .1 }; let row = -1, m0 = 0, at = 0, q = -1, m = 1, ax = 0, ay = 0, qx = 0, qy = 0, sx = 0, sy = 0, r = 1;
   for (let Y = Math.max(0, Math.round(zy(y0 - tall))); Y <= Math.min(H - 1, GY + OY - 1, zy(y1)); Y++) for (let X = Math.max(0, Math.round(zx(x0))); X <= Math.min(W - 1, zx(x1)); X++) {
     const i = Y * W + X; if (out.t[i] < 0 || (allow && !allow(X, Y, i))) continue;
     const px = GX + (X + .5 - GX - OX) / size, py = GY + (Y + .5 - GY - OY) / size; if (row !== Y) { row = Y; at = 0; for (let c = 0; c <= n; c++) ROOM[c] = -((py - S[c][1]) ** 2); m0 = nearest(order, SX, ROOM, -Infinity); }
@@ -58,28 +59,28 @@ const skin = (k, S, { thin, R, allow, reach = 1.08, start = 1, end = 1 }, visit)
     const ox = px - sx, oy = py - sy, slip = ox * ax + oy * ay, over = (q === 0 && slip < 0) || (q === n && slip > 0) ? slip : 0; if (Math.abs(over) > r * (over < 0 ? start : end)) continue;
     const v = (ox * qx + oy * qy) / (over ? r * Math.sqrt(Math.max(.12, 1 - (over / r) ** 2)) : r); if (v > reach || (!tall && v < -reach)) continue;
     spot.X = X; spot.Y = Y; spot.i = i; spot.v = v; spot.px = px;
-    spot.phi = Math.asin(clamp(v, -1, 1)) + (Math.abs(v) > 1 ? v - Math.sign(v) : 0); spot.u = U[q] + (over ? Math.asin(clamp(over / r, -1, 1)) : slip / Math.max(thin, r)) * R;
+    spot.sn = clamp(v, -EDGE, EDGE); spot.cs = Math.sqrt(1 - spot.sn * spot.sn); spot.phi = Math.asin(clamp(v, -1, 1)) + (Math.abs(v) > 1 ? v - Math.sign(v) : 0); spot.u = U[q] + (over ? Math.asin(clamp(over / r, -1, 1)) : slip / Math.max(thin, r)) * R;
     visit(spot);
   }
 };
 const sunOf = ({ p }) => [p.flip ? -SUN[0] : SUN[0], SUN[1], SUN[2]];
 // How much sun falls on a bump on that skin: a leans along the part, c across it.
-const litAt = ({ phi, ax, ay, qx, qy }, a, c, sun) => { const turn = clamp(phi, -1.35, 1.35), sn = Math.sin(turn), cs = Math.cos(turn), o = sn + c * cs, nx = qx * o + ax * a, ny = qy * o + ay * a, nz = cs - c * sn; return (nx * sun[0] + ny * sun[1] + nz * sun[2]) / Math.sqrt(nx * nx + ny * ny + nz * nz); };
+const litAt = ({ sn, cs, ax, ay, qx, qy }, a, c, sun) => { const o = sn + c * cs, nx = qx * o + ax * a, ny = qy * o + ay * a, nz = cs - c * sn; return (nx * sun[0] + ny * sun[1] + nz * sun[2]) / Math.sqrt(nx * nx + ny * ny + nz * nz); };
 const toneOf = l => l > .93 ? 5 : l > .68 ? 4 : l > .3 ? 3 : l > -.1 ? 2 : 1;
 export const hide = (k, S, { s, R, fade, dark = 0, ...rest }) => {
   const { out, g } = k, ramp = out.ramp(tint(g.coat, 'stone', .42)), sun = sunOf(k);
-  let lastU = NaN, lastW = NaN, luck = 0, seat = 0; // what all dots of one plate share
+  let cu = NaN, cw = NaN, du = 0, dw = 0, edge = 9, luck = 0, seat = 0; const place = (u, w) => { du = (u - cu) / s; dw = (w - cw) / s; edge = Math.max(Math.abs(dw), Math.abs(du) * H3 / 2 + Math.abs(dw) / 2) / (H3 / 2); }; // what all dots of one plate share
   skin(k, S, { ...rest, R, thin: R * 2.3 / s }, at => {
-    const { X, Y, i, u, phi, v, px, long } = at, w = phi * R, [cu, cw] = cellOf(u, w, s), du = (u - cu) / s, dw = (w - cw) / s;
-    if (cu !== lastU || cw !== lastW) { lastU = cu; lastW = cw; luck = (chance(Math.round(cu * 3 + cw * 7)) - .5) * .2; seat = Math.sin(clamp(cw / R, -1.57, 1.57)); }
+    const { X, Y, i, u, phi, v, px, long } = at, w = phi * R; place(u, w);
+    if (!(edge < .9999)) { [cu, cw] = cellOf(u, w, s); place(u, w); luck = (chance(Math.round(cu * 3 + cw * 7)) - .5) * .2; seat = Math.sin(clamp(cw / R, -1.57, 1.57)); }
     const power = (fade(u / long, v, px) + fade(cu / long, seat, px)) / 2 + luck, mix = MIX[(Y % 4) * 4 + X % 4] / 16; if (power <= .06 + mix * .3) return;
-    const edge = Math.max(Math.abs(dw), Math.abs(du) * H3 / 2 + Math.abs(dw) / 2) / (H3 / 2), B = .35 + edge * edge * 1.05, l = litAt(at, du * B, dw * B, sun), groove = edge > .86;
+    const B = .35 + edge * edge * 1.05, l = litAt(at, du * B, dw * B, sun), groove = edge > .86;
     const face = toneOf(l);
     if (power > .4 + mix * .4) { out.t[i] = Math.max(dark ? 0 : 1, (groove ? (l > .5 ? 2 : 1) : face) - dark); out.r[i] = ramp; } else { if (groove || l < .1) out.t[i] = Math.max(1, out.t[i] - 1); else if (l > .86) out.t[i] = Math.min(5, out.t[i] + 1); } // toward the rim they turn see-through: the coat shows, with only the grooves and a little shine over it
   });
 };
 // The line of the back, humps and shells included, before anything is painted on it.
-const backLine = ({ out, zx, zy }, S) => { const size = zy(1) - zy(0), old = out.t.slice(), top = new Map(); return X => { if (top.has(X)) return top.get(X); const x = GX + (X - GX - OX) / size; let q = S[0]; for (const v of S) if (v[0] <= x) q = v; let Y = Math.round(zy(q[1])); const stop = Y - (q[2] + 26) * size; while (Y > stop && Y > 1 && old[(Y - 1) * W + X] >= 0) Y--; top.set(X, Y); return Y; }; };
+const backLine = ({ out, zx, zy }, S) => { const size = zy(1) - zy(0), old = out.t.slice(), top = new Int16Array(W).fill(-1); return X => { if (top[X] >= 0) return top[X]; const x = GX + (X - GX - OX) / size; let q = S[0]; for (const v of S) if (v[0] <= x) q = v; let Y = Math.round(zy(q[1])); const stop = Y - (q[2] + 26) * size; while (Y > stop && Y > 1 && old[(Y - 1) * W + X] >= 0) Y--; return top[X] = Math.max(0, Y); }; };
 // One thorn, coat-coloured where it leaves the skin and pale at the point.
 const thorn = ({ out, tube, g }, x, y, n, lean, w) => out.stamp(tube([[x, y + 1, w], [x - lean * .3, y - n * .5, w * .62], [x - lean, y - n, .1]], { hatch: 0, mark: (X, Y, v, t) => t < .18 ? 1 : t < .4 ? Math.min(v, 2) : Math.min(5, v + (t > .7 ? 2 : 1)) }), tint(g.coat, 'keratin', .7));
 const edged = (out, T, how) => { out.rim = true; out.stamp(T, 'bone', how); out.rim = false; };
@@ -335,12 +336,12 @@ export const lash = (k, { lag = 0, lift = 0, pull = 1, far = 0, back = 0 } = {})
 const lamps = k => {
   const { out, spline, b, B, D, tick } = k, S = spline([B.hip, B.mid, B.chest].map(([x, y, r]) => [...b(x, y), r]), 14), R = B.mid[2], ramp = out.ramp('lamp'), sun = sunOf(k), ridgeAt = backLine(k, S), face = b(D.at[0] + Math.min(...D.shape.map(q => q[0])), D.at[1])[0];
   const E = clamp(R, 11, 16), low = -.02 * R, up = .98 * R, count = Math.max(3, Math.round((low + up) / (E * .58)) + 1), [from, to] = worn(k.g, 'adrenal') ? [.3, .7] : [.06, .97], best = new Map(); // a giant gets more of them, not bigger ones
-  const rows = Array.from({ length: count }, (_, i) => { const q = i / (count - 1), size = E * (.35 - .2 * q); return { w: low - (low + up) * (q * 1.12 - q * q * .12), r: size, step: size * (2.75 + q * .4), shift: (i % 2) * .5 }; });
+  const rows = Array.from({ length: count }, (_, i) => { const q = i / (count - 1), size = E * (.35 - .2 * q); return { w: low - (low + up) * (q * 1.12 - q * q * .12), r: size, step: size * (2.75 + q * .4), shift: (i % 2) * .5 }; }), rowsOn = long => rows.map(row => { const n = Math.max(1, Math.floor(long * (to - from) / row.step)); return { ...row, n, gap: long * (to - from) / n }; }); let laid;
   skin(k, S, { R, thin: R * .55, reach: 1, allow: (X, Y) => Y >= ridgeAt(X) }, at => {
-    const { X, Y, i, u, phi, px, long } = at; if (px > face - 3) return; const w = phi * R;
-    rows.forEach(({ w: cw, r, step, shift }, row) => {
-      const n = Math.max(1, Math.floor(long * (to - from) / step)), gap = long * (to - from) / n, q = Math.round((u - long * from) / gap - shift), cu = long * from + (q + shift) * gap; if (q < 0 || q + shift > n) return;
-      const a = (u - cu) / r, c = (w - cw) / r, d = Math.hypot(a, c), on = (q * 2 + row + (tick >> 2)) % 6 < 2; if (d > 1.7) return;
+    const { X, Y, i, u, phi, px, long } = at; if (px > face - 3) return; const w = phi * R; laid ||= rowsOn(long);
+    laid.forEach(({ w: cw, r, n, gap, shift }, row) => {
+      const c = (w - cw) / r; if (c > 1.7 || c < -1.7) return; const q = Math.round((u - long * from) / gap - shift), cu = long * from + (q + shift) * gap; if (q < 0 || q + shift > n) return;
+      const a = (u - cu) / r, d = Math.sqrt(a * a + c * c), on = (q * 2 + row + (tick >> 2)) % 6 < 2; if (d > 1.7) return;
       if (d <= 1) { const l = litAt(at, a * .95, c * .95, sun), key = row * 40 + q; out.t[i] = d > .8 && l < .6 ? (on ? 2 : 1) : l > .965 && d < .75 ? 5 : clamp(toneOf(l) - (on ? 0 : 1), 1, 4); out.r[i] = ramp; if (row < 2 && d < (best.get(key)?.[2] ?? .5)) best.set(key, [X, Y, d]); }
       else if (out.r[i] !== ramp) { if (d < 1 + 1.5 / r) out.t[i] = Math.max(0, Math.min(out.t[i], 1)); else if (on && (X + Y) % 2 && row < 2) out.t[i] = Math.min(5, out.t[i] + 1); } // the socket, and light spilling on the coat
     });

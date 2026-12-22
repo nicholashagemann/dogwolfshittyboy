@@ -203,6 +203,8 @@ const colour = (px, { t, r, ramps }, get, coat) => {
     if (i >= W && t[i - W] < 0) all[i - W] = ink; if (i < W * (H - 1) && t[i + W] < 0) all[i + W] = ink;
   }
 };
+// Everything drawn meanwhile lands n dots to the side.
+export const aside = (n, paint) => { const line = () => { for (let x = 0; x < W; x++) COLUMN[x] = wx(x); }; OX += n; line(); try { return paint(); } finally { OX -= n; line(); } };
 export function draw(g, pose = {}) {
   if (pose.fallen) return fallen(g, pose);
   L = [pose.flip ? -LX : LX, Math.abs(L[1]) * LY, L[2]];   // keep the sun on the left when the sprite is mirrored

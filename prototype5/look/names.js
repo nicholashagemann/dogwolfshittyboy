@@ -20,8 +20,8 @@ export const PICKED = {
   awakening: 'Poked the bear',
   zen: 'Happy place',
   fortress: 'Immovable object',
-  evergreen: 'Back in bloom', // Nick is still confirming this spelling
+  evergreen: 'Back in bloom',
   devil: 'Jump scare',
   ego: 'Showing off',
-  stampede: 'Another one', // Nick is still confirming this spelling
+  stampede: 'Another one',
 };

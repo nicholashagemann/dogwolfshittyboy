@@ -1,5 +1,5 @@
 // What a broken jaw, leg or tail looks like: silly first, gory second. Works on any animal, mutated or not.
-import { FINE, GX, GY, H, OY, W, RAMP } from './beast.js';
+import { aside, FINE, GX, GY, H, OX, OY, W, RAMP } from './beast.js';
 import { clamp, shank, span, up, wave, wear } from './mutations.js';
 
 RAMP.tongue = ['#260a24', '#54204a', '#7f3568', '#a65084', '#c478a0', '#e2a6c0']; // a bruised plum
@@ -43,17 +43,17 @@ const HURT = {
     pose: p => ({ dy: p.dy + 1.5, tilt: p.tilt + .035 + wave(p.tick || 0, .3) * .012 }),
     sever: (k, leg, lift) => {
       const { out, tube, limbs, B, zx, zy, tick, memo } = k, old = [out.t.slice(), out.r.slice()], hairs = k.hairs?.length, gut = out.ramp('gut'), r = shank(B);
-      const keep = (cut, [dx, dy], side) => { const X = zx(cut[0]), Y = zy(cut[1]), got = []; for (let i = 0; i < W * Math.min(H, GY + OY); i++) { if (out.t[i] === old[0][i] && out.r[i] === old[1][i]) continue; const u = (i % W - X) / FINE, v = ((i / W | 0) - Y) / FINE, d = (u * dx + v * dy) * side - jag(u * dy - v * dx); if (d >= 0) got.push([i, d < 2.4 ? 2 + (i % 3 > 0) : out.t[i], d < 2.4 ? gut : out.r[i]]); } return got; };
+      const keep = (cut, [dx, dy], side) => { const X = zx(cut[0]), Y = zy(cut[1]), got = []; for (let i = 0; i < W * Math.min(H, GY + OY); i++) { if (out.t[i] === old[0][i] && out.r[i] === old[1][i]) continue; const u = (i % W - X) / FINE, v = ((i / W | 0) - Y) / FINE, deep = (u * dx + v * dy) * side; if (deep < 0) continue; const d = deep > 4.5 ? deep : deep - jag(u * dy - v * dx); if (d >= 0) got.push(i, d < 2.4 ? 2 + (((i % W - OX + ((i / W | 0) - OY) * W) % 3 + 3) % 3 > 0) : out.t[i], d < 2.4 ? gut : out.r[i]); } return got; }, lay = got => { for (let q = 0; q < got.length; q += 3) { out.t[got[q]] = got[q + 1]; out.r[got[q]] = got[q + 2]; } };
       const size = ({ foot, low, bend }) => Math.hypot(foot[0] - low[0], foot[1] - low[1]) + Math.hypot(low[0] - bend[0], low[1] - bend[1]);
-      leg([0, 0, 0]); const stood = limbs.pop(), n = size(stood), at = clamp(n * .42, 8.5, 15), cutA = up(stood, at), foot = keep(cutA, [0, 1], 1); if (k.hairs) k.hairs.length = hairs || 0;
+      const { n, at, cutA, foot } = aside(-Math.round(9 * (zx(1) - zx(0))), () => { leg([0, 0, 0]); const stood = limbs.pop(), n = size(stood), at = clamp(n * .42, 8.5, 15), cutA = up(stood, at); return { n, at, cutA, foot: keep(cutA, [0, 1], 1) }; }); if (k.hairs) k.hairs.length = hairs || 0;
       out.t.set(old[0]); out.r.set(old[1]);
       leg([lift[0] + wave(tick, .5) * 1.6, lift[1] - 1, lift[2] || 0]); const raised = limbs.at(-1), cutB = up(raised, Math.max(at + 8, n * .86)), a = up(raised, Math.max(at + 2, n * .6)), m = Math.hypot(a[0] - cutB[0], a[1] - cutB[1]) || 1, dir = [(a[0] - cutB[0]) / m, (a[1] - cutB[1]) / m], stump = keep(cutB, dir, -1);
       out.t.set(old[0]); out.r.set(old[1]);
-      const away = Math.round(9 * (zx(1) - zx(0))); cutA[0] -= 9; // it stands a little apart, so the gap shows
+      cutA[0] -= 9; // it stands a little apart, so the gap shows
       out.rim = true; out.stamp(tube([[cutA[0], cutA[1] + 2, clamp(r * .4, 1.1, 2.2)], [cutA[0] + .4, cutA[1] - 3, clamp(r * .4, 1.1, 2.2)]], { hatch: 0, add: 1 }), 'bone'); out.rim = false;
-      for (const [i, t, q] of foot) { out.t[i - away] = t; out.r[i - away] = q; }
+      lay(foot);
       bone(k, [cutB[0] - dir[0] * 2, cutB[1] - dir[1] * 2], dir, clamp(r * .36, 1.2, 2.2), clamp(r * 1.7, 6, 10));
-      for (const [i, t, q] of stump) { out.t[i] = t; out.r[i] = q; }
+      lay(stump);
       wound(k, [cutB[0] - 2, cutB[1]]); memo.lost = cutA;
     },
     paint: bleed,
