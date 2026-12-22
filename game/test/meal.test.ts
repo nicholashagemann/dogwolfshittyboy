@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { PARTS } from '../src/rules/moves.ts';
 import type { Part } from '../src/rules/moves.ts';
 import { chew, noiseOf, startMeal } from '../src/ui/meal.ts';
 import type { Meal } from '../src/ui/meal.ts';
@@ -16,13 +17,23 @@ const brush = {
 };
 Object.assign(globalThis, { ImageData: Picture, document: { createElement: () => ({ width: 0, height: 0, getContext: () => brush }) } });
 
-const licking = (...lost: readonly Part[]): Meal => {
+const eating = (does: 'feast' | 'lick', mine: readonly Part[], theirs: readonly Part[] = []): Meal => {
   const scene = at(finish(hunting(1, 'dog')), 'spoils');
-  for (const part of lost) scene.self.parts[part] = 0;
-  const meal = startMeal(scene, 'lick', 3);
-  if (meal === null) throw new Error('nothing to lick');
+  const loser = scene.hunt.foes[scene.hunt.step];
+  for (const part of mine) scene.self.parts[part] = 0;
+  if (loser !== undefined) for (const part of [...PARTS, 'senses'] as const) loser.parts[part] = part !== 'senses' && theirs.includes(part) ? 0 : 1;
+  const meal = startMeal(scene, does, 3);
+  if (meal === null) throw new Error('nothing to eat');
   return meal;
 };
+const licking = (...lost: readonly Part[]): Meal => eating('lick', lost);
+// Everything put on the table, one picture after another.
+const served = (mine: readonly Part[], theirs: readonly Part[]): Uint8ClampedArray[] => {
+  drawn.length = 0;
+  eating('feast', mine, theirs);
+  return [...drawn];
+};
+const differences = (a: Uint8ClampedArray = new Uint8ClampedArray(), b: Uint8ClampedArray = new Uint8ClampedArray()): number => a.reduce((sum, value, i) => sum + Number(value !== b[i]), 0);
 const picture = (...lost: readonly Part[]): Uint8ClampedArray => {
   drawn.length = 0;
   licking(...lost);
@@ -47,6 +58,13 @@ check('it licks the wounds it has, not a whole animal', () => {
   const [hurt, whole] = [picture('tail'), picture()];
   const changed = hurt.reduce((sum, value, i) => sum + Number(value !== whole[i]), 0);
   assert.ok(changed > 400, `only ${changed} differences`);
+});
+check('at a feast both show their wounds: the one that eats, and what is left of the loser', () => {
+  const [whole, hurt, torn] = [served([], []), served(['tail', 'legs'], []), served([], ['head'])];
+  assert.ok(differences(whole.at(-1), hurt.at(-1)) > 400, 'the winner looks whole');
+  assert.equal(differences(whole[0], hurt[0]), 0);
+  assert.ok(differences(whole[0], torn[0]) > 400, 'the loser looks whole');
+  assert.equal(differences(whole.at(-1), torn.at(-1)), 0);
 });
 check('every bite of the feast is heard, and it shows the one that eats', () => {
   const meal = startMeal(licking().scene, 'feast', 3);

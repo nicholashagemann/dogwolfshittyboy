@@ -172,7 +172,7 @@ const spoilsPage = (game: Game, scene: At<'spoils'>, showing: Showing): Page => 
     if (action.do === 'lick') return [{ icon: 'heart', title: 'lick wounds', press, hint: 'heal' }];
     if (action.do === 'feast') return [{ icon: 'helix', title: 'feast', press, hint: 'more DNA' }];
     if (action.do === 'stalk') return [{ icon: 'eye', title: 'stalk', press, hint: 'start the next fight charged' }];
-    if (action.do === 'leave') return [{ icon: 'back', title: 'leave', press, hint: 'go home, this area starts over' }];
+    if (action.do === 'leave') return [{ icon: 'back', title: 'retreat', press, hint: 'go home, this area starts over' }];
     return action.do === 'inherit' ? [{ icon: 'bone', title: mutation(action.id).name, press, hint: 'from your last body' }] : [];
   });
   return {

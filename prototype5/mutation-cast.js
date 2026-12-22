@@ -2,7 +2,7 @@
 export const SLOTS = [
   ['Head', [['venom', 'Venom fangs', 'bite poisons'], ['saw', 'Saw teeth', 'bite bleeds'], ['dread', 'Dread throat', 'call scares: charge drains']]],
   ['Body', [['spines', 'Spines', 'biting it or using a leg attack on it hurts'], ['plates', 'Plates', 'more defense'], ['glow', 'Flash organs', 'call blinds']]],
-  ['Legs', [['shock', 'Shock pads', 'leg attack stuns'], ['tendons', 'Spring tendons', 'more speed'], ['adrenal', 'Adrenal glands', 'hits harder when hurt']]],
+  ['Legs', [['shock', 'Shock pads', 'leg attack stuns, less speed'], ['tendons', 'Spring tendons', 'more speed'], ['adrenal', 'Adrenal glands', 'hits harder when hurt']]],
   ['Tail', [['stinger', 'Stinger', 'body attack poisons'], ['club', 'Club tail', 'body attack stuns, less speed'], ['whip', 'Whip tail', 'more dodge']]],
   ['Senses', [['third', 'Third eye', 'no boss can trick it'], ['echo', 'Echolocation', 'cannot be blinded'], ['hound', 'Bloodhound', 'rarely misses']]],
   ['Reflexes', [['skin', 'Loose skin', 'bites often miss it'], ['trigger', 'Hair trigger', 'leg attacks often miss it'], ['ragdoll', 'Ragdoll', 'body attacks often miss it']]],

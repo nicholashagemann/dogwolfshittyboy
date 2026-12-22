@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pick your buttons, round two</title>
+<style>
+@font-face { font-family: rubik; font-weight: 400; src: url(../../game/src/ui/rubik-400.woff2); }
+@font-face { font-family: rubik; font-weight: 600; src: url(../../game/src/ui/rubik-600.woff2); }
+/* --u is one step of the game's 480 by 270 stage, so everything is the size it would be in the game */
+:root { --u: calc(min(1440px, 100vw - 40px) / 480); --ink: #1a1430; --gold: #ffd268; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #120d22; color: #f3e6cb; font: 400 17px/1.45 rubik, sans-serif; padding: 28px 20px 90px; }
+main { width: calc(480 * var(--u)); margin: 0 auto; } h1 { font-size: 30px; font-weight: 400; } h1 + p, .note { color: #b9a6c9; max-width: 75ch; margin: 4px 0 16px; }
+h2 { font-size: 28px; font-weight: 400; margin: 54px 0 4px; } h3 { font-size: 23px; font-weight: 400; display: flex; gap: 14px; align-items: baseline; margin: 40px 0 10px; } h3 b { font-weight: 600; font-size: 38px; color: var(--gold); } h3 small { font-size: 17px; color: #b9a6c9; }
+.key { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; } .key span { padding: 7px 18px; border-radius: 99px; color: #fff; box-shadow: inset 0 0 0 3px #ffffff4d; }
+button { font: inherit; border: 0; background: none; color: #fff; cursor: pointer; } canvas { image-rendering: pixelated; display: block; }
+.stage.fight { height: calc(270 * var(--u)); background-image: url(scene.png); } .stage { position: relative; height: calc(176 * var(--u)); background: url(hunt.png) 0 100% / 100% auto; border-radius: 6px; overflow: hidden; } .pill.at { position: absolute; }
+.more { display: flex; flex-wrap: wrap; align-items: end; gap: calc(4 * var(--u)); padding: calc(6 * var(--u)); background: #241a3a; border-radius: 6px; margin-top: 12px; } .more.four { display: grid; grid-template-columns: repeat(4, max-content); justify-content: space-between; align-items: end; row-gap: calc(5 * var(--u)); } .more p, .grid p { font-size: 15px; line-height: 1; color: #b9a6c9; margin-bottom: 7px; }
+
+/* style B: solid, very round, on a ledge */
+.pill { position: relative; display: block; border-radius: calc(12 * var(--u)); background: var(--c); box-shadow: 0 calc(1.6 * var(--u)) 0 var(--d); font-size: calc(8.2 * var(--u)); line-height: 1; text-align: left; }
+.pill::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 calc(1.2 * var(--u)) #ffffff4d; pointer-events: none; }
+.pill:not(:disabled):is(:hover, .hov) { outline: calc(1.3 * var(--u)) solid #fff; } .pill:not(:disabled):is(:active, .dwn) { transform: translateY(calc(1.6 * var(--u))); box-shadow: none; outline: calc(1.3 * var(--u)) solid #fff; filter: brightness(.86); } .pill:disabled { cursor: default; }
+
+/* attack buttons: every place is given in steps of the game's stage */
+.a { position: absolute; white-space: nowrap; line-height: 1; } .atk { width: calc(93 * var(--u)); height: calc(34.4 * var(--u)); } .off { --c: #3d3355 !important; --d: #2a2240 !important; color: #b3a6c9; }
+.a svg { display: block; width: 100%; height: 100%; fill: currentColor; } .atk .block { background: #1a143066; border-radius: calc(9 * var(--u)); } .atk .lv { background: var(--ink); color: var(--gold); border-radius: 50%; display: grid; place-items: center; } .atk .lv.top { background: var(--gold); color: var(--ink); font-weight: 600; }
+.sk { color: #100a206b; } .sk.on { color: #f7ecd2; } .pip { background: #100a206b; border-radius: 9px; } .pip.on { background: #fff; } .pip.ex { background: #ffffff9e; } .gold .pip:is(.on, .ex) { background: var(--gold); } .pip.mark { box-shadow: 0 0 0 calc(.5 * var(--u)) var(--c), 0 0 0 calc(1.3 * var(--u)) var(--m, #fff); }
+.off .pip.on, .off .sk.on { background-color: #b3a6c9; } .off .sk.on { background: none; color: #b3a6c9; }
+.st { background: #1a1430d9; color: var(--m); border-radius: calc(3.2 * var(--u)); display: grid; place-content: center; text-align: center; } .st.lit { background: var(--m); color: #1a1430; font-weight: 600; } .st u { position: absolute; top: 100%; width: 0; height: 0; margin-left: calc(-1.8 * var(--u)); border: calc(1.8 * var(--u)) solid #0000; border-bottom: 0; border-top-color: #1a1430d9; } .st.lit u { border-top-color: var(--m); }
+.fx b { font-weight: 600; background: var(--m); color: #1a1430; border-radius: calc(2.4 * var(--u)); padding: calc(.5 * var(--u)) calc(2 * var(--u)); margin-left: calc(-1 * var(--u)); }
+
+/* ordinary buttons */
+.ord { width: calc(93 * var(--u)); height: calc(34.4 * var(--u)); display: flex; align-items: center; justify-content: center; gap: calc(4 * var(--u)); white-space: nowrap; } .ord svg { width: calc(14 * var(--u)); height: calc(14 * var(--u)); fill: currentColor; flex: none; }
+.ord .face { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; } .ord span:last-child { position: relative; } .ord.low { height: calc(14.4 * var(--u)); border-radius: calc(7.2 * var(--u)); gap: calc(2.5 * var(--u)); } .ord.low svg { width: calc(9 * var(--u)); height: calc(9 * var(--u)); } .ord em { font-style: normal; color: var(--gold); } .ord.low em { color: #fff; }
+.ord.f .badge { position: absolute; left: calc(-1.5 * var(--u)); top: calc(-3 * var(--u)); width: calc(20 * var(--u)); height: calc(20 * var(--u)); border-radius: 50%; background: var(--ink); color: var(--gold); display: grid; place-items: center; z-index: 1; } .ord.f .badge svg { width: calc(12 * var(--u)); height: calc(12 * var(--u)); } .ord.f.low .badge { width: calc(13 * var(--u)); height: calc(13 * var(--u)); } .ord.f.low .badge svg { width: calc(8 * var(--u)); height: calc(8 * var(--u)); } .ord.f.low { padding-left: calc(8 * var(--u)); } .ord.f.off .badge { color: #b3a6c9; }
+.ord.g .face svg { position: absolute; width: calc(46 * var(--u)); height: calc(46 * var(--u)); right: calc(-4 * var(--u)); top: calc(-6 * var(--u)); opacity: .2; } .ord.g.low .face svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); right: 0; top: calc(-4 * var(--u)); }
+
+/* mutation buttons */
+.mut { width: calc(120 * var(--u)); } .mut .t { display: block; white-space: nowrap; font-size: calc(7.8 * var(--u)); } .mut .e { display: block; font-size: calc(6.5 * var(--u)); line-height: 1.08; text-wrap: balance; margin: calc(2.2 * var(--u)) 0 calc(2.4 * var(--u)); } .mut .p { display: flex; align-items: center; gap: calc(1.6 * var(--u)); font-size: calc(7.4 * var(--u)); }
+.mut svg { width: calc(8 * var(--u)); height: calc(8 * var(--u)); fill: var(--gold); } .pic { overflow: hidden; } .pic canvas { width: 100%; height: 100%; } .poor .p { color: #ff9aa5; } .poor svg { fill: #ff9aa5; }
+.m1 { height: calc(45 * var(--u)); padding: calc(5.5 * var(--u)) calc(6 * var(--u)) 0 calc(45 * var(--u)); } .m1 .pic { position: absolute; left: calc(3.6 * var(--u)); top: calc(3.5 * var(--u)); width: calc(38 * var(--u)); height: calc(38 * var(--u)); border-radius: 50%; background: #1a143099; } .m1.poor canvas { filter: grayscale(1) brightness(.75); }
+.m2 { height: calc(70 * var(--u)); padding: calc(32.5 * var(--u)) calc(5 * var(--u)) 0; text-align: center; } .m2 .pic { position: absolute; inset: 0 0 auto; height: calc(29 * var(--u)); border-radius: calc(12 * var(--u)) calc(12 * var(--u)) 0 0; background: #1a143099; } .m2 .p { justify-content: center; } .m2 .e { margin: calc(1.6 * var(--u)) 0 calc(1.8 * var(--u)); } .m2.poor { background: color-mix(in srgb, var(--c) 32%, #2a2240); color: #c9bdd9; } .m2.poor canvas { filter: brightness(.45); }
+.m3 { height: calc(45 * var(--u)); padding: calc(5 * var(--u)) calc(44 * var(--u)) 0 calc(8 * var(--u)); } .m3 .pic { position: absolute; right: 0; top: 0; width: calc(56 * var(--u)); height: 100%; border-radius: 0 calc(12 * var(--u)) calc(12 * var(--u)) 0; -webkit-mask-image: linear-gradient(90deg, #0000 12%, #000 48%); mask-image: linear-gradient(90deg, #0000 12%, #000 48%); background: #1a143066; } .m3 :is(.t, .e, .p) { position: relative; z-index: 1; } .m3 .t { width: calc(76 * var(--u)); } .m3 :is(.t, .e) { text-shadow: 0 0 calc(1.5 * var(--u)) var(--c), 0 0 calc(1.5 * var(--u)) var(--c), 0 0 calc(3 * var(--u)) var(--c); }
+.m3 .p { display: inline-flex; background: var(--ink); color: var(--gold); border-radius: 99px; padding: calc(1.6 * var(--u)) calc(5 * var(--u)); font-size: calc(7 * var(--u)); } .m3.poor .p { color: #ff9aa5; } .m3.poor canvas { filter: grayscale(1) brightness(.4); }
+.m4 { height: calc(46 * var(--u)); padding: calc(11 * var(--u)) calc(5 * var(--u)) 0; text-align: center; margin-top: calc(26 * var(--u)); } .m4 .pic { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% - 10 * var(--u)); width: calc(64 * var(--u)); height: calc(37 * var(--u)); -webkit-mask-image: linear-gradient(90deg, #0000, #000 18%, #000 82%, #0000); mask-image: linear-gradient(90deg, #0000, #000 18%, #000 82%, #0000); } .m4 .e { margin: calc(1.5 * var(--u)) 0; } .m4 .p { justify-content: center; } .m4.poor canvas { opacity: .45; }
+
+/* area buttons */
+.area { width: calc(93 * var(--u)); height: calc(34.4 * var(--u)); overflow: visible; } .area canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+.area span { position: absolute; left: 0; right: 0; top: calc(9.5 * var(--u)); text-align: center; color: #fff; paint-order: stroke; -webkit-text-stroke: calc(2 * var(--u)) var(--s); } .area.bone span { top: calc(13 * var(--u)); } .area svg { position: absolute; left: 50%; top: calc(2.5 * var(--u)); width: calc(10 * var(--u)); height: calc(10 * var(--u)); margin-left: calc(-5 * var(--u)); fill: var(--gold); stroke: var(--ink); stroke-width: 26; paint-order: stroke; }
+.area i { position: absolute; bottom: calc(5 * var(--u)); width: calc(7 * var(--u)); height: calc(4 * var(--u)); border-radius: 9px; background: #100a20b0; box-shadow: 0 0 0 calc(.7 * var(--u)) var(--s); } .area i:nth-of-type(1) { left: calc(38.5 * var(--u)); } .area i:nth-of-type(2) { left: calc(47.5 * var(--u)); } .area i.on { background: var(--gold); }
+.grid { display: grid; grid-template-columns: repeat(5, max-content); justify-content: space-between; row-gap: calc(5 * var(--u)); padding: calc(5 * var(--u)) 0; } .grid p { margin: 0; }
+</style></head><body><main>
+<h1>Pick your buttons, round two</h1>
+<p>Four things to pick, one letter each, like "B, F, H, P". Mixing is fine: "A, but with the skulls from C". You can point at and press everything. Nothing here is in the game yet.</p>
+<h2>Attacks</h2>
+<p class="note">The icon with the level on it is back. Skulls fill in as you get kills with that attack; when all are full it goes up a level and starts again with one more. At the top level the skulls are gone and the number turns gold. The four differ in how they tell you what the attack does and when.</p>
+<div id="attacks"></div>
+<h2>Other buttons</h2>
+<p class="note">The icons from before are back. Heal, Focus and Flee never had one, so theirs are new.</p>
+<div id="others"></div>
+<h2>Mutations</h2>
+<p class="note">The picture is your own animal with the mutation on it. Each body part has its own colour; head, body and legs match your attacks.</p>
+<div class="key"></div><div id="mutations"></div>
+<h2>Areas</h2>
+<p class="note">Left: the six areas. Middle: the same areas mutated. Right: where your last body lies, pointed at, and pressed. The two marks are the times you have beaten it.</p>
+<div id="areas"></div>
+</main><script type="module">
+import { draw, BEASTS, W, H, GY } from '../beast.js';
+import { mutate } from '../mutations.js';
+import { SHAPES } from './shapes.js';
+import { WAYS, PLACES } from './patterns.js';
+const PARTS = { Head: ['#c04e1e', '#6e2712'], Body: ['#96690f', '#573b08'], Legs: ['#c22f4a', '#6d1730'], Tail: ['#4a7a26', '#2a4715'], Senses: ['#8052c4', '#472a7a'], Reflexes: ['#2f78a8', '#184362'] };
+const GENES = { venom: ['Head', 'Venom fangs', 'Bite poisons'], shock: ['Legs', 'Shock pads', 'Leg attack stuns, less speed'], stinger: ['Tail', 'Stinger', 'Body attack poisons'], spines: ['Body', 'Spines', 'Biting it or using a leg attack on it hurts'], third: ['Senses', 'Third eye', 'No boss can trick it'], trigger: ['Reflexes', 'Hair trigger', 'Leg attacks often miss it'], adrenal: ['Legs', 'Adrenal glands', 'Hits harder when hurt'], plates: ['Body', 'Plates', 'More defense'] };
+const icon = (id) => `<svg viewBox="0 0 256 256" aria-hidden="true"><path d="${SHAPES[id]}"/></svg>`;
+// The window of the picture where the mutation changes the most; a sting is at the top of its tail, and shock pads are on the feet.
+const TICK = 10;
+const crop = (animal, id, w, h) => {
+  const bare = draw(BEASTS[animal], { tick: TICK }).slice(), grown = draw(mutate(BEASTS[animal], [id]), { tick: TICK }).slice(), S = new Float64Array((W + 1) * (H + 1));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, d = [0, 1, 2, 3].some((k) => bare[i + k] !== grown[i + k]) ? 1 : 0; S[(y + 1) * (W + 1) + x + 1] = d + S[y * (W + 1) + x + 1] + S[(y + 1) * (W + 1) + x] - S[y * (W + 1) + x]; }
+  let best = -1, at = [0, 0]; const sum = (x, y, a, b) => S[(y + b) * (W + 1) + x + a] - S[y * (W + 1) + x + a] - S[(y + b) * (W + 1) + x] + S[y * (W + 1) + x];
+  let top = 0; while (top < H - h - 1 && sum(0, top, W, 1) === 0) top++;
+  const only = { shock: GY + 5 - h, stinger: Math.max(0, top - 3), venom: h < 40 ? Math.round(top + 2) : null }[id] ?? null;
+  for (let y = 0; y + h <= H; y++) for (let x = 0; x + w <= W; x++) { if (only !== null && y !== only) continue; const v = sum(x, y, w, h) + sum(x + (w >> 2), y + (h >> 2), w >> 1, h >> 1) * .6; if (v > best) { best = v; at = [x, y]; } }
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(grown), W, H), -at[0], -at[1]); return c;
+};
+const SIZES = { 1: [57, 57], 2: [120, 29], 3: [84, 68], 4: [96, 56] };
+const mut = (way, id, { animal = 'bull', state = '' } = {}) => {
+  const [part, name, does] = GENES[id], [c, d] = PARTS[part], poor = state === 'poor', b = document.createElement('button');
+  b.className = `pill mut m${way} ${state} ${poor && way !== 2 ? 'off' : ''}`; b.disabled = poor; b.style.cssText = `--c:${c};--d:${d}`;
+  const price = { 1: `${icon('helix')}6 DNA`, 2: `${icon('helix')}6 DNA`, 3: poor ? '2 of 6 DNA' : '6 DNA', 4: `${icon('helix')}6 DNA` }[way];
+  b.innerHTML = `<span class="pic"></span><span class="t" data-fit>${part}: ${name}</span><span class="e">${does}</span><span class="p">${price}</span>`;
+  b.querySelector('.pic').append(crop(animal, id, ...SIZES[way])); return b;
+};
+const el = (html, parent) => { const t = document.createElement('template'); t.innerHTML = html.trim(); const n = t.content.firstChild; parent.append(n); return n; };
+document.querySelector('.key').innerHTML = Object.entries(PARTS).map(([part, [c]]) => `<span style="background:${c}">${part}</span>`).join('');
+
+// ---------- attacks ----------
+const SKULL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 1.5C6 1.5 2.5 5.6 2.5 10.6c0 3.1 1.5 5.4 3.7 6.7v3.1c0 1.2.9 2.1 2.1 2.1h7.4c1.2 0 2.1-.9 2.1-2.1v-3.1c2.2-1.3 3.7-3.6 3.7-6.7C21.5 5.6 18 1.5 12 1.500ZM8.2 8.600a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.400ZM15.8 8.600a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.400ZM12 14.500l1.4 2.600h-2.800Z"/></svg>';
+const TINT = { bite: ['#c04e1e', '#6e2712'], leg: ['#c22f4a', '#6d1730'], body: ['#96690f', '#573b08'], call: ['#8052c4', '#472a7a'], special: ['#25845a', '#134a33'], guard: ['#2f78a8', '#184362'] };
+const MOOD = { Poisons: '#a6e05a', Stuns: '#ffd84f', 'Blinds, frightens': '#c9bce8' };
+const u = (n) => `calc(${n} * var(--u))`;
+const at = (cls, [x, y, w, h], inner = '', more = '') => `<span class="a ${cls}" style="left:${u(x)};top:${u(y)};${w ? `width:${u(w)};` : ''}${h ? `height:${u(h)};` : ''}${more}">${inner}</span>`;
+const words = (x, y, w, size, text, more = '', cls = '') => `<span class="a ${cls}" data-fit style="left:${u(x)};top:${u(y)};width:${u(w)};font-size:${u(size)};${more}">${text}</span>`;
+const attack = (way, id, name, { level = 0, power = '', charge = 0, extra = 0, status = null, needs = 9, also = '', kills = [0, 0], state = '' } = {}) => {
+  const b = document.createElement('button'), [c, d] = TINT[id], all = charge + extra, ripe = all >= needs, m = MOOD[status] ?? '#fff', off = state === 'off', each = (status ?? '').split(', ').map((w) => w[0]?.toUpperCase() + w.slice(1)), two = each.length > 1 ? 6.2 : 0, stack = each.join('<br>');
+  b.className = `pill atk ${state} ${all === 6 ? 'gold' : ''}`; b.disabled = off; b.style.cssText = `--c:${c};--d:${d};--m:${off ? '#b3a6c9' : m}`;
+  const wide = way === 'B' || way === 'D', X = way === 'B' ? 26 : wide ? 29 : way === 'A' ? 31 : 28.5, R = 86;
+  const sign = way === 'B' ? [6, 2.8, 15.5, 15.5] : wide ? [5.5, 3.6, 18.5, 18.5] : [3.6, 3.6, way === 'A' ? 23 : 21, 27.2], pic = way === 'B' ? 10.5 : wide ? 12.5 : 15;
+  let html = at('block', sign) + at('', [sign[0] + (sign[2] - pic) / 2, sign[1] + (sign[3] - pic) / 2 - (wide ? 0 : 1.5), pic, pic], icon(id));
+  if (level) html += at(`lv ${level === 6 ? 'top' : ''}`, way === 'B' ? [15, 9.6, 9, 9] : [sign[0] + sign[2] - 7, sign[1] + sign[3] - 9, 10, 10], level, `font-size:${u(6.8)}`);
+  html += words(X, 4, R - X - (power ? String(power).length * 4.6 + 3 : 0), 8, name) + (power ? at('', [R - 16, 4, 16], power, `text-align:right;font-size:${u(8)}`) : '');
+  const skulls = (x, y, pitch, size) => { for (let k = 0; k < kills[1]; k++) html += at(`sk ${k < kills[0] ? 'on' : ''}`, [x + k * pitch, y, size, size], SKULL); };
+  const pips = (x, y, pitch, w, mark) => { for (let k = 0; k < 6; k++) html += at(`pip ${k < charge ? 'on' : k < all ? 'ex' : ''} ${mark && k === needs - 1 ? 'mark' : ''}`, [x + k * pitch, y, w, 4]); };
+  if (way === 'A') { const line = status ? (ripe ? `<b>${status} now</b>` : `${status} at ${needs}`) : ''; html += two ? words(X, 12.4, R - X + 2, 6.4, line, '', 'fx') + words(X, 19.6, R - X, 6.4, also) : words(X, 12.4, R - X + 2, 6.4, [line, also].filter(Boolean).join(ripe ? ' ' : ', '), '', 'fx'); skulls(X, 20.4, 9, 6.2); pips(X, 27.9, 9, 7, true); }
+  if (way === 'B') { skulls(X, 12.6, 7.6, 6.8); const mid = 8 + (needs - 1) * 13 + 5.75, w = status ? Math.max(...each.map((n) => n.length)) * 3.1 + 5 : 0, left = Math.min(87 - w, mid - w / 2);
+    if (status) html += at(`st ${ripe ? 'lit' : ''}`, [left, 18.8 - two, w, 7 + two], `<span data-fit style="width:${u(w - 3)}">${stack}</span><u style="left:${u(mid - left)}"></u>`, `font-size:${u(5.8)}`);
+    html += words(8, 20, (status ? left : 87) - 10, 6.4, also); pips(8, 28, 13, 11.5, false); }
+  if (way === 'C') { html += words(X, 12.6, R - X, 6.4, also); skulls(X, 19.8, 6.9, 6.2); pips(X, 27.6, 5.9, 4.9, false);
+    if (status) html += at(`st ${ripe ? 'lit' : ''}`, [64, 18.8 - two, 24, 13 + two], `<span data-fit style="width:${u(23)}">${stack}</span><span>${ripe ? 'now' : `in ${needs - all}`}</span>`, `font-size:${u(5.7)};row-gap:${u(.6)}`); }
+  if (way === 'D') { html += words(X, 12.4, R - X, 6.4, also); skulls(X, 18.6, 7.6, 6.4);
+    for (let k = 0; k < (status ? needs - 1 : 6); k++) html += at(`pip ${k < charge ? 'on' : k < all ? 'ex' : ''}`, [7 + k * 12.6, 26.4, k === 5 ? 17 : 11.6, 5.8]);
+    if (status) html += at(`st ${ripe ? 'lit' : ''}`, [7 + (needs - 1) * 12.6, 25.6 - two, 80 - (needs - 1) * 12.6, 7 + two], `<span data-fit style="width:${u(79 - (needs - 1) * 12.6)}">${stack}</span>`, `font-size:${u(5.8)}`); }
+  b.innerHTML = html; return b;
+};
+const PANEL = [['bite', 'Snap', { level: 3, power: 48, charge: 4, status: 'Poisons', needs: 5, kills: [1, 3] }], ['leg', 'Crush', { level: 2, power: 57, charge: 6, status: 'Stuns', needs: 6, also: 'Pierces', kills: [1, 2] }], ['body', 'Shove', { level: 1, power: 34, charge: 4, also: 'Drains', kills: [0, 1] }], ['call', 'Growl', { charge: 5, also: '-2 Attack' }], ['special', "Hook 'Em", { level: 1, power: 31, charge: 2, also: 'You rage', kills: [0, 1], state: 'off' }], ['guard', 'Guard', { charge: 3 }]];
+const MOMENTS = [['Not yet: poisons at 5 charge', 'bite', 'Snap', { level: 3, power: 42, charge: 3, status: 'Poisons', needs: 5, kills: [0, 3] }], ['The same, with Focus on', 'bite', 'Snap', { level: 3, power: 54, charge: 3, extra: 2, status: 'Poisons', needs: 5, kills: [0, 3] }], ['Ready', 'bite', 'Snap', { level: 3, power: 54, charge: 5, status: 'Poisons', needs: 5, kills: [2, 3] }], ['No status', 'body', 'Shove', { level: 1, power: 34, charge: 4, also: 'Drains', kills: [0, 1] }],
+  ['One kill from the next level', 'leg', 'Quake', { level: 5, power: 52, charge: 3, status: 'Stuns', needs: 6, also: 'Pierces', kills: [4, 5] }], ['Top level', 'leg', 'Stampede Kick', { level: 6, power: 78, charge: 6, status: 'Stuns', needs: 6, also: 'Breaks parts' }], ['Changes a stat', 'call', 'Glare', { charge: 3, also: '-2 Speed, -2 Dodge' }], ['Two statuses at once, pointed at', 'call', 'Howl', { charge: 4, status: 'Blinds, frightens', needs: 5, also: '+2 Attack', state: 'hov' }]];
+const option = (parent, letter, name, about, inner) => el(`<section><h3><b>${letter}</b>${name}<small>${about}</small></h3>${inner}</section>`, document.querySelector(parent));
+for (const [way, name, about] of [['A', 'In words', '"Poisons at 5" becomes "Poisons now". The charge where it happens has a ring around it.'], ['B', 'Flag', 'A flag stands on the charge where it happens, and lights up when you get there.'], ['C', 'Countdown', 'A tag counts the charge still missing: "in 2", "in 1", "now".'], ['D', 'Finish line', 'The end of the charge bar is the status itself. Fill the bar up to it and it lights up.']]) {
+  const box = option('#attacks', way, name, about, '<div class="stage fight"></div><div class="more four"></div>');
+  PANEL.forEach(([id, title, o], i) => { const b = attack(way, id, title, o); b.classList.add('at'); b.style.left = u(5); b.style.top = u(22 + i * 41); box.querySelector('.stage').append(b); });
+  for (const [label, ...rest] of MOMENTS) el(`<div><p>${label}</p></div>`, box.querySelector('.more')).append(attack(way, ...rest));
+}
+// ---------- the other buttons ----------
+const PLAIN = ['#54418a', '#33265c'], GREEN = ['#23804a', '#14502d'];
+const other = (way, id, title, { note = '', colour = PLAIN, width = 93, low = false, state = '' } = {}) => { const b = document.createElement('button'); b.className = `pill ord ${way.toLowerCase()} ${low ? 'low' : ''} ${state}`; b.disabled = state === 'off'; b.style.cssText = `--c:${colour[0]};--d:${colour[1]};width:${u(width)}`;
+  b.innerHTML = `${{ E: icon(id), F: `<span class="badge">${icon(id)}</span>`, G: `<span class="face">${icon(id)}</span>` }[way]}<span>${title}${note ? ` <em>${note}</em>` : ''}</span>`; return b; };
+for (const [way, name, about] of [['E', 'Beside the word', 'Icon on the left.'], ['F', 'In the corner', 'A round badge on the top left corner, like the level on an attack.'], ['G', 'Behind the word', 'Big and faint.']]) {
+  const more = option('#others', way, name, about, '<div class="more four"></div>').querySelector('.more');
+  for (const [id, title, o] of [['helix', 'Feast'], ['heart', 'Lick Wounds'], ['eye', 'Stalk'], ['back', 'Retreat'], ['paw', 'Begin', { state: 'hov' }], ['lock', 'Unholy Union', { state: 'off' }], ['trophy', 'Brags', { note: '12' }], ['bone', 'Record'], ['call', 'Sound', { note: 'On' }], ['pencil', 'Rename'], ['bin', 'Delete'], ['again', 'Restart'], ['heart', 'Heal', { note: '1 DNA', colour: GREEN, width: 70, low: true }], ['eye', 'Focus', { width: 62, low: true }], ['back', 'Flee', { width: 44, low: true }]]) more.append(other(way, id, title, o));
+}
+const LOW = { 1: 219, 2: 194, 3: 219, 4: 219 }, LETTER = { 1: 'H', 2: 'J', 3: 'K', 4: 'L' };
+for (const [way, name, about] of [[1, 'Porthole', 'Round picture on the left. Too expensive: grey, with the price in red.'], [2, 'Picture on top', 'Wide picture above the words. Too expensive: everything darkens. It covers the feet of your animal.'], [3, 'Built in', 'The picture fades into the button, and the price has its own tag. Too expensive: dark, and it says how much DNA you have.'], [4, 'Breaking out', 'The mutation sticks out of the top of the button. Too expensive: grey and see-through. It covers part of your animal.']]) {
+  const box = el(`<section><h3><b>${LETTER[way]}</b>${name}<small>${about}</small></h3><div class="stage"></div><div class="more"></div></section>`, document.querySelector('#mutations')), stage = box.querySelector('.stage'), more = box.querySelector('.more');
+  ['venom', 'shock', 'stinger'].forEach((id, i) => { const b = mut(way, id); b.classList.add('at'); b.style.cssText += `;margin:0;left:calc(${110 + i * 123} * var(--u));top:calc(${LOW[way] - 94} * var(--u))`; stage.append(b); });
+  for (const [label, id, o] of [['Body', 'spines'], ['Senses', 'third'], ['Reflexes', 'trigger'], ['Pointed at', 'plates', { state: 'hov' }], ['Too expensive', 'adrenal', { state: 'poor' }], ['On a small animal', 'stinger', { animal: 'hare' }]]) { const d = el(`<div><p>${label}</p></div>`, more); d.append(mut(way, id, o)); }
+}
+const NAMES = { woods: ['Woods', 'Ancient Woods'], mountains: ['Mountains', 'Broken Peaks'], jungle: ['Jungle', 'Fever Jungle'], savanna: ['Savanna', 'Blood Savanna'], tundra: ['Tundra', 'Howling Tundra'], delta: ['Delta', 'Drowned Delta'] };
+const areaButton = async (way, id, bad, state = '') => { const P = PLACES[id][bad ? 'mutated' : 'wild'], won = bad ? 1 : 0, b = document.createElement('button');
+  b.className = `pill area ${state}`; b.style.cssText = `--c:${P[0]};--d:${P[2]};--s:${way === 'Q' ? '#1a1430' : P[2]}`; b.append(await WAYS[{ M: 'A', N: 'B', P: 'C', Q: 'D' }[way]](id, bad));
+  b.insertAdjacentHTML('beforeend', `${state === 'bone' ? icon('bone') : ''}<span>${NAMES[id][+bad]}</span>${[0, 1].map((k) => `<i class="${k < won ? 'on' : ''}"></i>`).join('')}`); return b; };
+for (const [way, name, about] of [['M', 'Small shapes', 'One little picture, repeated: pines, leaves, snowflakes. Mutated: dead trees, blood drops, fish bones.'], ['N', 'Landscape', 'A row of scenery along the bottom.'], ['P', 'Hides', 'The coat of an animal that lives there: quills, lynx spots, tiger stripes, giraffe patches, snow leopard rosettes, zebra stripes. Mutated, it glows.'], ['Q', 'The real place', 'A piece of the backdrop you will fight in front of.']]) {
+  const grid = el(`<section><h3><b>${way}</b>${name}<small>${about}</small></h3><div class="grid"></div></section>`, document.querySelector('#areas')).querySelector('.grid');
+  const ids = Object.keys(NAMES);
+  for (let r = 0; r < 3; r++) for (const [i, bad, state] of [[r, false], [r + 3, false], [r, true], [r + 3, true], [[2, 3, 5][r], false, ['bone', 'hov', 'dwn'][r]]]) grid.append(await areaButton(way, ids[i], bad, state));
+}
+// Long words get smaller, as they do in the game.
+await document.fonts.ready; await Promise.all([400, 600].map((w) => document.fonts.load(`${w} 20px rubik`)));
+for (const n of document.querySelectorAll('[data-fit]')) { const over = n.scrollWidth / n.clientWidth; if (over > 1.005) n.style.fontSize = `${parseFloat(getComputedStyle(n).fontSize) / over * .99}px`; }
+document.body.dataset.ready = 'yes';
+</script></body></html>

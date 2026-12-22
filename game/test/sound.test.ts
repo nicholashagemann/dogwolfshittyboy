@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { RECIPES } from '../music/recipes.ts';
+import { SPARES } from '../music/spares.ts';
 import { RULES } from '../src/rules/balance.ts';
 import { born, purebred } from '../src/rules/creature.ts';
 import type { Fight, FightEvent } from '../src/rules/fight.ts';
@@ -29,6 +30,18 @@ check('every animal has a voice, and those that sound nothing alike do not share
 check('every take used is credited', () => {
   const credits = readFileSync(new URL('../music/CREDITS.md', import.meta.url), 'utf8');
   for (const { layers } of Object.values(RECIPES)) for (const { file } of layers) assert.ok(credits.includes(`\`${file}\``), file);
+});
+check('every sound made with Stable Audio has a credited recording standing by, and none of those is itself from there', () => {
+  const credits = readFileSync(new URL('../music/CREDITS.md', import.meta.url), 'utf8');
+  const [, made = '', standing = ''] = credits.split(/^## (?:Made with Stable Audio|Standing by)/m);
+  const isMade = (file: string): boolean => made.includes(`\`${file}\``);
+  const bought = VOICE_NAMES.filter((name) => RECIPES[name].layers.some(({ file }) => isMade(file)));
+  assert.ok(bought.length > 0);
+  assert.deepEqual(bought.filter((name) => SPARES[name] === undefined), []);
+  for (const [name, spares] of Object.entries(SPARES)) for (const [i, { layers }] of spares.entries()) {
+    assert.ok(statSync(new URL(`../music/others/${name}-spare-${i + 1}.mp3`, import.meta.url)).size > 1500, name);
+    for (const { file } of layers) assert.ok(!isMade(file) && (standing.includes(`\`${file}\``) || credits.includes(`\`${file}\``)), `${name}: ${file}`);
+  }
 });
 check('bigger animals sound deeper', () => {
   const [cat, wolf, mammoth] = (['cat', 'wolf', 'mammoth'] as const).map((id) => pitchOf(born(purebred(id))));

@@ -93,11 +93,11 @@ check('fleeing only warns of a parting hit if there is one', () => {
   assert.deepEqual([fleeing('dog'), fleeing('horse')], ['it gets one free hit', 'no parting hit for this one']);
 });
 
-check('after a win you can also leave, which says what it costs, and escape does not do it by accident', () => {
+check('after a win you can also retreat, which says what it costs, and escape does not do it by accident', () => {
   const won = finish(hunting(1, 'dog'));
   const { widgets } = pageFor(won, UNDECIDED, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' });
   const found = widgets.flatMap((widget) => (widget.kind === 'card' ? [widget] : []));
-  assert.deepEqual(found.map(({ title }) => title), ['lick wounds', 'feast', 'stalk', 'leave']);
+  assert.deepEqual(found.map(({ title }) => title), ['lick wounds', 'feast', 'stalk', 'retreat']);
   const last = found.at(-1);
   assert.match(last?.hint ?? '', /starts over/);
   assert.deepEqual(last?.press, { kind: 'act', action: { do: 'leave' } });

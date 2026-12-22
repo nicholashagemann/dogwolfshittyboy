@@ -41,12 +41,13 @@ export const startMeal = (scene: At<'spoils'>, does: 'feast' | 'lick', dots: num
   if (eaten === undefined) return null;
   const { creature } = scene.self;
   const own = titleOf(creature);
+  const mine = geneOf(creature, woundsOf(scene.self)); // with every wound it has
   const base = { scene, frame: 0 };
   if (does === 'lick') { // it reaches highest halfway through a lick, and when it looks up at the end
-    const [play, table] = [lick(geneOf(creature, woundsOf(scene.self))), makeCanvas(LICK.width, LICK.height)];
+    const [play, table] = [lick(mine), makeCanvas(LICK.width, LICK.height)];
     return { ...base, play, table, frames: LICK.frames, voice: 'lick', lands: LICK.lands, alt: `${own} is licking its wounds`, zoom: pullBack(Math.max(...[(LICK.lands[0] ?? 0) + 4, LICK.frames - 1].map((frame) => needOf(play, table, frame))), dots) };
   }
-  const [play, table] = [feast(geneOf(creature), geneOf(eaten.creature)), makeCanvas(FEAST.width, FEAST.height)];
+  const [play, table] = [feast(mine, geneOf(eaten.creature, woundsOf(eaten))), makeCanvas(FEAST.width, FEAST.height)];
   return { ...base, play, table, frames: FEAST.frames, voice: 'chew', lands: BITES, alt: `${own} is eating`, zoom: pullBack(needOf(play, table, 20), dots) };
 };
 export const chew = (meal: Meal): Meal | null => (meal.frame + 1 >= meal.frames ? null : { ...meal, frame: meal.frame + 1 });

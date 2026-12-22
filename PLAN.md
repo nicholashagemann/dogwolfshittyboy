@@ -6,7 +6,7 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. Everything else is N
 
 ## The run
 1. Take one animal and go as far as you can. Goal: beat all six areas twice with it.
-2. **Round 1:** normal animals, extinct boss. **Round 2:** the same areas, everything mutated, boss included. The very last boss also carries its own special mutation (mammoth fortress, Irish elk evergreen, sabertooth ghost saber, giant ape minotaur, hell pig bone eater, giant sloth reaper).
+2. **Round 1:** normal animals, extinct boss. **Round 2:** the same areas, but every animal is a mutated hybrid (Nick), and the boss is mutated too. (P) The area's six animals are shuffled into three pairs, so its three fights show all six, each a cross of two with two parts from each. (P) The boss stays the pure extinct animal. (P) A special pair keeps its name, coat and ability; only stink bomb and dead eye can turn up, and meeting one earns no achievement. Names and coats follow the rules for your own hybrids. If this makes round two harder, give them fewer mutations. The very last boss also carries its own special mutation (mammoth fortress, Irish elk evergreen, sabertooth ghost saber, giant ape minotaur, hell pig bone eater, giant sloth reaper).
 3. Start in any area. Beating one raises the level of the others, and yours: area level = areas beaten + 1, up to 6.
 4. Each area: 3 random fights from its six animals, then the boss.
 5. When the animal dies, all areas reset. Your next animal is any one you beat, extinct ones included, or a cross of two once Unholy Union is open.
@@ -38,6 +38,7 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. Everything else is N
 
 ## DNA and mutations
 - **Feast** (replaces Scavenge): eat the animal you just beat for DNA. DNA resets to 0 every run.
+- **Fixing an injury costs 2 DNA** (Nick). (P) Bought on its own, one part at a time; Heal stays 1 DNA and then gives health only. Today Heal does both. With balance.
 - Between areas, spend DNA to heal or to mutate. No free healing between areas: you must choose.
 - Bosses always give DNA, **always more than a full heal costs**, on top of the normal choice after the fight. Plant-eaters can feast too.
 - **Buying a mutation:** pick one of three. Buying brings a new batch of three, and each one costs more than the last.
@@ -72,8 +73,8 @@ tail if you dodge well, head if a big attack is charged, body when you are weak.
 **Status effects (six):** bleed (hurts when it attacks, guarding slows it), poison (grows each turn), stun (loses a turn, then
 briefly immune), blind (misses, cannot aim), fear (drains charge), rage (hits harder, cannot guard).
 
-**After a fight, pick one:** Lick wounds (heal, partly mend a part), Feast (DNA), Stalk (start the next fight charged) or Leave (Nick). Lick wounds and Feast each play a short animation that any press skips.
-**Leave** goes home with health and DNA as they are: no parting hit, and nothing gained from the choice. **Leaving an area, for any reason, resets it** (Nick). Fleeing in the middle of a fight still costs a parting hit.
+**After a fight, pick one:** Lick wounds (heal, partly mend a part), Feast (DNA), Stalk (start the next fight charged) or Retreat (Nick). Lick wounds and Feast each play a short animation that any press skips; injuries still show while it feasts (Nick).
+**Retreat** goes home with health and DNA as they are: no parting hit, and nothing gained from the choice. **Leaving an area, for any reason, resets it** (Nick). Fleeing in the middle of a fight still costs a parting hit.
 Money, shop and items are gone. DNA is the only currency.
 
 ## Levels
@@ -109,8 +110,8 @@ Stats and specials: `ANIMALS.md`.
 
 ## Art
 - **Animals, effects and backdrops are pixel art on a 480x270 grid**, as in `prototype/`. **The first test's look is the style.** **Letters and button edges are smooth**, at the screen's own resolution: a light weight and small titles, because Nick found them too thick and too big. Normal capitals everywhere except the title. Typeface Rubik.
-- **Buttons: style B everywhere** (Nick, from the page `prototype5/look/styles.html`): one solid colour, very round, on a small ledge; a white rim when pointed at, sunk when pressed. Attacks stay in the panel on the left, each in its own colour. Every other button is purple, except the areas (each its own colour), Heal (green) and mutations (violet). No icons, except a bone on the area where your last body lies and a padlock on Unholy Union while it is locked. An earlier redesign with textured buttons, a bottom menu and a new typeface was rejected; it is kept in commit 270220e.
-- **On an attack button** (Nick): name and level; its power, which is not reduced for the enemy, the player works that out; every effect it has, with numbers ("-2 attack"); a red X above the charge for each kill still needed to reach the next level.
+- **Buttons: style B everywhere** (Nick, from the page `prototype5/look/styles.html`): one solid colour, very round, on a small ledge; a white rim when pointed at, sunk when pressed. Attacks stay in the panel on the left, each in its own colour. Every other button is purple, except the areas (each its own colour), Heal (green) and mutations (violet). The icons from before style B come back (Nick), with a bone on the area where your last body lies and a padlock on Unholy Union while it is locked. **Nick is choosing** how these look, from `prototype5/look/choices.html`: attacks A-D, other buttons E-G, mutations H, J, K, L, areas M, N, P, Q. Areas are patterned with something that suits the place. A mutation button shows the mutation on your animal, then "Legs: Shock pads", the effect and the price, in the colour of its body part, instead of violet. An earlier redesign with textured buttons, a bottom menu and a new typeface was rejected; it is kept in commit 270220e.
+- **On an attack button** (Nick): name and level; its power, which is not reduced for the enemy, the player works that out; every effect it has, with numbers ("-2 attack"); a skull above the charge for each kill the next level takes, empty until you get that kill (these replace the red X's). Its icon has the level in the corner. It must be clear what status it causes, and at what charge. (P) At the top level the skulls go and the number turns gold.
 - **Aim by clicking the part on the animal itself.** Any new layout must keep this.
 - **The 13 backdrops are approved.** Two more (Nick): the farm becomes a den once a boss is beaten, and Unholy Union has a laboratory.
 - **Open: pixel size.** Nick asked to see animals halfway between today's pixels and test two's. Both are in the creature book, tab Pixel size. Changing it is one number in the engine (`FINE` in `prototype5/beast.js`), plus eyes, some effects and the feast by hand, and the engine must first get faster: a mammoth takes about 84 ms today and 175 ms at the new size, and a frame has 83.
@@ -137,7 +138,7 @@ Home (pick an animal; the header says Farm, Den, or Lab while crossing two), Hun
 
 ## Moments (in version 1.0)
 - **Death screen,** in the spirit of Dark Souls. (P) The fight freezes, colour drains to dark red and black, the killer stands over the body, and one word fades in: **extinct**. Under it: what killed you, twelve marks for the areas beaten, and where your body waits. Any press skips it.
-- **Win screen,** the death screen turned round. (P) Everything stops on the last blow and the place goes dark, except your animal. Twelve drum beats, quickening: each lights one area's icon in gold while that area's boss flashes up behind your animal as a dark shape, six normal, then six mutated. A moment of silence. Your animal calls, daylight bursts back, and one gold word slams down: **Apex**. Under it: "Your longhorn beat everything", its mutations by name, and the twelve gold icons. It keeps the wounds it ended with. About six seconds; any press skips to the final picture, which stays until you press Again.
+- **Win screen,** the death screen turned round. (P) Everything stops on the last blow and the place goes dark, except your animal. Twelve drum beats, quickening: each lights one area's icon in gold while that area's boss flashes up behind your animal as a dark shape, six normal, then six with spines and a club tail for the mutated round. A moment of silence. Your animal calls, the light bursts back, and one gold word slams down: **Apex**. Under the animal: "Your longhorn beat everything", its mutations by name, and the twelve gold icons. "Apex" is approved (Nick). It keeps the wounds it ended with. About six seconds; any press skips to the final picture, which stays until you press Again.
 - **Level-ups** should be something you want to see. (P) A move: its card flips to the new name and the animal performs the new attack once. The animal: it calls, and the new number stamps down. Neither blocks input.
 - **Beaten animals** fall into the lying pose from the feast, not onto their backs.
 - **Statuses** show around the animal as well as by the health bar, and act at the right point in the turn. (P) Bleed drops, poison bubbles, stun stars, blind specks around the head, fear sweat and trembling, rage steam. Never over the eyes or the part that shows the coming attack.
