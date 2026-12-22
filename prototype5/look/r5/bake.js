@@ -12,8 +12,8 @@ const area = (k) => draw(186, 68, SCENES[k]), top = ([, , off], on, f = on) => d
 // signs keep four marker colours: light, half, dark, and skin on skin. The button gives them their real ones.
 const sign = (k) => { const [w, h, f] = SIGNS[k]; return draw(w, h, (p) => { const real = p.disc; p.disc = (x, y, r, c, q) => (c ? real(x, y, r, c, q) : p.cut((z, b) => real(x, y, r, b, q))); f(p, '#010101', '#020202', '#030303', '#040404'); }); };
 const PICKED = {
-  'sign bite': sign('fangs'), 'sign special': sign('star'), 'sign guard': sign('shield'), 'sign howl': sign('howlA'), 'sign growl': sign('growlA'), 'sign glare': sign('slit'), 'sign roar': sign('roarA'), 'sign shove': sign('smackJ'), 'sign beat': sign('beatD'), 'sign kick': sign('kickB'), 'sign punch': sign('punchC'),
-  'mark bite': markOf('bite'), 'mark claw': markOf('leg'), 'mark kick': markOf('kick'), 'mark punch': markOf('punch'), 'mark body': markOf('body'), 'mark call': markOf('call'), 'mark special': markOf('special'), 'mark guard': markOf('guard'), // 9e
+  'sign bite': sign('fangs'), 'sign special': sign('star'), 'sign guard': sign('shield'), 'sign howl': sign('howlA'), 'sign growl': sign('growlA'), 'sign glare': sign('slit'), 'sign roar': sign('roarA'), 'sign shove': sign('smackJ'), 'sign beat': sign('beatD'), 'sign kick': sign('kickB'), 'sign punch': sign('punchC'), 'sign claw': sign('claw'), 'sign stomp': sign('stomp'),
+  'mark bite': markOf('bite'), 'mark claw': markOf('leg'), 'mark kick': markOf('kick'), 'mark punch': markOf('punch'), 'mark stomp': markOf('stomp'), 'mark body': markOf('body'), 'mark call': markOf('call'), 'mark special': markOf('special'), 'mark guard': markOf('guard'), // 9e
   'eye open': draw(20, 14, EYES['19d'][1]), 'eye shut': draw(20, 14, (p) => p.stroke('M2 7 Q10 10.6 18 7', '#010101', 1.8)),
   ...Object.fromEntries(['head', 'body', 'legs', 'tail'].map((part) => [`aim ${part}`, draw(18, 14, (p) => AIM_MARKS[part](p, '#010101', '#020202'))])),
   'wild woods': area('12f'), 'wild mountains': area('13f'), 'wild jungle': area('14a'), 'wild savanna': area('15a'), 'wild tundra': area('16b'), 'wild delta': area('17a'),

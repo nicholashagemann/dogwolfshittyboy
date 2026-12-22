@@ -22,8 +22,9 @@ Later on 22 Dec, page letters with their code names:
 - Play: the dog of 20d on the background of 20a (`play` in menus.js). How to play stays as it was.
 
 ### Still open
-- Claws 8d (`claw`): Nick asked what it is; it is the sign on the claw attacks. Stomp 9k (`stomp`, on Shove's cracks): my proposal.
-- Mutated areas, fixed on Nick's notes (scenes.html): waiting for a yes. Patch: mutated.
+- Nothing on the button page. Stomp's new background (`stomp` in backs.js, ground thrown up) was made after Nick's pick, so show it once.
+
+Decided later on 22 Dec: Claws 8d (`claw`) with its own cuts; Stomp 9k (`stomp`), "background needs to be different from the shove". The four mutated areas, the glacier and Extinct: approved.
 
 ### Places and the end, decided 22 Dec
 - Den, lab and jungle approved and in the game. 38b, the glacier: three versions, each with three others in the ice (`glacierOf` says which). Smilodon and mammoth 1, Irish elk and megatherium 2, gigantopithecus and daeodon 3.
