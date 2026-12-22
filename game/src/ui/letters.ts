@@ -4,6 +4,7 @@ import type { Game } from '../rules/game.ts';
 import { PARTS, STATUSES } from '../rules/moves.ts';
 import type { Status } from '../rules/moves.ts';
 import { RULES } from '../rules/balance.ts';
+import { addCharge } from '../rules/wounds.ts';
 import { points } from './points.ts';
 import { changesOf } from './tags.ts';
 
@@ -46,10 +47,29 @@ const moveLetters = (event: Of<'move'>, was: Fight): Letter[] => {
     }
   }
 };
+const SIDES = ['you', 'foe'] as const;
+const healed = (was: number, is: number, on: Side): Letter[] => {
+  const gained = points(is) - points(was);
+  return gained > 0 ? [{ on, tone: 'up', words: `+${gained} Health` }] : [];
+};
+// Nine tails take charge just after the blow is recorded, so what they get is worked out the way the rules do it.
+const stolenLetters = ({ by, result, move, after }: Of<'move'>): Letter[] => {
+  const [thief, robbed] = [structuredClone(after[by]), structuredClone(after[other(by)])];
+  const stolen = perk(thief.creature, 'nine tails');
+  if (stolen === 0 || result !== 'hit' || move.power === 0 || robbed.hp <= 0) return [];
+  addCharge(robbed, -stolen);
+  addCharge(thief, stolen);
+  const then = { ...after, [by]: thief, [other(by)]: robbed };
+  const [lost, gained] = [chargeLost(after, then, other(by)), chargeLost(then, after, by)];
+  return [
+    ...(lost > 0 ? [{ on: other(by), tone: 'charge', words: `stolen: -${lost} Charge` } as const] : []),
+    ...(gained > 0 ? [{ on: by, tone: 'charge', words: `+${gained} Charge` } as const] : []),
+  ];
+};
 // `was` is the fight just before this event, `next` is whatever was recorded after it: numbers that were pushed only show there.
 export const lettersFor = (event: FightEvent, was: Fight, next: Fight | null): Letter[] => {
   switch (event.kind) {
-    case 'move': return [...moveLetters(event, was), ...(next === null ? [] : changesOf(event, next))];
+    case 'move': return [...moveLetters(event, was), ...SIDES.flatMap((on) => healed(was[on].hp, event.after[on].hp, on)), ...stolenLetters(event), ...(next === null ? [] : changesOf(event, next))];
     case 'status': return [{ on: event.on, tone: 'status', words: TAKES_HOLD[event.status] }];
     case 'harm': return [{ on: event.on, tone: 'status', words: `${NAMES[event.from]}: -${points(was[event.on].hp) - points(event.after[event.on].hp)}` }];
     case 'last': return [{ on: event.on, tone: 'stand', words: 'Last Stand' }];
@@ -61,15 +81,18 @@ export const focusLetters = ({ you }: Fight): Letter[] => [{ on: 'you', tone: 'f
 
 const strikesOf = (events: readonly FightEvent[]): Of<'move'>[] => events.filter((event) => event.kind === 'move');
 const FRIGHT = { tone: 'charge', words: 'fear: -1 Charge' } as const;
-// The end of a turn has no event of its own: fear takes charge, and statuses run out. Poison is part of that end, so look at the last thing before it.
+// The end of a turn has no event of its own: fear takes charge, statuses run out and an evergreen grows. Poison is part of that end, so look at the last thing before it.
 export const endLetters = ({ events, scene }: Pick<Game, 'events' | 'scene'>): Letter[] => {
-  const last = events.findLast((event) => event.kind !== 'harm' || event.from !== 'poison')?.after;
+  const poison = events.findIndex((event) => event.kind === 'harm' && event.from === 'poison');
+  const [turn, close] = poison < 0 ? [events, []] : [events.slice(0, poison), events.slice(poison)];
+  const last = turn.at(-1)?.after;
   if (last === undefined || scene.at !== 'fight') return [];
   const { fight } = scene;
-  return (['you', 'foe'] as const).flatMap((on) => {
+  return SIDES.flatMap((on) => {
     const used = strikesOf(events).findLast(({ by }) => by === on)?.id; // it starts over at 1 anyway
     const scared = last[on].status.fear > 0 && movesOf(fight[on].creature).some((id) => id !== used && fight[on].charge[id] < last[on].charge[id]);
     const over = STATUSES.filter((status) => last[on].status[status] > 0 && fight[on].status[status] === 0);
-    return [...(scared ? [FRIGHT] : []), ...over.map((status) => ({ tone: 'over', words: `${NAMES[status]} over` } as const))].map(({ tone, words }): Letter => ({ on, tone, words }));
+    const hp = (close.findLast((event) => 'on' in event && event.on === on)?.after ?? last)[on].hp;
+    return [...healed(hp, fight[on].hp, on), ...(scared ? [FRIGHT] : []), ...over.map((status) => ({ tone: 'over', words: `${NAMES[status]} over` } as const))].map(({ tone, words }): Letter => ({ on, tone, words }));
   });
 };

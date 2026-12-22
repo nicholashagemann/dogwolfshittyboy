@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pick a font</title>
+<style>
+@font-face { font-family: now; src: url(../../game/src/ui/rubik-400.woff2); }
+@font-face { font-family: page; font-weight: 600; src: url(../../game/src/ui/rubik-600.woff2); }
+* { box-sizing: border-box; margin: 0; } body { background: #120d22; color: #f3e6cb; font: 17px/1.45 now, sans-serif; padding: 28px 20px 90px; } main { max-width: 1440px; margin: 0 auto; }
+h1 { font-size: 30px; font-weight: 400; } h1 + p { color: #b9a6c9; max-width: 75ch; margin: 4px 0 20px; }
+b { font: 600 34px/1 page, sans-serif; color: #ffd268; } a { color: inherit; text-decoration: none; }
+.all { background: #241a3a; border-radius: 6px; } .all a { display: grid; grid-template-columns: 70px 1.1fr 1.5fr 1fr; gap: 24px; align-items: center; padding: 13px 24px; border-top: 1px solid #3a2d55; } .all a:first-child { border: 0; } .all a:is(:hover, :focus-visible) { background: #31244d; outline: 0; }
+.name { font-size: 26px; color: #ffd268; line-height: 1.2; } .words { font-size: 24px; line-height: 1.2; } .little { font-size: 17px; line-height: 1.25; color: #cbbfe0; }
+h2 { font-size: 23px; font-weight: 400; display: flex; gap: 14px; align-items: baseline; margin: 70px 0 6px; } h2 small { font: 17px now, sans-serif; color: #b9a6c9; }
+.show { display: grid; grid-template-columns: auto 1fr; gap: 10px 48px; align-items: center; background: #241a3a; border-radius: 6px; padding: 22px 26px; margin: 12px 0; } .big { font-size: 54px; line-height: 1.15; color: #ffd268; } .text { font-size: 19px; line-height: 1.35; max-width: 62ch; color: #f3e6cb; }
+img { display: block; width: 100%; border-radius: 6px; margin-top: 12px; } @media (max-width: 900px) { .all a { grid-template-columns: 50px 1fr; } .show { grid-template-columns: 1fr; } }
+</style></head><body><main>
+<h1>Pick a font</h1>
+<p>One letter is enough. First all of them next to each other, then each one in the real game: a fight and a hunt. All are free to use and to build into the game (SIL Open Font License).</p>
+<div class="all"></div><div class="each"></div>
+</main><script>
+const FONTS = [['now', 'Rubik', 'What the game has now.'], ['R', 'Fredoka', 'Round and friendly, thin lines.'], ['S', 'Nunito', 'Calm, soft ends, easiest to read when small.'], ['T', 'Baloo 2', 'Round and bouncy, a bit more cartoon.'], ['U', 'Grandstander', 'Like comic lettering.'], ['V', 'Bricolage Grotesque', 'A little odd and hand-cut.'], ['W', 'Chakra Petch', 'Square corners, like an arcade or a lab.'], ['X', 'Pixelify Sans', 'Pixels like the animals. More pixelated than you said you wanted; here to compare.'], ['Y', 'Patrick Hand', 'Handwritten, like a field notebook.'], ['Z', 'Alegreya Sans', 'Slim, a bit like a nature book.']];
+const add = (html, to) => document.querySelector(to).insertAdjacentHTML('beforeend', html);
+for (const [k, name, about] of FONTS) {
+  if (k !== 'now') document.head.insertAdjacentHTML('beforeend', `<style>@font-face { font-family: f${k}; font-weight: 100 900; src: url(fonts/${k}.ttf); }</style>`);
+  const f = `style="font-family:${k === 'now' ? 'now' : `f${k}`}"`, tag = k === 'now' ? 'Now' : k;
+  add(`<a href="#${k}"><b>${tag}</b><span class="name" ${f}>dogwolfshittyboy</span><span class="words" ${f}>Hook 'em 39 &nbsp; Lv. 6 &nbsp; -2 Speed, +1 Dodge</span><span class="little" ${f}>Legs: Shock pads. Leg attack stuns, less speed</span></a>`, '.all');
+  add(`<section id="${k}"><h2><b>${tag}</b>${name}<small>${about}</small></h2><div class="show"><span class="big" ${f}>dogwolfshittyboy</span><p class="text" ${f}>Charge builds every turn, and a full charge hits hardest. Guard goes first and stops an attack of its charge or less. Injuries stay until you mend them: 2 DNA for each part. Woolly Mammoth, Irish Elk, "Unholy Union", 1234567890.</p></div><img src="fonts/${k}-fight.png" alt="A fight in ${name}" width="1440" height="810"><img src="fonts/${k}-hunt.png" alt="The hunt page in ${name}" width="1440" height="810" loading="lazy"></section>`, '.each');
+}
+document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });
+</script></body></html>

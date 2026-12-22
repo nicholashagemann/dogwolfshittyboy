@@ -10,19 +10,26 @@ button:hover,button:focus-visible{border-color:#ffd268}button[aria-pressed=true]
 button.game{min-width:150px;text-align:left}button.made{border-style:dashed;border-color:#e58fd0}button.real{border-color:#6fce9a}
 table{border-collapse:collapse}th{text-align:left;font-weight:400;padding:4px 16px 4px 0}td{padding:2px 14px 2px 0;vertical-align:top}tr+tr td{border-top:1px solid #2f2549}thead th{color:#b9a7d0}
 label{margin-right:16px}
+button.heard{outline:2px dashed #ffd268;outline-offset:2px}button.all{min-width:96px}button.take,button.answer{border-color:#ffd268}button.take:disabled{opacity:.35;cursor:default}
+tr.done{background:#241c40}tr.done .take::after{content:' ✓'}
+body{padding-bottom:150px}#bar{position:fixed;inset:auto 0 0;background:#120d24;border-top:2px solid #5d4a72;padding:10px 24px;display:flex;gap:14px;align-items:center}#bar textarea{flex:1;height:84px;background:#1a1430;color:inherit;border:1px solid #5d4a72;font:14px ui-monospace,monospace}
+summary{cursor:pointer;font-size:18px;margin-bottom:8px}
 </style>
 <body>
 <section>
   <p><button class="made" disabled>Dashed pink</button> made with Stable Audio. <button class="real" disabled>Green</button> a real recording or instrument, free to use.</p>
-  <p>Nothing here changes the game. For each row, say which one you like.</p>
+  <p>In each row: <b>Play all</b>, then <b>This one</b> when you hear the one you like (or press any sound yourself first). Your choices are kept and collect at the bottom: copy them to Claude when you are done. Nothing here changes the game.</p>
+  <p>In a hurry? <button id="recordings">Take the first recording in every row I have not chosen</button></p>
 </section>
 <section><h2>New, listen to these first</h2><table id="new"></table></section>
 <section><h2>Jungle boss: is the tune loud enough?</h2><table id="lifted"></table></section>
-<section><h2>Music</h2><table id="music"></table><button id="stop">Stop</button><button id="end">Jump to 5 seconds before it loops</button></section>
+<section><h2>Music: dark and mean enough?</h2><table id="music"></table><button id="stop">Stop</button><button id="end">Jump to 5 seconds before it loops</button></section>
 <section><h2>The six weakest animals</h2><table id="weak"></table></section>
 <section><h2>Other animals</h2><table id="animals"></table></section>
 <section><h2>Moves</h2><p id="size">Attacker: </p><table id="moves"></table></section>
 <section><h2>What comes of them</h2><table id="outcomes"></table></section>
+<details><summary>Nothing to decide: these are recordings already</summary><table id="settled"></table></details>
+<div id="bar"><div><b id="count"></b><br><button id="copy">Copy my choices</button> <button id="forget">Clear</button></div><textarea id="text" readonly aria-label="Your choices"></textarea></div>
 <script type="module">
 import { Speaker } from '/src/sound/speaker.ts';
 import { pitchOf, VOICE_NAMES } from '/src/sound/voices.ts';
@@ -44,8 +51,8 @@ const speaker = new Speaker(false), split = VOICE_NAMES.indexOf('hit'), animals 
 const other = new Audio(); // as loud as the game: sounds 0.45, music 0.35
 other.preservesPitch = false;
 const tunes = [];
-const quiet = () => { other.pause(); other.loop = false; speaker.music(null); show(null); };
-const show = (on) => { for (const each of tunes) each.setAttribute('aria-pressed', String(each === on)); };
+const quiet = () => { queue = []; other.pause(); other.loop = false; speaker.music(null); show(null); };
+const show = (on) => { for (const each of tunes) each.classList.toggle('heard', each === on); };
 const button = (words, kind, label, press) => {
   const it = document.createElement('button');
   Object.assign(it, { textContent: words, className: kind });
@@ -53,14 +60,65 @@ const button = (words, kind, label, press) => {
   it.addEventListener('click', () => { speaker.wake(); press(); });
   return it;
 };
+// What was chosen, by row. It survives a reload.
+const KEPT = 'dogwolfshittyboy-listening';
+const chosen = new Map(JSON.parse(localStorage.getItem(KEPT) ?? '[]'));
+const rows = []; // every row there is something to choose in
+const tellAll = () => {
+  localStorage.setItem(KEPT, JSON.stringify([...chosen]));
+  for (const { name, row, options } of rows) {
+    row.classList.toggle('done', chosen.has(name));
+    for (const { it, words } of options) it.setAttribute('aria-pressed', String(chosen.get(name) === words));
+  }
+  $('count').textContent = `${rows.filter(({ name }) => chosen.has(name)).length} of ${rows.length} chosen`;
+  $('text').value = rows.filter(({ name }) => chosen.has(name)).map(({ name }) => `${name}: ${chosen.get(name)}`).join('\n');
+};
+let queue = []; // what "Play all" still has to play
+other.addEventListener('ended', () => { queue.shift()?.(); });
+// options: { it: its button, words: how the choice is written down, play }. The last one heard is the one "This one" takes.
+const decide = (name, row, options) => {
+  let heard = null;
+  const take = button('This one', 'take', `${name}: take the one I just heard`, () => {
+    queue = [];
+    other.pause();
+    chosen.set(name, heard.words);
+    tellAll();
+    const next = rows.slice(rows.findIndex((each) => each.row === row) + 1).find((each) => !chosen.has(each.name));
+    next?.first.focus();
+    next?.row.scrollIntoView({ block: 'center' });
+  });
+  take.disabled = true;
+  const hear = (option) => {
+    heard = option;
+    take.disabled = false;
+    for (const { it } of options) it.classList.toggle('heard', it === option.it);
+  };
+  for (const option of options) option.it.addEventListener('click', () => { queue = []; hear(option); });
+  const all = button('Play all', 'all', `${name}: play all, one after another`, () => {
+    quiet();
+    queue = options.map((option) => () => { hear(option); option.play(); });
+    queue.shift()();
+  });
+  const cell = row.insertCell(0);
+  cell.append(all);
+  row.insertCell(1).append(take);
+  rows.push({ name, row, options, first: all });
+};
 const file = (path, pitch = 1) => { if (other.loop) quiet(); other.src = path; other.volume = 0.45; other.playbackRate = pitch; other.play().catch(() => {}); }; // another press may cut it off
+// For what has no other version yet: only whether it is right.
+const verdict = (name, answers) => {
+  const options = answers.map((words) => ({ words: words.toLowerCase(), it: button(words, 'answer', `${name}: ${words}`, () => { chosen.set(name, words.toLowerCase()); tellAll(); }) }));
+  queueMicrotask(() => { rows.push({ name, row: options[0].it.closest('tr'), options, first: options[0].it }); });
+  return options.map(({ it }) => it);
+};
 let size = 'wolf';
 for (const id of ['cat', 'wolf', 'lion', 'mammoth']) $('size').insertAdjacentHTML('beforeend', `<label><input type="radio" name="size" value="${id}"${id === size ? ' checked' : ''}> ${capital(id)}</label>`);
 $('size').addEventListener('change', ({ target }) => { size = target.value; });
 
-for (const id of ['weak', 'animals', 'moves', 'outcomes']) $(id).innerHTML = '<thead><tr><th scope="col">In the game</th><th scope="col">Recordings</th><th scope="col">Other takes</th></tr></thead><tbody></tbody>';
+for (const id of ['weak', 'animals', 'moves', 'outcomes', 'settled']) $(id).innerHTML = '<thead><tr><th></th><th></th><th scope="col">In the game</th><th scope="col">Recordings</th><th scope="col">Other takes</th></tr></thead><tbody></tbody>';
 const placeOf = (voice, i) => {
   if (NEW.includes(voice)) return 'new';
+  if (!isMade(voice)) return 'settled';
   if (WEAK.includes(voice)) return 'weak';
   if (i < animals) return 'moves';
   return i < split ? 'animals' : 'outcomes';
@@ -72,10 +130,21 @@ for (const voice of inOrder) {
   const name = NAMES[voice] ?? capital(voice);
   const own = place === 'new' || (i >= animals && i < split) || i > split + 4;
   const row = $(place).appendChild(document.createElement('tbody')).insertRow();
-  row.insertCell().append(button(name, `game ${isMade(voice) ? 'made' : 'real'}`, `${name}, as in the game`, () => { file(`/sounds/${voice}.mp3`, own ? 1 : pitchOf(born(purebred(size)))); }));
-  if (place === 'new') continue;
-  row.insertCell().append(...(SPARES[voice] ?? []).map(({ what }, n) => button(capital(what), 'real', `${name}, recording: ${what}`, () => { file(`/music/others/${voice}-spare-${n + 1}.mp3`); })));
-  row.insertCell().append(...Array.from({ length: OTHERS[voice] ?? 0 }, (_, n) => `${voice}-${n + 2}`).map((take, n) => button(String(n + 2), REAL.includes(take) ? 'real' : 'made', `${name}, take ${n + 2}`, () => { file(`/music/others/${take}.mp3`); })));
+  const option = (words, kind, label, written, path, pitch) => {
+    const play = () => { file(path, pitch?.()); };
+    return { it: button(words, kind, `${name}, ${label}`, play), words: written, play };
+  };
+  const game = option(name, `game ${isMade(voice) ? 'made' : 'real'}`, 'as in the game', 'as it is now', `/sounds/${voice}.mp3`, () => (own ? 1 : pitchOf(born(purebred(size)))));
+  const spares = (SPARES[voice] ?? []).map(({ what }, n) => option(capital(what), 'real', `recording: ${what}`, `recording ${n + 1} (${what})`, `/music/others/${voice}-spare-${n + 1}.mp3`));
+  const takes = Array.from({ length: OTHERS[voice] ?? 0 }, (_, n) => `${voice}-${n + 2}`).map((take, n) => option(String(n + 2), REAL.includes(take) ? 'real' : 'made', `take ${n + 2}`, `take ${n + 2}`, `/music/others/${take}.mp3`));
+  row.insertCell().append(game.it);
+  if (place !== 'new') {
+    row.insertCell().append(...spares.map(({ it }) => it));
+    row.insertCell().append(...takes.map(({ it }) => it));
+  }
+  if (place === 'new') row.insertCell().append(...verdict(name, ['Good', 'Not good']));
+  else if (place === 'settled') { row.insertCell(0); row.insertCell(0); }
+  else decide(name, row, [game, ...spares, ...takes]);
 }
 
 const tune = (words, label, start) => {
@@ -92,12 +161,28 @@ const cells = (table, name, buttons) => {
 for (const [name, id] of [['Jungle boss', 'wild jungle boss'], ['Mutated jungle boss', 'mutated jungle boss']]) cells($('lifted'), name, [
   tune('As it is now', `${name}, as it is now`, () => { speaker.music(tuneFor(id)); }),
   tune('Tune louder and higher', `${name}, tune louder and higher`, () => { other.src = `/music/others/${id.replaceAll(' ', '-')}-lifted.mp3`; other.loop = true; other.playbackRate = 1; other.volume = 0.35; other.play().catch(() => {}); }),
+  ...verdict(`${name} tune`, ['Keep as it is', 'Take the louder one']),
 ]);
 for (const area of AREA_IDS) cells($('music'), capital(area), [['normal', `wild ${area}`], ['boss', `wild ${area} boss`], ['mutated', `mutated ${area}`], ['mutated boss', `mutated ${area} boss`]].map(([label, id]) => {
   if (!TRACK_IDS.includes(id)) throw new Error(id);
   return tune(capital(label), `${area}, ${label}`, () => { speaker.music(tuneFor(id)); });
-}));
+}).concat(verdict(`Music, ${area}`, ['Good', 'Still too cheerful', 'Something else'])));
 show(null);
+queueMicrotask(tellAll);
+$('recordings').addEventListener('click', () => {
+  for (const { name, options } of rows) {
+    const recording = options.find(({ words }) => words.startsWith('recording '));
+    if (!chosen.has(name) && recording !== undefined) chosen.set(name, recording.words);
+  }
+  tellAll();
+});
+$('copy').addEventListener('click', async () => {
+  $('text').select();
+  const copied = await navigator.clipboard.writeText($('text').value).then(() => true, () => document.execCommand('copy'));
+  $('copy').textContent = copied ? 'Copied' : 'Select it and copy';
+  setTimeout(() => { $('copy').textContent = 'Copy my choices'; }, 2000);
+});
+$('forget').addEventListener('click', () => { if (confirm('Clear all your choices?')) { chosen.clear(); tellAll(); } });
 $('stop').addEventListener('click', quiet);
 $('end').addEventListener('click', () => { speaker.nearEnd(5); });
 </script>

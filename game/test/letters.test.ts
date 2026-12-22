@@ -76,6 +76,40 @@ check('fear is not blamed when there was no charge left to take', () => {
 check('fear says that it takes charge, every turn it lasts', () => {
   assert.deepEqual([scared(0), scared(1), scared(2)], [[], ['fear: -1 Charge', 'fear over'], ['fear: -1 Charge']]);
 });
+check('health that comes back says how much: from a block, a broken part, or growing at the end of a turn', () => {
+  const zen = over('you', { you: 'dog', foe: 'moose', move: 'guard', foeMove: 'bite', secret: 'zen', prepare: ({ you, foe }) => {
+    Object.assign(you, { hp: 0.5, focus: RULES.focus });
+    you.charge.guard = 6;
+    foe.charge.bite = 6;
+  } });
+  assert.deepEqual(zen, ['blocked', `+${Math.round(RULES.zen * 100)} Health`]);
+  const bone = over('you', { you: 'wolf', foe: 'moose', move: 'bite', aim: 'legs', foeMove: 'guard', secret: 'bone', prepare: ({ you, foe }) => {
+    you.hp = 0.5;
+    you.charge.bite = 6;
+    foe.parts.legs = 0.01;
+  } });
+  assert.deepEqual(bone, [`+${Math.round(RULES.boneMeal * 100)} Health`]);
+});
+const grown = (turn: number, poison: number, hp: number): string[] => over('you', { you: 'dog', foe: 'moose', move: 'guard', foeMove: 'guard', secret: 'evergreen', prepare: (fight) => {
+  fight.turn = turn;
+  fight.you.hp = hp;
+  fight.you.status.poison = poison;
+} });
+check('an evergreen says what it grew back every third turn, whatever poison took just before', () => {
+  const words = `+${Math.round(RULES.sap * 100)} Health`;
+  assert.deepEqual([grown(1, 0, 0.5), grown(2, 0, 0.5), grown(2, 0, 1)], [[], [words], []]);
+  assert.deepEqual(grown(2, 3, 0.5).slice(1), [words]);
+});
+const robbery = (theirs: number, yours: number, foeMove: 'guard' | 'call'): Letter[] => heard({ you: 'wolf', foe: 'moose', move: 'bite', foeMove, secret: 'ninetails', prepare: ({ you, foe }) => {
+  for (const id of ['bite', 'leg', 'body', 'call', 'special', 'guard'] as const) Object.assign(foe.charge, { [id]: theirs });
+  for (const id of ['bite', 'leg', 'body', 'call', 'special', 'guard'] as const) Object.assign(you.charge, { [id]: yours });
+} }).filter(({ tone }) => tone === 'charge');
+const said = (letters: readonly Letter[]): string[] => letters.map(({ on, words }) => `${on} ${words}`);
+check('stolen charge is said over both, only as much as there was, and not when the blow was blocked', () => {
+  assert.deepEqual(said(robbery(3, 3, 'call')), ['foe stolen: -1 Charge', 'you +1 Charge']);
+  assert.deepEqual(said(robbery(1, 3, 'call')), ['you +1 Charge']);
+  assert.deepEqual(said(robbery(3, 3, 'guard')), []);
+});
 check('a stunned animal says it cannot move, and not that anything wore off', () => {
   assert.deepEqual(over('foe', { you: 'dog', foe: 'moose', move: 'guard', foeMove: 'bite', prepare: ({ foe }) => { foe.status.stun = 1; } }), ["can't move"]);
 });
