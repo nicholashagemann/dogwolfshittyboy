@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pick a font: the last four</title>
+<style>
+@font-face { font-family: rubik; font-weight: 400; src: url(../../game/src/ui/rubik-400.woff2); } @font-face { font-family: rubik; font-weight: 600; src: url(../../game/src/ui/rubik-600.woff2); }
+* { box-sizing: border-box; margin: 0; } body { background: #120d22; color: #f3e6cb; font: 400 17px/1.45 rubik, sans-serif; padding: 26px 20px 60px; } main { width: 1400px; max-width: 100%; margin: 0 auto; } h1 { font-size: 30px; font-weight: 400; } p { color: #b9a6c9; max-width: 80ch; } b { font-weight: 600; font-size: 28px; color: #ffd268; margin-right: 12px; }
+.bigs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 676px), 1fr)); gap: 6px 12px; background: #241a3a; border-radius: 6px; padding: 14px 16px 20px; margin-top: 16px; } .bigs b { font-size: 20px; }
+#names, .cols { display: grid; grid-template-columns: repeat(4, 1fr); } #names { position: sticky; top: 0; z-index: 1; background: #120d22; border-bottom: 3px solid #46356e; padding: 10px 0; margin-top: 18px; } #names div { padding-left: 16px; }
+h2 { font-size: 23px; font-weight: 400; margin: 26px 0 8px; } .col { display: grid; gap: 10px; align-content: start; justify-items: start; padding: 16px 0 16px 16px; background: #241a3a; } .col:nth-child(even) { background: #2c2146; } canvas { display: block; }
+</style></head><body><main><h1>Pick a font: the last four</h1><p>All at 50%. One number is enough.</p><div id="names"></div><div id="all"></div></main>
+<script type="module" src="sizes/fonts3.js"></script></body></html>

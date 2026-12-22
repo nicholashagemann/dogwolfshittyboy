@@ -13,7 +13,7 @@ export const finer = (c, w, h, square = false) => { const { w: W, h: H, d } = sq
 const KEPT = new Map(), drawn = (key, w, h, f) => { if (!KEPT.has(key)) { const c = canvas(w, h), g = c.getContext('2d'); f(putter(g), w, h, g); KEPT.set(key, c); } return KEPT.get(key); };
 
 // ---- letters
-const FONTS = new Map(); export const font = async (id) => { if (!FONTS.has(id)) FONTS.set(id, await (await fetch(new URL(`glyphs/${id}.json`, import.meta.url))).json()); return FONTS.get(id); };
+const FONTS = new Map(); export const font = async (id, from = 'glyphs') => { const key = `${from}/${id}`; if (!FONTS.has(key)) FONTS.set(key, await (await fetch(new URL(`${key}.json`, import.meta.url))).json()); return FONTS.get(key); };
 // room between two letters: one gap everywhere, a little less where their shapes leave a hole
 const between = ([ta, a], [tb, b], gap) => { if (!a.length || !b.length) return gap; const wide = a[0].length; let near = 99; for (let j = 0; j < a.length; j++) for (let n = -1; n <= 1; n++) { const k = tb - ta + j + n; if (b[k]) { const l = wide - 1 - a[j].lastIndexOf('#'), r = b[k].indexOf('#'); if (r >= 0 && l < wide) near = Math.min(near, l + r); } } return gap - Math.min(near === 99 ? 0 : near, Math.ceil(gap * .7)); };
 export const words = (f, size, role, text) => { const em = f.roles[`${size} ${role}`], g = f.dots[em], cap = g.H[1].length, gap = Math.max(1, R(cap / 8)), spots = []; let x = 0, last = null; for (const ch of text) { if (ch === ' ') { x += Math.max(2, R(cap * .38)); last = null; continue; } const it = g[ch]; if (!it) continue; if (last) x += between(last, it, gap); else if (x) x += gap; spots.push([x, it]); x += it[1][0].length; last = it; } return { spots, wide: x, cap }; };
@@ -34,7 +34,7 @@ export const button = async (size, f, { key, w, h, face: [face, ledge], covers =
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (deep(x, y, W, H, r) > 0) set(m + x, m * 2 + y, D);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const e = deep(x, y, W, H, r), i = (y * W + x) * 4; if (e > 0) set(m + x, m + y, e < rim + .05 ? (y < H * .55 ? L : O) : [px[i], px[i + 1], px[i + 2]]); }
   g.putImageData(out, 0, 0);
-  for (const [name, x, y, pw, ph, draw, square] of pieces) g.drawImage(finer(drawn(name, pw, ph, draw), Math.max(1, R(pw * s)), Math.max(1, R(ph * s)), square), m + R(x * s), m + R(y * s));
+  for (const [name, x, y, pw, ph, draw, square, dots] of pieces) if (dots) { g.save(); g.translate(m + R(x * s), m + R(y * s)); dots(putter(g)); g.restore(); } else g.drawImage(finer(drawn(name, pw, ph, draw), Math.max(1, R(pw * s)), Math.max(1, R(ph * s)), square), m + R(x * s), m + R(y * s));
   const line = mix(ledge, '#000000', .25); for (const [text, x, y, role, o = {}] of texts) write(g, f, size, role, text, m + x * s, m + y * s, { edge: o.flat ? null : line, ...o }); return c; };
 export const picture = (size, key, w, h, draw) => finer(drawn(key, w, h, draw), R(w * per(size)), R(h * per(size)));
 export const sheet = (size, w, h) => canvas(R(w * per(size)), R(h * per(size)));

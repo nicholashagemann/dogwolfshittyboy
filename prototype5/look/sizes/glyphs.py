@@ -3,7 +3,8 @@ import sys,io,json,os,freetype
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 fonts=json.load(open(sys.argv[1])); out=sys.argv[2]; os.makedirs(out,exist_ok=True)
-SIZES=[0,10,20,30,40,50,60]; TALL={'title':9.6,'name':5.74,'small':4.34,'tiny':3.92} # height of a capital, in stage units
+ONLY=len(sys.argv)>3 # a third word: only 50%, with two more heights, for fonts3.html
+SIZES=[50] if ONLY else [0,10,20,30,40,50,60]; TALL={'title':9.6,'name':5.74,'small':4.34,'tiny':3.92,**({'big':16,'head':8} if ONLY else {})} # height of a capital, in stage units
 F=freetype.FT_LOAD_RENDER|freetype.FT_LOAD_TARGET_MONO|freetype.FT_LOAD_FORCE_AUTOHINT
 from fontTools.pens.boundsPen import BoundsPen
 def opened(src,w):
@@ -44,4 +45,4 @@ for f in fonts:
             roles[f'{p} {r}']=em
     cuts={e:cuts[e] for e in set(roles.values())}
     json.dump({'roles':roles,'dots':cuts},open(f"{out}/{f['id']}.json",'w'),separators=(',',':'))
-    print(f['id'],round(true,3),'legs at name size, today to 60%:',[stem(cuts[roles[f'{p} name']]) for p in SIZES],'small',[stem(cuts[roles[f'{p} small']]) for p in SIZES],'title',[stem(cuts[roles[f'{p} title']]) for p in SIZES])
+    print(f['id'],round(true,3),'legs at name size, today to 60%:',[stem(cuts[roles[f'{p} name']]) for p in SIZES],'small',[stem(cuts[roles[f'{p} small']]) for p in SIZES],'title',[stem(cuts[roles[f'{p} title']]) for p in SIZES],{r:roles[f'50 {r}'] for r in TALL})
