@@ -276,302 +276,9 @@
       }
     ]
   },
-  "specials": {
+  "lines": {
     "date": "2026-12-22",
-    "commit": "3783af2",
-    "note": "Played by the same scripted player. The 20 strongest of 288 special builds, played again with fresh dice. One rare case differed: a blinded animal using a special that ignores dodge at full charge.",
-    "average": {
-      "percent": 66.6,
-      "plusMinus": 1.4,
-      "lives": 4608
-    },
-    "rows": [
-      {
-        "id": "fortress",
-        "build": {
-          "head": "mammoth",
-          "body": "mammoth",
-          "legs": "armadillo",
-          "tail": "armadillo",
-          "senses": "mammoth",
-          "special": "armadillo"
-        },
-        "percent": 91.3,
-        "plusMinus": 4.5,
-        "lives": 150
-      },
-      {
-        "id": "undying",
-        "build": {
-          "head": "wolverine",
-          "body": "opossum",
-          "legs": "opossum",
-          "tail": "wolverine",
-          "senses": "wolverine",
-          "special": "opossum"
-        },
-        "percent": 90.0,
-        "plusMinus": 4.8,
-        "lives": 150
-      },
-      {
-        "id": "undying",
-        "build": {
-          "head": "opossum",
-          "body": "opossum",
-          "legs": "wolverine",
-          "tail": "wolverine",
-          "senses": "wolverine",
-          "special": "opossum"
-        },
-        "percent": 90.0,
-        "plusMinus": 4.8,
-        "lives": 150
-      },
-      {
-        "id": "undying",
-        "build": {
-          "head": "wolverine",
-          "body": "wolverine",
-          "legs": "opossum",
-          "tail": "opossum",
-          "senses": "wolverine",
-          "special": "opossum"
-        },
-        "percent": 89.3,
-        "plusMinus": 4.9,
-        "lives": 150
-      },
-      {
-        "id": "headbanger",
-        "build": {
-          "head": "bighorn",
-          "body": "muskox",
-          "legs": "bighorn",
-          "tail": "muskox",
-          "senses": "muskox",
-          "special": "bighorn"
-        },
-        "percent": 87.3,
-        "plusMinus": 5.3,
-        "lives": 150
-      },
-      {
-        "id": "awakening",
-        "build": {
-          "head": "grizzly",
-          "body": "buffalo",
-          "legs": "grizzly",
-          "tail": "buffalo",
-          "senses": "grizzly",
-          "special": "buffalo"
-        },
-        "percent": 87.3,
-        "plusMinus": 5.3,
-        "lives": 150
-      },
-      {
-        "id": "unbreakable",
-        "build": {
-          "head": "honeybadger",
-          "body": "wombat",
-          "legs": "honeybadger",
-          "tail": "wombat",
-          "senses": "honeybadger",
-          "special": "wombat"
-        },
-        "percent": 87.3,
-        "plusMinus": 5.3,
-        "lives": 150
-      },
-      {
-        "id": "undying",
-        "build": {
-          "head": "opossum",
-          "body": "wolverine",
-          "legs": "wolverine",
-          "tail": "opossum",
-          "senses": "wolverine",
-          "special": "opossum"
-        },
-        "percent": 86.7,
-        "plusMinus": 5.4,
-        "lives": 150
-      },
-      {
-        "id": "undying",
-        "build": {
-          "head": "opossum",
-          "body": "wolverine",
-          "legs": "opossum",
-          "tail": "wolverine",
-          "senses": "wolverine",
-          "special": "opossum"
-        },
-        "percent": 86.0,
-        "plusMinus": 5.6,
-        "lives": 150
-      },
-      {
-        "id": "ninetails",
-        "build": {
-          "head": "arcticfox",
-          "body": "arcticfox",
-          "legs": "spidermonkey",
-          "tail": "spidermonkey",
-          "senses": "spidermonkey",
-          "special": "arcticfox"
-        },
-        "percent": 85.3,
-        "plusMinus": 5.7,
-        "lives": 150
-      },
-      {
-        "id": "awakening",
-        "build": {
-          "head": "buffalo",
-          "body": "grizzly",
-          "legs": "buffalo",
-          "tail": "grizzly",
-          "senses": "grizzly",
-          "special": "buffalo"
-        },
-        "percent": 84.7,
-        "plusMinus": 5.8,
-        "lives": 150
-      },
-      {
-        "id": "stampede",
-        "build": {
-          "head": "boar",
-          "body": "bison",
-          "legs": "boar",
-          "tail": "bison",
-          "senses": "boar",
-          "special": "bison"
-        },
-        "percent": 84.0,
-        "plusMinus": 5.9,
-        "lives": 150
-      },
-      {
-        "id": "ninetails",
-        "build": {
-          "head": "spidermonkey",
-          "body": "spidermonkey",
-          "legs": "arcticfox",
-          "tail": "arcticfox",
-          "senses": "spidermonkey",
-          "special": "arcticfox"
-        },
-        "percent": 84.0,
-        "plusMinus": 5.9,
-        "lives": 150
-      },
-      {
-        "id": "minotaur",
-        "build": {
-          "head": "gigantopithecus",
-          "body": "bull",
-          "legs": "gigantopithecus",
-          "tail": "bull",
-          "senses": "gigantopithecus",
-          "special": "bull"
-        },
-        "percent": 80.7,
-        "plusMinus": 6.3,
-        "lives": 150
-      },
-      {
-        "id": "unbreakable",
-        "build": {
-          "head": "wombat",
-          "body": "honeybadger",
-          "legs": "honeybadger",
-          "tail": "wombat",
-          "senses": "honeybadger",
-          "special": "wombat"
-        },
-        "percent": 80.0,
-        "plusMinus": 6.4,
-        "lives": 150
-      },
-      {
-        "id": "undying",
-        "build": {
-          "head": "wolverine",
-          "body": "wolverine",
-          "legs": "opossum",
-          "tail": "opossum",
-          "senses": "opossum",
-          "special": "wolverine"
-        },
-        "percent": 79.3,
-        "plusMinus": 6.5,
-        "lives": 150
-      },
-      {
-        "id": "awakening",
-        "build": {
-          "head": "buffalo",
-          "body": "grizzly",
-          "legs": "grizzly",
-          "tail": "buffalo",
-          "senses": "buffalo",
-          "special": "grizzly"
-        },
-        "percent": 78.7,
-        "plusMinus": 6.6,
-        "lives": 150
-      },
-      {
-        "id": "headbanger",
-        "build": {
-          "head": "bighorn",
-          "body": "muskox",
-          "legs": "muskox",
-          "tail": "bighorn",
-          "senses": "bighorn",
-          "special": "muskox"
-        },
-        "percent": 74.7,
-        "plusMinus": 7.0,
-        "lives": 150
-      },
-      {
-        "id": "fortress",
-        "build": {
-          "head": "mammoth",
-          "body": "mammoth",
-          "legs": "armadillo",
-          "tail": "armadillo",
-          "senses": "armadillo",
-          "special": "mammoth"
-        },
-        "percent": 74.7,
-        "plusMinus": 7.0,
-        "lives": 150
-      },
-      {
-        "id": "stampede",
-        "build": {
-          "head": "bison",
-          "body": "boar",
-          "legs": "bison",
-          "tail": "boar",
-          "senses": "bison",
-          "special": "boar"
-        },
-        "percent": 66.0,
-        "plusMinus": 7.6,
-        "lives": 150
-      }
-    ]
-  },
-  "fixedCrosses": {
-    "date": "2026-12-22",
-    "commit": "3783af2",
-    "note": "Proposed, not in the game yet: every special cross gets one fixed line of stats, whatever parts it is made of. Win rates are measured with the other changes decided for the next update: hit chance from 0 to 100%, reflexes that halve, and the new Fortress guard. Each is the average of its twelve builds.",
+    "note": "Win rates are measured with the other changes decided for the next update: hit chance from 0 to 100%, reflexes that halve, and the new Fortress guard. Each is the average of the twelve ways to build that cross.",
     "rows": [
       {
         "id": "dogwolf",
@@ -583,7 +290,6 @@
           "dodge": 3,
           "senses": 4
         },
-        "points": 21,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -598,7 +304,6 @@
           "dodge": 3,
           "senses": 4
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -613,7 +318,6 @@
           "dodge": 6,
           "senses": 4
         },
-        "points": 22,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -628,7 +332,6 @@
           "dodge": 2,
           "senses": 4
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -643,7 +346,6 @@
           "dodge": 6,
           "senses": 2
         },
-        "points": 21,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -658,7 +360,6 @@
           "dodge": 2,
           "senses": 4
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -673,7 +374,6 @@
           "dodge": 1,
           "senses": 4
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -688,7 +388,6 @@
           "dodge": 3,
           "senses": 3
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -703,7 +402,6 @@
           "dodge": 1,
           "senses": 4
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -718,7 +416,6 @@
           "dodge": 3,
           "senses": 6
         },
-        "points": 22,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -733,7 +430,6 @@
           "dodge": 1,
           "senses": 2
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -748,7 +444,6 @@
           "dodge": 1,
           "senses": 4
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -763,7 +458,6 @@
           "dodge": 2,
           "senses": 3
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -778,7 +472,6 @@
           "dodge": 1,
           "senses": 3
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -793,7 +486,6 @@
           "dodge": 3,
           "senses": 3
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -808,7 +500,6 @@
           "dodge": 4,
           "senses": 3
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -823,7 +514,6 @@
           "dodge": 1,
           "senses": 3
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -838,7 +528,6 @@
           "dodge": 2,
           "senses": 4
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -853,7 +542,6 @@
           "dodge": 1,
           "senses": 3
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -868,7 +556,6 @@
           "dodge": 4,
           "senses": 5
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -883,7 +570,6 @@
           "dodge": 2,
           "senses": 5
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -898,7 +584,6 @@
           "dodge": 2,
           "senses": 4
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -913,7 +598,6 @@
           "dodge": 1,
           "senses": 3
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null
@@ -928,7 +612,6 @@
           "dodge": 2,
           "senses": 3
         },
-        "points": 20,
         "percent": null,
         "plusMinus": null,
         "lives": null

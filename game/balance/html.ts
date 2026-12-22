@@ -17,7 +17,7 @@ export const sentence = (items: readonly string[]): string => text(`${capital(it
 // A name, with a word about it that is always there, and where it belongs, which shows once the groups are gone.
 export const named = (name: string, about = '', from = ''): Cell =>
   ({ html: `${text(name)}${about === '' ? '' : ` <small>${text(about)}</small>`}${from === '' ? '' : ` <small class="from">${text(from)}</small>`}`, by: name.toLowerCase() });
-export const line = (name: string, html: string): string => `<p><b>${text(name)}</b> ${html}</p>`;
+export const detail = (name: string, html: string): string => `<p><b>${text(name)}</b> ${html}</p>`;
 
 const head = ({ title, number = false }: Column, sorts: boolean): string =>
   `<th scope="col"${number ? ' class="number"' : ''}>${sorts ? `<button type="button">${text(title)}</button>` : text(title)}</th>`;

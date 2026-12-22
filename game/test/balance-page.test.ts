@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import type { History } from '../balance/history.ts';
+import { saveNote } from '../balance/notes.ts';
 import { pageOf } from '../balance/page.ts';
+import { inGame } from '../balance/rules.ts';
 import { results } from '../balance/results.ts';
-import type { Build, Measured, Results } from '../balance/results.ts';
+import type { Build, Dated, Results } from '../balance/results.ts';
 import { RULES } from '../src/rules/balance.ts';
 import { born, builds, purebred, statOf } from '../src/rules/creature.ts';
 import { mutation, MUTATION_IDS, STATUSES } from '../src/rules/moves.ts';
@@ -55,8 +57,12 @@ check('every status is on it, with the charge it needs and how long it lasts', (
 check('every special cross is on it, with its parents and its points', () => {
   for (const id of SECRET_IDS) {
     const { name, pair } = secret(id);
-    const points = builds(...pair).map((genome) => STATS.reduce((sum, stat) => sum + statOf(born(genome), stat), 0));
-    has(rowIn(page, `cross-${id}`), `|${name}|`, ...pair.map((each) => species(each).name), tidy(Math.min(...points)), tidy(Math.max(...points)));
+    const beasts = builds(...pair).map((genome) => born(genome));
+    const row = rowIn(page, `cross-${id}`);
+    has(row, `|${name}|`, ...pair.map((each) => species(each).name));
+    for (const stat of STATS) has(row, ...[Math.min, Math.max].map((end) => tidy(end(...beasts.map((beast) => statOf(beast, stat))))));
+    const points = beasts.map((beast) => STATS.reduce((sum, stat) => sum + statOf(beast, stat), 0));
+    has(row, tidy(Math.min(...points)), tidy(Math.max(...points)));
   }
 });
 check('round two is on it as the game draws it', () => {
@@ -64,18 +70,17 @@ check('round two is on it as the game draws it', () => {
   for (const id of AREA_IDS) has(rowIn(page, `boss-${id}`), species(area(id).boss).name, `|${bossesOf(id).flat().length}|`);
 });
 // Every table of measurements there is so far, by the part of the page it stands in.
-const measured = ({ winRates, starters, stats, mutations, animals, crosses24, specials }: Results): (readonly [string, Measured])[] =>
-  ([['wins', winRates], ['starters', starters], ['stats', stats], ['mutations', mutations], ['animals', animals], ['crosses', crosses24 ?? specials]] as const).flatMap(([id, table]) => (table === undefined ? [] : [[id, table] as const]));
+const measured = ({ winRates, starters, stats, mutations, animals, lines, specials }: Results): (readonly [string, Dated])[] =>
+  ([['wins', winRates], ['starters', starters], ['stats', stats], ['mutations', mutations], ['animals', animals], ['crosses', lines ?? specials]] as const).flatMap(([id, table]) => (table === undefined ? [] : [[id, table] as const]));
 const isBuild = (build: Build): boolean => Object.values(build).every((from) => EVERYONE.some((each) => each === from));
-const played = ({ specials, crosses24 }: Results): { readonly id: string; readonly build: Build }[] => [...(specials?.rows ?? []), ...(crosses24?.rows ?? []).map(({ id, best: { build } }) => ({ id, build }))];
 check('everything measured belongs to something in the game', () => {
   assert.deepEqual(results.winRates.rows.map(({ kind }) => kind).toSorted(), ['crosses', 'extinct', 'specials', 'starters', 'wild']);
   assert.deepEqual(results.starters.rows.map(({ id }) => id).toSorted(), STARTERS.toSorted());
   assert.deepEqual(results.stats.rows.map(({ stat }) => stat).toSorted(), STATS.toSorted());
   assert.deepEqual(results.mutations.rows.map(({ id }) => id).toSorted(), MUTATION_IDS.toSorted());
   if (results.animals !== undefined) assert.deepEqual(results.animals.rows.map(({ id }) => id).toSorted(), EVERYONE.toSorted());
-  if (results.crosses24 !== undefined) assert.deepEqual(results.crosses24.rows.map(({ id }) => id).toSorted(), SECRET_IDS.toSorted());
-  for (const { id, build } of played(results)) assert.ok(SECRET_IDS.some((each) => each === id) && isBuild(build), id);
+  if (results.lines !== undefined) assert.deepEqual(results.lines.rows.map(({ id }) => id).toSorted(), SECRET_IDS.toSorted());
+  for (const { id, build } of results.specials?.rows ?? []) assert.ok(SECRET_IDS.some((each) => each === id) && isBuild(build), id);
   const days = [results.updated, ...measured(results).map(([, { date }]) => date), ...[...results.testing, ...results.waiting].map(({ since }) => since)];
   for (const day of days) assert.match(day, /^\d{4}-\d\d-\d\d$/);
 });
@@ -95,10 +100,11 @@ check('a win rate is judged by its target and by the two limits', () => {
 });
 const BLANK = { date: '2026-12-22', commit: 'abc1234', note: '' };
 const rate = (percent: number | null) => ({ percent, plusMinus: percent === null ? null : 3, lives: percent === null ? null : 480 });
+const LINE = { health: 6, attack: 5, defense: 4, speed: 3, dodge: 1.5, senses: 1 };
 // The page as it is once every animal and every special cross has been measured, with these numbers for the first two of each.
 const full = ([one, two]: readonly [number | null, number | null]): string => pageOf({
   ...results, animals: { ...BLANK, rows: EVERYONE.map((id, i) => ({ id, ...rate(i < 2 ? [one, two][i] ?? null : 50) })) },
-  crosses24: { ...BLANK, rows: SECRET_IDS.map((id, i) => ({ id, average: rate(40), best: { ...rate(i < 2 ? [one, two][i] ?? null : 50), build: purebred(secret(id).pair[0]) } })) },
+  specials: undefined, lines: { date: BLANK.date, note: '', rows: SECRET_IDS.map((id, i) => ({ id, stats: LINE, ...rate(i < 2 ? [one, two][i] ?? null : 50) })) },
 }, NOW);
 const partOf = (html: string, id: string): string => plain(html.split('<details class="block"').find((each) => each.startsWith(` id="${id}"`)) ?? '');
 check('every animal and every special cross shows how often it wins, or that nobody has measured it', () => {
@@ -106,10 +112,11 @@ check('every animal and every special cross shows how often it wins, or that nob
   assert.ok(animal !== undefined && other !== undefined && cross !== undefined && second !== undefined);
   has(rowIn(html, `animal-${animal}`), '|Over 90%|91.2%|±3|');
   has(rowIn(html, `animal-${other}`), '|not measured|');
-  has(rowIn(html, `cross-${cross}`), '|40%|±3|Over 90%|91.2%|±3|');
-  has(rowIn(html, `cross-${second}`), '|40%|±3|not measured|');
+  has(rowIn(html, `cross-${cross}`), '|Over 90%|91.2%|±3|6|5|4|3|1.5|1|20.5|', 'in the game now');
+  has(rowIn(html, `cross-${second}`), '|not measured|6|5|4|3|1.5|1|20.5|');
   for (const id of EVERYONE.slice(2)) has(rowIn(html, `animal-${id}`), '|50%|±3|');
-  has(partOf(html, 'crosses'), '1 over 90%', '1 not measured', '480 games each');
+  has(partOf(html, 'crosses'), '1 over 90%', '1 not measured', '480 games each', 'Proposed, not in the game yet');
+  assert.ok(!partOf(html, 'crosses').includes('Out of date'));
   has(partOf(html, 'animals'), `strongest ${species(animal).name} 91.2%`);
 });
 const look = (html: string): string => /<section class="look".*?<\/section>/s.exec(html)?.[0] ?? '';
@@ -136,4 +143,32 @@ check('the page is one safe file that loads nothing', () => {
   assert.doesNotMatch(page, /https?:|<link|@import|url\(| src=/);
   assert.ok(page.includes('A &lt;b&gt;batch&lt;/b&gt;'));
   for (const [, name] of page.matchAll(/href="#([^"]+)"/g)) assert.ok(page.includes(` id="${name}"`), name);
+});
+
+check('a line is proposed until every build in the game has it', () => {
+  assert.equal(inGame([LINE, { ...LINE, health: 6.04 }], LINE), true); // the page rounds to one place
+  assert.equal(inGame([LINE, { ...LINE, senses: 2 }], LINE), false);
+});
+const CODE = [...page.matchAll(/<script[^>]*>(.*?)<\/script>/gs)].map(([, code = '']) => code).join('\n');
+check('the comment box is there, closed until the page can save, and nothing stored is ever read as markup', () => {
+  assert.match(page, /<textarea id="note-text"[^>]* disabled>/);
+  assert.match(page, /<form id="note-form" data-rules="abc1234">/);
+  assert.match(CODE, /claude\?\.use\('db'\)/);
+  assert.match(CODE, /event\.key !== 'Enter' \|\| event\.shiftKey/);
+  assert.doesNotMatch(CODE, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|alert\(/);
+});
+type Kept = { readonly text: string };
+// A store that fails with these codes, one after the other, and then works.
+const store = (...codes: readonly string[]) => {
+  const kept: Kept[] = [];
+  const left = [...codes];
+  return { kept, doc: { set: async (fields: Readonly<Record<string, unknown>>) => { const code = left.shift(); if (code !== undefined) throw Object.assign(new Error(code), { code }); kept.push({ text: String(fields['text']) }); await Promise.resolve(); } } };
+};
+check('a comment is tried once more after a hiccup, and a real failure says why', async () => {
+  const [fine, hiccup, dead, packed] = [store(), store('unavailable'), store('unavailable', 'unavailable'), store('quota_exceeded')];
+  assert.deepEqual([await saveNote(fine.doc, { text: 'a' }), await saveNote(hiccup.doc, { text: 'b' })], [null, null]);
+  assert.deepEqual([fine.kept, hiccup.kept], [[{ text: 'a' }], [{ text: 'b' }]]);
+  assert.match(await saveNote(dead.doc, { text: 'c' }) ?? '', /reach/);
+  assert.match(await saveNote(packed.doc, { text: 'd' }) ?? '', /full/);
+  assert.deepEqual([dead.kept, packed.kept], [[], []]);
 });

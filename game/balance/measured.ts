@@ -3,7 +3,7 @@ import type { SpeciesId } from '../src/rules/species.ts';
 import type { History } from './history.ts';
 import { counted, pill, said, table, text } from './html.ts';
 import type { Block, Cell, Tone } from './html.ts';
-import type { Measured, Rate, Results } from './results.ts';
+import type { Dated, Rate, Results } from './results.ts';
 import { capital, dayOf, round } from './words.ts';
 
 // The tables of what was measured: each one says when, on which rules, how often, and whether the rules have moved on.
@@ -13,9 +13,10 @@ export const nameOf = (id: string): string => { const known = EVERYONE.find((eac
 export const KINDS: Readonly<Record<string, string>> = { starters: 'Farm animals', wild: 'Wild animals', extinct: 'Extinct animals', crosses: 'Good crosses', specials: 'Special crosses' };
 
 const thousands = (count: number): string => count.toLocaleString('en-US');
-export const stale = (measured: Measured | undefined, history: History): string[] => (measured !== undefined && history.isOld(measured.commit) ? [pill('Out of date', 'warn')] : []);
-export const stamp = ({ date, commit, note }: Measured, size: string, history: History): string =>
-  `<p class="stamp">Measured ${text(dayOf(date))} on rules ${text(commit)}${size === '' ? '' : `, ${text(size)}`}. ${history.isOld(commit) ? 'The rules have changed since.' : 'These are still the rules.'}</p><details><summary>How it was measured</summary><p>${text(note)}</p></details>`;
+export const stale = (measured: Dated | undefined, history: History): string[] => (measured?.commit !== undefined && history.isOld(measured.commit) ? [pill('Out of date', 'warn')] : []);
+const age = (commit: string, history: History): string => (history.isOld(commit) ? 'The rules have changed since.' : 'These are still the rules.');
+export const stamp = ({ date, commit, note }: Dated, size: string, history: History): string =>
+  `<p class="stamp">${commit === undefined ? 'Proposed' : 'Measured'} ${text(dayOf(date))}${commit === undefined ? '' : ` on rules ${text(commit)}`}${size === '' ? '' : `, ${text(size)}`}.${commit === undefined ? '' : ` ${age(commit, history)}`}</p><details><summary>How it was measured</summary><p>${text(note)}</p></details>`;
 export const gamesEach = (rates: readonly Rate[]): string => {
   const lives = rates.flatMap(({ lives: count }) => (count === null ? [] : [count]));
   const [low, high] = [Math.min(...lives), Math.max(...lives)];

@@ -5,13 +5,14 @@ import { hitRules } from './hits.ts';
 import { block, pill, said, table, text } from './html.ts';
 import type { Block } from './html.ts';
 import { EVERYONE, farmRates, KINDS, nameOf, statsTable, verdict, winRates } from './measured.ts';
-import type { Rate, Results } from './results.ts';
-import { animals, crosses, crossRates, mutations, roundTwo, statuses } from './rules.ts';
+import type { Dated, Rate, Results } from './results.ts';
+import { animals, crossRate, crosses, mutations, roundTwo, statuses } from './rules.ts';
+import * as notes from './notes.ts';
 import { secret, SECRET_IDS } from '../src/rules/secrets.ts';
 import { capital, dayOf, round } from './words.ts';
 
 // The whole page as one file, for claude.ai or any browser: nothing is loaded from anywhere.
-const about = 'The balance of a pixel-art animal fighting game: win rates against their targets, every animal, mutation, status and special cross with its numbers, and what has changed. A reference page of sortable tables, made from the game’s own rules. Also a stat sheet, a tier list or patch notes.';
+const about = 'The balance of a pixel-art animal fighting game: win rates against their targets, every animal, mutation, status and special cross with its numbers, and what has changed. A reference page of sortable tables, made from the game’s own rules, with a box for comments beside them. Also a stat sheet, a tier list or patch notes.';
 
 const list = (name: string, title: string, rows: readonly (readonly [string, string])[]): string[] =>
   (rows.length === 0 ? ['<p>Nothing right now.</p>'] : [table(name, [{ title, words: true }, { title: 'Since' }], rows.map(([words, since]) => ({ cells: [said(words), said(dayOf(since))] })))]);
@@ -28,8 +29,8 @@ const link = (id: string, words: string): string => `<a href="#${id}">${text(wor
 // Whatever is off, in one place, each with a link to where it stands.
 const wrongs = (results: Results, blocks: readonly Block[], { unsaved, isOld }: History): string[] => {
   const { caps, winRates: rates, waiting } = results;
-  const measured: readonly (readonly [string, { readonly commit: string } | undefined])[] = [['wins', rates], ['starters', results.starters], ['animals', results.animals], ['crosses', results.crosses24 ?? results.specials], ['mutations', results.mutations], ['stats', results.stats]];
-  const old = measured.filter(([, each]) => each !== undefined && isOld(each.commit)).map(([id]) => link(id, blocks.find((each) => each.id === id)?.title ?? id));
+  const measured: readonly (readonly [string, Dated | undefined])[] = [['wins', rates], ['starters', results.starters], ['animals', results.animals], ['crosses', results.lines ?? results.specials], ['mutations', results.mutations], ['stats', results.stats]];
+  const old = measured.filter(([, each]) => each?.commit !== undefined && isOld(each.commit)).map(([id]) => link(id, blocks.find((each) => each.id === id)?.title ?? id));
   const high = (id: string, name: string, rate: Rate | undefined): string[] =>
     (rate?.percent === undefined || rate.percent === null || rate.percent <= caps.soft ? [] : [`${link(id, name)} ${round(rate.percent)}% ${pill(`Over ${rate.percent > caps.hard ? caps.hard : caps.soft}%`, rate.percent > caps.hard ? 'bad' : 'warn')}`]);
   return [
@@ -38,7 +39,7 @@ const wrongs = (results: Results, blocks: readonly Block[], { unsaved, isOld }: 
       const [words, tone] = verdict(row, row.aim, caps);
       return tone === 'good' || tone === 'quiet' ? [] : [`${link('wins', KINDS[row.kind] ?? row.kind)} ${row.percent === null ? '' : `${round(row.percent)}%`} ${pill(words, tone)}`];
     }),
-    ...SECRET_IDS.flatMap((id) => high(`cross-${id}`, `${capital(secret(id).name)}, best build`, crossRates(results, id).best)),
+    ...SECRET_IDS.flatMap((id) => high(`cross-${id}`, capital(secret(id).name), crossRate(results, id))),
     ...EVERYONE.flatMap((id) => high(`animal-${id}`, nameOf(id), results.animals?.rows.find((row) => row.id === id))),
     ...(old.length === 0 ? [] : [`Measured on older rules: ${old.join(', ')}`]),
     ...(unsaved ? ['Shows rules that are not saved yet'] : []),
@@ -52,8 +53,19 @@ const top = (results: Results, blocks: readonly Block[], history: History): stri
 <section class="look" aria-label="Needs a look"><h2>Needs a look</h2>${wrong.length === 0 ? '<p>Nothing.</p>' : `<ul>${wrong.map((each) => `<li>${each}</li>`).join('')}</ul>`}</section></header>`;
 };
 
+// Beside the page, or under it where there is no room. It works once the page can reach its database, and says so if it can't.
+const panel = (rules: string): string => `<aside id="notes" aria-label="Your comments">
+<form id="note-form" data-rules="${text(rules)}">
+<label for="note-text">Comment</label><p id="note-about" class="key"></p>
+<textarea id="note-text" rows="3" maxlength="4000" disabled></textarea>
+<div class="send"><button type="submit" disabled>Save</button><p id="note-status" class="key" role="status">Connecting…</p></div>
+</form>
+<details id="note-past" open><summary id="note-count">Comments</summary><p id="note-news" class="key"></p><ul id="note-list"></ul></details>
+</aside>`;
+
 const NAV = [['wins', 'Win rates'], ['animals', 'Animals'], ['crosses', 'Special crosses'], ['mutations', 'Mutations'], ['stats', 'Stats'], ['hits', 'Chance to hit'], ['statuses', 'Statuses'], ['round-two', 'Round two'], ['changes', 'Changes']] as const;
 const STYLE = readFileSync(new URL('page.css', import.meta.url), 'utf8');
+const HOT = readFileSync(new URL('hot.html', import.meta.url), 'utf8'); // claude.ai's own, as it is: a new version of the page keeps what you were writing
 export const pageOf = (results: Results, history: History): string => {
   const blocks = [winRates(results, history), animals(results, history), crosses(results, history), farmRates(results, history), mutations(results, history), statsTable(results, history), hitRules(), statuses(), roundTwo(), ...news(results, history)];
   return `<!DOCTYPE html>
@@ -67,12 +79,19 @@ ${top(results, blocks, history)}
 <p class="chips"><button type="button" data-fold="open">Open all</button><button type="button" data-fold="close">Close all</button></p>
 ${blocks.map(block).join('\n')}
 </main>
+${panel(history.changes[0]?.commit ?? '')}
 <script>
 ${[sorting, choosing, unfolding, folding].map((each) => `(${each.toString()})();`).join('\n')}
 const follow = ${following.toString()};
 addEventListener('hashchange', follow);
-for (const link of document.querySelectorAll('a[href^="#"]')) link.addEventListener('click', () => { setTimeout(follow); }); // the same link twice changes no hash
+document.addEventListener('click', ({ target }) => { if (target.closest('a[href^="#"]')) setTimeout(follow); }); // the same link twice changes no hash
 follow();
-</script></body></html>
+{
+${Object.entries(notes).map(([name, each]) => `const ${name} = ${each.toString()};`).join('\n')}
+if (innerWidth < 900) document.getElementById('note-past').open = false;
+noting();
+}
+</script>
+${HOT}</body></html>
 `;
 };

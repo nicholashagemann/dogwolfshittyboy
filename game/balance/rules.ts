@@ -7,12 +7,12 @@ import { bossesOf, lastBossOf } from '../src/rules/pack.ts';
 import { secret, SECRET_IDS } from '../src/rules/secrets.ts';
 import type { SecretId } from '../src/rules/secrets.ts';
 import { area, AREA_IDS, species, STARTERS, STATS } from '../src/rules/species.ts';
-import type { AreaId, SpeciesId } from '../src/rules/species.ts';
+import type { AreaId, SpeciesId, Stat } from '../src/rules/species.ts';
 import type { History } from './history.ts';
-import { counted, facts, line, named, pill, said, sentence, sub, table, text } from './html.ts';
-import type { Block, Row } from './html.ts';
+import { counted, detail, facts, named, pill, said, sentence, sub, table, text } from './html.ts';
+import type { Block, Cell, Row } from './html.ts';
 import { capVerdict, ends, EVERYONE, EXTINCT, fights, gamesEach, mostOf, nameOf, rateCell, stale, stamp, strength } from './measured.ts';
-import type { Build, Played, Rate, Results } from './results.ts';
+import type { Build, Rate, Results } from './results.ts';
 import { abilityOf, capital, causesOf, lastsWords, mutationWords, perksWords, round, share, STATUS_WORDS } from './words.ts';
 
 // The tables of what is a rule, straight from the game.
@@ -34,7 +34,7 @@ const animalRow = (id: SpeciesId, { animals: measured, caps }: Results): Row => 
   return {
     id: `animal-${id}`, kind, group: home ?? 'Farm', tone: rate === undefined ? undefined : capVerdict(rate.percent, caps)?.[1],
     cells: [named(nameOf(id), kind === 'Extinct' ? 'extinct' : '', home ?? 'Farm'), rateCell(rate, caps), ...STATS.map((stat) => counted(statOf(beast, stat))), counted(pointsOf(beast))],
-    more: [line(`${capital(name)}.`, sentence(details))],
+    more: [detail(`${capital(name)}.`, sentence(details))],
   };
 };
 export const animals = (results: Results, history: History): Block => {
@@ -53,10 +53,10 @@ export const animals = (results: Results, history: History): Block => {
 type Grown = Results['mutations']['rows'][number];
 const mutationRow = (id: MutationId, { duel, boss, view, change }: Pick<Grown, 'duel' | 'boss' | 'view' | 'change'>, most: number): Row => {
   const { name, part } = mutation(id);
-  const coming = change === undefined ? [] : [line('Coming:', text(change))];
+  const coming = change === undefined ? [] : [detail('Coming:', text(change))];
   return {
     id: `mutation-${id}`, group: capital(part), cells: [named(capital(name), change === undefined ? '' : 'change coming', capital(part)), ...strength(duel, boss, most)],
-    more: [line('Does:', sentence(mutationWords(id))), line('Balance’s view:', text(view)), ...coming],
+    more: [detail('Does:', sentence(mutationWords(id))), detail('Balance’s view:', text(view)), ...coming],
   };
 };
 export const mutations = ({ mutations: measured }: Results, history: History): Block => {
@@ -78,42 +78,55 @@ export const statuses = (): Block => ({
     table('Statuses', [{ title: 'Status' }, { title: 'Charge needed', number: true }, { title: 'Lasts' }], STATUSES.map((status) => {
       const [name, does] = STATUS_WORDS[status];
       const needed = status === 'rage' ? RULES.specialCharge : RULES.ripe[status]; // rage only comes with a special, whenever that can be used
-      return { id: `status-${status}`, cells: [said(capital(name)), counted(needed), said(lastsWords(status))], more: [line('Does:', text(does)), line('Comes from:', text(causesOf(status, EVERYONE).join(', ')))] };
+      return { id: `status-${status}`, cells: [said(capital(name)), counted(needed), said(lastsWords(status))], more: [detail('Does:', text(does)), detail('Comes from:', text(causesOf(status, EVERYONE).join(', ')))] };
     })),
   ],
 });
 
 const recipe = ({ head, body, legs, tail, senses, special }: Build | Genome): string =>
   Object.entries(Object.groupBy(Object.entries({ head, body, legs, tail, senses, special }), ([, from]) => from)).map(([from, parts = []]) => `${nameOf(from)}: ${parts.map(([part]) => part).join(', ')}`).join('; ');
-// Until all twenty-four are measured, only the strongest builds are known.
-type CrossRates = { readonly average?: Rate; readonly best?: Played };
-export const crossRates = ({ crosses24, specials }: Results, id: SecretId): CrossRates => {
-  if (crosses24 !== undefined) return crosses24.rows.find((row) => row.id === id) ?? {};
-  const best = specials?.rows.filter((row) => row.id === id && row.percent !== null).toSorted((a, b) => (b.percent ?? 0) - (a.percent ?? 0))[0];
-  return best === undefined ? {} : { best };
+// How often a special cross wins: with its fixed line of stats, or until there are any, with the strongest of its twelve builds.
+export const crossRate = ({ lines, specials }: Results, id: SecretId): Rate | undefined => {
+  if (lines !== undefined) return lines.rows.find((row) => row.id === id);
+  return specials?.rows.filter((row) => row.id === id && row.percent !== null).toSorted((a, b) => (b.percent ?? 0) - (a.percent ?? 0))[0];
 };
+type Line = Readonly<Record<Stat, number>>;
+const linesInGame = (id: SecretId): Line[] => builds(...secret(id).pair).map((genome) => born(genome)).map((beast) => ({ health: statOf(beast, 'health'), attack: statOf(beast, 'attack'), defense: statOf(beast, 'defense'), speed: statOf(beast, 'speed'), dodge: statOf(beast, 'dodge'), senses: statOf(beast, 'senses') }));
+const total = (line: Line): number => STATS.reduce((sum, stat) => sum + line[stat], 0);
+export const inGame = (now: readonly Line[], wanted: Line): boolean => now.every((line) => STATS.every((stat) => round(line[stat]) === round(wanted[stat])));
+// The line that waits to go into the game, or null once every build in the game has it.
+const proposed = ({ lines }: Results, id: SecretId): Line | null => {
+  const wanted = lines?.rows.find((row) => row.id === id)?.stats;
+  return wanted === undefined || inGame(linesInGame(id), wanted) ? null : wanted;
+};
+const spread = (lines: readonly Line[], of: (line: Line) => number): Cell => { const values = lines.map(of); return { html: between(values), by: Math.max(...values) }; };
 const crossRow = (id: SecretId, results: Results): Row => {
   const { name, pair, perks, six = [] } = secret(id);
-  const { average, best } = crossRates(results, id);
-  const points = builds(...pair).map((genome) => pointsOf(born(genome)));
+  const [rate, now, coming] = [crossRate(results, id), linesInGame(id), proposed(results, id)];
+  const shown = coming === null ? now : [coming];
   return {
-    id: `cross-${id}`, tone: best === undefined ? undefined : capVerdict(best.percent, results.caps)?.[1],
-    cells: [named(capital(name)), rateCell(average, results.caps), rateCell(best, results.caps), { html: between(points), by: Math.max(...points) }],
-    more: [line('Made of:', text(pair.map(nameOf).join(' + '))), line('Ability:', sentence([...perksWords(perks), ...named6(six)])), ...(best === undefined ? [] : [line('Best build:', text(recipe(best.build)))])],
+    id: `cross-${id}`, tone: rate === undefined ? undefined : capVerdict(rate.percent, results.caps)?.[1],
+    cells: [named(capital(name)), rateCell(rate, results.caps), ...STATS.map((stat) => spread(shown, (line) => line[stat])), spread(shown, total)],
+    more: [detail('Made of:', text(pair.map(nameOf).join(' + '))), detail('Ability:', sentence([...perksWords(perks), ...named6(six)])),
+      ...(coming === null ? [] : [detail('In the game now, depending on the build:', text(`${STATS.map((stat) => `${stat} ${between(now.map((each) => each[stat]))}`).join(', ')}; ${between(now.map(total))} points`))])],
   };
 };
-const rank = ({ cells }: Row): number => Math.max(...cells.slice(1, 3).map(({ by }) => Number(by)));
+const rank = ({ cells }: Row): number => Math.max(-1, Number(cells[1]?.by)); // not measured comes last
 export const crosses = (results: Results, history: History): Block => {
-  const measured = results.crosses24 ?? results.specials;
-  const known = SECRET_IDS.map((id) => ({ name: capital(secret(id).name), rate: crossRates(results, id).best }));
-  const over = known.filter(({ rate }) => (rate?.percent ?? 0) > results.caps.soft).length;
+  const { lines, specials, caps } = results;
+  const measured = lines ?? specials;
+  const known = SECRET_IDS.map((id) => ({ name: capital(secret(id).name), rate: crossRate(results, id) }));
+  const over = known.filter(({ rate }) => (rate?.percent ?? 0) > caps.soft).length;
   const rates = known.flatMap(({ rate }) => (rate === undefined || rate.percent === null ? [] : [rate]));
+  const waiting = SECRET_IDS.some((id) => proposed(results, id) !== null);
+  const missing = SECRET_IDS.length - rates.length;
   return {
-    id: 'crosses', title: 'Special crosses', gist: `${SECRET_IDS.length} · ${ends(known.map(({ name, rate }) => ({ name, value: rate?.percent ?? null, words: ` ${round(rate?.percent ?? 0)}%` })))}${rates.length < SECRET_IDS.length ? `, ${SECRET_IDS.length - rates.length} not measured` : ''}`,
-    flags: [...(over === 0 ? [] : [pill(`${over} over ${results.caps.soft}%`, 'warn')]), ...stale(measured, history)], parts: [
+    id: 'crosses', title: 'Special crosses', gist: `${SECRET_IDS.length} · ${ends(known.map(({ name, rate }) => ({ name, value: rate?.percent ?? null, words: ` ${round(rate?.percent ?? 0)}%` })))}${missing > 0 && rates.length > 0 ? `, ${missing} not measured` : ''}`,
+    flags: [...(over === 0 ? [] : [pill(`${over} over ${caps.soft}%`, 'warn')]), ...(waiting ? [pill('Proposed stats', 'quiet')] : []), ...stale(measured, history)], parts: [
+      ...(waiting ? [`<p>${pill('Proposed, not in the game yet', 'warn')} One fixed line of stats for each special cross, whatever parts it is built from. In the game, the stats still depend on the build.</p>`] : []),
       `<p>Two of the four body parts come from each animal. One gives its senses, the other its ability. A special cross has ${RULES.floor} to ${RULES.cap.special} points; an ordinary one at most ${RULES.cap.cross}.</p>`,
-      `<p class="key">Average: over all twelve ways to build it. Press a name for its parents, its ability and its best build. ${SORTS}</p>`,
-      table('Special crosses', [{ title: 'Cross' }, { title: 'Games won, average', number: true }, { title: 'Games won, best build', number: true }, { title: 'Points', number: true }], SECRET_IDS.map((id) => crossRow(id, results)).toSorted((a, b) => (rank(a) === rank(b) ? 0 : rank(b) - rank(a))), true),
+      `<p class="key">${lines === undefined ? 'Games won: by its best build. ' : ''}Press a name for its parents and its ability. ${SORTS}</p>`,
+      table('Special crosses', [{ title: 'Cross' }, { title: 'Games won', number: true }, ...STATS.map((stat) => ({ title: capital(stat), number: true })), { title: 'Points', number: true }], SECRET_IDS.map((id) => crossRow(id, results)).toSorted((a, b) => rank(b) - rank(a)), true),
       ...(measured === undefined ? [] : [stamp(measured, gamesEach(rates), history)]),
     ],
   };
@@ -123,7 +136,7 @@ const bossRow = (id: AreaId): Row => {
   const partners = bossesOf(id).map((some) => some[0]).flatMap((genome) => (genome === undefined ? [] : Object.values(genome).filter((from) => from !== area(id).boss).slice(0, 1)));
   return {
     id: `boss-${id}`, cells: [named(capital(area(id).mutated)), said(nameOf(area(id).boss)), counted(bossesOf(id).flat().length)],
-    more: [line('Crossed with one of:', text(partners.map(nameOf).join(', '))), line('If it is the very last boss:', text(recipe(lastBossOf(id))))],
+    more: [detail('Crossed with one of:', text(partners.map(nameOf).join(', '))), detail('If it is the very last boss:', text(recipe(lastBossOf(id))))],
   };
 };
 const LAST = RULES.mutants[5] + 1;
