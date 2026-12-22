@@ -26,7 +26,7 @@ const SPECIES = {
   dog: animal('dog', '322324', 2, ['claw', 'growl'], trait('good boy', 'refills its focus every fight, and focus adds 3 charge', { 'good boy': 1 })),
   cat: animal('cat', '121354', 1, ['claw', 'glare'], trait('nine lives', 'its last stand also heals it; licking wounds brings the stand back', { 'nine lives': 1 })),
   horse: animal('horse', '322522', 4, ['kick', 'glare'], trait('bolt', 'flees without a parting hit, and hits harder when it goes first', { bolt: 1 })),
-  bull: animal('longhorn', '543211', 4, ['stomp', 'growl'], move("hook 'em", 'hits, then flies into a rage', { power: 0.9, part: 'body', self: 'rage' })),
+  bull: animal('longhorn', '443311', 4, ['stomp', 'growl'], move("hook 'em", 'hits, then flies into a rage', { power: 0.9, part: 'body', self: 'rage' })),
   goat: animal('goat', '233332', 2, ['kick', 'glare'], trait('eats anything', 'more DNA from every feast', { feast: 1 })),
   pig: animal('pig', '423214', 3, ['kick', 'growl'], trait('tough gut', 'licking wounds heals more', { lick: 0.15 })),
 

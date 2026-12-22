@@ -4,7 +4,7 @@ export const RULES = {
   base: 6, // added to every stat, so one point matters less the higher this is
   chargeBase: 0.5, // damage at no charge
   chargeStep: 0.15, // and for each point of it
-  full: 6, // a move this charged cannot be dodged
+  full: 6, // as charged as a move gets: it is also harder to dodge, see fullAim
   start: 3, // charge at the start of a fight
   specialCharge: 3, // charge a special needs before it can be used
   ripe: { bleed: 5, poison: 5, stun: 6, blind: 5, fear: 5, rage: 3 }, // charge needed before a status takes hold
@@ -25,10 +25,11 @@ export const RULES = {
   poison: 0.015, // the same, but for the whole fight
   rage: 1.35,
   thorns: 0.04,
-  aim: { bite: 0.75, leg: 0.8, body: 0.85, special: 0.75, call: 1, guard: 1 }, // hit chance when senses equal dodge: the heavier the blow, the less sure
-  aimStep: 0.15, // hit chance for each point of senses over dodge
+  aim: { bite: 0.8, leg: 0.85, body: 0.9, special: 0.8, call: 1, guard: 1 }, // hit chance when senses equal dodge: the heavier the blow, the less sure
+  aimStep: 0.1, // hit chance for each point of senses over dodge
   aimLow: 0.3,
   aimHigh: 0.95, // nothing is surer than this but a full charge or a hit a hybrid has earned; what senses have to spare becomes luck
+  fullAim: 0.2, // hit chance a full charge adds; it may pass aimHigh, all the way to certain
   luck: 0.05, // everyone's chance of a critical hit
   luckMost: 0.25, // the most that senses and luck can make of it: above this it would be chance, not skill
   insight: 0.06, // more of it for a third eye
@@ -41,7 +42,8 @@ export const RULES = {
   nine: 0.3, // health a cat has after its last stand; others keep next to nothing
   hump: 0.08,
   tough: { player: 1, prey: 0.5, boss: 0.8 }, // how much punishment each can take
-  mutants: { prey: 1, boss: 2 }, // mutations carried in the first area of round two; it grows about as fast as yours do
+  mutants: [1, 1, 2, 2, 3, 3], // mutations carried in each area of round two, boss included; the very last boss has one more
+  crossed: { points: 17, speed: 2 }, // the least a round-two boss may have: good, and not slow. `cap` keeps it from being overpowered
   fierce: { player: 1, prey: 0.7, boss: 0.8 }, // how hard each hits
   shift: 3, // furthest a howl or growl can move a stat
   ambush: 0.5,

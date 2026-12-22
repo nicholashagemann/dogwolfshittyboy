@@ -14,7 +14,7 @@ import { AREA_IDS, STARTERS } from './species.ts';
 import type { AreaId, SpeciesId } from './species.ts';
 import { uniqueFor } from './uniques.ts';
 
-export type Run = { dna: number; readonly beaten: Record<AreaId, number>; readonly trophies: SpeciesId[]; offer: MutationId[]; readonly eaten: Partial<Record<AreaId, number[]>> }; // eaten: the fights in an unfinished area you have feasted on
+export type Run = { dna: number; readonly beaten: Record<AreaId, number>; readonly trophies: SpeciesId[]; readonly bosses: Genome[]; offer: MutationId[]; readonly eaten: Partial<Record<AreaId, number[]>> }; // bosses: each one beaten, in order; eaten: the fights in an unfinished area you have feasted on
 export type Hunt = { readonly area: AreaId; step: number; readonly foes: readonly Fighter[] }; // three animals, then the boss
 type Grave = { readonly area: AreaId; readonly step: number; readonly killer: SpeciesId; readonly mutations: readonly MutationId[] }; // only ever your latest body
 
@@ -24,7 +24,7 @@ export type Scene =
   | { readonly at: 'map'; readonly run: Run; readonly self: Fighter }
   | { readonly at: 'fight'; readonly run: Run; readonly hunt: Hunt; readonly fight: Fight }
   | { readonly at: 'spoils'; readonly run: Run; readonly hunt: Hunt; readonly self: Fighter; readonly gifts: readonly MutationId[]; tricked: boolean } // gifts: what your old body offers, one to pick; tricked: you tried to eat an opossum
-  | { readonly at: 'won'; readonly self: Fighter; readonly parents: readonly SpeciesId[] };
+  | { readonly at: 'won'; readonly self: Fighter; readonly parents: readonly SpeciesId[]; readonly bosses: readonly Genome[] }; // bosses: all twelve, in the order you beat them
 type At<Place extends Scene['at']> = Extract<Scene, { at: Place }>;
 
 export type Action =
@@ -103,11 +103,9 @@ export const options = (game: Game): readonly Action[] => {
 const parentsAfter = (run: Run): readonly SpeciesId[] => [...STARTERS, ...run.trophies];
 const areasBeaten = (run: Run): number => wins(run).reduce((a, b) => a + b, 0);
 const isFinale = (run: Run): boolean => areasBeaten(run) === 2 * AREA_IDS.length - 1;
-// Round two adds a mutation every other area, to keep pace with what a player usually carries by then.
-const mutantsIn = (run: Run, rank: 'prey' | 'boss'): number => (roundOf(run) > 0 ? RULES.mutants[rank] + Math.ceil((areasBeaten(run) - AREA_IDS.length) / 2) : 0);
 
 const startHunt = (game: Game, { run, self }: At<'map'>, id: AreaId): Scene => {
-  const wild = { level: levelIn(run), crossed: roundOf(run) > 0, finale: isFinale(run), mutants: { prey: mutantsIn(run, 'prey'), boss: mutantsIn(run, 'boss') } };
+  const wild = { level: levelIn(run), crossed: roundOf(run) > 0, finale: isFinale(run), mutants: RULES.mutants[areasBeaten(run) - AREA_IDS.length] ?? 0 }; // none in round one
   const foes = packOf(game, id, wild, game.grave?.area === id ? game.grave : null);
   return stalkOn(game, run, { area: id, step: 0, foes }, { ...self, focus: RULES.focus });
 };
@@ -159,11 +157,12 @@ const win = (game: Game, { run, hunt, fight }: At<'fight'>): Scene => {
   if (!isBoss(hunt)) return { at: 'spoils', run, hunt, self, gifts, tricked: false };
   game.mixing ||= fight.foe.creature.mutations.length > 0;
   run.beaten[hunt.area] += 1;
+  run.bosses.push(fight.foe.creature.genome);
   delete run.eaten[hunt.area];
   run.dna += RULES.bossDna;
   self.last = standsOf(self.creature, 'player');
   if (areasBeaten(run) === AREA_IDS.length) self.ruse = rusesOf(self.creature, 'player'); // round two begins
-  return roundOf(run) === 2 ? { at: 'won', self, parents: parentsAfter(run) } : { at: 'spoils', run, hunt, self, gifts, tricked: false };
+  return roundOf(run) === 2 ? { at: 'won', self, parents: parentsAfter(run), bosses: run.bosses } : { at: 'spoils', run, hunt, self, gifts, tricked: false };
 };
 
 const recuperate = (self: Fighter, amount: number): void => {
@@ -186,7 +185,7 @@ const inLab = (game: Game, action: Action): Scene => {
   const { secret } = self.creature;
   if (secret !== null) earn(game, secret);
   const beaten = { woods: 0, mountains: 0, jungle: 0, savanna: 0, tundra: 0, delta: 0 };
-  return { at: 'map', self, run: { dna: 0, beaten, trophies: [], eaten: {}, offer: drawMutations(game, self.creature, 3) } };
+  return { at: 'map', self, run: { dna: 0, beaten, trophies: [], bosses: [], eaten: {}, offer: drawMutations(game, self.creature, 3) } };
 };
 
 const onMap = (game: Game, scene: At<'map'>, action: Action): Scene => {

@@ -14,6 +14,8 @@ What the next session needs. Pages are on http://127.0.0.1:8940/prototype5/look/
 | After a fight | Lick wounds 25i, Feast 26a, Stalk 27a, Retreat and Flee 28i |
 | Small | Heal 30c, Mend 31d, Compare 33c, Last Stand 18q (heart), music 34d (bird), sound 34e (frog), Settings 35d (gear) |
 
+Three letters on the page differ from the drawing's name in the code. Page 12k = `12j` (web, spider, crows, mist), page 17f = `17d` (its fish removed), page 28i = `28d` and `flightLayers()` (tidied). What is baked is right.
+
 Made without a pick, to show Nick: Play and How to play (r5/menus.js).
 
 ### Still open
@@ -26,7 +28,7 @@ Made without a pick, to show Nick: Play and How to play (r5/menus.js).
 - Extinct screen: "make the extinct letters more pixelated and just show that". Whether a bone also lies in the fight: being asked.
 
 ### Out
-7c, 28b, 28d, 28h, 29c, 34b, 35a, 9c, fonts other than 62. Spare: 28c.
+7c, 28b, 28h, the first 28d (before it was tidied into 28i), 29c, 34b, 35a, 9c, fonts other than 62. Spare: 28c.
 
 ## Pixel size (sizes.html)
 - Decided: fonts and buttons 50% smaller (one dot is half an old pixel). One dot size across a whole button: sign, words, numbers, skulls, picture, edge. Animals get the same dots, in the art pass: 1 small dots at today's speed, 2 shading and fur on six animals, 3 necks and joins, 4 everything, 5 places. Nick says yes after 1, 2 and 3.

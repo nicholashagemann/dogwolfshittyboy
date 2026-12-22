@@ -26,10 +26,12 @@ const luckOf = (me: Fighter, them: Fighter, id: MoveId, move: FullMove): number 
 
 // The chance a blow lands on an animal in the open.
 export const chanceOf = (me: Fighter, them: Fighter, id: MoveId, move: FullMove): number => {
-  if (me.sneak > 1 || me.charge[id] === RULES.full) return 1;
-  if (move.sure > 0) return RULES.aimHigh; // it ignores dodge
+  if (me.sneak > 1) return 1;
+  const [extra, most] = me.charge[id] === RULES.full ? [RULES.fullAim, 1] : [0, RULES.aimHigh];
+  const sure = Math.min(most, RULES.aimHigh + extra);
+  if (move.sure > 0) return sure; // it ignores dodge
   const trailed = perk(me.creature, 'trail') > 0 && them.status.bleed > 0;
-  return (trailed ? RULES.aimHigh : clamp(aimOf(me, them, id, move), RULES.aimLow, RULES.aimHigh)) * (me.status.blind > 0 ? 0.5 : 1);
+  return (trailed ? sure : clamp(aimOf(me, them, id, move) + extra, RULES.aimLow, most)) * (me.status.blind > 0 ? 0.5 : 1);
 };
 export const hits = (dice: Dice, me: Fighter, them: Fighter, id: MoveId, move: FullMove): boolean => {
   if (them.stance === 'hidden' && !finds(me) && roll(dice) < fresh(them)) return false;
