@@ -12,7 +12,7 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. **Marked (M) = decid
 
 ## The run
 1. Take one animal and go as far as you can. Goal: beat all six areas twice with it.
-2. **Round 1:** normal animals, extinct boss. **Round 2:** the same areas, but every animal is a mutated hybrid (Nick), and the boss is mutated too. (P) The area's six animals are shuffled into three pairs, so its three fights show all six, each a cross of two with two parts from each. **The boss is a designed cross** (Nick): good, never the strongest build, not slow, and the same every time. (P) Extinct head and body, fast legs and tail from an animal of the same area: Irish elk + wolf (Elk Hound), sabertooth + cougar (Overbite), giant ape + tiger (King Kat), hell pig + cheetah (Fast Food), mammoth + snow leopard (Cold Feet), giant sloth + zebra (Crosswalk). Pictures: `prototype5/look/bosses.html`. (P) A special pair keeps its name, coat and ability; only stink bomb and dead eye can turn up, and meeting one earns no achievement. Names and coats follow the rules for your own hybrids. If this makes round two harder, give them fewer mutations. The very last boss is the special cross of its kind, with its ability (Nick): mammoth fortress, Irish elk evergreen, sabertooth ghost saber, giant ape minotaur, hell pig bone eater, giant sloth reaper.
+2. **Round 1:** normal animals, extinct boss. **Round 2:** the same areas, but every animal is a mutated hybrid (Nick), and the boss is mutated too. (P) The area's six animals are shuffled into three pairs, so its three fights show all six, each a cross of two with two parts from each. **The boss is random** (Nick): good, not slow, never overpowered, and new each run. (M) The body of the area's extinct animal crossed with an animal of the same area, 17 to 20 points, speed at least 2, never a special cross. The six areas' animals and bosses carry 1, 1, 2, 2, 3, 3 mutations, and the last boss 4 (Nick). (P) A special pair keeps its name, coat and ability; only stink bomb and dead eye can turn up, and meeting one earns no achievement. Names and coats follow the rules for your own hybrids. If this makes round two harder, give them fewer mutations. The very last boss is the special cross of its kind, with its ability (Nick): mammoth fortress, Irish elk evergreen, sabertooth ghost saber, giant ape minotaur, hell pig bone eater, giant sloth reaper.
 3. Start in any area. Beating one raises the level of the others, and yours: area level = areas beaten + 1, up to 6.
 4. Each area: 3 random fights from its six animals, then the boss.
 5. When the animal dies, all areas reset. Your next animal is any one you beat, extinct ones included, or a cross of two once Unholy Union is open.
@@ -55,7 +55,7 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. **Marked (M) = decid
 - **Difficulty:** the aim at the top is the newest word. Earlier, Nick called a strong player winning about one later life in three "definitely not too easy".
 
 ## The fight
-- **Hit or miss** (Nick wants misses to matter; the numbers are (M)). When senses equal dodge, a bite or special hits 75% of the time, a leg attack 80%, a body attack 85%. Each point of senses above the enemy's dodge adds 15%, each point below takes 15% off. Never above 95% or below 30%, then halved if blind. Calls always land. "Never misses" is now **"ignores dodge"** and hits 95%. A full charge cannot be dodged (Nick), except by an animal in hiding.
+- **Hit or miss** (Nick wants misses to matter; the numbers are (M)). When senses equal dodge, a bite or special hits 80% of the time, a leg attack 85%, a body attack 90%. Each point of senses above the enemy's dodge adds 10%, each point below takes 10% off. Never above 95% or below 30%, then halved if blind. Calls always land. "Never misses" is now **"ignores dodge"** and hits 95%. A full charge adds 20 points and may reach 100% (Nick).
 - **Critical hits** (M): double damage. 5% for everyone, plus whatever senses have left over above 95%, plus 6% for a third eye, and never above 25%. None while blind, and none through a full block.
 - (M) One stat point counts for slightly less than before, now that senses and dodge decide more.
 - Both sides act every turn. The enemy's stance shows its move. You choose. **Speed decides who goes first.**
@@ -75,7 +75,7 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. **Marked (M) = decid
 
 **Status effects come mostly from mutations.** One natural source each: skunk blind, bighorn ram stun, lion fear,
 bull rage, sabertooth bleed. Poison comes only from mutations. The status move changes stats instead: howl raises your attack, growl lowers
-theirs, glare lowers dodge, roar lowers defense. Full charge means the move cannot be dodged, for you and the enemy alike.
+theirs, glare lowers dodge, roar lowers defense. Full charge means the move hits more often, for you and the enemy alike.
 
 **Enemy aim:** ordinary animals mostly hit the body. **Bosses and mutants have a basic strategy:** legs if you are faster,
 tail if you dodge well, head if a big attack is charged, body when you are weak. You can see where they look.

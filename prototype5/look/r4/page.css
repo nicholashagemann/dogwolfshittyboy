@@ -1,5 +1,5 @@
-@font-face { font-family: rubik; font-weight: 400; src: url(../../../game/src/ui/rubik-400.woff2); }
-@font-face { font-family: rubik; font-weight: 600; src: url(../../../game/src/ui/rubik-600.woff2); }
+@font-face { font-family: rubik; font-weight: 400; src: url(../font/rubik-400.woff2); }
+@font-face { font-family: rubik; font-weight: 600; src: url(../font/rubik-600.woff2); }
 /* --u is one pixel of an animal, always a whole number of screen pixels */
 :root { --u: 3px; --ink: #1a1430; --gold: #ffd268; }
 * { box-sizing: border-box; margin: 0; } body { background: #120d22; color: #f3e6cb; font: 400 17px/1.45 rubik, sans-serif; padding: 28px 20px 130px; }

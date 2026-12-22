@@ -11,7 +11,7 @@ VL very low, L low, M medium, H high, VH very high, MAX the most of any animal. 
 | Dog | M | L | L | M | L | H | claw | Good boy*: refills its focus every fight, and focus adds 3 charge |
 | Cat | VL | L | VL | M | VH | H | claw | Nine lives*: its last stand also heals it; licking wounds brings the stand back |
 | Horse | M | L | L | VH | L | L | kick | Bolt*: flees without a parting hit, and hits harder when it goes first |
-| Longhorn | VH | H | M | L | VL | VL | stomp | Hook 'em: hits, then flies into a rage |
+| Longhorn | H | H | M | M | VL | VL | stomp | Hook 'em: hits, then flies into a rage |
 | Goat | L | M | M | M | M | L | kick | Eats anything*: more DNA from every feast |
 | Pig | H | L | M | L | VL | H | kick | Tough gut*: licking wounds heals more |
 
