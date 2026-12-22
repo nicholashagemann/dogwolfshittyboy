@@ -123,7 +123,7 @@ const paintWord = (pen: Pen, word: number): void => {
   if (word < -DROP) return;
   const size = word < 0 ? SIZE * (1 - word * 0.5) : SIZE; // it falls towards the picture and lands
   const letters = WORD.split('');
-  const spots = letterSpots(letters.map((letter) => pen.width(letter, { size, raw: true })), 0);
+  const spots = letterSpots(letters.map((letter) => pen.width(letter, { size, raw: true })), 2);
   for (const [i, letter] of letters.entries()) pen.text(letter, spots[i] ?? 0, 68, GOLD, { size, raw: true, edge: INK });
 };
 export const paintWin = (pen: Pen, win: Win): void => {

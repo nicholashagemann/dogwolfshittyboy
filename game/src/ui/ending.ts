@@ -45,6 +45,6 @@ export const paintBehind = (brush: Brush, ending: Ending, calm: boolean): void =
   else paintNight(brush, ending.win.frame);
 };
 export const paintEnding = (pen: Pen, ending: Ending, calm: boolean): void => {
-  if ('death' in ending) paintDeath(pen, ending.death.scene, moodAt(ending.death.frame, calm));
+  if ('death' in ending) paintDeath(pen, moodAt(ending.death.frame, calm));
   else paintWin(pen, ending.win);
 };

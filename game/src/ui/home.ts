@@ -1,3 +1,4 @@
+import { glacierOf } from '../places/places.ts';
 import type { PlaceId } from '../places/places.ts';
 import { builds, purebred } from '../rules/creature.ts';
 import type { Genome } from '../rules/creature.ts';
@@ -16,11 +17,12 @@ export const originOf = (id: SpeciesId): Origin => {
   return { home, extinct: home !== 'farm' && area(home).boss === id };
 };
 
-// Home goes with your animal, whichever screen you are on: a farm, a den, or the laboratory for anything made of two (Nick's rule).
+// Home goes with your animal, whichever screen you are on: a farm, a den, a glacier for the extinct, or the laboratory for anything made of two (Nick's rule).
 const homeFor = (genome: Genome): PlaceId => {
   if (!sameGenome(genome, purebred(genome.body))) return 'laboratory';
-  return originOf(genome.body).home === 'farm' ? 'farm' : 'den';
+  return glacierOf(genome.body) ?? (originOf(genome.body).home === 'farm' ? 'farm' : 'den');
 };
+export const homeName = (home: PlaceId): string => (home === 'laboratory' ? 'lab' : home.replace(/ \d$/, '')); // all three glaciers go by one name (P)
 // The animal the next life starts as.
 export const wanted = ({ parents: [a, b], build }: Pick<Choice, 'parents' | 'build'>): Genome => builds(a, b)[a === b ? 0 : build] ?? purebred(a);
 export const homeOf = (scene: Scene, choice: Pick<Choice, 'parents' | 'build'>): PlaceId => {

@@ -14,7 +14,7 @@ import type { SpeciesId } from '../rules/species.ts';
 import { fightPage } from './duel.ts';
 import type { Beast } from './beast.ts';
 import { deskPage } from './desk.ts';
-import { homeOf, originOf, sameGenome, wanted } from './home.ts';
+import { homeName, homeOf, originOf, sameGenome, wanted } from './home.ts';
 import { howtoCard } from './howto.ts';
 import { CROSSING } from './news.ts';
 import { act, anOf, asItIs, cards, chip, FIELD_BOX, FIELDWIDE, picking, resting, SIDE, placeName, whereabouts } from './page.ts';
@@ -84,7 +84,7 @@ const labPage = (game: Game, lab: At<'lab'>, choice: Choice, showing: Showing): 
   const genome = wanted(choice);
   const pure = choice.parents[0] === choice.parents[1];
   const home = homeOf(lab, choice);
-  const place = home === 'laboratory' ? 'lab' : home; // den and lab (P)
+  const place = homeName(home);
   const leaning = tried(choice, showing, game.mixing);
   const shown = wanted(leaning);
   const creature = born(shown);

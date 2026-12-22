@@ -20,7 +20,7 @@ import { oddsOf } from '../rules/aim.ts';
 import { effectsFor, hintFor, killsFor, levelShown, oddsIn, powerOf } from './facts.ts';
 import type { Effect } from './facts.ts';
 import { points } from './points.ts';
-import { epitaphOf, moodAt } from './death.ts';
+import { moodAt } from './death.ts';
 import type { Death } from './death.ts';
 import { shownMoods } from './moods.ts';
 import { act, cards, chip, whereabouts } from './page.ts';
@@ -154,7 +154,7 @@ export const deathPage = ({ scene, frame }: Death, showing: Showing): Page => {
   const stand = standFor(fight);
   const cast: Cast = { stand, doing: { you: { kind: 'fallen' }, foe: { kind: 'waiting' } }, marks: { you: null, foe: null }, glint: false, dark: moodAt(frame, showing.calm).dark };
   return {
-    ...whereabouts(scene), zoom: zoomFor(stand, showing.dots), alt: `your ${titleOf(fight.you.creature)} is dead. ${epitaphOf(scene).words}. Your body is still there`,
+    ...whereabouts(scene), zoom: zoomFor(stand, showing.dots), alt: 'extinct',
     beasts: beastsIn(fight, cast, showing),
     widgets: [{ kind: 'spot', box: [0, 0, 480, 270], label: 'go on', hint: '', press: { kind: 'skip' }, on: false }],
   };

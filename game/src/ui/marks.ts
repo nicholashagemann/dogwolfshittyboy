@@ -4,11 +4,11 @@ import { mix, pictureOf } from './dots.ts';
 import type { PictureId } from './dots.ts';
 import type { Skin } from './pill.ts';
 
-// What a blow leaves behind, large, coming up at the right of its card: teeth, cuts, a hoofprint, a crack (Nick's choice, 9e). The same whatever animal you are.
+// What a blow leaves behind, large, coming up at the right of its card: teeth, cuts, a hoofprint, a crack, ground thrown up (Nick's choice, 9e). The same whatever animal you are.
 type MarkId = Extract<PictureId, `mark ${string}`>;
 const OTHERS: Readonly<Record<Exclude<MoveId, 'leg'>, MarkId>> = { bite: 'mark bite', body: 'mark body', call: 'mark call', special: 'mark special', guard: 'mark guard' };
 type LegKind = 'claw' | 'kick' | 'stomp' | 'punch';
-const LEGS: Readonly<Record<LegKind, MarkId>> = { claw: 'mark claw', kick: 'mark kick', stomp: 'mark body', punch: 'mark punch' }; // a stomp cracks the ground, as a body does
+const LEGS: Readonly<Record<LegKind, MarkId>> = { claw: 'mark claw', kick: 'mark kick', stomp: 'mark stomp', punch: 'mark punch' };
 export const legKindOf = (title: string): LegKind | null => (['claw', 'kick', 'stomp', 'punch'] as const).find((kind) => LADDERS[kind].includes(title)) ?? null;
 export const markFor = (move: MoveId, title: string): MarkId => (move === 'leg' ? LEGS[legKindOf(title) ?? 'claw'] : OTHERS[move]);
 

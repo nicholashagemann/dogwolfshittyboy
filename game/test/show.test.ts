@@ -5,8 +5,9 @@ import { act, options } from '../src/rules/game.ts';
 import type { Game } from '../src/rules/game.ts';
 import { mutation, STATUSES } from '../src/rules/moves.ts';
 import type { MutationId, Status } from '../src/rules/moves.ts';
-import { deathOf, letterSpots, moodAt } from '../src/ui/death.ts';
+import { deathOf, moodAt, paintDeath } from '../src/ui/death.ts';
 import { deathPage, fightPage } from '../src/ui/duel.ts';
+import { DRIPPED } from '../src/ui/extinct.ts';
 import { faceAt, showOff } from '../src/ui/levelup.ts';
 import { anchorOf, burstsFor, fearAfter, motesOf, shownMoods } from '../src/ui/moods.ts';
 import type { Burst } from '../src/ui/moods.ts';
@@ -178,13 +179,28 @@ check('death shows the killer as it was, and only death does', () => {
   assert.ok((page.beasts[1]?.shade?.amount ?? 0) > 0.9);
   assert.deepEqual(page.widgets.map((widget) => widget.kind === 'spot' && widget.box), [[0, 0, 480, 270]]);
 });
-const WIDTHS = [27, 26, 18, 13, 28, 26, 18]; // about what the letters take up
-check('the word comes up slowly and drifts apart inside the screen; with less motion it is just there', () => {
-  assert.equal(moodAt(0, false).word, 0);
-  assert.deepEqual(moodAt(0, true), { dark: 1, word: 1, apart: 0 });
-  const [near, far] = [letterSpots(WIDTHS, 0), letterSpots(WIDTHS, 1)];
-  assert.ok((far[0] ?? 0) < (near[0] ?? 0) && (far.at(-1) ?? 0) > (near.at(-1) ?? 0));
-  assert.ok((far[0] ?? 0) > 108 && (far.at(-1) ?? 999) < 455, far.join(' '));
+check('the word comes up slowly and bleeds; with less motion it is just there', () => {
+  assert.deepEqual(moodAt(0, false), { dark: 0, word: 0, run: 0 });
+  assert.deepEqual(moodAt(0, true), { dark: 1, word: 1, run: DRIPPED });
+  const late = moodAt(400, false);
+  assert.ok(late.word === 1 && late.run > DRIPPED);
+});
+// What the end of a run paints: each block, and how solid it is.
+const paintedAt = (frame: number, calm = false) => {
+  const context = { globalAlpha: 1, save: () => {}, restore: () => {} };
+  const marks: { readonly solid: number; readonly box: readonly number[] }[] = [];
+  paintDeath({ context, rect: (x: number, y: number, w: number, h: number) => { marks.push({ solid: context.globalAlpha, box: [x, y, w, h] }); } }, moodAt(frame, calm));
+  return marks;
+};
+check('in the end there is only the word: the dark covers everything else, and every drop falls inside the screen', () => {
+  for (const marks of [paintedAt(300), paintedAt(0, true)]) {
+    const night = marks.findLastIndex(({ solid, box: [x, y, w, h] }) => solid === 1 && x === 0 && y === 0 && w === 480 && h === 270);
+    assert.ok(night >= 0);
+    const word = marks.slice(night + 1);
+    assert.ok(word.length > 100 && word.every(({ solid, box: [x = 0, , w = 0] }) => solid === 1 && x > 108 && x + w < 476));
+  }
+  assert.ok(paintedAt(300).length > paintedAt(40).length); // it has run further
+  assert.ok(Math.max(...paintedAt(0, true).slice(3).map(({ box: [, y = 0, , h = 0] }) => y + h)) < 270);
 });
 
 // ---------- numbers ----------

@@ -108,14 +108,14 @@ const see = (id: SpeciesId | null) => {
 check('an animal you only point at is dimmed and says it is not picked', () => {
   assert.deepEqual([see(null), see('goat'), see('pig')], [{ dim: false, says: false }, { dim: false, says: false }, { dim: true, says: true }]);
 });
-check('home goes with your animal: starters on the farm, the wild ones in the den, anything made of two in the laboratory', () => {
-  const homes = ([['pig', 'pig'], ['wolf', 'wolf'], ['dog', 'wolf']] as const).map((parents) => {
+check('home goes with your animal: starters on the farm, the wild ones in the den, the extinct in a glacier, anything made of two in the laboratory', () => {
+  const homes = ([['pig', 'pig'], ['wolf', 'wolf'], ['mammoth', 'mammoth'], ['daeodon', 'daeodon'], ['dog', 'wolf']] as const).map((parents) => {
     const choice = { ...UNDECIDED, parents };
     const { place, scene } = pageFor(lab(MANY), choice, STILL);
     assert.equal(scene, homeOf(lab(MANY).scene, choice)); // the other screens ask homeOf
     return [place, scene];
   });
-  assert.deepEqual(homes, [['farm', 'farm'], ['den', 'den'], ['lab', 'laboratory']]);
+  assert.deepEqual(homes, [['farm', 'farm'], ['den', 'den'], ['glacier', 'glacier 1'], ['glacier', 'glacier 3'], ['lab', 'laboratory']]);
 });
 check('a living animal takes its home along, whatever is picked for the next life', () => {
   const picked = { ...UNDECIDED, parents: ['wolf', 'wolf'] } as const;

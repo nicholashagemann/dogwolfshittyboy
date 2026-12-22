@@ -43,10 +43,10 @@ const paintOdds = (pen: Pen, { odds, press }: Card, edge: string, [x, y]: Box): 
   say(pen, `${Math.round(odds.hit * 100)}%`, [x + RIGHT, y + 15.4], tint, { size: SMALL, align: 'right', edge });
 };
 
-// Its picture, with its level under it. Claws, punches and stomps keep their plain sign until Nick has chosen.
+// Its picture, with its level under it.
 const CALLS: ReadonlyMap<string, PictureId> = new Map([['howl', 'sign howl'], ['growl', 'sign growl'], ['glare', 'sign glare'], ['roar', 'sign roar']]);
 const BLOWS: ReadonlyMap<string, PictureId> = new Map([['bite', 'sign bite'], ['body', 'sign shove'], ['chest beat', 'sign beat'], ['special', 'sign special'], ['guard', 'sign guard']]);
-const LEGS: ReadonlyMap<string, PictureId> = new Map([['kick', 'sign kick']]);
+const LEGS: ReadonlyMap<string, PictureId> = new Map([['claw', 'sign claw'], ['kick', 'sign kick'], ['stomp', 'sign stomp'], ['punch', 'sign punch']]);
 export const pictureFor = ({ icon, title }: Pick<Card, 'icon' | 'title'>): PictureId | null => {
   if (icon === 'call') return CALLS.get(title) ?? null;
   return (icon === 'leg' ? LEGS.get(legKindOf(title) ?? '') : BLOWS.get(title) ?? BLOWS.get(icon)) ?? null;

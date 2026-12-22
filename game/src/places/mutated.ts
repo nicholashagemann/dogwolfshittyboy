@@ -1,10 +1,22 @@
 import { WORLD } from './plot.ts';
 import type { Plot, Random } from './plot.ts';
-import { acacia, aurora, clearing, cloud, conifer, dead, glints, grass, hills, leafy, mist, mushroom, orb, peak, ribs, rock, trunk, vine } from './scenery.ts';
+import { acacia, aurora, clearing, cloud, conifer, dead, glints, grass, hills, leafy, mist, orb, peak, ribs, rock, skull, trunk, vine } from './scenery.ts';
+import { egg, lookout, snake, toad } from './critters.ts';
+import { bough, cocoon, crow, island, palm, reflect, shelf, spider, tentacle, toadstool, volcano, web } from './wrong.ts';
 
 // The same six areas the second time round, after something went wrong with them.
 const { horizon, h } = WORLD;
 
+const TEAL = { cap: ['#0f5f6a', '#1a8f92', '#35c4bc', '#7eeadb', '#d0fff2'], stalk: ['#3f6668', '#6f9a94', '#a9cfc0', '#dcf2e2'], spot: '#e6fff6' } as const;
+const GLOWING = [ // they grow in families, out of the moss
+  [146, 341, 34, 30, 3], [163, 344, 20, 19, 2], [133, 345, 15, 16, -2], [176, 346, 11, 13, 1],
+  [494, 342, 38, 34, -3], [476, 345, 22, 21, -2], [511, 346, 16, 17, 2], [462, 347, 11, 12, -1],
+  [112, 416, 46, 42, 4], [134, 421, 27, 27, 3], [94, 422, 20, 21, -2], [552, 424, 52, 46, -4], [528, 429, 30, 29, -3], [574, 430, 21, 22, 2],
+] as const;
+const fungi = (plot: Plot): void => {
+  for (const [x, y, tall, wide, bend] of GLOWING) toadstool(plot, [x, y], { tall, wide, bend, ...TEAL });
+  for (const [x, y, wide] of [[121, 262, 26], [118, 277, 20], [124, 292, 15], [531, 262, 24], [527, 277, 17]] as const) shelf(plot, [x, y], wide, TEAL.cap);
+};
 export const ancientWoods = (plot: Plot, random: Random): void => {
   plot.fade(['#0d1f30', '#14324a', '#1f4f5c', '#3a7a72', '#6fae8c'], 0, horizon);
   orb(plot, [338, 206], 26, ['#d6f2d0', '#a5dcb4']);
@@ -12,61 +24,61 @@ export const ancientWoods = (plot: Plot, random: Random): void => {
     const [low, more] = Math.abs(i - 12) < 3 ? [60, 26] : [110, 90]; // a gap in the middle, for the moon
     conifer(plot, [WORLD.left + i * 31 + random() * 14, 314], low + random() * more, ['#27585e', '#2d6266', '#38726e']);
   }
-  mist(plot, 240, 320, '#6fae96', 0.45);
+  hills(plot, [302, 3], 0.09, '#2d5f60');
+  mist(plot, 236, 324, '#6fae96', 0.5);
+  for (const [x, y] of [[276, 292], [366, 286], [402, 298], [246, 300], [308, 302]] as const) for (const dx of [0, 5]) plot.rect(x + dx, y, 2, 2, '#e8ff8c'); // somebody is in there
   for (const [x, size] of [[214, 46], [452, 52]] as const) dead(plot, [x, 322], size, '#17303c');
   plot.fade(['#1f3a3a', '#2a4a3e', '#3a5c46', '#4a6a4c'], horizon - 1, h);
-  for (const [x, w] of [[74, 86], [580, 96]] as const) {
-    trunk(plot, [x, 346], w, 0, ['#10161f', '#1c2630', '#2c3a40', '#435450', '#64766a']);
-    for (const [dx, dy] of [[-12, 240], [10, 244]] as const) orb(plot, [x + dx, dy], 4, ['#f6ff9c', '#a8d84c']); // it has a face
-    for (let i = -14; i <= 14; i++) plot.rect(x + i, 262 + Math.abs(i % 6) - Math.abs(i) * 0.3, 1, 5, '#0a0e16');
-  }
-  for (const [x, y, size] of [[150, 334, 16], [172, 338, 10], [488, 336, 20], [464, 339, 11], [262, 330, 8], [390, 330, 9], [120, 404, 22], [540, 412, 26]] as const) mushroom(plot, [x, y], size, ['#7fc8c0', '#3fd8d0', '#d6fff4']);
+  for (const [x, w] of [[74, 86], [580, 96]] as const) trunk(plot, [x, 346], w, 0, ['#10161f', '#1c2630', '#2c3a40', '#435450', '#64766a']);
+  for (const [from, side] of [[[540, 172], -1], [[108, 156], 1]] as const) bough(plot, from, side);
+  web(plot, { corner: [117, 160], along: 74, down: 80, side: 1 }, '#9cc4ba');
+  web(plot, { corner: [532, 182], along: 62, down: 64, side: -1 }, '#9cc4ba');
+  for (const [x, y] of [[478, 163], [416, 158], [444, 155]] as const) crow(plot, [x, y]);
+  spider(plot, [262, 216], 13, '#9cc4ba');
+  cocoon(plot, [432, 184], 30);
+  fungi(plot);
   clearing(plot, ['#55735a', '#6f8566']);
   grass(plot, random, { count: 120, tall: 13, blades: 6, colours: ['#1f4a44', '#5fae7c'] });
 };
 
-const crack = (plot: Plot, from: readonly [number, number], length: number): void => {
-  let [x, y] = from;
-  for (let i = 0; i < length / 9; i++) {
-    const [nx, ny] = [x + Math.sin(i * 2.7 + from[0]) * 9, y + 9];
-    plot.line([x, y], [nx, ny], [4, 4], '#c2351f');
-    plot.line([x, y], [nx, ny], [2, 2], '#ffc24a');
-    [x, y] = [nx, ny];
-  }
-};
 export const brokenPeaks = (plot: Plot, random: Random): void => {
   plot.fade(['#2a1430', '#54203c', '#8f3440', '#cf5a3c', '#f59a4a'], 0, horizon);
-  for (const [x, y, w] of [[200, 186, 150], [470, 170, 170], [330, 232, 120], [80, 110, 160]] as const) cloud(plot, [x, y], w, ['#4a2038', '#6f2e42']);
-  for (const [x, w, tall] of [[90, 200, 120], [300, 190, 92], [420, 210, 136], [590, 200, 118]] as const) peak(plot, [x, 316], w, tall, ['#5a2a44', '#6f3448', '#8a4450', '#b0605a']);
-  for (const [x, y, size] of [[190, 236, 15], [254, 218, 10], [330, 250, 12], [498, 216, 17], [548, 244, 9]] as const) rock(plot, [x, y], size, ['#2a1a30', '#453048', '#6a4a58', '#a06a62']); // pieces that never came down
-  for (const [x, w, tall] of [[150, 190, 82], [370, 160, 60], [500, 200, 90]] as const) {
-    peak(plot, [x, 322], w, tall, ['#2a1c34', '#3d2a42', '#5a3c50', '#8a5458']);
-    crack(plot, [x, 324 - tall], tall);
-  }
+  for (const [x, y, w] of [[170, 186, 150], [560, 196, 150], [80, 110, 160]] as const) cloud(plot, [x, y], w, ['#4a2038', '#6f2e42']);
+  for (const [x, w, tall] of [[70, 200, 110], [196, 160, 76], [590, 210, 112]] as const) peak(plot, [x, 316], w, tall, ['#5a2a44', '#6f3448', '#8a4450', '#b0605a']);
+  volcano(plot, [366, 322], 138, ['#32203a', '#503444', '#6c4650']);
+  for (const [x, y, size] of [[204, 226, 14], [262, 206, 9], [520, 218, 15], [568, 250, 9]] as const) rock(plot, [x, y], size, ['#2a1a30', '#453048', '#6a4a58', '#a06a62']); // pieces that never came down
+  for (const [x, w, tall] of [[126, 170, 70], [530, 170, 64]] as const) peak(plot, [x, 322], w, tall, ['#2a1c34', '#3d2a42', '#5a3c50', '#8a5458']);
   plot.fade(['#3a2834', '#4f363a', '#6a4a42', '#7d5a4a'], horizon - 1, h);
-  for (const [x, y, size] of [[126, 340, 15], [222, 333, 8], [520, 341, 18], [36, 404, 32], [608, 412, 36]] as const) rock(plot, [x, y], size, ['#1f1626', '#352638', '#543c4a', '#80584f']);
-  for (const [x, y] of [[250, 376], [420, 384], [90, 372], [560, 368]] as const) crack(plot, [x, y], 50);
+  for (const [x, y, size] of [[126, 340, 15], [222, 333, 8], [560, 340, 16], [36, 404, 32], [608, 412, 36]] as const) rock(plot, [x, y], size, ['#1f1626', '#352638', '#543c4a', '#80584f']);
+  ribs(plot, [474, 337], 24, ['#8f6a5c', '#e2c8a4']);
+  plot.line([496, 321], [512, 327], [3, 3], '#e2c8a4');
+  skull(plot, [518, 337], 14);
   clearing(plot, ['#8a6450', '#a37a5c']);
   grass(plot, random, { count: 40, tall: 6, colours: ['#3a2430', '#8a5a44'] });
 };
 
-const flower = (plot: Plot, [x, y]: readonly [number, number], size: number): void => {
-  plot.line([x, y], [x, y - size * 2], [3, 2], '#3a6a3c');
-  const top = y - size * 2;
-  plot.clump(Array.from({ length: 6 }, (_, i): readonly [number, number, number] => [x + Math.cos(i * 1.047) * size * 0.7, top + Math.sin(i * 1.047) * size * 0.45, size * 0.48]), ['#7a1450', '#b8246c', '#ea4f8c', '#ff94b4'], { rough: 0.15 });
-  plot.clump([[x, top, size * 0.42]], ['#3a0c28', '#6a1838', '#f0d040']);
-};
+const PINK = { cap: ['#7a1450', '#a81f60', '#d83a78', '#f0608c', '#ff94a8'], stalk: ['#7a3a68', '#a8587c', '#d88c94', '#f6c4a8'], spot: '#ffe6c8' } as const;
+const FAR = { cap: ['#7a2f70', '#93407a', '#ac5284'], stalk: ['#7a3672', '#8f467c', '#a05682'], spot: '#c97a94' } as const;
 export const feverJungle = (plot: Plot, random: Random): void => {
-  plot.fade(['#3a1450', '#6f2470', '#b04a7c', '#e88a6c', '#f6d264'], 0, horizon);
-  for (let i = 0; i < 17; i++) leafy(plot, [WORLD.left + i * 46 + random() * 20, 316], 42 + random() * 28, ['#8a3a78', '#9c4a7e', '#b45f82', '#cc7c84'], '#8a3f74');
-  mist(plot, 250, 320, '#f6c878', 0.5);
-  for (const [x, size] of [[350, 38], [436, 46], [256, 36], [506, 34], [144, 42]] as const) leafy(plot, [x, 322], size, ['#3a1a50', '#5a2664', '#6a4a6c', '#8a9a4a']);
-  plot.fade(['#3a2444', '#4f3448', '#6a4c48', '#83654a'], horizon - 1, h);
-  for (const [x, w] of [[58, 54], [200, 26], [466, 30], [592, 60]] as const) trunk(plot, [x, 340], w, 0, ['#22142e', '#3a2240', '#5a3650', '#80505c', '#b07a64']);
-  for (let i = 0; i < 19; i++) vine(plot, [WORLD.left + i * 40 + random() * 24, 0], 130 + random() * 130, ['#4a2458', '#c4d83c']);
-  for (const [x, y, size] of [[118, 340, 13], [244, 332, 8], [424, 333, 9], [528, 342, 16], [92, 420, 24], [570, 430, 26]] as const) flower(plot, [x, y], size);
+  plot.fade(['#321048', '#5a1c62', '#8a2f74', '#bc4c78', '#ee8a68'], 0, horizon);
+  orb(plot, [418, 214], 27, ['#ffe27a', '#ffc040']);
+  for (let i = 0; i < 17; i++) leafy(plot, [WORLD.left + i * 46 + random() * 20, 318], 26 + random() * 20, ['#742c6c', '#863a74', '#9a4a7c', '#b05e84']);
+  hills(plot, [306, 3], 0.08, '#742c6c');
+  for (const [x, tall, wide, bend] of [[258, 104, 84, 5], [330, 70, 58, -3], [498, 122, 92, -6], [150, 88, 70, 4]] as const) toadstool(plot, [x, 320], { tall, wide, bend, ...FAR });
+  mist(plot, 250, 330, '#e8848c', 0.26);
+  for (const [x, tall, lean] of [[196, 150, 22], [452, 132, -18], [26, 120, -16], [634, 126, 14]] as const) palm(plot, [x, 326], tall, lean, ['#3a1650', '#55246a']);
+  plot.fade(['#3a2048', '#54304c', '#70484a', '#8a624c'], horizon - 1, h);
+  toadstool(plot, [78, 344], { tall: 196, wide: 176, bend: 10, ...PINK });
+  toadstool(plot, [576, 346], { tall: 178, wide: 164, bend: -10, ...PINK });
+  for (const [x, y, tall, wide] of [[140, 340, 34, 38], [508, 342, 44, 46], [232, 332, 20, 24], [404, 331, 17, 21], [424, 334, 26, 28]] as const) toadstool(plot, [x, y], { tall, wide, ...PINK });
+  for (const [x, y, tall, lean] of [[166, 346, 46, -8], [184, 348, 30, 7], [474, 347, 40, 8]] as const) lookout(plot, [x, y], tall, lean);
+  for (const [x, y, size] of [[108, 347, 8], [122, 350, 6], [97, 351, 5]] as const) egg(plot, [x, y], size);
+  snake(plot, [452, 194], 78);
+  for (let i = 0; i < 9; i++) vine(plot, [WORLD.left + i * 84 + random() * 40, 0], 130 + random() * 80, ['#4a2458', '#c4d83c']);
   clearing(plot, ['#93704c', '#b28c5a']);
   grass(plot, random, { count: 100, tall: 17, blades: 7, colours: ['#4a2a58', '#b8cc40'] });
+  for (const [x, y, tall, wide] of [[88, 420, 40, 46], [562, 432, 50, 54], [116, 426, 22, 26]] as const) toadstool(plot, [x, y], { tall, wide, ...PINK });
+  toad(plot, [470, 408]);
 };
 
 export const bloodSavanna = (plot: Plot, random: Random): void => {
@@ -102,22 +114,39 @@ export const howlingTundra = (plot: Plot, random: Random): void => {
   grass(plot, random, { count: 30, tall: 8, blades: 3, colours: ['#2a3a50', '#8fa0a0'] });
 };
 
-export const drownedDelta = (plot: Plot, random: Random): void => {
-  plot.fade(['#101c26', '#1c3238', '#30524e', '#587a66', '#93a478'], 0, horizon);
-  for (const [x, y, w] of [[200, 180, 190], [450, 170, 210], [330, 206, 160], [90, 100, 200], [560, 90, 200]] as const) cloud(plot, [x, y], w, ['#1c2c34', '#2c434a']);
-  for (const [a, b] of [[[430, 178], [418, 206]], [[418, 206], [432, 216]], [[432, 216], [414, 262]], [[424, 236], [446, 256]]] as const) plot.line(a, b, [2, 1], '#f2ffd0');
-  hills(plot, [304, 3], 0.03, '#3f6258');
-  for (let i = 0; i < 18; i++) dead(plot, [WORLD.left + i * 42 + random() * 18, 314], 11 + random() * 9, '#2f4c4a');
-  plot.fade(['#7f9474', '#4a6f64', '#2c4f52', '#24424a'], 308, 350); // everything is under water
-  glints(plot, random, 309, 348, ['#a9b888', '#3f6a64', '#1c363e']);
-  for (const [x, size] of [[128, 38], [512, 44], [252, 20]] as const) {
-    dead(plot, [x, 336], size, '#141f28');
-    plot.rect(x - size * 0.5, 336, size, 1, '#93a884');
+// The farm it all began on, up to its roof.
+const farmhouse = (plot: Plot): void => {
+  for (let k = 0; k < 44; k++) { // the barn, and it leans
+    const [lean, half] = [k * 0.1, Math.min(58, 6 + k * 1.75)];
+    plot.rect(452 - half - lean, 254 + k, half * 2, 1, k % 7 === 6 ? '#30262e' : '#4a3a42');
+    plot.rect(452 - half - lean, 254 + k, 5, 1, '#75606a');
   }
-  for (const [x, y] of [[330, 324], [430, 332]] as const) { plot.clump([[x - 6, y, 5], [x + 6, y, 5]], ['#1c2c2c', '#3a5444', '#5f7a54'], { rough: 0.1 }); orb(plot, [x - 6, y - 1], 2, ['#f6e05a', '#f6e05a']); orb(plot, [x + 6, y - 1], 2, ['#f6e05a', '#f6e05a']); } // something is watching
-  plot.fade(['#3f4c3c', '#4c5840', '#5c6646', '#687050'], 346, h);
-  glints(plot, random, 384, h, ['#7f9474', '#2f4a48', '#3f5f58']);
-  clearing(plot, ['#6c7050', '#857f5a']);
-  grass(plot, random, { count: 50, tall: 22, blades: 6, colours: ['#1f3a34', '#7f945a'], to: 344 });
-  grass(plot, random, { count: 80, tall: 17, blades: 6, colours: ['#22382c', '#8a9a58'], from: 372 });
+  plot.rect(394, 292, 106, 20, '#6a2c2a');
+  for (let x = 394; x < 500; x += 8) plot.rect(x, 292, 1, 20, '#451c20');
+  plot.rect(434, 278, 22, 17, '#1a1218');
+  for (const [x, y, w2, h2] of [[432, 276, 26, 2], [432, 294, 26, 2], [432, 276, 2, 20], [456, 276, 2, 20]] as const) plot.rect(x, y, w2, h2, '#b8a88c');
+};
+const lily = (plot: Plot, [x, y]: readonly [number, number], size: number): void => {
+  plot.clump([[x, y, size]], ['#2f5238', '#4a7444', '#6c9450'], { rough: 0.1, flat: 0.26 });
+  plot.line([x, y], [x + size, y - size * 0.2], [1, 2], '#1f3c40');
+};
+export const drownedDelta = (plot: Plot, random: Random): void => {
+  plot.fade(['#101c26', '#1c3238', '#30524e', '#587a66', '#a4b080'], 0, 300);
+  for (const [x, y, w] of [[200, 180, 190], [480, 172, 210], [330, 206, 160], [90, 100, 200], [560, 90, 200]] as const) cloud(plot, [x, y], w, ['#1c2c34', '#2c434a']);
+  for (const [a, b] of [[[330, 206], [318, 232]], [[318, 232], [332, 242]], [[332, 242], [314, 292]], [[324, 262], [344, 280]]] as const) plot.line(a, b, [2, 1], '#f2ffd0');
+  hills(plot, [292, 3], 0.03, '#4a6c5c');
+  for (let i = 0; i < 18; i++) leafy(plot, [WORLD.left + i * 42 + random() * 18, 305], 9 + random() * 7, ['#27443f', '#33544a', '#42665a']); // only the crowns still show
+  farmhouse(plot);
+  for (const [x, size] of [[104, 44], [618, 40], [238, 26]] as const) dead(plot, [x, 312], size, '#141f28');
+  for (const x of [270, 296, 322, 350]) plot.rect(x, 303 + (x % 5), 3, 9, '#3a3430'); // the fence
+  plot.fade(['#6f8a70', '#3f665e', '#2a4c50', '#203e46', '#1c363f'], 312, h);
+  reflect(plot, 312, 60);
+  glints(plot, random, 313, h, ['#7f9c80', '#1b343d', '#46706a']);
+  tentacle(plot, [186, 332], 84, 1);
+  tentacle(plot, [146, 326], 44, -1);
+  for (const [x, y] of [[372, 326], [420, 334]] as const) { plot.clump([[x - 6, y, 5], [x + 6, y, 5]], ['#1c2c2c', '#3a5444', '#5f7a54'], { rough: 0.1 }); for (const dx of [-6, 6]) orb(plot, [x + dx, y - 1], 2, ['#f6e05a', '#f6e05a']); } // something is watching
+  island(plot, 352);
+  for (const [x, y, size] of [[60, 384, 15], [96, 396, 11], [250, 402, 13], [388, 396, 17], [424, 410, 10], [586, 388, 15], [500, 416, 14]] as const) lily(plot, [x, y], size);
+  grass(plot, random, { count: 26, tall: 26, blades: 5, colours: ['#1f3a34', '#7f945a'], from: 326, to: 344 });
+  grass(plot, random, { count: 40, tall: 19, blades: 5, colours: ['#22382c', '#8a9a58'], from: 390 });
 };

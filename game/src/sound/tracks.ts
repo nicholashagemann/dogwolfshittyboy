@@ -16,6 +16,6 @@ export const tuneFor = (id: TrackId): Tune => ({ file: `music/${id.replaceAll(' 
 export const trackFor = (scene: Scene): TrackId | null => {
   if (scene.at !== 'fight' && scene.at !== 'spoils') return null;
   const { scene: place } = whereabouts(scene);
-  if (place === 'farm' || place === 'den' || place === 'laboratory') return null;
-  return scene.hunt.step === scene.hunt.foes.length - 1 ? `${place} boss` : place;
+  const wanted = scene.hunt.step === scene.hunt.foes.length - 1 ? `${place} boss` : place;
+  return TRACK_IDS.find((id) => id === wanted) ?? null;
 };

@@ -48,7 +48,7 @@ check('every attack leaves a mark of its own at the right of its card, and none 
     assert.equal(at(0, 58), 0, `${id} runs under the sign and the name`);
     assert.ok(at(118, 186) > 600, `${id} hardly shows`);
   }
-  assert.deepEqual(['swipe', 'buck', 'quake', 'hook'].map((title) => markFor('leg', title)), ['mark claw', 'mark kick', 'mark body', 'mark punch']);
+  assert.deepEqual(['swipe', 'buck', 'quake', 'hook'].map((title) => markFor('leg', title)), ['mark claw', 'mark kick', 'mark stomp', 'mark punch']);
 });
 check('the mark stays quiet enough to read white words on', () => {
   for (const { face, ledge } of Object.values(MOVES)) assert.ok(lightOf(mix(face, ledge, 0.75)) < lightOf(face), `${face} gets lighter`);
