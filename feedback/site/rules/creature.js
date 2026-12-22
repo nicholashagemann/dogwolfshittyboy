@@ -19,12 +19,12 @@ export const purebred = (id           )         => ({ head: id, body: id, legs: 
 
 const SPLITS                               = PARTS.flatMap((a, i) => PARTS.slice(i + 1).map((b) => [a, b]));
 
-// Two parts from each parent, then one gives its senses and the other its special: twelve builds a pair.
+// Two parts from each parent, then one gives its senses and the other its special: twelve builds a pair. Nine lives are for a pure cat only, so a cat never gives its special.
 export const builds = (a           , b           )           =>
   SPLITS.flatMap((mine) => {
     const from = (part      )            => (mine.includes(part) ? a : b);
     const body = { head: from('head'), body: from('body'), legs: from('legs'), tail: from('tail') };
-    return [{ ...body, senses: a, special: b }, { ...body, senses: b, special: a }];
+    return [{ ...body, senses: a, special: b === 'cat' ? a : b }, { ...body, senses: b, special: a === 'cat' ? b : a }];
   });
 
 export const nameOf = (genome        )         => {

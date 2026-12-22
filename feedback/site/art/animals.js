@@ -26,7 +26,7 @@ export const COATS = { // dark to light
   arctic: ['#262a3c', '#68718c', '#a0abc0', '#ced6de', '#ebeeee', '#ffffff'],
   rhino: ['#1f1b22', '#48414a', '#6f666b', '#958b8b', '#b8aea8', '#d9d1c6'],
   dog: ['#24161c', '#64402e', '#9c6a42', '#cb9a62', '#e8c892', '#fdf2d8'],
-  cat: ['#1c1922', '#443f49', '#736b70', '#9e958c', '#c8beac', '#f8f0e0'],
+  cat: ['#1c1513', '#3d2e26', '#7a6350', '#a48a6d', '#ccb591', '#f8efdc'],
   horse: ['#211e2a', '#55515e', '#878289', '#b4aeac', '#d8d3ca', '#f8f3e8'],
   bull: ['#1f1016', '#54230f', '#8d3e12', '#bf5a16', '#dd8a48', '#f8e6cc'],
   longhorn: ['#2b2024', '#6d5a4c', '#a8937a', '#d8c8a8', '#efe5cc', '#fffaea'],

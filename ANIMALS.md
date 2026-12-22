@@ -9,7 +9,7 @@ VL very low, L low, M medium, H high, VH very high, MAX the most of any animal. 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Dog | M | L | L | M | L | H | claw | Good boy*: refills its focus every fight, and focus adds 3 charge |
-| Cat | VL | L | VL | M | VH | H | claw | Nine lives*: its last stand also heals it; licking wounds brings the stand back |
+| Cat | VL | L | VL | M | VH | H | claw | Nine lives*: dying costs it a life and sends it home healed; only for a pure cat |
 | Horse | M | L | L | VH | L | L | kick | Bolt*: flees without a parting hit, and hits harder when it goes first |
 | Longhorn | H | H | M | M | VL | VL | stomp | Hook 'em: hits, then flies into a rage |
 | Goat | L | M | M | M | M | L | kick | Eats anything*: more DNA from every feast |
@@ -19,7 +19,7 @@ VL very low, L low, M medium, H high, VH very high, MAX the most of any animal. 
 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Wolf | M | M | L | H | L | H | claw | Hamstring: breaks parts fast, lowers speed |
+| Wolf | M | H | L | M | L | H | claw | Hamstring: breaks parts fast, lowers speed |
 | Moose | VH | H | M | M | VL | L | kick | Antler charge: a very heavy blow, but goes last |
 | Skunk | L | L | M | L | H | VH | claw | Spray: blinds, ignores dodge |
 | Porcupine | M | L | VH | L | L | H | claw | Quills*: biting it or using a leg attack on it hurts |
@@ -34,7 +34,7 @@ VL very low, L low, M medium, H high, VH very high, MAX the most of any animal. 
 | Grizzly | VH | H | M | L | VL | M | claw | Maul: a heavy blow that breaks parts |
 | Cougar | M | H | L | H | M | L | claw | Leap: always goes first |
 | Bighorn ram | M | M | H | M | M | L | kick | Skull ram: stuns |
-| Lynx | L | M | VL | H | H | H | claw | Vanish: strikes and cannot be hit this turn |
+| Lynx | L | M | VL | H | H | H | claw | Vanish: strikes and cannot be hit this turn; once a fight |
 | Bison | VH | H | H | M | VL | VL | stomp | Stampede: stronger while healthy |
 | Wombat | H | L | VH | L | VL | H | claw | Armored rump*: tail never breaks, body attacks ignore guard |
 | **Sabertooth** (boss) | M | MAX | L | H | L | M | claw | Saber stab: bleeds |
