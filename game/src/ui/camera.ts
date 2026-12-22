@@ -26,6 +26,11 @@ export const pullBack = (need: number, dots: number): number => {
   const crisp = dots / Math.max(1, Math.floor(dots / need));
   return Math.min(FARTHEST, crisp >= need && crisp <= need * 1.25 ? crisp : need);
 };
+// The screen shakes for a few frames after a blow, or for as long as something heavy lands.
+export const jolt = (shake: number, quakes: boolean, tick: number): [number, number] => {
+  const left = Math.max(shake, quakes ? 1 + (tick % 6) : 0);
+  return left === 0 ? [0, 0] : [left % 2 === 1 ? 2 : -2, left % 3 === 0 ? -1 : 1];
+};
 export const toScreen = ([x, y]: readonly [number, number], zoom: number): readonly [number, number] =>
   [FIELD.middle + (x - WORLD.middle) / zoom, FIELD.floor + (y - WORLD.floor) / zoom];
 export const leftEdge = (zoom: number): number => WORLD.middle - (FIELD.w / 2) * zoom;

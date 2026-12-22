@@ -9,7 +9,7 @@ export type TrackId = `${'wild' | 'mutated'} ${AreaId}${'' | ' boss'}`;
 export const TRACK_IDS: readonly TrackId[] = (['wild', 'mutated'] as const).flatMap((when) => AREA_IDS.flatMap((id): TrackId[] => [`${when} ${id}`, `${when} ${id} boss`]));
 
 // The files are made by music/render.ts.
-export type Tune = { readonly file: string; readonly seconds: number };
+export type Tune = { readonly file: string; readonly seconds: number; readonly loud?: number }; // loud: against the usual, 1 if it is not said
 export const tuneFor = (id: TrackId): Tune => ({ file: `music/${id.replaceAll(' ', '-')}.mp3`, seconds: LOOPS[id] });
 
 // The music goes on through the choice after a fight, and stops when you leave the area.

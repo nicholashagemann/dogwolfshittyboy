@@ -42,7 +42,7 @@ const paintMove = (pen: Pen, news: MoveNews, t: number, { x, y }: Spot): void =>
   context.globalAlpha = 1 - late * 0.3;
   context.translate(x, y + slide);
   context.scale(news.up ? flatness(t) : 1, 1);
-  paint(pen, { kind: 'card', box: [-(CARD.w >> 1), -(CARD.h >> 1), CARD.w, CARD.h], icon: news.id, title, note: '', effect: { word: '', status: null, needs: 0 }, level: news.up && t >= BEATS.turned ? news.level : 0, pips, label: title, hint: '', press: { kind: 'skip' }, on: news.up && t >= BEATS.turned });
+  paint(pen, { kind: 'card', box: [-(CARD.w >> 1), -(CARD.h >> 1), CARD.w, CARD.h], icon: news.id, title, note: '', effects: [], kills: 0, move: news.id, level: news.up && t >= BEATS.turned && news.from !== news.to ? news.level : 0, pips, label: title, hint: '', press: { kind: 'skip' }, on: news.up && t >= BEATS.turned });
   context.restore();
 };
 

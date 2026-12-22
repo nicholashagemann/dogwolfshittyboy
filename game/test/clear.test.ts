@@ -1,28 +1,32 @@
 import assert from 'node:assert/strict';
 import { RULES } from '../src/rules/balance.ts';
 import { born, inflicts, moveOf, movesOf, purebred } from '../src/rules/creature.ts';
+import type { Creature } from '../src/rules/creature.ts';
+import { fighter } from '../src/rules/fight.ts';
 import type { Fight } from '../src/rules/fight.ts';
 import { concentrate } from '../src/rules/focus.ts';
 import { area, AREA_IDS, STARTERS } from '../src/rules/species.ts';
+import type { SpeciesId } from '../src/rules/species.ts';
 import { mutation, MUTATION_IDS } from '../src/rules/moves.ts';
 import type { MoveId } from '../src/rules/moves.ts';
 import { ACHIEVEMENT_IDS, achievement } from '../src/rules/achievements.ts';
 import { mutationCost, newGame } from '../src/rules/game.ts';
 import { fightPage } from '../src/ui/duel.ts';
-import { effectOf, hintFor, levelShown } from '../src/ui/facts.ts';
+import { effectsFor, hintFor, killsLeft, levelShown, powerOf } from '../src/ui/facts.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
 import type { Choice, Showing } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
 import { spoken } from '../src/ui/pen.ts';
 import { changeEffects } from '../src/ui/playback.ts';
 import { tagsOf } from '../src/ui/tags.ts';
-import { KINS } from '../src/ui/widgets.ts';
+import { AREAS, KINS, MOVES, SHUT, signOn } from '../src/ui/pill.ts';
 import type { Widget } from '../src/ui/widgets.ts';
 import { at, check, hunting, landed, onMap } from './arena.ts';
 
 // Can you tell what a move will do before you use it, and what it did after?
 const STILL: Showing = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' };
 const ANIMALS = [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey), ...AREA_IDS.map((id) => area(id).boss)];
+const facing = (creature: Creature, foe: SpeciesId = 'wolf') => ({ you: fighter(creature, 'player'), foe: fighter(born(purebred(foe)), 'prey') });
 type Card = Extract<Widget, { kind: 'card' }>;
 const cardsIn = (widgets: readonly Widget[]): Card[] => widgets.filter((widget) => widget.kind === 'card');
 const cardOf = (prepare: (fight: Fight) => void, id: MoveId, choice: Partial<Choice> = {}): Card => {
@@ -45,7 +49,7 @@ check('every move says what it does, with the charge its status needs', () => {
   for (const creature of ANIMALS.flatMap((id) => [born(purebred(id)), born(purebred(id), 0, ['venom', 'shock', 'stinger']), born(purebred(id), 0, ['dread', 'glow'])])) {
     const id = creature.genome.head;
     for (const move of movesOf(creature)) {
-      const hint = hintFor(creature, move);
+      const hint = hintFor(facing(creature), move);
       assert.ok(hint.length > 3 && hint.length <= 90, `${id} ${move}: ${hint}`);
       for (const status of inflicts(creature, move)) assert.ok(hint.includes(`${RULES.ripe[status]} charge`), `${id} ${move}: ${hint}`);
     }
@@ -53,9 +57,38 @@ check('every move says what it does, with the charge its status needs', () => {
 });
 check('a mutation shows on the move it changes', () => {
   const plain = born(purebred('dog'));
-  assert.deepEqual(effectOf(plain, 'bite'), { word: '', status: null, needs: 0 });
-  assert.deepEqual(effectOf(born(purebred('dog'), 0, ['venom']), 'bite'), { word: 'poisons', status: 'poison', needs: RULES.ripe.poison });
-  assert.equal(effectOf(plain, 'call').word, '- attack');
+  assert.deepEqual(effectsFor(facing(plain), 'bite'), []);
+  assert.deepEqual(effectsFor(facing(born(purebred('dog'), 0, ['venom'])), 'bite'), [{ word: 'poisons', status: 'poison', needs: RULES.ripe.poison }]);
+});
+const named = (duel: Pick<Fight, 'you' | 'foe'>, id: MoveId): string[] => effectsFor(duel, id).map(({ word }) => word);
+check('a card names every status and says how far each number would move right now', () => {
+  const dog = facing(born(purebred('dog')));
+  assert.deepEqual(named(dog, 'call'), ['-2 attack']);
+  dog.foe.mods.attack = -2;
+  assert.deepEqual(named(dog, 'call'), ['-1 attack']);
+  dog.foe.mods.attack = -3;
+  assert.deepEqual(named(dog, 'call'), ['0 attack']);
+  assert.match(hintFor(dog, 'call'), /its attack can't go lower/);
+  assert.deepEqual(named(facing(born(purebred('dog'), 0, ['dread'])), 'call'), ['frightens', '-2 attack']);
+});
+const bite = ({ you }: Pick<Fight, 'you'>, focus = false): number => Number(powerOf(you, 'bite', focus));
+check('the number on a card is up to you alone: charge, focus, level and attack, whoever the enemy is', () => {
+  const [mouse, wall] = [facing(born(purebred('dog'))), facing(born(purebred('dog')), 'rhino')];
+  assert.equal(bite(mouse), bite(wall));
+  assert.ok(bite(mouse, true) > bite(mouse));
+  const calm = bite(mouse);
+  mouse.you.mods.attack = 2;
+  assert.ok(bite(mouse) > calm);
+  assert.ok(Number(powerOf(fighter(born(purebred('dog'), RULES.kills[1]), 'player'), 'bite', false)) > calm);
+  assert.deepEqual([powerOf(mouse.you, 'guard', false), powerOf(mouse.you, 'call', false)], ['', '']);
+});
+const after = (kills: number): number => killsLeft(born(purebred('dog'), kills), 'bite');
+check('a card counts the kills to the next level, and nothing at the top', () => {
+  assert.deepEqual([after(0), after(RULES.kills[0]), after(RULES.kills[1] - 1), after(RULES.kills[4])], [RULES.kills[0], RULES.kills[1] - RULES.kills[0], 1, 0]);
+  assert.equal(killsLeft(born(purebred('dog')), 'call'), 0);
+});
+check('nothing said about a move counts kills', () => {
+  for (const id of movesOf(born(purebred('dog')))) assert.doesNotMatch(hintFor(facing(born(purebred('dog'))), id), /kill/);
 });
 check('only moves that strike show a level', () => {
   const dog = born(purebred('dog'), RULES.kills[1]);
@@ -105,7 +138,7 @@ check('everything starts with a capital but the name of the game', () => {
   assert.match(page.place, /^[A-Z]/);
 });
 const guarding = (coming: number, focus = false) => {
-  const { pips: squares, effect: { word } } = cardOf((fight) => {
+  const { pips: squares, effects: [{ word } = { word: '' }] } = cardOf((fight) => {
     Object.assign(fight.intent, { shown: 'bite', move: 'bite' });
     fight.you.charge.guard = 2;
     fight.foe.charge.bite = coming;
@@ -147,7 +180,7 @@ check('healing is green and stands apart from the mutations', () => {
   const chips = chipsIn(pageFor(onMap(), UNDECIDED, STILL).widgets);
   const heal = chips.find(({ title }) => title === 'heal');
   assert.equal(heal?.kin, 'heal');
-  for (const shade of KINS.heal) {
+  for (const shade of [KINS.heal.face, SHUT.heal.face]) {
     const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((from) => Number.parseInt(shade.slice(from, from + 2), 16));
     assert.ok(green > 1.2 * Math.max(red, blue), shade);
   }
@@ -161,4 +194,31 @@ const renaming = (typed: string) => {
 };
 check('a new name is taken only if nobody has it yet', () => {
   assert.deepEqual([renaming('max'), renaming('will'), renaming('mo'), renaming('')], [[{ kind: 'rename' }, false], [null, true], [null, false], [null, false]]);
+});
+
+const light = (shade: string): number => {
+  const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((from) => Number.parseInt(shade.slice(from, from + 2), 16) / 255).map((v) => (v <= 0.04 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+};
+check('the words on every button can be read', () => {
+  for (const { face, ink } of [...Object.values(MOVES), ...Object.values(AREAS), ...Object.values(KINS), ...Object.values(SHUT)]) {
+    const [dark = 0, bright = 0] = [light(face), light(ink)].toSorted((a, b) => a - b);
+    assert.ok((bright + 0.05) / (dark + 0.05) >= 4.5, `${ink} on ${face}`);
+  }
+});
+check('only a call can do more than three things, and it never has kills to show: the second line is where those would be', () => {
+  for (const creature of ANIMALS.flatMap((id) => [born(purebred(id)), born(purebred(id), 0, ['dread', 'glow']), born(purebred(id), 0, ['venom', 'shock', 'stinger']), born(purebred(id), 0, ['saw', 'shock', 'club'])])) {
+    for (const id of movesOf(creature)) {
+      const { effects, kills } = cardOf((fight) => { Object.assign(fight.you, { creature }); }, id);
+      assert.ok(effects.length <= 4 && (effects.length <= 3 || kills === 0), `${creature.genome.head} ${id}`);
+    }
+  }
+});
+const signs = (widgets: readonly Widget[]) => cardsIn(widgets).flatMap((card) => (signOn(card) === null ? [] : [[card.title, signOn(card)]]));
+check('the map shows where your last body lies, and the lab what is still locked; other buttons have no picture', () => {
+  const map = onMap();
+  assert.deepEqual(signs(pageFor(map, UNDECIDED, STILL).widgets), []);
+  const grave = { area: 'woods', creature: at(map, 'map').self.creature } as const;
+  assert.deepEqual(signs(pageFor(Object.assign(map, { grave }), UNDECIDED, STILL).widgets), [['Woods', 'bone']]);
+  assert.deepEqual([signs(lab(false, {})), signs(lab(true, {}))], [[['Unholy Union', 'lock']], []]);
 });

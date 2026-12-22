@@ -3,7 +3,6 @@ import { moveOf, movesOf, nameOf, perk, statOf } from '../rules/creature.ts';
 import { isCalm, standsOf } from '../rules/fight.ts';
 import type { Fight, Fighter, Plan, Side } from '../rules/fight.ts';
 import { canFocus, concentrate } from '../rules/focus.ts';
-import { forecast } from '../rules/force.ts';
 import { levelIn, options } from '../rules/game.ts';
 import type { Action, Game } from '../rules/game.ts';
 import { RULES } from '../rules/balance.ts';
@@ -17,9 +16,9 @@ import { WORLD } from '../places/plot.ts';
 import { poseFor } from './motion.ts';
 import type { Doing } from './motion.ts';
 import { motionOf } from './motions.ts';
-import { effectOf, hintFor, levelShown } from './facts.ts';
+import { effectsFor, hintFor, killsLeft, levelShown, powerOf } from './facts.ts';
 import type { Effect } from './facts.ts';
-import { points, pointsLost } from './points.ts';
+import { points } from './points.ts';
 import { epitaphOf, moodAt } from './death.ts';
 import type { Death } from './death.ts';
 import { shownMoods } from './moods.ts';
@@ -32,12 +31,6 @@ const MOVE_ICONS: readonly MoveId[] = ['bite', 'leg', 'body', 'call', 'special',
 const planFor = (id: MoveId, { aim, focus }: Choice, { you }: Fight): Plan => {
   const quiet = id === 'guard' || (moveOf(you.creature, id)?.power ?? 0) === 0;
   return { move: id, aim: quiet || you.status.blind > 0 ? 'body' : aim, focus: focus && canFocus(you) };
-};
-
-// What the card promises: this blow, at this part, with or without focus, if it lands on an open enemy.
-const promise = (fight: Fight, plan: Plan): string => {
-  const harm = forecast(fight, plan);
-  return harm === 0 ? '' : String(pointsLost(fight.foe.hp, harm));
 };
 
 const focused = (you: Fighter, id: MoveId): number => {
@@ -55,8 +48,8 @@ const moveCard = (allowed: readonly Action[], fight: Fight, choice: Choice, id: 
   const charge = you.charge[id];
   const extra = plan.focus ? focused(you, id) - charge : 0; // what focus adds shows on the card before you spend it
   return {
-    icon: id, title: move?.name ?? id, note: promise(fight, plan), pips: [charge, RULES.full, extra], press: act(action),
-    level: levelShown(you.creature, id), effect: id === 'guard' && you.status.rage > 0 ? RAGING : effectOf(you.creature, id), hint: hintFor(you.creature, id),
+    icon: id, title: move?.name ?? id, note: powerOf(you, id, plan.focus), pips: [charge, RULES.full, extra], press: act(action),
+    level: levelShown(you.creature, id), effects: id === 'guard' && you.status.rage > 0 ? [RAGING] : effectsFor(fight, id), kills: killsLeft(you.creature, id), move: id, hint: hintFor(fight, id),
   };
 };
 

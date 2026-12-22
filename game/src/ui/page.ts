@@ -2,7 +2,7 @@ import type { PlaceId } from '../places/places.ts';
 import type { Creature } from '../rules/creature.ts';
 import type { Fighter, Side } from '../rules/fight.ts';
 import type { Action, Scene } from '../rules/game.ts';
-import type { Part } from '../rules/moves.ts';
+import type { MoveId, Part } from '../rules/moves.ts';
 import { area, STARTERS } from '../rules/species.ts';
 import type { AreaId, SpeciesId } from '../rules/species.ts';
 import { woundsOf } from '../art/animal.ts';
@@ -57,12 +57,12 @@ export type Showing = {
 export const act = (action: Action | undefined): Press | null => (action === undefined ? null : { kind: 'act', action });
 
 export type CardText = { readonly icon: Icon; readonly title: string; readonly note?: string; readonly pips?: Pips; readonly hint?: string;
-  readonly effect?: Effect; readonly level?: number; readonly press: Press | null };
-const NOTHING_MORE: Effect = { word: '', status: null, needs: 0 };
+  readonly effects?: readonly Effect[]; readonly kills?: number; readonly move?: MoveId | null; // move: which one it is, for its colour
+  readonly level?: number; readonly press: Press | null };
 export const cards = (list: readonly CardText[]): Widget[] => {
   const pitch = list.length > 5 ? 41 : 46;
-  return list.map(({ icon, title, note = '', pips = [0, 0], hint = '', press, effect = NOTHING_MORE, level = 0 }, i) =>
-    ({ kind: 'card', box: [5, 22 + i * pitch, 93, pitch - 5], icon, title, note, level, effect, pips, hint, press, on: false, label: [title, level > 0 ? `level ${level}` : '', note, effect.word].filter((words) => words !== '').join(', ') }));
+  return list.map(({ icon, title, note = '', pips = [0, 0], hint = '', press, effects = [], kills = 0, move = null, level = 0 }, i) =>
+    ({ kind: 'card', box: [5, 22 + i * pitch, 93, pitch - 5], icon, title, note, level, effects, kills, move, pips, hint, press, on: false, label: [title, level > 0 ? `level ${level}` : '', note, ...effects.map(({ word }) => word), kills > 0 ? `${kills} more to level ${level + 1}` : ''].filter((words) => words !== '').join(', ') }));
 };
 
 type ChipText = { readonly title: string; readonly icon?: Icon; readonly label?: string; // read aloud, when the title is only a sign

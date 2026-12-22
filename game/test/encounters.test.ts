@@ -33,7 +33,7 @@ const wearing = (game: Game): MutationId[] => at(game, 'spoils').self.creature.m
 const verbs = (game: Game): string[] => options(game).map((action) => (action.do === 'inherit' ? action.id : action.do));
 check('beating the killer at your body gives DNA and its one mutation, on top of the usual choice', () => {
   const won = recover(['venom']);
-  assert.deepEqual([wearing(won), verbs(won)], [['venom'], ['lick', 'feast', 'stalk']]);
+  assert.deepEqual([wearing(won), verbs(won)], [['venom'], ['lick', 'feast', 'stalk', 'leave']]);
   assert.deepEqual(wearing(recover([])), []);
 });
 check('there is only ever one body: dying again leaves a new one and the old one is gone', () => {
@@ -51,7 +51,7 @@ check('a body with several mutations gives the one you pick, and never one for a
   const won = recover(['venom', 'plates', 'whip'], ['saw']);
   assert.deepEqual([wearing(won), verbs(won)], [['saw'], ['plates', 'whip']]);
   const picked = choose(won, (action) => action.do === 'inherit' && action.id === 'whip');
-  assert.deepEqual([wearing(picked), verbs(picked)], [['saw', 'whip'], ['lick', 'feast', 'stalk']]);
+  assert.deepEqual([wearing(picked), verbs(picked)], [['saw', 'whip'], ['lick', 'feast', 'stalk', 'leave']]);
   assert.deepEqual(wearing(recover(['venom'], ['saw'])), ['saw']);
 });
 

@@ -187,23 +187,24 @@ const cardNote = (game: Game, choice: Partial<typeof UNDECIDED>): number => {
 };
 type Aimed = { readonly seed: number; readonly aim: 'body' | 'head'; readonly focus: boolean };
 const AIMED: readonly Aimed[] = SEEDS.flatMap((seed) => (['body', 'head'] as const).flatMap((aim) => [{ seed, aim, focus: false }, { seed, aim, focus: true }]));
-// What the card said, what popped up and what the bar lost; nothing if the blow did not land first and clean.
-const compare = ({ seed, aim, focus }: Aimed): { readonly promised: number; readonly shown: number; readonly lost: number } | null => {
+// What popped up and what the bar lost; nothing if the blow did not land first and clean.
+const compare = ({ seed, aim, focus }: Aimed): { readonly shown: number; readonly lost: number } | null => {
   const game = { ...hunting(seed, 'dog'), seed };
   const { fight } = at(game, 'fight');
   const [first] = choose(game, (action) => action.do === 'turn' && action.plan.move === 'bite' && action.plan.aim === aim && action.plan.focus === focus).events;
   if (first?.kind !== 'move' || first.by !== 'you' || first.result !== 'hit') return null;
   const shown = effectsOf(first, fight).find((effect) => effect.kind === 'number');
-  return { promised: cardNote(game, { aim, focus }), shown: shown?.kind === 'number' ? Number(shown.words) : NaN, lost: points(fight.foe.hp) - points(first.after.foe.hp) };
+  return { shown: shown?.kind === 'number' ? Number(shown.words) : NaN, lost: points(fight.foe.hp) - points(first.after.foe.hp) };
 };
-check('a card promises less for a limb and more with focus', () => {
+check('a card says the same wherever you aim, and more with focus', () => {
   const game = hunting(1, 'dog');
-  assert.ok(cardNote(game, { aim: 'head' }) < cardNote(game, {}) && cardNote(game, { focus: true }) > cardNote(game, {}));
+  assert.equal(cardNote(game, { aim: 'head' }), cardNote(game, {}));
+  assert.ok(cardNote(game, { focus: true }) > cardNote(game, {}));
 });
-check('what the card promised is what pops up and what the bar loses', () => {
+check('what pops up is what the bar loses', () => {
   const blows = AIMED.flatMap((each) => compare(each) ?? []);
   assert.ok(blows.length > 20, `only ${blows.length} blows landed first`);
-  for (const { promised, shown, lost } of blows) assert.deepEqual([shown, lost], [promised, promised]);
+  for (const { shown, lost } of blows) assert.equal(shown, lost);
 });
 
 check('your aim stays where it was until that part breaks, and a new fight starts on the body', () => {

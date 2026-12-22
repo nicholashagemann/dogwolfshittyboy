@@ -37,6 +37,7 @@ export type Action =
   | { readonly do: 'lick' }
   | { readonly do: 'feast' }
   | { readonly do: 'stalk' }
+  | { readonly do: 'leave' }
   | { readonly do: 'inherit'; readonly id: MutationId }
   | { readonly do: 'again' };
 
@@ -77,7 +78,9 @@ export const fightPlans = ({ you }: Fight): Plan[] => {
 };
 const fightOptions = (fight: Fight): Action[] => [...fightPlans(fight).map((plan): Action => ({ do: 'turn', plan })), { do: 'flee' }];
 
-const spoilsOptions = ({ gifts }: At<'spoils'>): Action[] => (gifts.length > 0 ? gifts.map((id) => ({ do: 'inherit', id })) : [{ do: 'lick' }, { do: 'feast' }, { do: 'stalk' }]);
+// Leaving comes last: saves remember the place of each pick in this list. After a boss there is nothing left to leave.
+const spoilsOptions = ({ gifts, hunt }: At<'spoils'>): Action[] =>
+  (gifts.length > 0 ? gifts.map((id) => ({ do: 'inherit', id })) : [{ do: 'lick' }, { do: 'feast' }, { do: 'stalk' }, ...(isBoss(hunt) ? [] : [{ do: 'leave' } as const])]);
 
 export const options = (game: Game): readonly Action[] => {
   const { scene } = game;
@@ -231,6 +234,7 @@ const afterKill = (game: Game, scene: At<'spoils'>, action: Action): Scene => {
     mutate(game, run, self, action.id);
     return { ...scene, gifts: [] };
   }
+  if (action.do === 'leave' && !isBoss(hunt)) return { at: 'map', run, self };
   if (action.do === 'lick') mend(self, RULES.lick + perk(creature, 'lick'));
   else if (action.do === 'feast') {
     run.dna += RULES.feast + perk(creature, 'feast');

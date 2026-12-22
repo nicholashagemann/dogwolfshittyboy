@@ -71,6 +71,8 @@ export const RECIPES: Readonly<Record<VoiceName, Clip>> = {
   lick: { seconds: 0.7, layers: [{ file: 'licking' }] },
   chew: { seconds: 0.95, layers: [{ file: 'tearing', rate: 0.8 }, { file: 'squish', rate: 0.7, at: 0.35, loud: 0.8 }] },
   mutate: { seconds: 1.5, layers: [{ file: 'chime-mutate' }, { file: 'squish', rate: 0.5, at: 0.1, loud: 0.8 }] },
+  beat: { seconds: 0.9, layers: [{ file: 'drum-beat' }] },
+  apex: { seconds: 3.6, layers: [{ file: 'chime-apex' }] },
   toll: { seconds: 3.6, layers: [{ file: 'toll-6' }] },
   tick: { seconds: 0.4, layers: [{ file: 'chime-tick' }] },
   rise: { seconds: 1.1, layers: [{ file: 'chime-rise' }] },

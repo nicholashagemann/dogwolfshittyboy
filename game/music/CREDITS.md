@@ -17,7 +17,9 @@ Every take in `takes/` that `recipes.ts` uses. Nothing here needs a credit in th
 
 ## Played on the instruments of the music (VSCO 2 CE, CC0)
 
-`chime-fanfare`, `chime-mutate`, `chime-rise`, `chime-tick`
+`chime-apex`, `chime-fanfare`, `chime-mutate`, `chime-rise`, `chime-tick`
+
+`drum-beat` is one of the music's own drums, made by `band.ts` from nothing but numbers.
 
 ## Made with Stable Audio 3 (Stability AI), running on this Mac
 

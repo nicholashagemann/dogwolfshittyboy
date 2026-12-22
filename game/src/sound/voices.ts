@@ -15,7 +15,7 @@ export const VOICE_NAMES = [
   'neigh', 'zebra', 'bleat', 'bugle', 'trumpet', 'ape', 'laugh', 'screech',
   'hit', 'block', 'dodge', 'miss', 'crack', 'hurtcat', 'hurtdog', 'hurtgoat', 'hurtpig', 'hurthorse', 'hurtbig', 'diecat', 'diedog', 'diegoat', 'diepig', 'diebig', // what came of them
   'stun', 'bleed', 'poison', 'blind', 'fear', 'rage', 'thorns', 'heart', 'lick', 'chew', 'mutate',
-  'tick', 'rise', 'fanfare', 'toll', // learning something, and dying
+  'tick', 'rise', 'fanfare', 'toll', 'beat', 'apex', // learning something, and dying
 ] as const;
 export type VoiceName = (typeof VOICE_NAMES)[number];
 

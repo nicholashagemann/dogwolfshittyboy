@@ -51,7 +51,8 @@ export const newsOf = (before: Game, after: Game): News[] => {
     ...after.found.slice(before.found.length).map((id) => `achievement: ${achievement(id).title}`),
     ...(after.mixing && !before.mixing ? [`unlocked: ${CROSSING}`] : []),
   ];
-  return [...moves, ...grown, ...words.map((each): News => ({ kind: 'words', words: each }))];
+  const learned = after.scene.at === 'won' ? [] : [...moves, ...grown]; // too late to matter
+  return [...learned, ...words.map((each): News => ({ kind: 'words', words: each }))];
 };
 
 // Frames. Change these to make it quicker or slower.

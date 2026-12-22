@@ -61,6 +61,30 @@ export class Pen {
     context.fill();
   }
 
+  // The outline of such a box.
+  ring([x, y, w, h]: readonly [number, number, number, number], colour: string, round: number, thick: number): void {
+    const { context } = this;
+    Object.assign(context, { strokeStyle: colour, lineWidth: thick });
+    context.beginPath();
+    context.roundRect(x, y, w, h, round);
+    context.stroke();
+  }
+
+  // An X around a point, with an edge so it shows on any colour.
+  cross(x: number, y: number, size: number, colour: string, edge: string): void {
+    const { context } = this;
+    const half = size / 2;
+    for (const [strokeStyle, lineWidth] of [[edge, 2.6], [colour, 1.4]] as const) {
+      Object.assign(context, { strokeStyle, lineWidth, lineCap: 'round' });
+      context.beginPath();
+      context.moveTo(x - half, y - half);
+      context.lineTo(x + half, y + half);
+      context.moveTo(x + half, y - half);
+      context.lineTo(x - half, y + half);
+      context.stroke();
+    }
+  }
+
   icon(name: Icon, x: number, y: number, colour: string, size = 13): void {
     const { context } = this;
     context.save();

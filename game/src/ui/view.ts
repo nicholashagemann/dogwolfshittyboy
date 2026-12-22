@@ -55,3 +55,16 @@ export class Window {
     context.restore();
   }
 }
+
+// Does it before the next picture, once, however often it is asked.
+export const inOneFrame = (does: () => void): (() => void) => {
+  let due = false;
+  return () => {
+    if (due) return;
+    due = true;
+    requestAnimationFrame(() => {
+      due = false;
+      does();
+    });
+  };
+};

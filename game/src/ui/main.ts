@@ -4,10 +4,9 @@ import { paintBeast } from './beast.ts';
 import { INK, STAGE } from './brush.ts';
 import type { Brush } from './brush.ts';
 import { Buttons, place } from './buttons.ts';
-import { deathOf, moodAt, paintDeath, paintDusk } from './death.ts';
-import type { Death } from './death.ts';
+import { endingOf, endingPage, isShowing, noiseOfEnding, older, paintBehind, paintEnding, resumed, skipped, slams, tuneAfter } from './ending.ts';
+import type { Ending } from './ending.ts';
 import { recordPage } from './record.ts';
-import { deathPage } from './duel.ts';
 import { paintEffect, paintNumber } from './effects.ts';
 import type { Effect } from './effects.ts';
 import { canvas, form, input, stage, turn, world } from './elements.ts';
@@ -33,8 +32,8 @@ import type { Saved } from './save.ts';
 import { fresh, names, reseat, seat, store, unseat } from './seats.ts';
 import { recall, remember } from './store.ts';
 import { paintTurn } from './touch.ts';
-import { dotsFor } from './camera.ts';
-import { Window } from './view.ts';
+import { dotsFor, jolt } from './camera.ts';
+import { inOneFrame, Window } from './view.ts';
 import { isLean, isSeat, paint } from './widgets.ts';
 import type { Deed, Press, SeatDeed } from './widgets.ts';
 import { Speaker } from '../sound/speaker.ts';
@@ -42,7 +41,7 @@ import { trackFor, tuneFor } from '../sound/tracks.ts';
 import { cuesFor } from '../sound/voices.ts';
 import type { VoiceName } from '../sound/voices.ts';
 
-type App = { name: string | null; asking: boolean; typed: string; game: Game; records: Records; saved: Saved; choice: Choice; playback: Playback | null; meal: Meal | null; death: Death | null; news: Ticker; effects: Effect[]; shake: number; hint: string; over: Press | null; tick: number; dots: number; scale: number };
+type App = { name: string | null; asking: boolean; typed: string; game: Game; records: Records; saved: Saved; choice: Choice; playback: Playback | null; meal: Meal | null; ending: Ending | null; news: Ticker; effects: Effect[]; shake: number; hint: string; over: Press | null; tick: number; dots: number; scale: number };
 
 const MUTED = 'dogwolfshittyboy-muted';
 const pen = new Pen(canvas, STAGE.w, STAGE.h);
@@ -52,12 +51,13 @@ const speaker = new Speaker(recall(MUTED) === 'yes', import.meta.env.BASE_URL);
 const say = (...voices: readonly VoiceName[]): void => { speaker.play(voices.map((voice) => ({ voice, pitch: 1 }))); };
 
 const start = fresh();
-const app: App = { name: null, asking: true, typed: '', ...relive(start), saved: start, choice: UNDECIDED, playback: null, meal: null, death: null, news: SILENT, effects: [], shake: 0, hint: '', over: null, tick: 0, dots: 1, scale: 1 };
+const app: App = { name: null, asking: true, typed: '', ...relive(start), saved: start, choice: UNDECIDED, playback: null, meal: null, ending: null, news: SILENT, effects: [], shake: 0, hint: '', over: null, tick: 0, dots: 1, scale: 1 };
 
 const type = (words: string): void => { app.typed = input.value = words; };
 // Whatever was going on makes room for this game.
 const open = (saved: Saved, name: string | null): void => {
-  Object.assign(app, { name, saved, ...relive(saved), asking: name === null, playback: null, meal: null, death: null, news: SILENT, effects: [], shake: 0, hint: '' });
+  Object.assign(app, { name, saved, ...relive(saved), asking: name === null, playback: null, meal: null, ending: null, news: SILENT, effects: [], shake: 0, hint: '' });
+  app.ending = resumed(app.game, homeOf(app.records, app.game));
 };
 const sitDown = (name: string): void => {
   if (name === '') return;
@@ -81,7 +81,7 @@ const play = (action: Action): void => {
   if ((action.do === 'feast' || action.do === 'lick') && before.scene.at === 'spoils') app.meal = startMeal(before.scene, action.do, app.dots);
   if (action.do === 'mutate') say('mutate');
   if (app.name !== null) store(app.name, app);
-  app.death = deathOf(before, app.game);
+  app.ending = endingOf(before, app.game, calm.matches);
   app.news = hurry(app.news, newsOf(before, app.game));
 };
 
@@ -117,7 +117,7 @@ const manage = (what: SeatDeed): void => {
 const happen = (what: Exclude<Deed, SeatDeed>): void => {
   switch (what.kind) {
     case 'act': { play(what.action); break; }
-    case 'skip': { Object.assign(app, { meal: null, death: null }); break; }
+    case 'skip': { Object.assign(app, { meal: null, ending: skipped(app.ending) }); break; }
     case 'sound': {
       speaker.mute(!speaker.muted);
       remember(MUTED, speaker.muted ? 'yes' : 'no');
@@ -134,28 +134,27 @@ const press = (what: Press): void => {
   render();
 };
 
-const buttons = new Buttons(stage, { press, over: (button) => { Object.assign(app, { hint: button?.hint ?? '', over: button?.press ?? null }); } });
+const buttons = new Buttons(stage, { press, over: (button) => { Object.assign(app, { hint: button?.hint ?? '', over: button?.press ?? null }); }, stir: inOneFrame(() => { render(); }) }); // a button answers the pointer at once, not at the next step
 
 // Settings, the record, or somebody else's turn: the game waits.
 const away = (): boolean => app.asking || app.choice.desk !== 'shut';
 const isTyping = (): boolean => app.asking || app.choice.desk === 'rename';
-const jolt = (shake: number): [number, number] => (shake === 0 ? [0, 0] : [shake % 2 === 1 ? 2 : -2, shake % 3 === 0 ? -1 : 1]);
 
 const look = (): Page => {
-  const { playback, meal, death, news, choice, tick, dots, game } = app;
+  const { playback, meal, ending, news, choice, tick, dots, game } = app;
   const still: Showing = { tick, dots, calm: calm.matches, doing: null, flash: null, caption: app.hint, over: app.over, home: homeOf(app.records, game), player: app.name ?? '', muted: speaker.muted, typed: app.typed, names: names() };
   if (app.asking) return whoPage({ ...app, names: still.names ?? [] }, app);
   if (choice.desk === 'record') return recordPage(app.records, still);
   if (away()) return pageFor(game, choice, still);
   if (playback !== null) return pageFor(playback.game, choice, { ...still, ...show(playback, tick) });
-  if (death !== null) return deathPage(death, still);
+  if (ending !== null) return endingPage(ending, still);
   if (meal !== null) return { ...mealPage(meal.scene, meal.zoom), alt: meal.alt };
   return pageFor(game, choice, game.scene.at === 'spoils' ? { ...still, doing: { you: showOff(news), foe: { kind: 'waiting' } } } : still);
 };
 
 // Everything that lives in the place itself: animals, what hangs around them, blows and dinner.
 const paintInside = (inside: Brush, page: Page): void => {
-  if (isDead()) paintDusk(inside, moodAt(app.death?.frame ?? 0, calm.matches).dark);
+  if (app.ending !== null && app.playback === null && !away()) paintBehind(inside, app.ending, calm.matches);
   for (const beast of page.beasts) {
     const around = paintBeast(inside, beast, page.zoom);
     for (const status of beast.moods) paintMood(inside, status, around, calm.matches ? 8 : app.tick);
@@ -164,27 +163,27 @@ const paintInside = (inside: Brush, page: Page): void => {
   for (const effect of app.effects) paintEffect(inside, effect);
   if (app.meal !== null) paintMeal(inside, app.meal);
 };
-const isDead = (): boolean => app.death !== null && app.playback === null && !away();
+const isEnding = (): boolean => isShowing(app.ending) && app.playback === null && !away();
 const paintOver = (zoom: number): void => {
   if (away()) return;
   for (const effect of app.effects) paintNumber(pen, effect, zoom);
   if (app.playback !== null) return;
-  if (app.death !== null) paintDeath(pen, app.death.scene, moodAt(app.death.frame, calm.matches));
-  else if (app.meal === null) paintNews(pen, app.news, { x: 424, y: 82 });
+  if (app.ending !== null) paintEnding(pen, app.ending, calm.matches);
+  if (!isEnding() && app.meal === null) paintNews(pen, app.news, { x: 424, y: 82 });
 };
 
 const render = (): void => {
   const page = look();
-  const quake = !calm.matches && page.beasts.some(({ stage: { quake: force } }) => force >= 0.5) ? 1 + (app.tick % 6) : 0;
-  view.paint({ place: page.scene, zoom: page.zoom, tick: app.tick, jolt: jolt(Math.max(app.shake, quake)), calm: calm.matches || isDead() }, (inside) => { paintInside(inside, page); });
+  const quakes = !calm.matches && page.beasts.some(({ stage: { quake } }) => quake >= 0.5);
+  view.paint({ place: page.scene, zoom: page.zoom, tick: app.tick, jolt: jolt(app.shake, quakes, app.tick), calm: calm.matches || isEnding() }, (inside) => { paintInside(inside, page); });
   pen.clear();
   pen.rect(0, 14, STAGE.panel, STAGE.h - 14, '#241a3a');
   pen.rect(STAGE.panel - 1, 14, 1, STAGE.h - 14, INK);
   paintHeader(pen, { place: page.place, step: page.step, muted: speaker.muted, settings: !app.asking });
-  for (const widget of page.widgets) paint(pen, widget);
+  for (const widget of page.widgets) paint(pen, widget, buttons.touch(widget));
   paintOver(page.zoom);
   canvas.setAttribute('aria-label', page.alt);
-  buttons.show([...page.widgets, ...(isDead() ? [] : corners(app.asking ? null : away(), speaker.muted))].filter((widget) => 'press' in widget), app.scale);
+  buttons.show([...page.widgets, ...(isEnding() ? [] : corners(app.asking ? null : away(), speaker.muted))].filter((widget) => 'press' in widget), app.scale);
   if (form.hidden === isTyping()) {
     form.hidden = !isTyping();
     if (isTyping()) input.focus();
@@ -205,7 +204,6 @@ const stepFight = (playing: Playback): void => {
   if (playback !== null) return;
   app.effects = lastEffects(app.game);
   if (app.effects.length > 0) say('fear');
-  if (app.death !== null) say('toll');
 };
 const stepNews = (): void => {
   const [news] = app.news.list;
@@ -221,9 +219,16 @@ const stepMeal = (meal: Meal): void => {
   speaker.play(noiseOf(app.meal));
 };
 
+const stepEnding = (): void => {
+  speaker.play(noiseOfEnding(app.ending));
+  if (slams(app.ending)) app.shake = 4;
+  app.ending = older(app.ending);
+  if (!isShowing(app.ending)) stepNews();
+};
+
 const stepShow = (): void => {
   if (app.playback !== null) stepFight(app.playback);
-  else if (app.death !== null) app.death = { ...app.death, frame: app.death.frame + 1 };
+  else if (app.ending !== null) stepEnding();
   else if (app.meal !== null) stepMeal(app.meal);
   else stepNews();
 };
@@ -236,14 +241,13 @@ const step = (): void => {
     stepShow();
   }
   const track = app.asking ? null : trackFor((app.playback?.game ?? app.game).scene);
-  speaker.music(track === null ? null : tuneFor(track));
+  speaker.music(track === null ? tuneAfter(app.ending) : tuneFor(track));
   render();
 };
 
 const resize = (): void => {
-  const sharp = devicePixelRatio;
-  app.dots = dotsFor(innerWidth * sharp, innerHeight * sharp);
-  app.scale = app.dots / sharp;
+  app.dots = dotsFor(innerWidth * devicePixelRatio, innerHeight * devicePixelRatio);
+  app.scale = app.dots / devicePixelRatio;
   stage.style.width = `${STAGE.w * app.scale}px`;
   stage.style.height = `${STAGE.h * app.scale}px`;
   pen.fit(app.dots);
@@ -262,13 +266,10 @@ addEventListener('resize', resize);
 for (const name of ['pointerdown', 'pointerup', 'keydown']) addEventListener(name, () => { speaker.wake(); }); // browsers allow no sound before this
 addEventListener('keydown', (event) => {
   if ((event.target === input && event.key !== 'Escape') || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return; // a 1 in a name is not the first card
-  if (isDead()) {
-    event.preventDefault();
-    press({ kind: 'skip' });
-    return;
-  }
-  const does = buttons.forKey(event.key);
-  if (does !== null) press(does);
+  const does = isEnding() ? { kind: 'skip' } as const : buttons.forKey(event.key);
+  if (does === null) return;
+  event.preventDefault();
+  press(does);
 });
 resize();
 render();

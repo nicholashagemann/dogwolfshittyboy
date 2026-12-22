@@ -18,6 +18,7 @@ import { act, anOf, asItIs, cards, chip, FIELD_BOX, FIELDWIDE, picking, resting,
 import type { At, CardText, Choice, Page, Showing } from './page.ts';
 import { points } from './points.ts';
 import type { Press, Widget } from './widgets.ts';
+import { winPage, wonAt } from './win.ts';
 
 // ---------- lab ----------
 const wanted = ({ parents: [a, b], build }: Choice): Genome => builds(a, b)[a === b ? 0 : build] ?? purebred(a);
@@ -171,6 +172,7 @@ const spoilsPage = (game: Game, scene: At<'spoils'>, showing: Showing): Page => 
     if (action.do === 'lick') return [{ icon: 'heart', title: 'lick wounds', press, hint: 'heal' }];
     if (action.do === 'feast') return [{ icon: 'helix', title: 'feast', press, hint: 'more DNA' }];
     if (action.do === 'stalk') return [{ icon: 'eye', title: 'stalk', press, hint: 'start the next fight charged' }];
+    if (action.do === 'leave') return [{ icon: 'back', title: 'leave', press, hint: 'go home, this area starts over' }];
     return action.do === 'inherit' ? [{ icon: 'bone', title: mutation(action.id).name, press, hint: 'from your last body' }] : [];
   });
   return {
@@ -195,9 +197,6 @@ export const pageFor = (game: Game, choice: Choice, showing: Showing): Page => {
     case 'map': return mapPage(game, scene, showing);
     case 'fight': return fightPage(game, scene, choice, showing);
     case 'spoils': return spoilsPage(game, scene, showing);
-    case 'won': return {
-      place: 'won', step: 4, scene: showing.home ?? 'farm', ...resting(asItIs(scene.self), FIELDWIDE, showing), alt: 'every area beaten twice',
-      widgets: [...cards([{ icon: 'again', title: 'again', press: act({ do: 'again' }) }]), { kind: 'words', x: 292, y: 60, words: 'king of everything' }],
-    };
+    case 'won': return winPage(wonAt(scene, showing.home ?? 'farm'), showing);
   }
 };

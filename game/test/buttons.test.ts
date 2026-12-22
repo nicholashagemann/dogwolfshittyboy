@@ -7,7 +7,7 @@ import { cards, UNDECIDED } from '../src/ui/page.ts';
 import type { CardText } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
 import type { Press } from '../src/ui/widgets.ts';
-import { at, check, hunting } from './arena.ts';
+import { at, check, choose, finish, hunting } from './arena.ts';
 
 // Just enough of a browser to put buttons on the page and point at them.
 class Element {
@@ -28,11 +28,13 @@ const list = (...texts: readonly (readonly [title: string, hint: string])[]): Bu
   cards(texts.map(([title, hint]): CardText => ({ icon: 'paw', title, hint, press: { kind: 'who' } }))).flatMap((widget) => ('press' in widget ? [widget] : []));
 const pointing = () => {
   const said: string[] = [];
+  const stirs: number[] = [];
   const stage = document.createElement('div');
   Element.made = [];
-  const buttons = new Buttons(stage, { press: () => undefined, over: (button) => { said.push(button?.hint ?? ''); } });
-  const point = (i: number): void => { Element.made[i]?.hears.get('pointermove')?.(); };
-  return { buttons, point, now: () => said.at(-1) };
+  const buttons = new Buttons(stage, { press: () => undefined, over: (button) => { said.push(button?.hint ?? ''); }, stir: () => { stirs.push(1); } });
+  const hear = (i: number, name: string): void => { Element.made[i]?.hears.get(name)?.(); };
+  const point = (i: number): void => { hear(i, 'pointermove'); };
+  return { buttons, hear, point, now: () => said.at(-1), stirred: () => stirs.length };
 };
 check('what is said about a button goes when its page goes, though the pointer never left it', () => {
   const { buttons, point, now } = pointing();
@@ -51,6 +53,27 @@ check('it keeps up with a button that changes, and goes when another takes its p
   buttons.show(list(['feast', 'more DNA']), 2);
   assert.equal(now(), '');
 });
+check('a button lights up under the pointer, sinks while it is pressed and rests when the pointer leaves', () => {
+  const { buttons, hear, point, stirred } = pointing();
+  const [bite, guard] = list(['bite', ''], ['guard', '']);
+  assert.ok(bite && guard);
+  buttons.show([bite, guard], 2);
+  const looks = () => [buttons.touch(bite), buttons.touch(guard)];
+  point(0);
+  assert.deepEqual(looks(), ['over', 'none']);
+  hear(0, 'pointerdown');
+  point(0); // moving while pressed does not let go
+  assert.deepEqual(looks(), ['down', 'none']);
+  hear(0, 'pointerup');
+  assert.deepEqual(looks(), ['over', 'none']);
+  hear(0, 'pointerdown');
+  hear(0, 'pointerleave');
+  assert.deepEqual(looks(), ['none', 'none']);
+  const drawn = stirred();
+  point(1);
+  point(1); // staying put asks for no new picture
+  assert.equal(stirred(), drawn + 1);
+});
 check('escape goes back wherever there is a way back, and does nothing elsewhere', () => {
   const { buttons } = pointing();
   const back = { kind: 'desk', to: 'shut' } as const satisfies Press;
@@ -68,4 +91,19 @@ const fleeing = (id: SpeciesId): string | undefined => {
 };
 check('fleeing only warns of a parting hit if there is one', () => {
   assert.deepEqual([fleeing('dog'), fleeing('horse')], ['it gets one free hit', 'no parting hit for this one']);
+});
+
+check('after a win you can also leave, which says what it costs, and escape does not do it by accident', () => {
+  const won = finish(hunting(1, 'dog'));
+  const { widgets } = pageFor(won, UNDECIDED, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' });
+  const found = widgets.flatMap((widget) => (widget.kind === 'card' ? [widget] : []));
+  assert.deepEqual(found.map(({ title }) => title), ['lick wounds', 'feast', 'stalk', 'leave']);
+  const last = found.at(-1);
+  assert.match(last?.hint ?? '', /starts over/);
+  assert.deepEqual(last?.press, { kind: 'act', action: { do: 'leave' } });
+  assert.equal(choose(won, ({ do: verb }) => verb === 'leave').scene.at, 'map');
+  const { buttons } = pointing();
+  buttons.show(found, 2);
+  assert.equal(buttons.forKey('Escape'), null);
+  assert.deepEqual(buttons.forKey('4'), last.press);
 });

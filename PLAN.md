@@ -109,7 +109,8 @@ Stats and specials: `ANIMALS.md`.
 
 ## Art
 - **Animals, effects and backdrops are pixel art on a 480x270 grid**, as in `prototype/`. **The first test's look is the style.** **Letters and button edges are smooth**, at the screen's own resolution: a light weight and small titles, because Nick found them too thick and too big. Normal capitals everywhere except the title. Typeface Rubik.
-- **Buttons: the plain ones, attacks in a panel on the left.** Nick tried the textured redesign with its bottom menu and new typeface and took it all out ("revert all the design changes for now, I don't like any of them"). It is kept in commit 270220e, `prototype5/buttons.js`, `icons.js` and `look/buttons.html`. His last wish before that: attack buttons without icons, "like pokemon attack buttons". Wait for him before trying again.
+- **Buttons: style B everywhere** (Nick, from the page `prototype5/look/styles.html`): one solid colour, very round, on a small ledge; a white rim when pointed at, sunk when pressed. Attacks stay in the panel on the left, each in its own colour. Every other button is purple, except the areas (each its own colour), Heal (green) and mutations (violet). No icons, except a bone on the area where your last body lies and a padlock on Unholy Union while it is locked. An earlier redesign with textured buttons, a bottom menu and a new typeface was rejected; it is kept in commit 270220e.
+- **On an attack button** (Nick): name and level; its power, which is not reduced for the enemy, the player works that out; every effect it has, with numbers ("-2 attack"); a red X above the charge for each kill still needed to reach the next level.
 - **Aim by clicking the part on the animal itself.** Any new layout must keep this.
 - **The 13 backdrops are approved.** Two more (Nick): the farm becomes a den once a boss is beaten, and Unholy Union has a laboratory.
 - **Open: pixel size.** Nick asked to see animals halfway between today's pixels and test two's. Both are in the creature book, tab Pixel size. Changing it is one number in the engine (`FINE` in `prototype5/beast.js`), plus eyes, some effects and the feast by hand, and the engine must first get faster: a mammoth takes about 84 ms today and 175 ms at the new size, and a frame has 83.
@@ -132,7 +133,7 @@ Home (pick an animal; the header says Farm, Den, or Lab while crossing two), Hun
 - **Health plate:** the level is a number; Last Stand is a small heart that empties when used. A small hexagon between the plates compares stats, each name in the colour of its shape, yours green.
 - **Lab:** begin comes first. Unholy Union has a padlock until it opens; senses appears with it. Once open, it asks you to pick a second animal until you have. (P) Clicking an animal adds it, clicking a picked one drops it. The last one left cannot be dropped; with two picked, a new one replaces the newer.
 - **Achievements:** every title shows from the start. Hover gives half the answer ("dog + ???"), and all of it once earned.
-- **Icons:** the paw means only "begin". Each area has its own, and its whole card has a clear theme (Nick); stalk is an eye, back and skip are arrows, your body is a bone.
+- **Icons** are gone from the buttons with style B, apart from the bone and the padlock.
 
 ## Moments (in version 1.0)
 - **Death screen,** in the spirit of Dark Souls. (P) The fight freezes, colour drains to dark red and black, the killer stands over the body, and one word fades in: **extinct**. Under it: what killed you, twelve marks for the areas beaten, and where your body waits. Any press skips it.

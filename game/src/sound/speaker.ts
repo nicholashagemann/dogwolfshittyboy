@@ -103,13 +103,13 @@ export class Speaker {
     this.loop(context, buffer, playing, playing.seconds - seconds);
   }
 
-  private loop(context: AudioContext, buffer: AudioBuffer, { file, seconds }: Tune, from: number): void {
+  private loop(context: AudioContext, buffer: AudioBuffer, { file, seconds, loud = 1 }: Tune, from: number): void {
     if (this.master === null) return;
     const source = context.createBufferSource();
     const gain = context.createGain();
     Object.assign(source, { buffer, loop: true, loopStart: MARGIN, loopEnd: MARGIN + seconds });
     gain.gain.setValueAtTime(0, context.currentTime);
-    gain.gain.linearRampToValueAtTime(LOUDNESS.music, context.currentTime + FADE);
+    gain.gain.linearRampToValueAtTime(LOUDNESS.music * loud, context.currentTime + FADE);
     source.connect(gain).connect(this.master);
     source.start(0, MARGIN + from);
     this.playing = { file, seconds, source, gain };

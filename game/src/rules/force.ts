@@ -10,17 +10,22 @@ import { other } from './wounds.ts';
 const injury = (me: Fighter, part: Part | 'senses'): number => (perk(me.creature, 'unstoppable') > 0 ? 1 : RULES.broken + (1 - RULES.broken) * me.parts[part]);
 export const stat = (me: Fighter, name: Stat): number => Math.max(0, (statOf(me.creature, name) + me.mods[name]) * injury(me, SOURCE[name]));
 
-// Damage to a body with nothing in the way: share of the target's health.
-export const strength = (me: Fighter, them: Fighter, id: MoveId, move: FullMove): number => {
+// How hard it hits: everything that is up to the attacker, and nothing about the enemy.
+export const might = (me: Fighter, id: MoveId, move: FullMove): number => {
   const charge = me.charge[id];
-  const armor = RULES.base + stat(them, 'defense') * (1 - move.raw) + RULES.hide * perk(them.creature, 'thick hide');
-  const bulk = ((RULES.base + stat(them, 'health')) / (RULES.base + 3)) * RULES.tough[them.rank];
   const ready = (RULES.chargeBase + RULES.chargeStep * charge) * (1 + (move.surge + RULES.reaper * perk(me.creature, 'reaper')) * Number(charge === RULES.full));
   const proud = RULES.ego * perk(me.creature, 'big ego') * Number(me.hp > RULES.humbled);
   const stilts = 1 + RULES.stilts * perk(me.creature, 'high horse') * Number(id === 'leg');
-  const mood = (1 + proud) * stilts * (1 + move.healthy * me.hp) * (1 + move.finish * (1 - them.hp)) * (1 + perk(me.creature, 'grit') * RULES.grit * (1 - me.hp));
+  const mood = (1 + proud) * stilts * (1 + move.healthy * me.hp) * (1 + perk(me.creature, 'grit') * RULES.grit * (1 - me.hp));
   const skill = (1 + RULES.level * (levelOf(me.creature, id) - 1)) * injury(me, move.part) * (me.status.rage > 0 ? RULES.rage : 1);
-  return (RULES.hit * RULES.fierce[me.rank] * move.power * ready * mood * skill * (RULES.base + stat(me, 'attack'))) / armor / bulk;
+  return (RULES.hit * RULES.fierce[me.rank] * move.power * ready * mood * skill * (RULES.base + stat(me, 'attack')));
+};
+
+// Damage to a body with nothing in the way: share of the target's health.
+export const strength = (me: Fighter, them: Fighter, id: MoveId, move: FullMove): number => {
+  const armor = RULES.base + stat(them, 'defense') * (1 - move.raw) + RULES.hide * perk(them.creature, 'thick hide');
+  const bulk = ((RULES.base + stat(them, 'health')) / (RULES.base + 3)) * RULES.tough[them.rank];
+  return (might(me, id, move) * (1 + move.finish * (1 - them.hp))) / armor / bulk;
 };
 
 // Bonuses that depend on the moment rather than on the two animals' numbers.

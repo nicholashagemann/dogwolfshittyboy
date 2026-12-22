@@ -1,11 +1,12 @@
 import { STAGE } from './brush.ts';
+import type { Touch } from './pill.ts';
 import { spread } from './touch.ts';
 import type { Box } from './touch.ts';
 import type { Press, Widget } from './widgets.ts';
 
 // Real buttons sit over the canvas, so the keyboard and screen readers work. They are only rebuilt when they move, so the pointer and the keyboard keep their place.
 export type Button = Extract<Widget, { press: Press | null }>;
-type Hands = { readonly press: (what: Press) => void; readonly over: (button: Button | null) => void };
+type Hands = { readonly press: (what: Press) => void; readonly over: (button: Button | null) => void; readonly stir: () => void }; // stir: it looks different now
 const FINGER = 44;
 export const place = (element: HTMLElement, [x, y, w, h]: Box): void => {
   element.style.cssText = `left:${x / 4.8}%;top:${y / 2.7}%;width:${w / 4.8}%;height:${h / 2.7}%`;
@@ -25,6 +26,7 @@ export class Buttons {
   private now: readonly Button[] = [];
   private made: readonly HTMLButtonElement[] = [];
   private on = -1; // the one under the pointer or the keyboard
+  private held = false; // and whether it is being pressed
   private readonly stage: HTMLElement;
   private readonly hands: Hands;
 
@@ -55,9 +57,17 @@ export class Buttons {
     this.point(nameOf(was) === nameOf(now) ? this.on : -1);
   }
 
-  private point(i: number): void {
-    this.on = i;
+  private point(i: number, held = false): void {
+    const stirred = i !== this.on || held !== this.held;
+    Object.assign(this, { on: i, held });
     this.hands.over(this.now[i] ?? null);
+    if (stirred) this.hands.stir();
+  }
+
+  touch(widget: Widget): Touch {
+    const here = this.now[this.on];
+    if (here === undefined || !('box' in widget) || widget.box.join() !== here.box.join()) return 'none';
+    return this.held ? 'down' : 'over';
   }
 
   private build(next: readonly Button[], scale: number): void {
@@ -78,13 +88,14 @@ export class Buttons {
     button.addEventListener('click', () => {
       const does = this.now[i]?.press;
       if (does === undefined || does === null) return;
-      this.on = -1;
+      Object.assign(this, { on: -1, held: false });
       this.hands.press(does);
     });
-    const over = (): void => { this.point(i); };
+    const over = (): void => { this.point(i, this.held && this.on === i); };
     button.addEventListener('focus', over);
     button.addEventListener('pointermove', over); // not when a button merely turns up under a pointer that lies still
-    button.addEventListener('pointerdown', over);
+    button.addEventListener('pointerdown', () => { this.point(i, true); });
+    for (const name of ['pointerup', 'pointercancel']) button.addEventListener(name, () => { this.point(i); });
     for (const name of ['pointerleave', 'blur']) button.addEventListener(name, () => { this.point(-1); });
     return button;
   }

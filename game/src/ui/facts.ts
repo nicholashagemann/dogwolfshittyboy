@@ -1,14 +1,19 @@
 import { RULES } from '../rules/balance.ts';
 import { inflicts, levelOf, moveOf, perk } from '../rules/creature.ts';
 import type { Creature } from '../rules/creature.ts';
+import type { Fight, Fighter } from '../rules/fight.ts';
+import { concentrate } from '../rules/focus.ts';
+import { might } from '../rules/force.ts';
 import type { FullMove, MoveId, Status } from '../rules/moves.ts';
 import { species, STATS } from '../rules/species.ts';
+import { shift } from '../rules/wounds.ts';
+import { points } from './points.ts';
 
 // What a move does besides damage: a word for its card and a few more for when you point at it. Both come from the move's own numbers, so they cannot drift from the rules.
 type Fact = { readonly short: string; readonly words: string; readonly status?: Status };
 const HARMS: Readonly<Record<Status, string>> = { bleed: 'bleeds', poison: 'poisons', stun: 'stuns', blind: 'blinds', fear: 'frightens', rage: 'enrages' };
 
-// In the order they matter: only the first fits on a card.
+// In the order they matter.
 const KNOBS: readonly { readonly short: string; readonly when: (move: FullMove) => boolean; readonly words: (move: FullMove) => string }[] = [
   { short: 'goes first', when: ({ haste }) => haste === 1, words: () => 'goes first' },
   { short: 'goes last', when: ({ haste }) => haste < 0, words: () => 'goes last' },
@@ -26,19 +31,28 @@ const KNOBS: readonly { readonly short: string; readonly when: (move: FullMove) 
   { short: 'drains', when: ({ drain }) => drain > 0, words: ({ drain }) => `its moves lose ${drain} charge` },
 ];
 
+type Duel = Pick<Fight, 'you' | 'foe'>;
 const signed = (value: number): string => (value > 0 ? `+${value}` : String(value));
-const shifts = ({ sap, lift }: FullMove, times: number): Fact[] =>
-  ([[sap, 'its'], [lift, 'your']] as const).flatMap(([by, whose]) =>
-    STATS.flatMap((stat) => (by[stat] === undefined ? [] : [{ short: `${by[stat] < 0 ? '-' : '+'} ${stat}`, words: `${whose} ${stat} ${signed(by[stat] * times)}` }])));
+// How far it would move each number now: less near the limit, and nothing at it.
+const shifts = ({ you, foe }: Duel, { sap, lift }: FullMove, times: number): Fact[] =>
+  ([[foe, sap, 'its'], [you, lift, 'your']] as const).flatMap(([who, by, whose]) => {
+    const after = structuredClone(who);
+    shift(after, by, times);
+    return STATS.filter((stat) => by[stat] !== undefined).map((stat) => {
+      const moved = after.mods[stat] - who.mods[stat];
+      return { short: `${signed(moved)} ${stat}`, words: `${whose} ${stat} ${moved === 0 ? `can't go ${(by[stat] ?? 0) < 0 ? 'lower' : 'higher'}` : signed(moved)}` };
+    });
+  });
 
-const factsOf = (creature: Creature, id: MoveId): Fact[] => {
+const factsOf = (duel: Duel, id: MoveId): Fact[] => {
+  const { creature } = duel.you;
   const move = moveOf(creature, id);
   if (move === null || id === 'guard') return [];
   return [
     ...inflicts(creature, id).map((status) => ({ short: HARMS[status], status, words: `${HARMS[status]} at ${RULES.ripe[status]} charge` })),
-    ...(move.self === undefined ? [] : [{ short: HARMS[move.self], words: `then you ${move.self}` }]),
+    ...(move.self === undefined ? [] : [{ short: `you ${move.self}`, words: `then you ${move.self}` }]),
     ...KNOBS.filter(({ when }) => when(move)).map(({ short, words }) => ({ short, words: words(move) })),
-    ...shifts(move, id === 'call' ? 1 + perk(creature, 'loudmouth') : 1),
+    ...shifts(duel, move, id === 'call' ? 1 + perk(creature, 'loudmouth') : 1),
   ];
 };
 
@@ -55,24 +69,25 @@ const plainly = (creature: Creature, id: MoveId, facts: readonly Fact[]): string
 
 // A level only makes a blow harder, so a move that never strikes has none.
 export const levelShown = (creature: Creature, id: MoveId): number => ((moveOf(creature, id)?.power ?? 0) > 0 ? levelOf(creature, id) : 0);
-const ROOM = 84; // letters on one line
-const nextLevel = (creature: Creature, id: MoveId): string => {
-  const level = levelShown(creature, id);
-  const goal = RULES.kills[level - 1];
-  return level === 0 || goal === undefined ? '' : `, ${goal - creature.xp[id]} more kill${goal - creature.xp[id] === 1 ? '' : 's'} to level ${level + 1}`;
-};
-export const hintFor = (creature: Creature, id: MoveId): string => {
-  const words = plainly(creature, id, factsOf(creature, id));
-  const next = nextLevel(creature, id);
-  return words.length + next.length > ROOM ? words : words + next;
+export const hintFor = (duel: Duel, id: MoveId): string => plainly(duel.you.creature, id, factsOf(duel, id));
+
+// Kills with this move until its next level.
+export const killsLeft = (creature: Creature, id: MoveId): number => {
+  const goal = RULES.kills[levelShown(creature, id) - 1];
+  return goal === undefined ? 0 : goal - creature.xp[id];
 };
 
-// The card has room for damage and one effect. A call has no damage, so the number it changes stands there instead.
-export type Effect = { readonly word: string; readonly status: Status | null; readonly needs: number }; // needs: the charge at which it takes hold
-export const effectOf = (creature: Creature, id: MoveId): Effect => {
-  const facts = factsOf(creature, id);
-  const [first] = facts;
-  if (first === undefined) return { word: '', status: null, needs: 0 };
-  const pushed = id === 'call' && first.status !== undefined ? `, ${facts[1]?.short ?? ''}` : '';
-  return { word: first.short + pushed, status: first.status ?? null, needs: first.status === undefined ? 0 : RULES.ripe[first.status] };
+// The number on a card: what this blow would take from the body of an average wild animal. Aim, armor, guards and lucky moments all change that.
+const AVERAGE = (RULES.base + 3) * RULES.tough.prey;
+export const powerOf = (you: Fighter, id: MoveId, focus: boolean): string => {
+  const move = moveOf(you.creature, id);
+  if (move === null || move.power === 0) return '';
+  const dream = structuredClone(you);
+  if (focus) concentrate(dream, id);
+  return String(points(might(dream, id, move) / AVERAGE));
 };
+
+// Everything it does besides damage, most important first. needs: the charge at which it takes hold.
+export type Effect = { readonly word: string; readonly status: Status | null; readonly needs: number };
+export const effectsFor = (duel: Duel, id: MoveId): Effect[] =>
+  factsOf(duel, id).map(({ short, status }) => ({ word: short, status: status ?? null, needs: status === undefined ? 0 : RULES.ripe[status] }));
