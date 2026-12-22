@@ -9,13 +9,13 @@ const RULES = { focus: 3, 'focus charge': 2, full: 6, 'bleed turns': 3 };
 export const WORDS = [
   ['Every turn', 'You both pick a move. Guard goes first, then the faster animal.'],
   ['Charge', 'Moves you don\'t use grow stronger. Effects start at the flag.'],
-  ['Guard', 'Stops any attack with no more charge than your guard.'],
-  ['Watch', 'How the enemy stands shows what it will do next.'],
+  ['Guard', 'Stops attacks charged no higher than it is. Halves the rest.'],
+  ['Watch', 'How the enemy stands shows its next move. Bosses can bluff.'],
   ['Attacks can miss', 'Senses hit, dodge avoids. A full charge can\'t be dodged.'],
-  ['Aim', 'Click a part. Break it, and what it does gets weaker.'],
-  ['Focus', '+{focus charge} charge for one move. {focus} for a whole area.'],
+  ['Aim', 'Click a part to weaken what it does. The body loses most health.'],
+  ['Focus', '+{focus charge} charge for a move. {focus} an area, and a block gives one back.'],
   ['After a win', 'Pick one. DNA heals, mends, and grows mutations.'],
-  ['When you die', 'Animals you beat are yours to play. Your body waits with DNA.'],
+  ['When you die', 'Next life, play an animal you beat. Your old body holds DNA.'],
 ];
 const fill = (s) => s.replace(/\{([^}]+)\}/g, (_, k) => RULES[k]);
 const d = devicePixelRatio || 1, fit = () => document.documentElement.style.setProperty('--u', `${Math.max(1, Math.floor(Math.min(innerWidth / 480, innerHeight / 270) * d) / d)}px`); fit(); addEventListener('resize', fit);
