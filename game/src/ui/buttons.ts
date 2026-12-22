@@ -36,12 +36,13 @@ export class Buttons {
     this.hands = hands;
   }
 
-  // 1 is the first card, Escape is whichever card goes back, and the arrow keys are the arrows.
+  // 1 is the first card, Escape is whichever card goes back or whatever closes the page, and the arrow keys are the arrows.
   forKey(key: string): Press | null {
     const arrow = ARROWS.get(key);
     if (arrow !== undefined) return this.now.find((widget) => widget.kind === 'chip' && widget.title === arrow)?.press ?? null;
     const cards = this.now.filter((widget) => widget.kind === 'card');
-    return (key === 'Escape' ? cards.find(({ title }) => title === 'back') : cards[Number(key) - 1])?.press ?? null;
+    if (key === 'Escape') return (cards.find(({ title }) => title === 'back') ?? this.now.find(({ label }) => label === 'close'))?.press ?? null;
+    return cards[Number(key) - 1]?.press ?? null;
   }
 
   show(next: readonly Button[], scale: number): void {

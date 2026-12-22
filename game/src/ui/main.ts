@@ -62,11 +62,11 @@ const open = (saved: Saved, name: string | null): void => {
 };
 const sitDown = (name: string): void => {
   if (name === '') return;
-  const { saved, outdated } = seat(name);
+  const { saved, outdated, isNew } = seat(name);
   open(saved, name);
   if (outdated) app.hint = 'new rules, new run';
   type('');
-  app.choice = afresh(UNDECIDED, app.game.scene);
+  app.choice = afresh({ ...UNDECIDED, desk: isNew ? 'howto' : 'shut' }, app.game.scene);
   store(name, app);
 };
 
@@ -185,7 +185,7 @@ const render = (): void => {
   for (const widget of page.widgets) paint(pen, widget, buttons.touch(widget));
   paintOver(page.zoom);
   canvas.setAttribute('aria-label', page.alt);
-  buttons.show([...page.widgets, ...(isEnding() ? [] : corners(app.asking ? null : away(), speaker.muted))].filter((widget) => 'press' in widget), app.scale);
+  buttons.show([...page.widgets, ...(isEnding() || app.choice.desk === 'howto' ? [] : corners(app.asking ? null : away(), speaker.muted))].filter((widget) => 'press' in widget), app.scale);
   if (form.hidden === isTyping()) {
     form.hidden = !isTyping();
     if (isTyping()) input.focus();

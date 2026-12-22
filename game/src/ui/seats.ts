@@ -15,9 +15,10 @@ const players = (): Players => readPlayers(recall(KEY) ?? '');
 const write = (all: Players): void => { remember(KEY, writePlayers(all)); };
 export const names = (): string[] => players().map(({ name }) => name);
 
-export const seat = (name: string): { readonly saved: Saved; readonly outdated: boolean } => {
+// isNew: this name has never played here, and has no game from before there were names either.
+export const seat = (name: string): { readonly saved: Saved; readonly outdated: boolean; readonly isNew: boolean } => {
   const seated = enter(players(), name, recall(NAMELESS) ?? '');
-  return { saved: savedOf(seated) ?? fresh(), outdated: isOutdated(seated[0]?.save ?? '') };
+  return { saved: savedOf(seated) ?? fresh(), outdated: isOutdated(seated[0]?.save ?? ''), isNew: (seated[0]?.save ?? '') === '' };
 };
 export const store = (name: string, { saved, game, records }: { readonly saved: Saved; readonly game: Game; readonly records: Records }): void => {
   write(keep(enter(players(), name, ''), saved, game, records));

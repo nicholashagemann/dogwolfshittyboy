@@ -1,3 +1,4 @@
+import { howtoCard, howtoPage } from './howto.ts';
 import { cards, FIELD_BOX } from './page.ts';
 import type { CardText, Desk, Page, Showing } from './page.ts';
 import type { Widget } from './widgets.ts';
@@ -13,6 +14,7 @@ const settings = ({ muted = false, player = '' }: Showing): Question => ({ alt: 
   { icon: 'pencil', title: 'rename', press: { kind: 'desk', to: 'rename' }, hint: 'a new name, the same game' },
   { icon: 'bin', title: 'delete', press: { kind: 'desk', to: 'forget' }, hint: 'delete this player' },
   { icon: 'again', title: 'restart', press: { kind: 'desk', to: 'sure' }, hint: 'start a new life' },
+  howtoCard,
   back('shut'),
 ] });
 const renaming = ({ player = '', typed = '', names = [] }: Showing): Question => {
@@ -21,7 +23,7 @@ const renaming = ({ player = '', typed = '', names = [] }: Showing): Question =>
     { icon: 'pencil', title: 'rename', press: typed === '' || taken ? null : { kind: 'rename' } }, back('open'),
   ] };
 };
-const ask = (desk: Asked, showing: Showing): Question => {
+const ask = (desk: Exclude<Asked, 'howto'>, showing: Showing): Question => {
   const { player = '' } = showing;
   switch (desk) {
     case 'open': return settings(showing);
@@ -36,6 +38,7 @@ const ask = (desk: Asked, showing: Showing): Question => {
 };
 
 export const deskPage = (desk: Asked, showing: Showing): Page => {
+  if (desk === 'howto') return howtoPage(showing);
   const { alt, words, list } = ask(desk, showing);
   const { caption, typed = '', tick, home = 'farm' } = showing;
   const field: Widget = { kind: 'field', box: FIELD_BOX, words: typed, blink: tick % 12 < 7 };

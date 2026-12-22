@@ -83,6 +83,8 @@ check('escape goes back wherever there is a way back, and does nothing elsewhere
   assert.deepEqual([buttons.forKey('Escape'), buttons.forKey('1'), buttons.forKey('3'), buttons.forKey('a')], [back, { kind: 'sound' }, null, null]);
   buttons.show(list(['bite', '']), 2);
   assert.equal(buttons.forKey('Escape'), null);
+  buttons.show([{ kind: 'spot', box: [0, 0, 480, 270], label: 'close', hint: '', press: back, on: false }], 2);
+  assert.deepEqual(buttons.forKey('Escape'), back);
 });
 
 const fleeing = (id: SpeciesId): string | undefined => {

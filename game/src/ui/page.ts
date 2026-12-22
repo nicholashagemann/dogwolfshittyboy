@@ -17,7 +17,7 @@ import type { Cover, Gene, Kin, Origin, Pips, Press, Widget, Wound } from './wid
 // What every page is made of.
 
 // What you are leaning toward before you commit. None of it changes the game.
-export type Desk = 'shut' | 'open' | 'sure' | 'rename' | 'forget' | 'record'; // the settings, their questions, and your records
+export type Desk = 'shut' | 'open' | 'sure' | 'rename' | 'forget' | 'record' | 'howto'; // the settings, their questions, your records and how to play
 export type Choice = { readonly aim: Part; readonly focus: boolean; readonly compare: boolean; readonly bragging: number; readonly parents: readonly [SpeciesId, SpeciesId]; readonly build: number; readonly leaf: number | null; readonly desk: Desk };
 export const UNDECIDED: Choice = { aim: 'body', focus: false, compare: false, bragging: 0, parents: ['dog', 'dog'], build: 0, leaf: null, desk: 'shut' };
 
@@ -63,7 +63,7 @@ const PLAIN = { note: '', pips: [0, 0], hint: '', effects: [], kills: [0, 0], mo
 const readOut = ({ title, note, level, effects, kills: [made, all] }: Required<CardText>): string =>
   [title, level > 0 ? `level ${level}` : '', note, ...effects.map(({ word }) => word), all > 0 ? `${all - made} more to level ${level + 1}` : ''].filter((words) => words !== '').join(', ');
 export const cards = (list: readonly CardText[]): Widget[] => {
-  const pitch = list.length > 5 ? 41 : 46;
+  const pitch = Math.min(46, Math.floor(248 / list.length));
   return list.map((text, i) => {
     const card = { ...PLAIN, ...text };
     return { ...card, kind: 'card', box: [5, 22 + i * pitch, 93, pitch - 5], on: false, label: readOut(card) };

@@ -14,6 +14,7 @@ import type { SpeciesId } from '../rules/species.ts';
 import { fightPage } from './duel.ts';
 import type { Beast } from './beast.ts';
 import { deskPage } from './desk.ts';
+import { howtoCard } from './howto.ts';
 import { CROSSING } from './news.ts';
 import { act, anOf, asItIs, cards, chip, FIELD_BOX, FIELDWIDE, picking, resting, SIDE, placeName, whereabouts } from './page.ts';
 import type { At, CardText, Choice, Page, Showing } from './page.ts';
@@ -83,6 +84,7 @@ const labCards = (game: Game, choice: Choice, genome: Genome): CardText[] => {
     ...(game.mixing ? [{ icon: 'eye', title: 'senses', press: turnTo(choice.build % 2 === 0 ? choice.build + 1 : choice.build - 1), hint: `senses ${species(genome.senses).name} - special ${species(genome.special).name}` } as const] : []),
     { icon: 'trophy', cover: 'brags', title: 'brags', note: String(game.found.length), hint: `${game.found.length} of ${ACHIEVEMENT_IDS.length} achievements`, press: { kind: 'brag', page: 1 } },
     { icon: 'bone', title: 'record', hint: 'your best run, and what kills you', press: { kind: 'desk', to: 'record' } },
+    howtoCard,
   ];
 };
 const labPage = (game: Game, { parents }: At<'lab'>, choice: Choice, showing: Showing): Page => {

@@ -17,6 +17,7 @@ import type { Pen } from './pen.ts';
 import { paintCard, paintChip } from './controls.ts';
 import { MOODS } from './pill.ts';
 import type { Touch } from './pill.ts';
+import { paintSheet } from './sheet.ts';
 import { tagsOf } from './tags.ts';
 
 // What pressing something means: only a change to what you are about to choose, or something that really happens.
@@ -58,6 +59,7 @@ export type Widget =
   | (Pressable & { readonly kind: 'card'; readonly icon: Icon; readonly title: string; readonly note: string; readonly level: number; readonly move: MoveId | null; readonly place: AreaPlace | null; readonly cover: Cover | null; readonly effects: readonly Effect[]; readonly kills: Pips; readonly pips: Pips }) // move: which attack it is; kills: how many it still needs for its next level
   | (Pressable & { readonly kind: 'chip'; readonly kin: Kin; readonly icon: Icon | null; readonly title: string; readonly note: string; readonly price: string; readonly meter: number; readonly left: Pips | null; readonly gene: Gene | null; readonly cover: Cover | null; readonly origin: Origin | null; readonly wound: Wound | null })
   | (Pressable & { readonly kind: 'spot' })
+  | { readonly kind: 'sheet' } // how to play, over everything else
   | { readonly kind: 'plate'; readonly x: number; readonly fighter: Fighter; readonly level: number }
   | { readonly kind: 'chart'; readonly x: number; readonly y: number; readonly animals: readonly Rated[] }
   | { readonly kind: 'words'; readonly x: number; readonly y: number; readonly words: string }
@@ -115,11 +117,10 @@ const paintWords = (pen: Pen, { x, y, words }: Of<'words'>): void => {
   pen.text(words, x, y + 4, CREAM, { align: 'middle', room: 348 });
 };
 
-export const paint = (pen: Pen, widget: Widget, touch: Touch = 'none'): void => {
+const paintStill = (pen: Pen, widget: Exclude<Widget, { kind: 'card' | 'chip' }>): void => {
   switch (widget.kind) {
-    case 'card': { paintCard(pen, widget, touch); break; }
-    case 'chip': { paintChip(pen, widget, touch); break; }
     case 'spot': break;
+    case 'sheet': { paintSheet(pen); break; }
     case 'field': { paintField(pen, widget); break; }
     case 'plate': { paintPlate(pen, widget); break; }
     case 'chart': { paintChart(pen, widget); break; }
@@ -130,4 +131,9 @@ export const paint = (pen: Pen, widget: Widget, touch: Touch = 'none'): void => 
     }
     case 'words': { paintWords(pen, widget); }
   }
+};
+export const paint = (pen: Pen, widget: Widget, touch: Touch = 'none'): void => {
+  if (widget.kind === 'card') paintCard(pen, widget, touch);
+  else if (widget.kind === 'chip') paintChip(pen, widget, touch);
+  else paintStill(pen, widget);
 };
