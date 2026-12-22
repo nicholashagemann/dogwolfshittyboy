@@ -24,10 +24,12 @@ const LAST_PAUSE = 14; // long enough to see it fall
 const FALL = 3; // frames between the last blow and lying flat
 const STANDING = { length: 18, hit: 1 }; // time to read it
 const LEAVING = { length: 16, hit: 1 };
+const RUSE = { length: 30, hit: 13 }; // it lies still for a second, then it is up and away
 type Moved = Extract<FightEvent, { kind: 'move' }>;
 const motionIn = ({ after, by, id }: Moved): MotionName => motionOf(after[by].creature, id);
 const beats = (event: FightEvent): { length: number; hit: number } => {
   if (event.kind === 'left') return LEAVING;
+  if (event.kind === 'ruse') return RUSE;
   if (event.kind === 'last') return STANDING;
   return event.kind === 'move' && event.result !== 'stunned' && event.result !== 'broken' ? { length: lengthOf(motionIn(event)), hit: motion(motionIn(event)).hit } : { length: NOTE, hit: 1 };
 };
@@ -54,6 +56,7 @@ const captionFor = (event: FightEvent): string => {
     case 'status': return event.status;
     case 'harm': return event.from;
     case 'last': return 'last stand';
+    case 'ruse': return 'played dead';
     case 'left': return event.friend ? 'a new friend' : 'it ran away';
   }
 };
@@ -76,6 +79,10 @@ const showEvent = (event: FightEvent, t: number, tick: number): Shown & Pair => 
   const caption = captionFor(event);
   if (event.kind === 'move') return { tick, caption, ...showMove(event, t) };
   if (event.kind === 'left') return { tick, caption, flash: null, doing: { you: WAITING, foe: { kind: 'leaving', t } } };
+  if (event.kind === 'ruse') {
+    const lying = t < RUSE.hit; // and nothing gives it away yet
+    return { tick, caption: lying ? '' : caption, flash: null, doing: pair(event.on, lying ? FALLEN : { kind: 'leaving', t: t - RUSE.hit, turned: true }, WAITING) };
+  }
   return { tick, caption, flash: null, doing: pair(event.on, event.kind === 'harm' && t < 5 ? HURT : WAITING, WAITING) };
 };
 export const show = ({ events: [event], t }: Playback, tick: number): Shown => {

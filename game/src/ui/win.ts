@@ -1,9 +1,11 @@
-import { born, purebred, titleOf } from '../rules/creature.ts';
+import { born, titleOf } from '../rules/creature.ts';
 import type { Creature } from '../rules/creature.ts';
 import type { Game } from '../rules/game.ts';
 import { mutation } from '../rules/moves.ts';
+import { bossOf } from '../rules/pack.ts';
 import type { MutationId } from '../rules/moves.ts';
-import { area, AREA_IDS } from '../rules/species.ts';
+import { AREA_IDS } from '../rules/species.ts';
+import type { AreaId } from '../rules/species.ts';
 import type { TrackId } from '../sound/tracks.ts';
 import { voiceOf } from '../sound/voices.ts';
 import type { Cue } from '../sound/voices.ts';
@@ -29,14 +31,14 @@ const SLAM = CALL + 4; // when the word lands and the light comes back
 const DROP = 2; // frames the word takes to fall
 const PAUSE = 5; // before Again can be pressed, so a press that skips does not press it too
 
-export type Win = { readonly scene: At<'won'>; readonly where: Pick<Page, 'place' | 'scene' | 'step'>; readonly track: TrackId | null; readonly frame: number };
+export type Win = { readonly scene: At<'won'>; readonly where: Pick<Page, 'place' | 'scene' | 'step'>; readonly track: TrackId | null; readonly last: AreaId | null; readonly frame: number }; // last: where the very last boss was
 export const winOf = (before: Game, after: Game): Win | null => {
   if (before.scene.at !== 'fight' || after.scene.at !== 'won') return null;
-  return { scene: after.scene, where: whereabouts(before.scene), track: `mutated ${before.scene.hunt.area}`, frame: 0 };
+  return { scene: after.scene, where: whereabouts(before.scene), track: `mutated ${before.scene.hunt.area}`, last: before.scene.hunt.area, frame: 0 };
 };
 
 // Coming back to a win later, nobody remembers where it was: it is shown at home, all said and done.
-export const wonAt = (scene: Win['scene'], home: PlaceId): Win => ({ scene, where: { place: 'won', scene: home, step: 4 }, track: null, frame: endOf({ scene }) + PAUSE });
+export const wonAt = (scene: Win['scene'], home: PlaceId): Win => ({ scene, where: { place: 'won', scene: home, step: 4 }, track: null, last: null, frame: endOf({ scene }) + PAUSE });
 
 const callOf = ({ creature }: Win['scene']['self']) => motionOf(creature, 'call');
 const endOf = ({ scene }: Pick<Win, 'scene'>): number => CALL + lengthOf(callOf(scene.self));
@@ -60,11 +62,16 @@ export const noiseAt = ({ scene, frame }: Win): Cue[] => {
 
 // ---------- what you see ----------
 const GROWN: readonly MutationId[] = ['spines', 'club']; // what shows best in the dark
-const BOSSES: readonly Creature[] = [[], [...GROWN]].flatMap((grown) => AREA_IDS.map((id) => born(purebred(area(id).boss), 0, grown)));
+// The six bosses of the first round, then the six mutants of the second.
+export const bossAt = (index: number, last: AreaId | null): Creature | null => {
+  const id = AREA_IDS[index % AREA_IDS.length];
+  if (id === undefined) return null;
+  return index < AREA_IDS.length ? born(bossOf(id, 1)) : born(bossOf(id, 2, id === last), 0, [...GROWN]);
+};
 const SHADOW = { colour: [6, 6, 14], amount: 1 } as const;
-const shapeOf = (index: number, tick: number): Beast[] => {
-  const creature = BOSSES[index];
-  if (creature === undefined) return [];
+const shapeOf = (index: number, last: AreaId | null, tick: number): Beast[] => {
+  const creature = bossAt(index, last);
+  if (creature === null) return [];
   const { front, back } = reachOf(geneOf(creature));
   return [{ x: Math.round(WORLD.middle + 34 + (front - back) / 2), flip: true, creature, broken: [], growth: 1, lunge: 0, stage: poseFor({ kind: 'waiting' }, 1, tick, 0), flash: false, mark: null, glint: false, down: false, moods: [], shade: SHADOW }];
 };
@@ -78,7 +85,7 @@ export const winPage = (win: Win, showing: Showing): Page => {
   const doing = frame >= CALL && !over ? { kind: 'acting', motion: callOf(self), t: frame - CALL } as const : { kind: 'waiting' } as const;
   const { zoom, beasts } = resting(asItIs(self), FIELDWIDE, { ...showing, doing: { you: doing, foe: doing } });
   return {
-    ...where, zoom, beasts: [...(shape === null ? [] : shapeOf(shape, showing.tick)), ...beasts],
+    ...where, zoom, beasts: [...(shape === null ? [] : shapeOf(shape, win.last, showing.tick)), ...beasts],
     alt: word < 0 ? 'the last one is down' : [WORD, said(self), grownOn(self)].filter((words) => words !== '').join('. '),
     widgets: over
       ? [...cards([{ icon: 'again', title: 'again', press: frame < endOf(win) + PAUSE ? null : act({ do: 'again' }) }]), { kind: 'words', x: 292, y: 24, words: showing.caption }]

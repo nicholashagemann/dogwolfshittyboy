@@ -18,7 +18,7 @@ const mutated = (body: SpeciesId, id: MutationId): Game => {
 };
 
 check('one achievement for each special mutation, each unique mutation and two silly deeds, each with its own title', () => {
-  assert.equal(ACHIEVEMENT_IDS.length, SECRET_IDS.length + UNIQUE_IDS.length + 2);
+  assert.equal(ACHIEVEMENT_IDS.length, SECRET_IDS.length + UNIQUE_IDS.length + 3);
   assert.equal(new Set(ACHIEVEMENT_IDS.map((id) => achievement(id).title)).size, ACHIEVEMENT_IDS.length);
 });
 const jawless = (head: SpeciesId, jaw: number): Game => {

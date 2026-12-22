@@ -84,9 +84,15 @@ export const burstsFor = (event: FightEvent): Burst[] => {
   if (event.kind === 'status') return [{ on: event.on, status: event.status }];
   return event.kind === 'harm' && event.from !== 'thorns' ? [{ on: event.on, status: event.from }] : [];
 };
-// Fear takes charge away at the very end of a turn, without an event of its own. Poison is part of that end, so look at the last thing before it.
+// The end of a turn starts when bleeding or poison takes its share, or else after the last event.
+export const partsOf = (events: readonly FightEvent[]): { readonly blows: readonly FightEvent[]; readonly end: readonly FightEvent[] } => {
+  const blow = events.findLastIndex(({ kind }) => kind === 'move');
+  const drain = events.findIndex((event, i) => i > blow && event.kind === 'harm' && event.from !== 'thorns');
+  return drain < 0 ? { blows: events, end: [] } : { blows: events.slice(0, drain), end: events.slice(drain) };
+};
+// Fear takes charge away at that end, without an event of its own, so look at the last thing before it.
 export const fearAfter = ({ events, scene }: Game): Burst[] => {
-  const last = events.findLast((event) => event.kind !== 'harm' || event.from !== 'poison');
+  const last = partsOf(events).blows.at(-1);
   if (last === undefined || scene.at !== 'fight' || events.at(-1)?.kind === 'left') return [];
   return (['you', 'foe'] as const).filter((side) => last.after[side].status.fear > 0).map((on) => ({ on, status: 'fear' }));
 };

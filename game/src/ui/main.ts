@@ -13,7 +13,7 @@ import { canvas, form, input, stage, turn, world } from './elements.ts';
 import { corners, paintHeader } from './header.ts';
 import { lean } from './lean.ts';
 import { chimeFor, paintNews, showOff, thumps } from './levelup.ts';
-import { chew, noiseOf, paintMeal, startMeal } from './meal.ts';
+import { chew, mealAfter, noiseOf, paintMeal, saysOf } from './meal.ts';
 import type { Meal } from './meal.ts';
 import { fearAfter, paintMood } from './moods.ts';
 import { hurry, newsOf, SILENT, tell } from './news.ts';
@@ -80,7 +80,7 @@ const play = (action: Action): void => {
   app.choice = afresh({ ...choice, aim: aimAfter(before.scene, app.game.scene, choice.aim), focus: false, compare: false }, app.game.scene);
   app.playback = app.game.events.length > 0 ? { game: before, events: app.game.events, t: 0, focused: action.do === 'turn' && action.plan.focus } : null;
   app.effects = []; // whatever the last turn still had to say
-  if ((action.do === 'feast' || action.do === 'lick') && before.scene.at === 'spoils') app.meal = startMeal(before.scene, action.do, app.dots);
+  app.meal = mealAfter(before, app.game, action, app.dots);
   if (action.do === 'mutate') say('mutate');
   if (app.name !== null) store(app.name, app);
   app.ending = endingOf(before, app.game, calm.matches);
@@ -214,6 +214,7 @@ const stepNews = (): void => {
 
 const stepMeal = (meal: Meal): void => {
   app.meal = chew(meal);
+  app.effects.push(...saysOf(app.meal));
   speaker.play(noiseOf(app.meal));
 };
 

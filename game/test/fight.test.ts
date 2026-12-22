@@ -124,11 +124,13 @@ check('zigzag: a hare that dodges charges its moves', () => {
   assert.equal(after('dodged'), RULES.start + 1 + 2 * RULES.zigzag);
   assert.equal(after('guarded'), RULES.start + 1 + RULES.counter);
 });
-check('possum: drops at death, then one sure blow hits twice as hard', () => {
-  const { fight } = turn({ you: 'rhino', foe: 'opossum', move: 'bite', prepare: ({ foe }) => { foe.hp = 0.001; } }, SEEDS.find((seed) => turn({ you: 'rhino', foe: 'opossum', move: 'bite' }, seed).yours?.result === 'hit') ?? 1);
-  assert.ok(fight.foe.hp > 0 && fight.foe.sneak === RULES.sneak);
-  close(blow(RULES.sneak).yours.damage / blow(1).yours.damage, RULES.sneak);
-  assert.equal(blow(RULES.sneak).fight.you.sneak, 1);
+const last = (id: SpeciesId, rank: 'player' | 'prey' | 'boss'): number => fighter(born(purebred(id)), rank).last;
+check('of the enemies only bosses have a Last Stand, not even an opossum', () => {
+  assert.deepEqual([last('opossum', 'player'), last('opossum', 'prey'), last('wolf', 'prey'), last('mammoth', 'boss')], [1, 0, 0, 1]);
+});
+check('a sharpened blow hits that much harder, cannot miss, and is spent', () => {
+  close(blow(3).yours.damage / blow(1).yours.damage, 3);
+  assert.equal(blow(3).fight.you.sneak, 1);
 });
 check('sap, lift and self: moods move and stop at the limit', () => {
   assert.equal(landed({ you: 'dog', move: 'call' }).fight.foe.mods.attack, -2);
@@ -151,14 +153,6 @@ check('some animals shrug them off', () => {
   assert.equal(inflicted(RULES.ripe.stun, 'bighorn'), 1);
   assert.equal(inflicted(RULES.ripe.stun, 'bighorn', 'cat'), 0);
   assert.equal(inflicted(RULES.ripe.fear, 'lion', 'honeybadger'), 0);
-});
-check('bleeding costs health when you strike, not when you call', () => {
-  close(1 - sick('bleed', 3).fight.you.hp, RULES.bleed);
-  close(sick('bleed', 3, 'call').fight.you.hp, 1);
-});
-check('poison grows each turn', () => {
-  close(1 - sick('poison', 3).fight.you.hp, RULES.poison);
-  close(1 - sick('poison', 1).fight.you.hp, RULES.poison * 3);
 });
 check('a stun costs exactly one turn', () => {
   const { yours, fight } = turn({ you: 'dog', move: 'bite', prepare: ({ you }) => { you.status.stun = 1; } });

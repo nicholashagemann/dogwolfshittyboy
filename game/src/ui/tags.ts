@@ -9,7 +9,7 @@ import type { Letter } from './letters.ts';
 export type Mood = Status | 'up' | 'down';
 type Tag = { readonly words: string; readonly mood: Mood; readonly hint: string; readonly box: readonly [number, number, number, number] };
 const STATUS_HINTS: Readonly<Record<Status, string>> = {
-  bleed: 'loses health with every hit it lands', poison: 'loses more health each turn', stun: 'misses its next turn',
+  bleed: 'loses more health', poison: 'loses a little health every turn', stun: 'loses its next turn',
   blind: 'misses half its blows and cannot aim', fear: 'loses charge every turn', rage: 'hits harder but cannot guard',
 };
 export const signed = (value: number): string => (value > 0 ? `+${value}` : String(value));
@@ -18,7 +18,12 @@ const PER_ROW = 3;
 const SIZE = { w: 42, h: 11, across: 45, down: 13 };
 
 type Label = Omit<Tag, 'box'>;
-const statusTag = (each: Status, left: number): Label => ({ words: each, mood: each, hint: `${each}: ${STATUS_HINTS[each]}${each === 'stun' ? '' : `, ${turns(left)}`}` });
+// Poison stays for the whole fight and a stun is over after one turn, so neither counts down.
+const lasting = (status: Status, left: number): string => {
+  if (status === 'poison' || status === 'stun') return '';
+  return status === 'bleed' ? `, for ${left} turn${left === 1 ? '' : 's'}` : `, ${turns(left)}`;
+};
+const statusTag = (each: Status, left: number): Label => ({ words: each, mood: each, hint: `${each}: ${STATUS_HINTS[each]}${lasting(each, left)}` });
 const statTag = (stat: Stat, by: number): Label => ({ words: `${stat} ${signed(by)}`, mood: by > 0 ? 'up' : 'down', hint: `${stat} ${signed(by)} for the rest of this fight` });
 export const tagsOf = (fighter: Fighter, x: number): Tag[] => {
   const { status, mods } = fighter;

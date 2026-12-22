@@ -114,8 +114,7 @@ check('specks hang around it only while it stands still', () => {
 const bursts = (move: 'bite' | 'guard', prepare: (fight: Fight) => void): Burst[] => landed({ you: 'wolf', move, foeMove: 'call', prepare }).events.flatMap(burstsFor);
 const has = (list: readonly Burst[], on: Burst['on'], status: Status): boolean => list.some((each) => each.on === on && each.status === status);
 check('bleed, rage, poison and stun burst at the moment they act', () => {
-  assert.ok(has(bursts('bite', ({ you }) => { you.status.bleed = 2; }), 'you', 'bleed'));
-  assert.ok(!has(bursts('guard', ({ you }) => { you.status.bleed = 2; }), 'you', 'bleed'));
+  for (const move of ['bite', 'guard'] as const) assert.ok(has(bursts(move, ({ you }) => { you.status.bleed = 2; }), 'you', 'bleed'), move);
   assert.ok(has(bursts('bite', ({ you }) => { you.status.rage = 2; }), 'you', 'rage'));
   assert.ok(has(bursts('guard', ({ foe }) => { foe.status.poison = 2; }), 'foe', 'poison'));
   assert.ok(has(turn({ you: 'wolf', move: 'bite', prepare: ({ you }) => { you.status.stun = 1; } }).events.flatMap(burstsFor), 'you', 'stun'));

@@ -23,6 +23,7 @@ export type Fighter = {
   readonly mods: Record<Stat, number>;
   focus: number; // has to last a whole area
   stale: number; // turns spent guarding or hiding in a row
+  ruse: number; // how often it can still play dead and get away
   last: number; // Last Stands still to come
   sneak: number; // how much harder the next blow lands, and it cannot miss; 1 is an ordinary blow
   ringing: 'not yet' | 'now' | 'spent'; // a headbanger's first guarded hit of the fight: the next blow stuns
@@ -40,6 +41,7 @@ export type FightEvent = { readonly after: Fight } & (
   | { readonly kind: 'move'; readonly by: Side; readonly id: MoveId; readonly move: FullMove; readonly aim: Part; readonly result: Result; readonly damage: number }
   | { readonly kind: 'status'; readonly on: Side; readonly status: Status }
   | { readonly kind: 'harm'; readonly on: Side; readonly from: 'bleed' | 'poison' | 'thorns' }
+  | { readonly kind: 'ruse'; readonly on: 'you' } // it only played dead, and gets away
   | { readonly kind: 'last'; readonly on: Side }
   | { readonly kind: 'left'; readonly on: 'foe'; readonly friend: boolean }
 );
@@ -48,10 +50,11 @@ export type Table = { readonly dice: Dice; readonly fight: Fight; readonly event
 
 export const freshCharge = (): Record<MoveId, number> => ({ bite: RULES.start, leg: RULES.start, body: RULES.start, call: RULES.start, special: RULES.start, guard: RULES.start });
 
-export const standsOf = (creature: Creature, rank: Rank): number => Number(rank !== 'prey' || perk(creature, 'possum') > 0) + perk(creature, 'undying');
+export const rusesOf = (creature: Creature, rank: Rank): number => Number(rank === 'player' && perk(creature, 'possum') > 0);
+export const standsOf = (creature: Creature, rank: Rank): number => Number(rank !== 'prey') + perk(creature, 'undying'); // of the enemies, only bosses have one
 
 export const fighter = (creature: Creature, rank: Rank): Fighter => ({
-  creature, rank, hp: 1, stale: 0, stance: 'open', last: standsOf(creature, rank), sneak: 1, ringing: 'not yet', awake: false, streak: 0, wall: 0, charge: freshCharge(),
+  creature, rank, hp: 1, stale: 0, stance: 'open', last: standsOf(creature, rank), ruse: rusesOf(creature, rank), sneak: 1, ringing: 'not yet', awake: false, streak: 0, wall: 0, charge: freshCharge(),
   parts: { head: 1, body: 1, legs: 1, tail: 1, senses: 1 },
   status: { bleed: 0, poison: 0, stun: 0, blind: 0, fear: 0, rage: 0 },
   mods: { health: 0, attack: 0, defense: 0, speed: 0, dodge: 0, senses: 0 },
@@ -151,7 +154,6 @@ const perform = (table: Table, by: Side, plan: Plan, whole: Fighter['parts']): v
   table.events.push({ kind: 'move', by, id: plan.move, move, aim: plan.aim, result, damage, ...snap(table) });
   if (saved) stand(table, other(by));
   if (result === 'hit' || result === 'done') follow(table, by, plan.move, move);
-  if (damage > 0 && me.status.bleed > 0) harm(table, by, 'bleed', RULES.bleed * (1 + RULES.deep * perk(table.fight[other(by)].creature, 'ghost saber')));
 };
 
 // Secrets that wait for a clean hit.
@@ -192,7 +194,8 @@ const goesFirst = (fight: Fight, move: MoveId): Side => (haste(fight.you, move) 
 
 const rest = (table: Table, side: Side, used: MoveId): void => {
   const me = table.fight[side];
-  harm(table, side, 'poison', me.status.poison > 0 ? RULES.poison * (1 + RULES.lastsFor.poison - me.status.poison) : 0);
+  harm(table, side, 'bleed', Number(me.status.bleed > 0) * RULES.bleed * (1 + RULES.deep * perk(table.fight[other(side)].creature, 'ghost saber')));
+  harm(table, side, 'poison', Number(me.status.poison > 0) * RULES.poison);
   addCharge(me, me.status.fear > 0 ? -1 : 1);
   me.charge[used] = used === 'guard' && perk(me.creature, 'tireless') > 0 ? Math.min(me.charge.guard, RULES.fortress) : 1;
   me.stance = 'open';
@@ -200,13 +203,13 @@ const rest = (table: Table, side: Side, used: MoveId): void => {
     for (const part of PARTS) me.parts[part] = 1;
     heal(me, RULES.sap);
   }
-  for (const status of STATUSES) if (status !== 'stun') me.status[status] = Math.max(0, me.status[status] - 1);
+  for (const status of STATUSES) if (status !== 'stun' && status !== 'poison') me.status[status] = Math.max(0, me.status[status] - 1);
 };
 
 const weigh = (me: Fighter, them: Fighter, id: MoveId): number => {
   const move = moveOf(me.creature, id);
   if (move === null) return 0;
-  if (id === 'guard') return 0.017 * me.charge.guard;
+  if (id === 'guard') return 0.017 * me.charge.guard * (me.rank === 'boss' ? RULES.wary : 1);
   return move.power > 0 ? strength(me, them, id, move) : 0.02 * me.charge[id];
 };
 

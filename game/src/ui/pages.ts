@@ -4,7 +4,7 @@ import { RULES } from '../rules/balance.ts';
 import { born, builds, nameOf, purebred, titleOf } from '../rules/creature.ts';
 import type { Creature, Genome } from '../rules/creature.ts';
 import { levelIn, mutationCost, options, roundOf } from '../rules/game.ts';
-import type { Game } from '../rules/game.ts';
+import type { Action, Game } from '../rules/game.ts';
 import { mutation, PARTS } from '../rules/moves.ts';
 import { secret, SECRET_IDS } from '../rules/secrets.ts';
 import { unique, UNIQUE_IDS } from '../rules/uniques.ts';
@@ -110,6 +110,7 @@ const halfOf = (id: AchievementId): string => {
   const [pair] = SECRET_IDS.filter((each) => each === id).map((each) => species(secret(each).pair[0]).name);
   const [animal] = UNIQUE_IDS.filter((each) => each === id).flatMap((each) => unique(each).animals).map((each) => species(each).name);
   if (pair !== undefined) return `${pair} + ???`;
+  if (id === 'resting') return `something about ${anOf(species('opossum').name)}`;
   return animal === undefined ? '???' : `something about ${anOf(animal)}`;
 };
 
@@ -151,7 +152,14 @@ export const whoPage = ({ names, name, typed }: Asking, { tick }: Pick<Showing, 
 
 // ---------- map ----------
 const HEAL = [254, 24, 62, 24] as const; // beside the health it fills
-const mapPage = (game: Game, { run, self }: At<'map'>, showing: Showing): Page => {
+const priceOf = (cost: number, { dna }: At<'map'>['run']): string => `${dna < cost ? `${dna} of ` : ''}${cost} DNA`;
+// One for every part that is hurt, broken or not, and how much of it is left.
+const mendChips = ({ run, self }: At<'map'>, open: readonly Action[]): Widget[] =>
+  PARTS.filter((part) => self.parts[part] < 1).map((part, i) => chip([110 + i * 91, 54, 89, 32], {
+    wound: { self, part }, title: `mend: ${spoken(part)}`, note: priceOf(RULES.mend.cost, run), meter: self.parts[part], press: act(open.find((action) => action.do === 'mend' && action.part === part)),
+  }));
+const mapPage = (game: Game, scene: At<'map'>, showing: Showing): Page => {
+  const { run, self } = scene;
   const open = options(game);
   const cost = mutationCost(self);
   return {
@@ -167,18 +175,27 @@ const mapPage = (game: Game, { run, self }: At<'map'>, showing: Showing): Page =
       { kind: 'words', x: 448, y: 24, words: String(run.dna) },
       { kind: 'words', x: 330, y: 201, words: showing.caption },
       chip(HEAL, { kin: 'heal', title: 'heal', note: `${RULES.heal.cost} DNA`, press: act(open.find((action) => action.do === 'heal')) }),
+      ...mendChips(scene, open),
       ...(run.offer.length === 0 ? [] : [{ kind: 'words', x: 142, y: 201, words: 'mutations' } as const]),
       ...run.offer.map((id, i) => chip([110 + i * 123, 219, 120, 47], {
-        gene: { creature: self.creature, id }, title: `${mutation(id).part}: ${spoken(mutation(id).name)}`, note: mutation(id).text, price: `${run.dna < cost ? `${run.dna} of ` : ''}${cost} DNA`, press: act(open.find((action) => action.do === 'mutate' && action.id === id)),
+        gene: { creature: self.creature, id }, title: `${mutation(id).part}: ${spoken(mutation(id).name)}`, note: mutation(id).text, price: priceOf(cost, run), press: act(open.find((action) => action.do === 'mutate' && action.id === id)),
       })),
     ],
   };
 };
 
 // ---------- after a kill ----------
+// Where you have eaten before there is no feast on offer. Its card stays in its place, grey, so the others do not move.
+const withPicked = (list: readonly Action[]): (Action | null)[] => {
+  const clean = !list.some(({ do: verb }) => verb === 'feast' || verb === 'inherit');
+  return list.flatMap((action): (Action | null)[] => (clean && action.do === 'stalk' ? [null, action] : [action]));
+};
+const missedFeast = ({ tricked }: At<'spoils'>): Pick<CardText, 'note' | 'hint'> =>
+  (tricked ? { note: 'it got away', hint: 'it was playing dead' } : { note: 'picked clean', hint: 'you ate here before' });
 const spoilsPage = (game: Game, scene: At<'spoils'>, showing: Showing): Page => {
   const { run, self } = scene;
-  const list = options(game).flatMap((action): CardText[] => {
+  const list = withPicked(options(game)).flatMap((action): CardText[] => {
+    if (action === null) return [{ icon: 'helix', cover: 'feast', title: 'feast', press: null, ...missedFeast(scene) }];
     const press = act(action);
     if (action.do === 'lick') return [{ icon: 'stand', cover: 'lick', title: 'lick wounds', press, hint: 'heals you and your injuries' }];
     if (action.do === 'feast') return [{ icon: 'helix', cover: 'feast', title: 'feast', press, hint: 'more DNA' }];

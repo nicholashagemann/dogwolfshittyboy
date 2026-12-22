@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { RULES } from '../src/rules/balance.ts';
-import { levelOf } from '../src/rules/creature.ts';
+import { born, levelOf, purebred } from '../src/rules/creature.ts';
+import { begin, fighter } from '../src/rules/fight.ts';
 import { options } from '../src/rules/game.ts';
 import type { Action, Game } from '../src/rules/game.ts';
 import type { MoveId, MutationId } from '../src/rules/moves.ts';
@@ -94,4 +95,8 @@ check('guard three times running and it is yours to splice; anything else starts
   assert.deepEqual([guarded(sitting(), 2).found, guarded(sitting(), RULES.trust).found], [[], ['chair']]);
   assert.equal(friends.fight.you.hp, 1);
   assert.equal(at(guarded(choose(guarded(sitting(), 2), using('call')), 2), 'fight').hunt.step, 0);
+});
+const guards = (rank: 'prey' | 'boss'): number => Array.from({ length: 400 }, (_, seed) => begin({ seed }, fighter(born(purebred('bison')), 'player'), fighter(born(purebred('mammoth')), rank)).intent.move).filter((move) => move === 'guard').length;
+check('bosses guard far more often than other enemies', () => {
+  assert.ok(guards('boss') > 2 * guards('prey') + 10, `${guards('boss')} against ${guards('prey')} of 400`);
 });

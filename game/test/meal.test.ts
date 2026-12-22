@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { born, purebred } from '../src/rules/creature.ts';
+import { act } from '../src/rules/game.ts';
 import { PARTS } from '../src/rules/moves.ts';
 import type { Part } from '../src/rules/moves.ts';
-import { chew, noiseOf, startMeal } from '../src/ui/meal.ts';
+import { chew, mealAfter, noiseOf, saysOf, startMeal } from '../src/ui/meal.ts';
 import type { Meal } from '../src/ui/meal.ts';
 import { at, check, finish, hunting } from './arena.ts';
 
@@ -71,4 +73,26 @@ check('every bite of the feast is heard, and it shows the one that eats', () => 
   assert.ok(meal !== null);
   assert.deepEqual(heard(meal), ['chew', 'chew', 'chew', 'chew', 'chew']);
   assert.match(meal.alt, /eating$/);
+});
+check('a feast on an opossum is no feast: it bends down, the opossum jumps up with one sound and a few big words, and nothing is chewed', () => {
+  const won = finish(hunting(1, 'dog'));
+  const { hunt } = at(won, 'spoils');
+  Object.assign(hunt.foes[hunt.step] ?? {}, { creature: born(purebred('opossum')) });
+  const meal = mealAfter(won, act(won, { do: 'feast' }), { do: 'feast' }, 3);
+  assert.ok(meal !== null);
+  assert.deepEqual(heard(meal), ['dodge']);
+  const seen = watch(meal);
+  const said = seen.flatMap((each, i) => saysOf(each).map((effect) => [i, 'words' in effect ? effect.words : '']));
+  assert.deepEqual(said, [[seen.findIndex((each) => noiseOf(each).length > 0), 'played dead']]);
+  assert.ok(seen.length <= 60, `${seen.length} frames`);
+  assert.doesNotMatch(meal.alt, /eating/);
+});
+check('any other feast is eaten, and says nothing', () => {
+  const won = finish(hunting(1, 'dog'));
+  Object.assign(at(won, 'spoils').hunt.foes[0] ?? {}, { creature: born(purebred('wolf')) });
+  const meal = mealAfter(won, act(won, { do: 'feast' }), { do: 'feast' }, 3);
+  assert.ok(meal !== null);
+  assert.equal(heard(meal).length, 5);
+  assert.deepEqual(watch(meal).flatMap(saysOf), []);
+  assert.equal(mealAfter(won, act(won, { do: 'stalk' }), { do: 'stalk' }, 3), null);
 });

@@ -8,7 +8,7 @@ import type { Creature, Genome } from '../src/rules/creature.ts';
 import { begin, fighter, takeTurn } from '../src/rules/fight.ts';
 import { act, fightPlans, newGame, options } from '../src/rules/game.ts';
 import type { Action, Game } from '../src/rules/game.ts';
-import { MOVES, mutation, MUTATION_IDS } from '../src/rules/moves.ts';
+import { MOVES, mutation, MUTATION_IDS, PARTS } from '../src/rules/moves.ts';
 import type { MoveId, MutationId } from '../src/rules/moves.ts';
 import { secret, SECRET_IDS } from '../src/rules/secrets.ts';
 import type { SecretId } from '../src/rules/secrets.ts';
@@ -89,8 +89,8 @@ const fed = (dice: Dice, build: number, meals: number): Row[] => {
 
 const wanted = (game: Game): readonly Action['do'][] => {
   const { scene } = game;
-  if (scene.at === 'map') return scene.self.hp < 0.6 ? ['heal', 'mutate', 'hunt'] : ['mutate', 'heal', 'hunt'];
-  if (scene.at === 'spoils') return scene.self.hp < 0.65 ? ['inherit', 'lick'] : ['inherit', 'feast'];
+  if (scene.at === 'map') return [...(scene.self.hp < 0.6 ? ['heal'] as const : []), ...(PARTS.some((part) => scene.self.parts[part] < 0.5) ? ['mend'] as const : []), 'mutate', 'heal', 'hunt'];
+  if (scene.at === 'spoils') return scene.self.hp < 0.65 ? ['inherit', 'lick'] : ['inherit', 'feast', 'lick'];
   return ['born'];
 };
 

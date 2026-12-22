@@ -1,5 +1,5 @@
 import { woundsOf } from '../art/animal.ts';
-import { moveOf, movesOf, nameOf, perk, statOf } from '../rules/creature.ts';
+import { moveOf, movesOf, perk, statOf, titleOf } from '../rules/creature.ts';
 import { isCalm, standsOf } from '../rules/fight.ts';
 import type { Fight, Fighter, Plan, Side } from '../rules/fight.ts';
 import { canFocus, concentrate } from '../rules/focus.ts';
@@ -126,7 +126,7 @@ export const fightPage = (game: Game, scene: At<'fight'>, choice: Choice, showin
   const boxes = aimBoxes(stand, zoom, poseFor(manner.doing, 1, 0, 0).turned);
   return {
     ...whereabouts(scene), zoom, beasts: beastsIn(fight, cast, showing),
-    alt: `${nameOf(foe.creature.genome)}, ${manner.words}. You have ${points(you.hp)} health, it has ${points(foe.hp)}. ${caption}`,
+    alt: `${titleOf(foe.creature)}, ${manner.words}. You have ${points(you.hp)} health, it has ${points(foe.hp)}. ${caption}`,
     widgets: [
       ...cards(list),
       { kind: 'plate', x: 118, fighter: you, level: levelIn(run) },
@@ -146,7 +146,7 @@ export const deathPage = ({ scene, frame }: Death, showing: Showing): Page => {
   const stand = standFor(fight);
   const cast: Cast = { stand, doing: { you: { kind: 'fallen' }, foe: { kind: 'waiting' } }, marks: { you: null, foe: null }, glint: false, dark: moodAt(frame, showing.calm).dark };
   return {
-    ...whereabouts(scene), zoom: zoomFor(stand, showing.dots), alt: `your ${nameOf(fight.you.creature.genome)} is dead. ${epitaphOf(scene).words}. Your body is still there`,
+    ...whereabouts(scene), zoom: zoomFor(stand, showing.dots), alt: `your ${titleOf(fight.you.creature)} is dead. ${epitaphOf(scene).words}. Your body is still there`,
     beasts: beastsIn(fight, cast, showing),
     widgets: [{ kind: 'spot', box: [0, 0, 480, 270], label: 'go on', hint: '', press: { kind: 'skip' }, on: false }],
   };

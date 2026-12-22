@@ -36,7 +36,6 @@ export const lose = (table: Table, side: Side, amount: number): boolean => {
 export const stand = (table: Table, side: Side): void => {
   const me = table.fight[side];
   me.last -= 1;
-  if (perk(me.creature, 'possum') > 0 && me.last === 0) me.sneak = RULES.sneak;
   table.events.push({ kind: 'last', on: side, ...snap(table) });
 };
 

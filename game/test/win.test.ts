@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { born, purebred } from '../src/rules/creature.ts';
 import type { Game } from '../src/rules/game.ts';
+import { bossOf } from '../src/rules/pack.ts';
 import { AREA_IDS } from '../src/rules/species.ts';
 import { endingOf, isShowing, noiseOfEnding, older, resumed, skipped, slams, tuneAfter } from '../src/ui/ending.ts';
 import type { Ending } from '../src/ui/ending.ts';
@@ -8,7 +9,7 @@ import { newsOf } from '../src/ui/news.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
 import type { Page, Showing } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
-import { momentOf, winPage } from '../src/ui/win.ts';
+import { bossAt, momentOf, winPage } from '../src/ui/win.ts';
 import type { Win } from '../src/ui/win.ts';
 import { at, check, choose, finish, hunting } from './arena.ts';
 
@@ -90,4 +91,13 @@ check('after a reload the last picture is there, at home, and Again works', () =
   assert.ok(!isShowing(resumed(after, 'den')));
   assert.equal(resumed(before, 'den'), null);
   assert.equal(choose(after, ({ do: verb }) => verb === 'again').scene.at, 'lab');
+});
+check('the twelve shadows are the bosses you really beat, the very last one included', () => {
+  const { last } = winIn(started());
+  assert.equal(last, at(before, 'fight').hunt.area);
+  for (const [i, id] of AREA_IDS.entries()) {
+    assert.deepEqual(bossAt(i, last)?.genome, bossOf(id, 1));
+    assert.deepEqual(bossAt(i + 6, last)?.genome, bossOf(id, 2, id === last));
+  }
+  assert.notDeepEqual(bossOf(AREA_IDS[0] ?? 'woods', 2), bossOf(AREA_IDS[0] ?? 'woods', 1));
 });

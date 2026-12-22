@@ -20,14 +20,15 @@ export const RULES = {
   tired: 0.5, // chance to stay hidden kept each time it is repeated
   focus: 3, // for a whole area, boss included; the dog gets it back every fight
   focusCharge: 2,
-  lastsFor: { bleed: 3, poison: 3, stun: 1, blind: 2, fear: 3, rage: 3 },
-  bleed: 0.045,
-  poison: 0.023,
+  lastsFor: { bleed: 3, poison: 1, stun: 1, blind: 2, fear: 3, rage: 3 }, // turns; poison never wears off, and a stun waits for the turn it takes
+  bleed: 0.03, // health lost at the end of each turn
+  poison: 0.015, // the same, but for the whole fight
   rage: 1.35,
   thorns: 0.04,
   aimChance: 0.93, // hit chance when senses equal dodge
   aimStep: 0.07,
   resize: 0.5, // stat lost per size step a part is stretched or shrunk
+  cap: { cross: 20, special: 22 }, // points a cross can hold in all, before mutations; what is over is lost, in stats that depend on its size
   hump: 0.08,
   tough: { player: 1, prey: 0.5, boss: 0.8 }, // how much punishment each can take
   mutants: { prey: 1, boss: 2 }, // mutations carried in the first area of round two; it grows about as fast as yours do
@@ -58,13 +59,15 @@ export const RULES = {
   reaper: 0.2, // extra at full charge
   deep: 1, // extra bleeding from a ghost saber's bites
   zigzag: 1, // charge gained by a dodge
-  sneak: 3, // damage of the blow after playing dead
+  playDead: 0.25, // health an opossum gets home with
   lick: 0.35,
   stalk: 2,
   feast: 3,
   body: 3, // DNA for beating the killer at your last body
   bossDna: 3, // always more than a full heal costs
-  heal: { cost: 1, amount: 0.5 },
+  heal: { cost: 1, amount: 0.5 }, // health only
+  mend: { cost: 2 }, // makes one injured part whole
   mutate: [6, 12, 19, 27, 36, 45], // most runs end with two to four; all six takes feasting after most fights
+  wary: 3, // how much more a boss likes to guard than other enemies: about two guards a fight
   feint: 0.25,
 } as const;

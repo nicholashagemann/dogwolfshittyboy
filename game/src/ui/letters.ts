@@ -5,6 +5,7 @@ import { PARTS, STATUSES } from '../rules/moves.ts';
 import type { Status } from '../rules/moves.ts';
 import { RULES } from '../rules/balance.ts';
 import { addCharge } from '../rules/wounds.ts';
+import { partsOf } from './moods.ts';
 import { points } from './points.ts';
 import { changesOf } from './tags.ts';
 
@@ -73,6 +74,7 @@ export const lettersFor = (event: FightEvent, was: Fight, next: Fight | null): L
     case 'status': return [{ on: event.on, tone: 'status', words: TAKES_HOLD[event.status] }];
     case 'harm': return [{ on: event.on, tone: 'status', words: `${NAMES[event.from]}: -${points(was[event.on].hp) - points(event.after[event.on].hp)}` }];
     case 'last': return [{ on: event.on, tone: 'stand', words: 'Last Stand' }];
+    case 'ruse': return [{ on: event.on, tone: 'stand', words: 'played dead' }];
     case 'left': return [];
   }
 };
@@ -81,18 +83,17 @@ export const focusLetters = ({ you }: Fight): Letter[] => [{ on: 'you', tone: 'f
 
 const strikesOf = (events: readonly FightEvent[]): Of<'move'>[] => events.filter((event) => event.kind === 'move');
 const FRIGHT = { tone: 'charge', words: 'fear: -1 Charge' } as const;
-// The end of a turn has no event of its own: fear takes charge, statuses run out and an evergreen grows. Poison is part of that end, so look at the last thing before it.
+// The end of a turn has no event of its own: fear takes charge, statuses run out and an evergreen grows. Bleeding and poison are part of that end, so look at the last thing before them.
 export const endLetters = ({ events, scene }: Pick<Game, 'events' | 'scene'>): Letter[] => {
-  const poison = events.findIndex((event) => event.kind === 'harm' && event.from === 'poison');
-  const [turn, close] = poison < 0 ? [events, []] : [events.slice(0, poison), events.slice(poison)];
-  const last = turn.at(-1)?.after;
+  const { blows, end } = partsOf(events);
+  const last = blows.at(-1)?.after;
   if (last === undefined || scene.at !== 'fight') return [];
   const { fight } = scene;
   return SIDES.flatMap((on) => {
     const used = strikesOf(events).findLast(({ by }) => by === on)?.id; // it starts over at 1 anyway
     const scared = last[on].status.fear > 0 && movesOf(fight[on].creature).some((id) => id !== used && fight[on].charge[id] < last[on].charge[id]);
     const over = STATUSES.filter((status) => last[on].status[status] > 0 && fight[on].status[status] === 0);
-    const hp = (close.findLast((event) => 'on' in event && event.on === on)?.after ?? last)[on].hp;
+    const hp = (end.findLast((event) => 'on' in event && event.on === on)?.after ?? last)[on].hp;
     return [...healed(hp, fight[on].hp, on), ...(scared ? [FRIGHT] : []), ...over.map((status) => ({ tone: 'over', words: `${NAMES[status]} over` } as const))].map(({ tone, words }): Letter => ({ on, tone, words }));
   });
 };

@@ -13,7 +13,7 @@ export type Doing =
   | { readonly kind: 'waiting' }
   | { readonly kind: 'threatening'; readonly motion: MotionName }
   | { readonly kind: 'acting'; readonly motion: MotionName; readonly t: number }
-  | { readonly kind: 'leaving'; readonly t: number }
+  | { readonly kind: 'leaving'; readonly t: number; readonly turned?: boolean } // turned: it runs with its back to the fight
   | { readonly kind: 'hurt' }
   | { readonly kind: 'fallen' };
 
@@ -43,7 +43,7 @@ const changeFor = (doing: Doing): Change => {
     case 'waiting': case 'fallen': return {};
     case 'threatening': return keyPose(doing.motion, 0);
     case 'acting': return doing.t < lengthOf(doing.motion) ? keyPose(doing.motion, doing.t) : {};
-    case 'leaving': return { off: -14 * doing.t, dy: -2 * (doing.t % 2) };
+    case 'leaving': return { off: -14 * doing.t, dy: -2 * (doing.t % 2), turn: Number(doing.turned === true) };
     case 'hurt': return HURT;
   }
 };

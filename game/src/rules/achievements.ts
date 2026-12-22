@@ -4,10 +4,11 @@ import { species } from './species.ts';
 import { unique, UNIQUE_IDS } from './uniques.ts';
 import type { UniqueId } from './uniques.ts';
 
-// Things worth bragging about: one for each special mutation, one for each animal that takes a mutation too far, and two silly deeds.
+// Things worth bragging about: one for each special mutation, one for each animal that takes a mutation too far, and three silly deeds.
 type Achievement = { readonly title: string; readonly how: string };
 const DEEDS = {
   chair: { title: "nature's chair", how: 'befriend a capybara' },
+  resting: { title: 'tricked ya!', how: 'it was only resting' },
   poacher: { title: 'tusk, tusk', how: "break an elephant's jaw" },
 } satisfies Record<string, Achievement>;
 
@@ -20,11 +21,12 @@ const BRAGS: Readonly<Record<SecretId, string>> = {
 };
 
 export type AchievementId = SecretId | UniqueId | keyof typeof DEEDS;
-export const ACHIEVEMENT_IDS: readonly AchievementId[] = [...SECRET_IDS, ...UNIQUE_IDS, 'chair', 'poacher'];
+export const ACHIEVEMENT_IDS: readonly AchievementId[] = [...SECRET_IDS, ...UNIQUE_IDS, 'chair', 'resting', 'poacher'];
 
+const isDeed = (id: AchievementId): id is keyof typeof DEEDS => id in DEEDS;
 const isUnique = (id: AchievementId): id is UniqueId => UNIQUE_IDS.some((each) => each === id);
 export const achievement = (id: AchievementId): Achievement => {
-  if (id === 'chair' || id === 'poacher') return DEEDS[id];
+  if (isDeed(id)) return DEEDS[id];
   if (isUnique(id)) return { title: unique(id).title, how: `${unique(id).name}: ${unique(id).how}` };
   const { name, pair: [a, b] } = secret(id);
   return { title: BRAGS[id], how: `${name}: ${species(a).name} and ${species(b).name}` };

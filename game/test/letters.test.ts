@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { RULES } from '../src/rules/balance.ts';
-import type { Fight, Side } from '../src/rules/fight.ts';
+import type { Fight, FightEvent, Side } from '../src/rules/fight.ts';
 import { born, purebred } from '../src/rules/creature.ts';
 import { act, options } from '../src/rules/game.ts';
 import type { Game } from '../src/rules/game.ts';
@@ -60,9 +60,10 @@ check('a part that breaks is named once, when it breaks', () => {
 check('a status is said when it takes hold, when it hurts and when it is over', () => {
   const stab = heard({ you: 'smilodon', foe: 'moose', move: 'special', prepare: ({ you }) => { you.charge.special = 6; } });
   assert.ok(stab.some(({ on, words, tone }) => on === 'foe' && words === 'bleeding' && tone === 'status'));
-  const last = over('you', { you: 'dog', foe: 'moose', move: 'guard', foeMove: 'guard', prepare: ({ you }) => { you.status.poison = 1; } });
-  assert.match(last[0] ?? '', /^poison: -[1-9]/);
-  assert.deepEqual(last.slice(1), ['poison over']);
+  const last = over('you', { you: 'dog', foe: 'moose', move: 'guard', foeMove: 'guard', prepare: ({ you }) => { Object.assign(you.status, { bleed: 1, poison: 1 }); } });
+  assert.match(last[0] ?? '', /^bleeding: -[1-9]/);
+  assert.match(last[1] ?? '', /^poison: -[1-9]/);
+  assert.deepEqual(last.slice(2), ['bleeding over']); // poison stays
 });
 const scared = (fear: number): string[] => over('you', { you: 'dog', foe: 'moose', move: 'guard', foeMove: 'guard', prepare: ({ you }) => { you.status.fear = fear; } });
 check('fear is not blamed when there was no charge left to take', () => {
@@ -99,6 +100,17 @@ check('an evergreen says what it grew back every third turn, whatever poison too
   const words = `+${Math.round(RULES.sap * 100)} Health`;
   assert.deepEqual([grown(1, 0, 0.5), grown(2, 0, 0.5), grown(2, 0, 1)], [[], [words], []]);
   assert.deepEqual(grown(2, 3, 0.5).slice(1), [words]);
+});
+check('bleeding belongs to the end of a turn, as poison does: what ran out is still said', () => {
+  const { events, fight } = landed({ you: 'dog', foe: 'moose', move: 'guard', foeMove: 'guard' });
+  const [before, bled] = [structuredClone(fight), structuredClone(fight)];
+  before.you.status.bleed = 1;
+  Object.assign(bled.you, { hp: 0.5 });
+  const last = events.at(-1);
+  assert.ok(last !== undefined);
+  const turn: FightEvent[] = [{ ...last, after: before }, { kind: 'harm', on: 'you', from: 'bleed', after: bled }];
+  const said = endLetters({ events: turn, scene: { ...at(hunting(1, 'dog'), 'fight'), fight: bled } });
+  assert.deepEqual(said.map(({ on, words }) => `${on} ${words}`), ['you bleeding over']);
 });
 const robbery = (theirs: number, yours: number, foeMove: 'guard' | 'call'): Letter[] => heard({ you: 'wolf', foe: 'moose', move: 'bite', foeMove, secret: 'ninetails', prepare: ({ you, foe }) => {
   for (const id of ['bite', 'leg', 'body', 'call', 'special', 'guard'] as const) Object.assign(foe.charge, { [id]: theirs });

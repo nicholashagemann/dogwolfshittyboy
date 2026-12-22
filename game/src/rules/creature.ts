@@ -5,7 +5,7 @@ import type { Dice } from './rng.ts';
 import { pick, sample } from './rng.ts';
 import { secret, secretBetween } from './secrets.ts';
 import type { SecretId } from './secrets.ts';
-import { species } from './species.ts';
+import { species, STATS } from './species.ts';
 import type { SpeciesId, Stat } from './species.ts';
 
 // An animal is which species each piece came from. A purebred is one species six times.
@@ -75,11 +75,35 @@ export const perk = ({ genome, mutations, secret: hidden }: Creature, name: keyo
   return mutations.reduce((sum, id) => sum + (mutation(id).perks?.[name] ?? 0), inborn + paired);
 };
 
+const BEST = 6;
+const LEAST = 0.5;
+const bestOf = (hidden: SecretId | null): readonly Stat[] => (hidden === null ? [] : secret(hidden).six ?? []);
+const isPure = (genome: Genome): boolean => new Set(PARTS.map((part) => genome[part])).size === 1;
+
+// A body can only carry so many points, senses aside. All the rest give up what is over: a big body mostly speed and dodge, a small one mostly strength.
+const tilt = (stat: Stat, size: number): number => {
+  if (stat === 'senses') return 0;
+  const big = (size - 3) / 4;
+  return stat === 'speed' || stat === 'dodge' ? 1 + big : 1 - big;
+};
+const carried = (genome: Genome, hidden: SecretId | null): Readonly<Record<Stat, number>> => {
+  const best = bestOf(hidden);
+  const at = (stat: Stat): number => (best.includes(stat) ? BEST : inherited(genome, stat));
+  const stats = { health: at('health'), attack: at('attack'), defense: at('defense'), speed: at('speed'), dodge: at('dodge'), senses: at('senses') };
+  const over = STATS.reduce((sum, stat) => sum + stats[stat], 0) - RULES.cap[hidden === null ? 'cross' : 'special'];
+  if (over <= 0 || isPure(genome)) return stats;
+  const room = (stat: Stat): number => (best.includes(stat) ? 0 : (stats[stat] - LEAST) * tilt(stat, sizeOf(genome)));
+  const share = over / STATS.reduce((sum, stat) => sum + room(stat), 0);
+  const lost = STATS.map((stat) => [stat, room(stat) * share] as const);
+  for (const [stat, points] of lost) stats[stat] -= points;
+  return stats;
+};
 export const statOf = (creature: Creature, stat: Stat): number => {
-  const { genome, mutations, meals } = creature;
+  const { genome, mutations, meals, secret: hidden } = creature;
   const fed = stat === 'health' || stat === 'attack' ? RULES.hog * meals * perk(creature, 'hogzilla') : 0;
   const grown = mutations.reduce((sum, id) => sum + (mutation(id).stats?.[stat] ?? 0), 0);
-  return inherited(genome, stat) + grown + fed;
+  const inborn = carried(genome, hidden)[stat];
+  return inborn + grown + fed;
 };
 
 export const levelOf = ({ xp }: Creature, id: MoveId): number => 1 + RULES.kills.filter((kills) => kills <= xp[id]).length;

@@ -3,11 +3,13 @@ import { RULES } from '../src/rules/balance.ts';
 import { born, builds, levelOf, purebred, statOf, trained } from '../src/rules/creature.ts';
 import type { Fighter } from '../src/rules/fight.ts';
 import { begin, fighter, takeTurn } from '../src/rules/fight.ts';
-import { secret, SECRET_IDS, secretOfKind } from '../src/rules/secrets.ts';
+import { secret, SECRET_IDS } from '../src/rules/secrets.ts';
 import type { SecretId } from '../src/rules/secrets.ts';
 import { newGame } from '../src/rules/game.ts';
+import { bossOf } from '../src/rules/pack.ts';
 import { breakable } from '../src/rules/wounds.ts';
 import { area, AREA_IDS } from '../src/rules/species.ts';
+import type { Stat } from '../src/rules/species.ts';
 import { at, check, choose, finish, hunting, landed, SEEDS, strikes, turn } from './arena.ts';
 import type { Setup } from './arena.ts';
 
@@ -195,6 +197,24 @@ check('an enemy has one attack at the level of its area, and the rest about half
     assert.deepEqual((['bite', 'leg', 'body'] as const).map((id) => levelOf(beast, id)).toSorted((a, b) => b - a), [level, rest, rest]);
   }
 });
-check('every extinct boss has one special mutation to bring to the last fight', () => {
-  assert.deepEqual(AREA_IDS.map((id) => secretOfKind(area(id).boss)), ['evergreen', 'ghost', 'minotaur', 'bone', 'fortress', 'reaper']);
+check('round-two bosses are the extinct animal on faster legs, and only the last one has a special mutation', () => {
+  for (const id of AREA_IDS) {
+    const [first, usual] = [born(bossOf(id, 1)), born(bossOf(id, 2))];
+    assert.deepEqual(first.genome, purebred(area(id).boss));
+    assert.deepEqual([usual.genome.head, usual.genome.body, usual.secret], [area(id).boss, area(id).boss, null]);
+    assert.ok(statOf(usual, 'speed') > 2.4, `${id} ${statOf(usual, 'speed')}`);
+    assert.ok(area(id).prey.includes(usual.genome.legs) && usual.genome.senses !== usual.genome.special);
+  }
+  assert.deepEqual(AREA_IDS.map((id) => born(bossOf(id, 2, true)).secret), ['evergreen', 'ghost', 'minotaur', 'bone', 'fortress', 'reaper']);
+});
+check('four hybrids are born with a 6, however their parts are split, and mutations still add to it', () => {
+  const sixes: Partial<Record<SecretId, readonly Stat[]>> = { fortress: ['defense'], blur: ['speed', 'dodge'], phantom: ['dodge'], eyes: ['senses'] };
+  for (const id of SECRET_IDS) {
+    const six = sixes[id] ?? [];
+    for (const genome of builds(...secret(id).pair)) for (const stat of six) assert.equal(statOf(born(genome), stat), 6, `${id} ${stat}`);
+    assert.deepEqual(secret(id).six ?? [], six);
+  }
+  const [genome] = builds(...secret('fortress').pair);
+  assert.ok(genome !== undefined);
+  assert.equal(statOf(born(genome, 0, ['plates']), 'defense'), 8);
 });

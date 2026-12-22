@@ -107,7 +107,7 @@ check('the music does not change to the mutated tune while you choose what to do
   const { run, hunt, fight } = at(hunting(), 'fight');
   const boss = { ...hunt, step: 3 };
   const during = trackFor({ at: 'fight', run, hunt: boss, fight });
-  assert.equal(trackFor({ at: 'spoils', run: { ...run, beaten: { ...run.beaten, [hunt.area]: 1 } }, hunt: boss, self: fight.you, gifts: [] }), during);
+  assert.equal(trackFor({ at: 'spoils', run: { ...run, beaten: { ...run.beaten, [hunt.area]: 1 } }, hunt: boss, self: fight.you, gifts: [], tricked: false }), during);
 });
 check('nothing plays before the first press, and mute is remembered', () => {
   const speaker = new Speaker(true);
