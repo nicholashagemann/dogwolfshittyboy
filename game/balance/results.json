@@ -732,16 +732,16 @@
       {
         "id": "reaper",
         "stats": {
-          "health": 5,
-          "attack": 4,
+          "health": 4,
+          "attack": 5,
           "defense": 4,
           "speed": 2,
           "dodge": 1,
           "senses": 4
         },
-        "percent": 87.5,
-        "plusMinus": 4.7,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "evergreen",
@@ -980,6 +980,10 @@
     },
     {
       "what": "Bone Eater: heals 10% for every part it breaks, with 6 attack",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Reaper: a full charge goes through guards and does 10% more damage, with 5 attack",
       "since": "2026-12-22"
     }
   ],
