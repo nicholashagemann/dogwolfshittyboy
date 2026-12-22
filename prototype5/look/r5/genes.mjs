@@ -14,10 +14,11 @@ export const IDS = ['venom', 'saw', 'dread', 'spines', 'plates', 'glow', 'shock'
 const ANIMALS = process.argv[2]?.split(',') ?? ['dog', 'bull'];
 // how large the animal is drawn: 1 is a dog at its real size. Every animal is brought to the same height first, so a mutation looks alike on all of them.
 const ZOOM = { venom: 1.4, saw: 1.7, dread: .95, spines: 1, plates: .95, glow: 1.05, shock: 1.3, tendons: 1.5, adrenal: 1.25, stinger: .85, club: 1.05, whip: .8, third: 1.25, echo: .9, hound: 1.6, skin: 1.75, trigger: 1.05, ragdoll: 1.6 };
+const OWN = { 'whip-bull': .6 }; // a tail that would run out of the picture
 const highOf = (g) => { const px = E.draw(g, { tick: 10 }); for (let i = 0; i < W * H; i++) if (px[i * 4 + 3]) return E.GY - Math.floor(i / W); return 1; }, pureOf = (animal) => E.hybrid({ head: animal, body: animal, legs: animal, tail: animal }), DOG = highOf(pureOf('dog'));
 for (const animal of ANIMALS) for (const id of IDS) {
   let best = null;
-  for (const zoom of [ZOOM[id] * (DOG / highOf(pureOf(animal))) ** .85]) { const pure = pureOf(animal), big = (g) => ({ ...g, size: (g.size || 1) * zoom }), pose = { tick: 10 };
+  for (const zoom of [(OWN[`${id}-${animal}`] ?? ZOOM[id]) * (DOG / highOf(pureOf(animal))) ** .85]) { const pure = pureOf(animal), big = (g) => ({ ...g, size: (g.size || 1) * zoom }), pose = { tick: 10 };
     let a, b; try { a = E.draw(big(pure), pose).slice(); const worn = E.mutate(pure, [id]); b = E.draw(big({ ...worn, look: { ...worn.look, pose: undefined } }), pose).slice(); /* standing still: a ragdoll sways, and that is not what the picture is about */ } catch { continue; }
     const hit = new Float32Array(W * H); let total = 0, first = null; for (let i = 0; i < W * H; i++) { if ((id === 'stinger' || id === 'whip') && first !== null && i > first + W * 62) break; // the end of these tails is at the top
       const k = i * 4, d = Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) + Math.abs(a[k + 3] - b[k + 3]); if (d > 40) { hit[i] = 1; total++; first ??= i; } }
