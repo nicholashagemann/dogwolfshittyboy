@@ -14,8 +14,8 @@ const STILL = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption
 const OPEN = { kind: 'desk', to: 'howto' } as const;
 const numbersIn = (notes: typeof LESSONS): string[] => notes.flatMap(({ words }) => words.match(/\d+/g) ?? []);
 check('every number on the sheet comes from the rules', () => {
-  assert.deepEqual(numbersIn(LESSONS), [String(RULES.focusCharge), String(RULES.focus)]);
-  assert.deepEqual(numbersIn(lessonsFrom({ focus: 71, focusCharge: 82 })), ['82', '71']); // none of them is typed in
+  assert.deepEqual(numbersIn(LESSONS), [String(RULES.focus)]);
+  assert.deepEqual(numbersIn(lessonsFrom({ focus: 71 })), ['71']); // not typed in
 });
 check('the sheet covers everything, is read aloud, and any click closes it', () => {
   const { widgets, alt } = pageFor(hunting(1, 'dog'), { ...UNDECIDED, desk: 'howto' }, STILL);
