@@ -168,14 +168,14 @@
         "duel": 16.4,
         "boss": 12.1,
         "view": "fine",
-        "change": "same figure as the other two, shown in the game"
+        "change": "halves the chance that its kind of attack hits (50% for all three)"
       },
       {
         "id": "ragdoll",
         "duel": 16.6,
         "boss": 11.8,
         "view": "fine",
-        "change": "same figure as the other two, shown in the game"
+        "change": "halves the chance that its kind of attack hits (50% for all three)"
       },
       {
         "id": "adrenal",
@@ -219,7 +219,7 @@
         "duel": 14.3,
         "boss": 8.9,
         "view": "fine",
-        "change": "same figure as the other two, shown in the game"
+        "change": "halves the chance that its kind of attack hits (50% for all three)"
       },
       {
         "id": "glow",
@@ -568,6 +568,373 @@
       }
     ]
   },
+  "fixedCrosses": {
+    "date": "2026-12-22",
+    "commit": "3783af2",
+    "note": "Proposed, not in the game yet: every special cross gets one fixed line of stats, whatever parts it is made of. Win rates are measured with the other changes decided for the next update: hit chance from 0 to 100%, reflexes that halve, and the new Fortress guard. Each is the average of its twelve builds.",
+    "rows": [
+      {
+        "id": "dogwolf",
+        "stats": {
+          "health": 3,
+          "attack": 4,
+          "defense": 3,
+          "speed": 4,
+          "dodge": 3,
+          "senses": 4
+        },
+        "points": 21,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "stink",
+        "stats": {
+          "health": 3,
+          "attack": 3,
+          "defense": 5,
+          "speed": 2,
+          "dodge": 3,
+          "senses": 4
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "blur",
+        "stats": {
+          "health": 2,
+          "attack": 3,
+          "defense": 1,
+          "speed": 6,
+          "dodge": 6,
+          "senses": 4
+        },
+        "points": 22,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "undying",
+        "stats": {
+          "health": 3,
+          "attack": 4,
+          "defense": 4,
+          "speed": 3,
+          "dodge": 2,
+          "senses": 4
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "phantom",
+        "stats": {
+          "health": 3,
+          "attack": 4,
+          "defense": 2,
+          "speed": 4,
+          "dodge": 6,
+          "senses": 2
+        },
+        "points": 21,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "zen",
+        "stats": {
+          "health": 5,
+          "attack": 2,
+          "defense": 4,
+          "speed": 3,
+          "dodge": 2,
+          "senses": 4
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "fortress",
+        "stats": {
+          "health": 5,
+          "attack": 3,
+          "defense": 6,
+          "speed": 1,
+          "dodge": 1,
+          "senses": 4
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "ghost",
+        "stats": {
+          "health": 3,
+          "attack": 5,
+          "defense": 2,
+          "speed": 4,
+          "dodge": 3,
+          "senses": 3
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "bone",
+        "stats": {
+          "health": 4,
+          "attack": 5,
+          "defense": 3,
+          "speed": 3,
+          "dodge": 1,
+          "senses": 4
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "eyes",
+        "stats": {
+          "health": 3,
+          "attack": 4,
+          "defense": 2,
+          "speed": 4,
+          "dodge": 3,
+          "senses": 6
+        },
+        "points": 22,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "minotaur",
+        "stats": {
+          "health": 5,
+          "attack": 5,
+          "defense": 4,
+          "speed": 3,
+          "dodge": 1,
+          "senses": 2
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "reaper",
+        "stats": {
+          "health": 5,
+          "attack": 4,
+          "defense": 4,
+          "speed": 2,
+          "dodge": 1,
+          "senses": 4
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "evergreen",
+        "stats": {
+          "health": 5,
+          "attack": 4,
+          "defense": 3,
+          "speed": 3,
+          "dodge": 2,
+          "senses": 3
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "juggernaut",
+        "stats": {
+          "health": 5,
+          "attack": 4,
+          "defense": 5,
+          "speed": 2,
+          "dodge": 1,
+          "senses": 3
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "devil",
+        "stats": {
+          "health": 3,
+          "attack": 4,
+          "defense": 3,
+          "speed": 4,
+          "dodge": 3,
+          "senses": 3
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "ego",
+        "stats": {
+          "health": 3,
+          "attack": 4,
+          "defense": 2,
+          "speed": 4,
+          "dodge": 4,
+          "senses": 3
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "headbanger",
+        "stats": {
+          "health": 5,
+          "attack": 3,
+          "defense": 5,
+          "speed": 3,
+          "dodge": 1,
+          "senses": 3
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "highhorse",
+        "stats": {
+          "health": 4,
+          "attack": 3,
+          "defense": 3,
+          "speed": 4,
+          "dodge": 2,
+          "senses": 4
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "loudmouth",
+        "stats": {
+          "health": 5,
+          "attack": 5,
+          "defense": 4,
+          "speed": 2,
+          "dodge": 1,
+          "senses": 3
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "ninetails",
+        "stats": {
+          "health": 2,
+          "attack": 3,
+          "defense": 2,
+          "speed": 4,
+          "dodge": 4,
+          "senses": 5
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "unbreakable",
+        "stats": {
+          "health": 3,
+          "attack": 3,
+          "defense": 5,
+          "speed": 2,
+          "dodge": 2,
+          "senses": 5
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "hogzilla",
+        "stats": {
+          "health": 5,
+          "attack": 4,
+          "defense": 3,
+          "speed": 2,
+          "dodge": 2,
+          "senses": 4
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "awakening",
+        "stats": {
+          "health": 5,
+          "attack": 4,
+          "defense": 4,
+          "speed": 3,
+          "dodge": 1,
+          "senses": 3
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      },
+      {
+        "id": "stampede",
+        "stats": {
+          "health": 4,
+          "attack": 4,
+          "defense": 4,
+          "speed": 3,
+          "dodge": 2,
+          "senses": 3
+        },
+        "points": 20,
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
+      }
+    ]
+  },
   "testing": [
     {
       "what": "The cat: real nine lives, each one lost for good",
@@ -575,10 +942,6 @@
     },
     {
       "what": "Senses: more critical hits, with a cap above 25%",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Senses against dodge: 12% a point instead of 10%",
       "since": "2026-12-22"
     },
     {
@@ -606,11 +969,27 @@
       "since": "2026-12-22"
     },
     {
-      "what": "Loose skin, hair trigger and ragdoll: the same figure, 40, 45 or 50%",
+      "what": "Loose skin, hair trigger and ragdoll: that kind of attack hits half as often",
       "since": "2026-12-22"
     },
     {
       "what": "Special crosses: one fixed line of stats each, whatever parts they are made of",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Hit chance from 0 to 100%, without the lowest and highest limits",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "The dog's ability, made stronger",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "The sabertooth with 19 points instead of 20",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Fortress: its guard loses 2 charge each time it guards",
       "since": "2026-12-22"
     }
   ],
