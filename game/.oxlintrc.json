@@ -1,0 +1,32 @@
+{
+  "plugins": ["eslint", "typescript", "unicorn", "import", "oxc"],
+  "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
+  "options": { "reportUnusedDisableDirectives": "error" },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
+    "typescript/ban-ts-comment": "error",
+    "typescript/switch-exhaustiveness-check": ["error", { "considerDefaultExhaustiveForUnions": false }],
+    "typescript/no-unnecessary-condition": "error",
+    "typescript/strict-boolean-expressions": ["error", { "allowNumber": false, "allowString": false }],
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/consistent-return": "off",
+    "eslint/eqeqeq": "error",
+    "eslint/no-empty": "error",
+    "eslint/no-eval": "error",
+    "eslint/no-else-return": "error",
+    "eslint/no-nested-ternary": "error",
+    "eslint/complexity": ["error", 10],
+    "eslint/max-depth": ["error", 3],
+    "eslint/max-params": ["error", 5],
+    "eslint/max-lines": ["error", { "max": 250, "skipBlankLines": true, "skipComments": true }],
+    "eslint/max-lines-per-function": ["error", { "max": 50, "skipBlankLines": true, "skipComments": true }],
+    "import/no-cycle": "error",
+    "import/no-default-export": "error"
+  }
+}

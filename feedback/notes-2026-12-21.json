@@ -1,0 +1,602 @@
+[
+ {
+  "data": {
+   "about": "Dog, animations",
+   "at": "2026-12-22T02:34:28.190Z",
+   "text": "bite animation. claws look a bit janky in the claw animation but it's not terrible. "
+  },
+  "id": "animal-dog--animation",
+  "updatedAt": "2026-12-22T02:34:28.414946Z",
+  "version": 21
+ },
+ {
+  "data": {
+   "about": "Dog, stats and ability",
+   "at": "2026-12-22T02:35:08.130Z",
+   "text": "seems fine. "
+  },
+  "id": "animal-dog--balance",
+  "updatedAt": "2026-12-22T02:35:08.969345Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Cat, stats and ability",
+   "at": "2026-12-22T02:36:23.327Z",
+   "text": "seems fine"
+  },
+  "id": "animal-cat--balance",
+  "updatedAt": "2026-12-22T02:36:24.165098Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Horse, sprite",
+   "at": "2026-12-22T02:36:52.959Z",
+   "text": "overall body seems good but the hair on the top of the head does not look good. eyes are a bit creepy. "
+  },
+  "id": "animal-horse--sprite",
+  "updatedAt": "2026-12-22T02:36:53.81139Z",
+  "version": 17
+ },
+ {
+  "data": {
+   "about": "Horse, animations",
+   "at": "2026-12-22T02:37:31.953Z",
+   "text": "kick should use back two legs. slam should have the horse slam with the body not the head. glare looks like a howl. "
+  },
+  "id": "animal-horse--animation",
+  "updatedAt": "2026-12-22T02:37:32.777538Z",
+  "version": 5
+ },
+ {
+  "data": {
+   "about": "Horse, stats and ability",
+   "at": "2026-12-22T02:37:40.339Z",
+   "text": "looks fine"
+  },
+  "id": "animal-horse--balance",
+  "updatedAt": "2026-12-22T02:37:41.167059Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Cat, animations",
+   "at": "2026-12-22T02:37:50.208Z",
+   "text": "claw animation looks like claws aren't fully attached. slam animation should have more of a headbutt. glare looks like a howl. "
+  },
+  "id": "animal-cat--animation",
+  "updatedAt": "2026-12-22T02:37:51.044937Z",
+  "version": 4
+ },
+ {
+  "data": {
+   "about": "Bull, sprite",
+   "at": "2026-12-22T02:38:21.333Z",
+   "text": "let's make it into a longhorn bull since i'm from texas. hook 'em! let's call that the ability, too: hook 'em! "
+  },
+  "id": "animal-bull--sprite",
+  "updatedAt": "2026-12-22T02:38:22.252832Z",
+  "version": 16
+ },
+ {
+  "data": {
+   "about": "Bull, animations",
+   "at": "2026-12-22T02:39:28.056Z",
+   "text": "stomp should be more of a stomp. also bull should have a sixth attack with the horns, unless that's the see red? if it is, then see red needs a new animation."
+  },
+  "id": "animal-bull--animation",
+  "updatedAt": "2026-12-22T02:39:28.899796Z",
+  "version": 11
+ },
+ {
+  "data": {
+   "about": "Bull, stats and ability",
+   "at": "2026-12-22T02:39:39.508Z",
+   "text": "stats look good"
+  },
+  "id": "animal-bull--balance",
+  "updatedAt": "2026-12-22T02:39:40.349822Z",
+  "version": 3
+ },
+ {
+  "data": {
+   "about": "Goat, sprite",
+   "at": "2026-12-22T02:40:03.915Z",
+   "text": "no eyes? other than that it looks good. ears could use a touch up. "
+  },
+  "id": "animal-goat--sprite",
+  "updatedAt": "2026-12-22T02:40:04.738772Z",
+  "version": 4
+ },
+ {
+  "data": {
+   "about": "Goat, animations",
+   "at": "2026-12-22T02:40:15.787Z",
+   "text": "slam should be more of a headbutt. "
+  },
+  "id": "animal-goat--animation",
+  "updatedAt": "2026-12-22T02:40:16.62132Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Pig, sprite",
+   "at": "2026-12-22T02:44:22.910Z",
+   "text": "get rid of the teeth, but looks great! nose could use a small touch up. maybe the tail too. "
+  },
+  "id": "animal-pig--sprite",
+  "updatedAt": "2026-12-22T02:44:23.780345Z",
+  "version": 12
+ },
+ {
+  "data": {
+   "about": "Pig, animations",
+   "at": "2026-12-22T02:44:44.665Z",
+   "text": "pig should not have sharp teeth. eyes look weird in the slam. "
+  },
+  "id": "animal-pig--animation",
+  "updatedAt": "2026-12-22T02:44:45.497179Z",
+  "version": 2
+ },
+ {
+  "data": {
+   "about": "Wolf, animations",
+   "at": "2026-12-22T02:45:48.009Z",
+   "text": "howl should be more of a wolf howl. hamstring should snap at the legs. "
+  },
+  "id": "animal-wolf--animation",
+  "updatedAt": "2026-12-22T02:45:48.846704Z",
+  "version": 2
+ },
+ {
+  "data": {
+   "about": "Moose, animations",
+   "at": "2026-12-22T02:46:48.039Z",
+   "text": "antler charge should be unique animation"
+  },
+  "id": "animal-moose--animation",
+  "updatedAt": "2026-12-22T02:46:48.875058Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Grizzly, animations",
+   "at": "2026-12-22T02:51:06.012Z",
+   "text": "maul animation is good but could be a bit scarier"
+  },
+  "id": "animal-grizzly--animation",
+  "updatedAt": "2026-12-22T02:51:06.94487Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Bighorn ram, stats and ability",
+   "at": "2026-12-22T02:52:33.193Z",
+   "text": "defense should not be 5"
+  },
+  "id": "animal-bighorn--balance",
+  "updatedAt": "2026-12-22T02:52:34.030088Z",
+  "version": 2
+ },
+ {
+  "data": {
+   "about": "Lynx, animations",
+   "at": "2026-12-22T02:53:47.932Z",
+   "text": "vanish should be a vanish animation"
+  },
+  "id": "animal-lynx--animation",
+  "updatedAt": "2026-12-22T02:53:48.751127Z",
+  "version": 2
+ },
+ {
+  "data": {
+   "about": "Tiger, stats and ability",
+   "at": "2026-12-22T02:56:43.956Z",
+   "text": "I think attack is too high, maybe put a point into sense or dodge or speed. it's okay to keep attack as 5 for balancing though, your call."
+  },
+  "id": "animal-tiger--balance",
+  "updatedAt": "2026-12-22T02:56:44.800031Z",
+  "version": 18
+ },
+ {
+  "data": {
+   "about": "Irish elk, stats and ability",
+   "at": "2026-12-22T03:00:13.973Z",
+   "text": "switch health and defense. actually make defense 6"
+  },
+  "id": "animal-irishelk--balance",
+  "updatedAt": "2026-12-22T03:00:14.794534Z",
+  "version": 16
+ },
+ {
+  "data": {
+   "about": "Sabertooth, stats and ability",
+   "at": "2026-12-22T03:01:01.457Z",
+   "text": "speed and dodge should be higher, health and defense lower. attack should be 6"
+  },
+  "id": "animal-smilodon--balance",
+  "updatedAt": "2026-12-22T03:01:02.1778Z",
+  "version": 2
+ },
+ {
+  "data": {
+   "about": "Giant sloth, sprite",
+   "at": "2026-12-22T06:29:24.396Z",
+   "text": "claws don't look bad but don't seem attached to the feet. face needs some touching up."
+  },
+  "id": "animal-megatherium--sprite",
+  "updatedAt": "2026-12-22T06:29:25.21969Z",
+  "version": 7
+ },
+ {
+  "data": {
+   "about": "Zebra, sprite",
+   "at": "2026-12-22T06:29:31.421Z",
+   "text": "zebra neck looks fat, fix"
+  },
+  "id": "animal-zebra--sprite",
+  "updatedAt": "2026-12-22T06:29:32.232507Z",
+  "version": 5
+ },
+ {
+  "data": {
+   "about": "Sable antelope, sprite",
+   "at": "2026-12-22T06:30:10.148Z",
+   "text": "neck looks a bit discontinuous from the body here, both in the stomach, the fur just doesn't really match and it seems a bit large. seems like a similar issue across a few animals"
+  },
+  "id": "animal-sable--sprite",
+  "updatedAt": "2026-12-22T06:30:10.368753Z",
+  "version": 35
+ },
+ {
+  "data": {
+   "about": "Arctic fox, sprite",
+   "at": "2026-12-22T06:30:59.571Z",
+   "text": "looks too much like a wolf, make it more foxlike. skinnier definitely. "
+  },
+  "id": "animal-arcticfox--sprite",
+  "updatedAt": "2026-12-22T06:31:00.392269Z",
+  "version": 2
+ },
+ {
+  "data": {
+   "about": "Wolf, sprite",
+   "at": "2026-12-22T06:45:21.132Z",
+   "text": "finished, approved"
+  },
+  "id": "animal-wolf--sprite",
+  "updatedAt": "2026-12-22T06:45:22.010544Z",
+  "version": 2
+ },
+ {
+  "data": {
+   "about": "Moose, sprite",
+   "at": "2026-12-22T06:45:30.017Z",
+   "text": "finished, approved. "
+  },
+  "id": "animal-moose--sprite",
+  "updatedAt": "2026-12-22T06:45:30.877696Z",
+  "version": 9
+ },
+ {
+  "data": {
+   "about": "Skunk, sprite",
+   "at": "2026-12-22T06:45:35.364Z",
+   "text": "close to done"
+  },
+  "id": "animal-skunk--sprite",
+  "updatedAt": "2026-12-22T06:45:36.191716Z",
+  "version": 6
+ },
+ {
+  "data": {
+   "about": "Porcupine, sprite",
+   "at": "2026-12-22T06:45:50.951Z",
+   "text": "front legs look a bit garbled but overall quite good."
+  },
+  "id": "animal-porcupine--sprite",
+  "updatedAt": "2026-12-22T06:45:51.809106Z",
+  "version": 14
+ },
+ {
+  "data": {
+   "about": "Boar, sprite",
+   "at": "2026-12-22T06:46:13.708Z",
+   "text": "looks great, except the hair seems like it should run more up to the neck? your call here. "
+  },
+  "id": "animal-boar--sprite",
+  "updatedAt": "2026-12-22T06:46:14.53838Z",
+  "version": 17
+ },
+ {
+  "data": {
+   "about": "Opossum, sprite",
+   "at": "2026-12-22T06:46:29.204Z",
+   "text": "front legs are a bit garbled. "
+  },
+  "id": "animal-opossum--sprite",
+  "updatedAt": "2026-12-22T06:46:30.045028Z",
+  "version": 9
+ },
+ {
+  "data": {
+   "about": "Irish elk, sprite",
+   "at": "2026-12-22T06:47:09.399Z",
+   "text": "I love it lol, but add more texture to the antlers. antlers should look more regal they look like plates with spikes, more like real antlers. other than that it's great"
+  },
+  "id": "animal-irishelk--sprite",
+  "updatedAt": "2026-12-22T06:47:10.237315Z",
+  "version": 9
+ },
+ {
+  "data": {
+   "about": "Grizzly, sprite",
+   "at": "2026-12-22T06:47:18.649Z",
+   "text": "approved, done"
+  },
+  "id": "animal-grizzly--sprite",
+  "updatedAt": "2026-12-22T06:47:19.478106Z",
+  "version": 2
+ },
+ {
+  "data": {
+   "about": "Cougar, sprite",
+   "at": "2026-12-22T06:47:44.505Z",
+   "text": "let's have at least a bit of teeth coming out, but very close. there should be some outline between its front paws"
+  },
+  "id": "animal-cougar--sprite",
+  "updatedAt": "2026-12-22T06:47:45.327014Z",
+  "version": 6
+ },
+ {
+  "data": {
+   "about": "Bighorn ram, sprite",
+   "at": "2026-12-22T06:47:51.087Z",
+   "text": "perfect."
+  },
+  "id": "animal-bighorn--sprite",
+  "updatedAt": "2026-12-22T06:47:51.924105Z",
+  "version": 5
+ },
+ {
+  "data": {
+   "about": "Lynx, sprite",
+   "at": "2026-12-22T06:48:08.382Z",
+   "text": "add outlines between its front legs and back legs and it's ready"
+  },
+  "id": "animal-lynx--sprite",
+  "updatedAt": "2026-12-22T06:48:09.213812Z",
+  "version": 10
+ },
+ {
+  "data": {
+   "about": "Bison, sprite",
+   "at": "2026-12-22T06:48:20.571Z",
+   "text": "done"
+  },
+  "id": "animal-bison--sprite",
+  "updatedAt": "2026-12-22T06:48:21.407838Z",
+  "version": 3
+ },
+ {
+  "data": {
+   "about": "Wombat, sprite",
+   "at": "2026-12-22T06:48:41.341Z",
+   "text": "still looks kinda ugly but I think that's just how wombats look. tentatively done"
+  },
+  "id": "animal-wombat--sprite",
+  "updatedAt": "2026-12-22T06:48:42.181324Z",
+  "version": 8
+ },
+ {
+  "data": {
+   "about": "Sabertooth, sprite",
+   "at": "2026-12-22T06:49:10.954Z",
+   "text": "saber teeth look like they're on top of the mouth instead of coming out, fix."
+  },
+  "id": "animal-smilodon--sprite",
+  "updatedAt": "2026-12-22T06:49:11.79942Z",
+  "version": 31
+ },
+ {
+  "data": {
+   "about": "Tiger, sprite",
+   "at": "2026-12-22T06:49:17.484Z",
+   "text": "STILL needs stripes on upper back leg. "
+  },
+  "id": "animal-tiger--sprite",
+  "updatedAt": "2026-12-22T06:49:18.374745Z",
+  "version": 5
+ },
+ {
+  "data": {
+   "about": "Gorilla, sprite",
+   "at": "2026-12-22T06:49:38.348Z",
+   "text": "looks better, but hands need to be fixed. make them back into fists. "
+  },
+  "id": "animal-gorilla--sprite",
+  "updatedAt": "2026-12-22T06:49:39.177612Z",
+  "version": 10
+ },
+ {
+  "data": {
+   "about": "Anteater, sprite",
+   "at": "2026-12-22T06:50:25.985Z",
+   "text": "just get rid of the shading. some outline between legs"
+  },
+  "id": "animal-anteater--sprite",
+  "updatedAt": "2026-12-22T06:50:26.819766Z",
+  "version": 3
+ },
+ {
+  "data": {
+   "about": "Armadillo, sprite",
+   "at": "2026-12-22T06:50:39.134Z",
+   "text": "some outline between legs, "
+  },
+  "id": "animal-armadillo--sprite",
+  "updatedAt": "2026-12-22T06:50:39.997872Z",
+  "version": 4
+ },
+ {
+  "data": {
+   "about": "Capybara, sprite",
+   "at": "2026-12-22T06:51:23.620Z",
+   "text": "STILL NOT CUTE. eye should be white with black pupil. try again!"
+  },
+  "id": "animal-capybara--sprite",
+  "updatedAt": "2026-12-22T06:51:23.923317Z",
+  "version": 6
+ },
+ {
+  "data": {
+   "about": "Giant ape, sprite",
+   "at": "2026-12-22T06:51:55.736Z",
+   "text": "it just doesn't look right. the fists and the feet look off somehow, and the head just doesn't seem to have texture around the face. i'm not really sure what's wrong but it just looks off. "
+  },
+  "id": "animal-gigantopithecus--sprite",
+  "updatedAt": "2026-12-22T06:51:56.554449Z",
+  "version": 5
+ },
+ {
+  "data": {
+   "about": "Lion, sprite",
+   "at": "2026-12-22T06:52:02.074Z",
+   "text": "perfect, done. "
+  },
+  "id": "animal-lion--sprite",
+  "updatedAt": "2026-12-22T06:52:02.909058Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Hyena, sprite",
+   "at": "2026-12-22T06:52:17.930Z",
+   "text": "good, done. consider some outline between legs"
+  },
+  "id": "animal-hyena--sprite",
+  "updatedAt": "2026-12-22T06:52:18.76672Z",
+  "version": 3
+ },
+ {
+  "data": {
+   "about": "Camel, sprite",
+   "at": "2026-12-22T06:53:08.366Z",
+   "text": "great, done"
+  },
+  "id": "animal-camel--sprite",
+  "updatedAt": "2026-12-22T06:53:09.228443Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Cheetah, sprite",
+   "at": "2026-12-22T06:53:11.562Z",
+   "text": "done"
+  },
+  "id": "animal-cheetah--sprite",
+  "updatedAt": "2026-12-22T06:53:12.402197Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Giraffe, sprite",
+   "at": "2026-12-22T06:53:16.048Z",
+   "text": "done"
+  },
+  "id": "animal-giraffe--sprite",
+  "updatedAt": "2026-12-22T06:53:16.949292Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Musk ox, sprite",
+   "at": "2026-12-22T06:53:54.144Z",
+   "text": "the underside looks bad the fur just covers all distinguishing features, fix. SAME ISSUE, still no fix"
+  },
+  "id": "animal-muskox--sprite",
+  "updatedAt": "2026-12-22T06:53:54.974513Z",
+  "version": 3
+ },
+ {
+  "data": {
+   "about": "Snow leopard, sprite",
+   "at": "2026-12-22T06:54:08.439Z",
+   "text": "middle spots look weird, not like the other spots, fix"
+  },
+  "id": "animal-snowleopard--sprite",
+  "updatedAt": "2026-12-22T06:54:09.278781Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Woolly mammoth, sprite",
+   "at": "2026-12-22T06:54:31.687Z",
+   "text": "still needs a rewrite from scratch"
+  },
+  "id": "animal-mammoth--sprite",
+  "updatedAt": "2026-12-22T06:54:31.917385Z",
+  "version": 19
+ },
+ {
+  "data": {
+   "about": "Hippo, sprite",
+   "at": "2026-12-22T06:54:45.698Z",
+   "text": "back leg needs a bit of texture or something but good overall"
+  },
+  "id": "animal-hippo--sprite",
+  "updatedAt": "2026-12-22T06:54:46.542278Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Rhino, sprite",
+   "at": "2026-12-22T06:55:55.213Z",
+   "text": "back legs need a bit more detail but good overall. head needs to be higher though."
+  },
+  "id": "animal-rhino--sprite",
+  "updatedAt": "2026-12-22T06:55:56.050776Z",
+  "version": 2
+ },
+ {
+  "data": {
+   "about": "Cape buffalo, sprite",
+   "at": "2026-12-22T06:56:02.063Z",
+   "text": "good!"
+  },
+  "id": "animal-buffalo--sprite",
+  "updatedAt": "2026-12-22T06:56:02.903425Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Honey badger, sprite",
+   "at": "2026-12-22T06:56:14.165Z",
+   "text": "transition from body to neck looks very weird"
+  },
+  "id": "animal-honeybadger--sprite",
+  "updatedAt": "2026-12-22T06:56:14.990956Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Dog, sprite",
+   "at": "2026-12-22T06:56:33.307Z",
+   "text": "looks great."
+  },
+  "id": "animal-dog--sprite",
+  "updatedAt": "2026-12-22T06:56:34.136012Z",
+  "version": 11
+ },
+ {
+  "data": {
+   "about": "Cat, sprite",
+   "at": "2026-12-22T06:56:39.796Z",
+   "text": "looks good"
+  },
+  "id": "animal-cat--sprite",
+  "updatedAt": "2026-12-22T06:56:40.733034Z",
+  "version": 3
+ }
+]

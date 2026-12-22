@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>dogwolfshittyboy sounds</title>
+<style>body{margin:24px;background:#1a1430;color:#f3e6cb;font:16px ui-monospace,monospace}section>span{display:inline-block;margin-right:14px}button.take{min-width:44px;padding:12px 8px;margin-left:0;background:#2a2046}section{margin:0 0 20px}button{margin:4px;padding:12px 16px;min-width:96px;border:2px solid #5d4a72;background:#3a2b56;color:inherit;font:inherit;cursor:pointer}button:hover,button:focus-visible{border-color:#ffd268}label{margin-right:16px}button[aria-pressed=true]{background:#ffd268;color:#1a1430}th{text-align:left;font-weight:400;padding-right:16px}h2{font-size:16px;margin:0 0 8px}</style>
+<body>
+<section><h2>Music</h2><table id="music"></table><button id="stop">Stop</button><button id="end">Jump to 5 seconds before it loops</button></section>
+<p>Each sound first as it is in the game. The numbers beside some are other takes: say which you like better.</p>
+<section id="size"></section>
+<h2>Animals</h2><section id="animals"></section>
+<h2>Moves</h2><section id="moves"></section>
+<h2>What comes of them</h2><section id="outcomes"></section>
+<script type="module">
+import { Speaker } from '/src/sound/speaker.ts';
+import { pitchOf, VOICE_NAMES } from '/src/sound/voices.ts';
+import { TRACK_IDS, tuneFor } from '/src/sound/tracks.ts';
+import { AREA_IDS } from '/src/rules/species.ts';
+import { born, purebred } from '/src/rules/creature.ts';
+const speaker = new Speaker(false), split = VOICE_NAMES.indexOf('hit'), animals = VOICE_NAMES.indexOf('bark');
+const OTHERS = {ape:3,bark:3,bear:3,bellow:2,bison:1,bite:3,bleat:2,bugle:2,camel:2,claw:2,diebig:2,diedog:2,grunt:2,hippo:2,hiss:2,hit:2,howl:4,hurtbig:2,hurtdog:2,laugh:2,lion:3,neigh:2,screech:2,snarl:2,squeal:2,trumpet:2,yip:2,yowl:3,zebra:2}; // other takes, in music/others
+const capital = (words) => words[0].toUpperCase() + words.slice(1);
+const NAMES = { yip: 'Fox', bark: 'Dog', howl: 'Wolf', yowl: 'Cat', hiss: 'Hiss (skunk, opossum, porcupine)', badger: 'Badger', snarl: 'Cougar', bellow: 'Bull', bugle: 'Elk', laugh: 'Hyena', screech: 'Monkey', trumpet: 'Elephant', ape: 'Gorilla', bleat: 'Goat', neigh: 'Horse', grunt: 'Boar', squeal: 'Pig', snort: 'Snort (giraffe, rhino, hare)', hurtcat: 'Hurt: cat', hurtdog: 'Hurt: dog', hurtgoat: 'Hurt: goat', hurtpig: 'Hurt: pig', hurthorse: 'Hurt: horse', hurtbig: 'Hurt: giant', diecat: 'Death: cat', diedog: 'Death: dog', diegoat: 'Death: goat', diepig: 'Death: pig', diebig: 'Death: giant' };
+const other = new Audio();
+let size = 'wolf';
+for (const id of ['cat', 'wolf', 'lion', 'mammoth']) document.querySelector('#size').insertAdjacentHTML('beforeend', `<label><input type="radio" name="size" value="${id}"${id === size ? ' checked' : ''}> ${capital(id)}</label>`);
+document.querySelector('#size').addEventListener('change', ({ target }) => { size = target.value; });
+for (const [i, voice] of VOICE_NAMES.entries()) {
+  const isAnimal = i >= animals && i < split;
+  const box = document.createElement('span');
+  const button = document.createElement('button');
+  button.textContent = NAMES[voice] ?? capital(voice);
+  button.addEventListener('click', () => { speaker.wake(); speaker.play([{ voice, pitch: isAnimal || i > split + 4 ? 1 : pitchOf(born(purebred(size))) }]); });
+  box.append(button);
+  for (let take = 2; take < 2 + (OTHERS[voice] ?? 0); take++) {
+    const again = document.createElement('button');
+    again.className = 'take';
+    again.textContent = String(take);
+    again.setAttribute('aria-label', `${button.textContent}, take ${take}`);
+    again.addEventListener('click', () => { other.src = `/music/others/${voice}-${take}.mp3`; other.volume = 0.45; other.play().catch(() => {}); }); // another press may cut it off
+    box.append(again);
+  }
+  document.querySelector(isAnimal ? '#animals' : i < animals ? '#moves' : '#outcomes').append(box);
+}
+const table = document.querySelector('#music');
+const show = (on) => { for (const each of table.querySelectorAll('button')) each.setAttribute('aria-pressed', String(each === on)); };
+for (const area of AREA_IDS) {
+  const row = table.insertRow();
+  row.innerHTML = `<th scope="row">${capital(area)}</th>`;
+  for (const [label, id] of [['normal', `wild ${area}`], ['boss', `wild ${area} boss`], ['mutated', `mutated ${area}`], ['mutated boss', `mutated ${area} boss`]]) {
+    if (!TRACK_IDS.includes(id)) throw new Error(id);
+    const button = document.createElement('button');
+    button.textContent = capital(label);
+    button.setAttribute('aria-label', `${area}, ${label}`);
+    button.addEventListener('click', () => { speaker.wake(); speaker.music(tuneFor(id)); show(button); });
+    row.insertCell().append(button);
+  }
+}
+show(null);
+document.querySelector('#stop').addEventListener('click', () => { speaker.music(null); show(null); });
+document.querySelector('#end').addEventListener('click', () => { speaker.nearEnd(5); });
+</script>
+</html>

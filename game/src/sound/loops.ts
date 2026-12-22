@@ -1,0 +1,28 @@
+// Written by music/render.ts: how long each tune is before it starts again, in seconds, and how much of the file comes before that.
+export const MARGIN = 0.25;
+export const LOOPS = {
+  'wild woods': 68.965510,
+  'wild mountains': 63.492063,
+  'wild jungle': 52.631587,
+  'wild savanna': 50.847460,
+  'wild tundra': 50.000000,
+  'wild delta': 57.692313,
+  'mutated woods': 73.563220,
+  'mutated mountains': 67.724875,
+  'mutated jungle': 56.140340,
+  'mutated savanna': 54.237279,
+  'mutated tundra': 53.333333,
+  'mutated delta': 61.538458,
+  'wild woods boss': 54.267959,
+  'wild mountains boss': 49.960975,
+  'wild jungle boss': 41.415011,
+  'wild savanna boss': 40.011111,
+  'wild tundra boss': 39.344263,
+  'wild delta boss': 45.397234,
+  'mutated woods boss': 57.571224,
+  'mutated mountains boss': 53.002063,
+  'mutated jungle boss': 43.935918,
+  'mutated savanna boss': 42.446576,
+  'mutated tundra boss': 41.739138,
+  'mutated delta boss': 48.160544,
+} as const;

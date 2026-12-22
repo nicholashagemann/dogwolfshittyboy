@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dogwolfshittyboy</title>
+<style>
+html,body{margin:0;height:100%;background:#1a1430}body{display:grid;place-items:center;overflow:hidden}
+#stage{position:relative}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#stage button,.foe{position:absolute}#stage button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+#stage .swap,#stage .part{z-index:2}#stage button[hidden]{display:none}#stage button:focus-visible{outline:3px solid #ffd268;outline-offset:2px}#stage button[aria-disabled=true]{cursor:default}
+.veil{position:absolute;inset:0;z-index:5}.veil[hidden]{display:none}
+</style>
+<div id="stage"><canvas id="game" width="480" height="270" role="img" aria-label="Fight scene"></canvas></div>
+<script type="module" src="scene.js"></script></html>

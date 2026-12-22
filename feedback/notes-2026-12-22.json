@@ -1,0 +1,142 @@
+[
+ {
+  "data": {
+   "about": "Anteater, sprite",
+   "at": "2026-12-22T07:19:31.291Z",
+   "text": "good, done."
+  },
+  "id": "animal-anteater--sprite",
+  "updatedAt": "2026-12-22T07:19:32.128431Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Arctic fox, sprite",
+   "at": "2026-12-22T07:15:58.119Z",
+   "text": "good! head still looks a bit wolf like - no teeth sticking out for fox. "
+  },
+  "id": "animal-arcticfox--sprite",
+  "updatedAt": "2026-12-22T07:15:58.952733Z",
+  "version": 7
+ },
+ {
+  "data": {
+   "about": "Boar, sprite",
+   "at": "2026-12-22T07:18:29.862Z",
+   "text": "hair close to head is too short compared to other hair, and the tusk looks a tad too big. "
+  },
+  "id": "animal-boar--sprite",
+  "updatedAt": "2026-12-22T07:18:30.694052Z",
+  "version": 8
+ },
+ {
+  "data": {
+   "about": "Capybara, sprite",
+   "at": "2026-12-22T07:15:09.261Z",
+   "text": "bro this does not look like a capybara. dude the face is just bad"
+  },
+  "id": "animal-capybara--sprite",
+  "updatedAt": "2026-12-22T07:15:10.083063Z",
+  "version": 4
+ },
+ {
+  "data": {
+   "about": "Giant ape, sprite",
+   "at": "2026-12-22T07:15:24.371Z",
+   "text": "much better! teeth need a bit of work. "
+  },
+  "id": "animal-gigantopithecus--sprite",
+  "updatedAt": "2026-12-22T07:15:25.193316Z",
+  "version": 3
+ },
+ {
+  "data": {
+   "about": "Gorilla, sprite",
+   "at": "2026-12-22T07:19:25.260Z",
+   "text": "good, done."
+  },
+  "id": "animal-gorilla--sprite",
+  "updatedAt": "2026-12-22T07:19:26.085475Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Hippo, sprite",
+   "at": "2026-12-22T07:17:25.256Z",
+   "text": "good! back legs need some texture I think. why is one leg spotted and nothing else?"
+  },
+  "id": "animal-hippo--sprite",
+  "updatedAt": "2026-12-22T07:17:26.099238Z",
+  "version": 2
+ },
+ {
+  "data": {
+   "about": "Irish elk, sprite",
+   "at": "2026-12-22T07:13:14.905Z",
+   "text": "looks better but the horn tips don't match well to the base of the horn, it looks too jagged, smooth it out so it looks more natural. currently the tips look glued on. a bit more shading in the upper part of the hair. looking great though"
+  },
+  "id": "animal-irishelk--sprite",
+  "updatedAt": "2026-12-22T07:13:15.734362Z",
+  "version": 14
+ },
+ {
+  "data": {
+   "about": "Woolly mammoth, sprite",
+   "at": "2026-12-22T07:16:46.881Z",
+   "text": "better1 the tassels need a bit of work, and it's not wooly enough on top I think, but we're making progress! back legs need more texture. also how are both tusks in front of the nose. make the nose a bit longer too. and the nose goes too far up the face. keep working at it. "
+  },
+  "id": "animal-mammoth--sprite",
+  "updatedAt": "2026-12-22T07:16:47.722114Z",
+  "version": 8
+ },
+ {
+  "data": {
+   "about": "Giant sloth, sprite",
+   "at": "2026-12-22T07:17:54.296Z",
+   "text": "claws need to be lower, they don't look like they are actually attached to the feet. face looks much better though."
+  },
+  "id": "animal-megatherium--sprite",
+  "updatedAt": "2026-12-22T07:17:55.136655Z",
+  "version": 11
+ },
+ {
+  "data": {
+   "about": "Rhino, sprite",
+   "at": "2026-12-22T07:17:16.956Z",
+   "text": "back legs need texture, head should be a bit higher still. why is one leg spotted and nothing else?"
+  },
+  "id": "animal-rhino--sprite",
+  "updatedAt": "2026-12-22T07:17:17.788298Z",
+  "version": 4
+ },
+ {
+  "data": {
+   "about": "Sabertooth, sprite",
+   "at": "2026-12-22T07:19:10.058Z",
+   "text": "okay just get rid of the other teeth I only want to see the saber teeth, layer them so one is clearly in front of the other and both are coming out of the mouth, try lengthening the snout."
+  },
+  "id": "animal-smilodon--sprite",
+  "updatedAt": "2026-12-22T07:19:10.893465Z",
+  "version": 19
+ },
+ {
+  "data": {
+   "about": "Spider monkey, sprite",
+   "at": "2026-12-22T07:19:39.622Z",
+   "text": "fix the teeth sticking out"
+  },
+  "id": "animal-spidermonkey--sprite",
+  "updatedAt": "2026-12-22T07:19:40.432707Z",
+  "version": 1
+ },
+ {
+  "data": {
+   "about": "Tiger, sprite",
+   "at": "2026-12-22T07:19:16.358Z",
+   "text": "good! done"
+  },
+  "id": "animal-tiger--sprite",
+  "updatedAt": "2026-12-22T07:19:17.195674Z",
+  "version": 1
+ }
+]

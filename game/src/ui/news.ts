@@ -1,0 +1,65 @@
+import { achievement } from '../rules/achievements.ts';
+import { RULES } from '../rules/balance.ts';
+import { levelOf, moveOf } from '../rules/creature.ts';
+import type { Creature } from '../rules/creature.ts';
+import { levelIn } from '../rules/game.ts';
+import type { Game } from '../rules/game.ts';
+import { MOVES, mutation } from '../rules/moves.ts';
+import type { MoveId } from '../rules/moves.ts';
+
+// What a step of the game brought, worked out by comparing before with after, and told one thing at a time.
+export const CROSSING = 'Unholy Union';
+type MoveNews = { readonly kind: 'move'; readonly id: MoveId; readonly creature: Creature; readonly from: string; readonly to: string; readonly level: number; readonly pips: readonly [had: number, has: number, all: number]; readonly up: boolean };
+export type News = MoveNews | { readonly kind: 'animal'; readonly creature: Creature; readonly level: number } | { readonly kind: 'words'; readonly words: string };
+
+const animalIn = ({ scene }: Game): Creature | null => {
+  if (scene.at === 'lab') return null;
+  return scene.at === 'fight' ? scene.fight.you.creature : scene.self.creature;
+};
+const levelAt = ({ scene }: Game): number => ('run' in scene ? levelIn(scene.run) : 0);
+
+const moveNews = (was: Creature, is: Creature, id: MoveId): MoveNews[] => {
+  const [level, now] = [levelOf(was, id), levelOf(is, id)];
+  const [floor, goal] = [RULES.kills[level - 2] ?? 0, RULES.kills[level - 1]];
+  if (is.xp[id] === was.xp[id] || goal === undefined) return []; // nothing learned, or nothing left to learn
+  const nameOf = (creature: Creature): string => moveOf(creature, id)?.name ?? id;
+  return [{ kind: 'move', id, creature: is, from: nameOf(was), to: nameOf(is), level: now, up: now > level, pips: [was.xp[id] - floor, Math.min(goal, is.xp[id]) - floor, goal - floor] }];
+};
+
+// Beating whoever stands over your last body gives back some of what you had, without asking when there is only one thing to give.
+const bodyNews = (before: Game, after: Game, was: Creature | null, is: Creature | null): string[] => {
+  if (before.grave === null || after.grave !== null || was === null || is === null) return [];
+  const [given] = is.mutations.slice(was.mutations.length);
+  return [given === undefined ? 'your last body: DNA' : `your last body: DNA, ${mutation(given).name}`];
+};
+
+export const newsOf = (before: Game, after: Game): News[] => {
+  const [was, is] = [animalIn(before), animalIn(after)];
+  const moves = was === null || is === null ? [] : MOVES.flatMap((id) => moveNews(was, is, id));
+  const level = levelAt(after);
+  const grown: News[] = was !== null && is !== null && level > levelAt(before) ? [{ kind: 'animal', creature: is, level }] : [];
+  const words = [
+    ...bodyNews(before, after, was, is),
+    ...after.found.slice(before.found.length).map((id) => `achievement: ${achievement(id).title}`),
+    ...(after.mixing && !before.mixing ? [`unlocked: ${CROSSING}`] : []),
+  ];
+  return [...moves, ...grown, ...words.map((each): News => ({ kind: 'words', words: each }))];
+};
+
+// Frames. Change these to make it quicker or slower.
+export const BEATS = { pip: 5, flip: 8, turned: 11, stamp: 12 } as const;
+const LENGTH = { quiet: 14, up: 34, animal: 30 } as const;
+const lengthFor = (news: News): number => {
+  if (news.kind === 'words') return 1;
+  if (news.kind === 'animal') return LENGTH.animal;
+  return news.up ? LENGTH.up : LENGTH.quiet;
+};
+
+export type Ticker = { readonly list: readonly News[]; readonly t: number };
+export const SILENT: Ticker = { list: [], t: 0 };
+export const tell = ({ list: [first, ...rest], t }: Ticker): Ticker => {
+  if (first === undefined) return SILENT;
+  return t + 1 >= lengthFor(first) ? { list: rest, t: 0 } : { list: [first, ...rest], t: t + 1 };
+};
+// Pressing on cuts the show short, but never swallows an achievement nobody has read yet.
+export const hurry = ({ list }: Ticker, next: readonly News[]): Ticker => ({ t: 0, list: [...next, ...list.filter(({ kind }) => kind === 'words')] });

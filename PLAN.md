@@ -1,0 +1,159 @@
+# dogwolfshittyboy: plan
+
+Base branch: `claude/cyber-limbs`. A competing version of Mark's game; it does not need to merge back. Free tools only.
+Easy to learn, hard to master, 1-on-1, pixel art with charm, real music. **LESS TEXT EVERYWHERE.**
+Marked (P) = proposed by Claude, not yet confirmed by Nick. Everything else is Nick's decision.
+
+## The run
+1. Take one animal and go as far as you can. Goal: beat all six areas twice with it.
+2. **Round 1:** normal animals, extinct boss. **Round 2:** the same areas, everything mutated, boss included. The very last boss also carries its own special mutation (mammoth fortress, Irish elk evergreen, sabertooth ghost saber, giant ape minotaur, hell pig bone eater, giant sloth reaper).
+3. Start in any area. Beating one raises the level of the others, and yours: area level = areas beaten + 1, up to 6.
+4. Each area: 3 random fights from its six animals, then the boss.
+5. When the animal dies, all areas reset. Your next animal is any one you beat, extinct ones included, or a cross of two once Unholy Union is open.
+   Only base forms unlock an animal; mutants do not.
+   Choose from animals beaten in that run's normal areas, plus the six starters. **Beaten animals are always offered as single animals after a death, whether or not Unholy Union is open** (Nick), and an update to the game's rules never loses them. Mutated areas unlock nothing.
+   **Crossing two animals is called Unholy Union, and it is locked at first.** You play single animals until you beat a mutant boss (any round 2 boss) once; then it stays open for good. Mutations are available from the start. A careful bot manages it in about one life in three, but almost never with the dog and never with the cat.
+6. Go back to where it died and find the body. Its killer is waiting there; beat it to get the body. **One body per run.**
+   The body gives DNA ((P) 3, the same as a feast), on top of the usual choice after a win, and a mutation your old animal had, if it had one. No move levels. (P) If it had several, you pick one.
+
+## Building an animal
+- **Two parts from each parent**, any split of head, legs, tail, body. One parent then gives senses, the other the special.
+  That is 6 splits x 2 = 12 builds per pair.
+- **Each part owns a stat**, which makes the hexagon readable: head = attack, body = health and defense, legs = speed,
+  tail = dodge plus a little speed, senses = accuracy and critical hits. Breaking a part lowers its stat.
+- **Size:** average of body and legs, body weighted more. Head and tail scale to match.
+- **A hybrid is one overall colour,** with slight shifts in tone for the parts of each parent, and no hard change at the neck. (P) The body sets the colour, mixed 30% with the other parent; borrowed parts go most of the way to it. Stripes and spots stay, but fade at the neck. Special hybrids keep their own colours.
+- **Weak animals have strong abilities, strong animals plain ones.** Extinct animals have the best stats and simple abilities.
+  A weak animal can be an easy fight, as long as it is worth splicing. The hare is both. No animal is obviously bad.
+- **Special mutations:** 24 exact pairs are born with one, so every animal has a partner (`game/src/rules/secrets.ts`). The lab shows "???" until one is made. Each should be clearly good.
+- **Achievements:** 44: one for each special mutation, one for each of the 18 unique mutations, and two silly ones (befriending a capybara, breaking an elephant's jaw). Listed in `ANIMALS.md`, shown from the lab.
+- **Unique mutations:** for each mutation, one animal wears it in its own over-the-top way. Looks only. All 18 are drawn; listed in `ANIMALS.md`. The boar keeps its chainsaws and is called **Tusksaw Massacre**. (P) Its achievement: "this little piggy went brrr".
+- **Stat points:** starters 15, wild animals 18, extinct 19 with one stat at 6.
+- **Win-rate cap:** 95% for a splice at half health against the wild. One 97% is acceptable if it is too hard to fix.
+- **Big animals look big.** Small ones keep their size; giants are drawn up to about 45% larger (sizes in `prototype5`). Not realistic, just obvious. **When two giants meet, the camera pulls back.** Hogzilla grows each time it feasts and stays on the left, until mostly legs are left on screen.
+- **Resizing keeps hybrids fair, with no cap.** Every part is resized to the hybrid's final size. Shrinking a part costs
+  strength (health, attack, defense); stretching one costs finesse (speed, dodge, attack). Purebreds never pay. Tested on every
+  pair: the best build falls from 28 points to 25, and pairs reaching 23 or more fall from 243 to 29 of 1,128.
+- Full animal list: `ANIMALS.md`.
+
+## DNA and mutations
+- **Feast** (replaces Scavenge): eat the animal you just beat for DNA. DNA resets to 0 every run.
+- Between areas, spend DNA to heal or to mutate. No free healing between areas: you must choose.
+- Bosses always give DNA, **always more than a full heal costs**, on top of the normal choice after the fight. Plant-eaters can feast too.
+- **Buying a mutation:** pick one of three. Buying brings a new batch of three, and each one costs more than the last.
+  Head, body, legs, tail, senses and reflexes can each mutate once, so six at most. Mutations show on the sprite. A normal run ends with two to four; all six takes feasting after most fights.
+- **Enemies keep pace with you:** one attack at the area's level, the rest about half as high. In round two they carry 1, 2, 2, 3, 3, 4 mutations by area, and bosses one more.
+- Eighteen mutations, three each, all approved by Nick in idea; listed in `ANIMALS.md`. None may be overpowered.
+
+## The fight
+- Both sides act every turn. The enemy's stance shows its move. You choose. **Speed decides who goes first.**
+  Guard always goes first, or slow animals could never use it.
+- **Guard charges like a move:** it starts at 1, gains 1 each turn it is not used (up to 6), and goes back to 1 when used. (P) Focus adds 2 to it, as to any move. It stops any attack charged no higher than itself. A higher one breaks through at **half damage**, and its effects land. Only a full block gives back focus and charge. Calls (howl, growl, glare, roar) pass through. This replaces the tired guard. A venom bite that is blocked does not poison.
+  (P) Fortress: its guard falls to 5 instead of 1, and it still goes last (3 made it no better than an ordinary animal; fallback 4 if its fights, about 16 turns, feel slow). Reaper: full charge smashes even a full guard. Zen: heals only on a full block. Headbanger: its first full block loads the stun. Roll up needs 3 charge and blocks like a guard of its own charge. Wombat slams still ignore guard. The capybara is unaffected.
+- Break a part before it is used and that attack is cancelled **and the animal is stunned next turn**, so going first matters.
+- **Six moves at most, Guard included:** bite, leg attack, body attack, status, special (some animals), Guard.
+- **Charge 1-6** for both sides: unused moves build, used ones reset. More charge = more damage.
+- **Focus:** +2 charge to one move, 3 per fight; guarding a real hit gives one back **and charges every move by 1**: without it, reading stances did not pay. **Control is gone.**
+- **Aiming** at head, legs or tail always does less damage to health than hitting the body. The aim stays on the last attack's target, and goes back to the body when that part breaks.
+  Head: weakens bite and status. Legs: weakens the leg attack and speed. Tail: removes dodge and lowers speed.
+- **Bosses can feint**, but there is always a tell: a glint **in the eye**, not on the head.
+- **Injuries show** and make that part's stance easier to read. Scars come later than 1.0.
+- **Last Stand:** only your animal (once, restored by beating a boss) and bosses.
+- **Fleeing** costs a parting hit. You keep the animal, and that area starts over. If the hit uses up Last Stand, it is gone until the next boss.
+
+**Status effects come mostly from mutations.** One natural source each: skunk blind, bighorn ram stun, lion fear,
+bull rage, sabertooth bleed. Poison comes only from mutations. The status move changes stats instead: howl raises your attack, growl lowers
+theirs, glare lowers dodge, roar lowers defense. Full charge means the move cannot be dodged, for you and the enemy alike.
+
+**Enemy aim:** ordinary animals mostly hit the body. **Bosses and mutants have a basic strategy:** legs if you are faster,
+tail if you dodge well, head if a big attack is charged, body when you are weak. You can see where they look.
+
+**Status effects (six):** bleed (hurts when it attacks, guarding slows it), poison (grows each turn), stun (loses a turn, then
+briefly immune), blind (misses, cannot aim), fear (drains charge), rage (hits harder, cannot guard).
+
+**After a fight, pick one:** Lick wounds (heal, partly mend a part), Feast (DNA), Stalk (start the next fight charged). Lick wounds and Feast each play a short animation that any press skips.
+Money, shop and items are gone. DNA is the only currency.
+
+## Levels
+- **Animal 1-6:** +1 per area. Looks tougher each time: bigger, thicker, scarred, meaner. A veteran, never a has-been.
+- **Moves 1-6:** beating an animal of equal or higher level earns a point. It goes to the move that landed the killing blow.
+  Costs 1, 2, 3, 4, 5. A full run is 48 fights and maxing five moves takes 75 points, so you must specialise.
+
+| Move | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Claw | scratch | swipe | slash | gash | rend | shred |
+| Stomp | stomp | crush | trample | flatten | quake | earthshaker |
+| Kick | kick | buck | hoof smash | rib breaker | jawbreaker | stampede kick |
+| Bite | nip | bite | snap | clamp | crunch | death grip |
+| Body | shove | bump | tackle | slam | body check | bulldoze |
+
+## Areas: six animals each, equal strength at the same level, except the boss
+**The roster is locked.**
+
+| Area | Mutated name | Animals | Extinct boss |
+|---|---|---|---|
+| Woods | Ancient Woods | wolf, moose, skunk, porcupine, boar, opossum | Irish elk |
+| Mountains | Broken Peaks | grizzly, cougar, bighorn ram, lynx, bison, wombat | sabertooth |
+| Jungle | Fever Jungle | tiger, gorilla, anteater, armadillo, spider monkey, capybara | giant ape |
+| Savanna | Blood Savanna | lion, hyena, giraffe, cheetah, camel, elephant | hell pig |
+| Tundra | Howling Tundra | polar bear, musk ox, wolverine, Arctic hare, Arctic fox, snow leopard | woolly mammoth |
+| Delta | Drowned Delta | hippo, rhino, Cape buffalo, honey badger, sable antelope, zebra | giant sloth |
+
+**The capybara never fights.** Guard from the first turn, three turns running, and it is unlocked. Attack it and it runs away, unless you
+kill it in one hit. That counts as a normal win, feast included, but does not unlock it: only befriending does. Its ability, unsuspecting: the first hit of every fight is free.
+
+Starters: dog, cat, horse, longhorn, goat, pig. Total 48. Ranges and extinct species still need a fact-check against sources.
+Stats and specials: `ANIMALS.md`.
+
+## Art
+- **Animals, effects and backdrops are pixel art on a 480x270 grid**, as in `prototype/`. **The first test's look is the style.** **Letters and button edges are smooth**, at the screen's own resolution: a light weight and small titles, because Nick found them too thick and too big. Normal capitals everywhere except the title. (P) Typeface Sofia Sans Semi Condensed, free.
+- **Buttons (Nick):** each has the colour of its icon, is textured with that icon, and carries a rich, gory icon of our own. One style for the whole game, "more like pokemon". (P) Slanted slabs in one menu along the bottom, two rows, no panel on the left; big choices left, small ones right. Drawn by `prototype5/buttons.js` and `icons.js`; every state is shown in `prototype5/look/buttons.html`.
+- **The 13 backdrops are approved.**
+- **Open: pixel size.** Nick asked to see animals halfway between today's pixels and test two's. Both are in the creature book, tab Pixel size. Changing it is one number in the engine (`FINE` in `prototype5/beast.js`), plus eyes, some effects and the feast by hand, and the engine must first get faster: a mammoth takes about 84 ms today and 175 ms at the new size, and a frame has 83.
+  Tests two (pixels too small, too realistic) and three (too chunky) were rejected. `prototype4/` is test one with only faces,
+  feet, claws and effects changed. Change little at a time and compare side by side.
+- Charm over realism; old-school Pokemon as the guide for principles. Teeth, claws, eyes and feet readable at rest.
+- Animals are drawn in code from jointed parts, so any head fits any body and any pose. No hand-drawn head sets needed.
+- Wind up, hold, strike, freeze, recover. The title is one colour.
+
+## Pages
+Lab (build), Den (your animal and the record), Hunt (areas). Slim header, at least 60% less text and fewer buttons.
+- **Profiles:** type your name and the game remembers you. (P) This browser only, no password, one save per name, the last one used opens by itself.
+- **Record** (P), in the Den, one per profile: best run (its animal drawn, and areas beaten out of 12); lives, fights won and times the game was beaten; and the animal that has killed you most, drawn. A life counts when it ends, by death or by winning. Never affects play.
+
+## Clearer without more text (P), from the playtest of ten lives
+- **Move cards** (Nick: "some way for me to tell what my moves do"): damage, one effect in one or two words, dim until it has the charge it needs. The level is a small number on the icon. The enemy's coming attack and its charge show under its health plate, to compare with your guard. Hover says the rest ("bleeds at 5 charge, cannot be dodged"). (P) The pip where a status takes hold is outlined, and all six turn gold when full. A status never depends on luck: once charged, it takes hold if the blow lands.
+- **Statuses:** hovering one says what it does. Rage is red, slanted and angry; (P) the others have a colour each. When a call lands, show which stat changed and how.
+- **Health plate:** the level is a number; Last Stand is a small heart that empties when used. A small hexagon between the plates compares stats.
+- **Lab:** begin comes first. Unholy Union has a padlock until it opens; senses appears with it. Once open, it asks you to pick a second animal until you have.
+- **Achievements:** every title shows from the start. Hover gives half the answer ("dog + ???"), and all of it once earned.
+- **Icons:** the paw means only "begin". Each area has its own, and its whole card has a clear theme (Nick); stalk is an eye, back and skip are arrows, your body is a bone.
+
+## Moments (in version 1.0)
+- **Death screen,** in the spirit of Dark Souls. (P) The fight freezes, colour drains to dark red and black, the killer stands over the body, and one word fades in: **extinct**. Under it: what killed you, twelve marks for the areas beaten, and where your body waits. Any press skips it.
+- **Level-ups** should be something you want to see. (P) A move: its card flips to the new name and the animal performs the new attack once. The animal: it calls, and the new number stamps down. Neither blocks input.
+- **Beaten animals** fall into the lying pose from the feast, not onto their backs.
+- **Statuses** show around the animal as well as by the health bar, and act at the right point in the turn. (P) Bleed drops, poison bubbles, stun stars, blind specks around the head, fear sweat and trembling, rage steam. Never over the eyes or the part that shows the coming attack.
+
+## Sound
+**In version 1.0:** a sound for each move type that sounds like the real attack (Nick rejected the first set), plus 24 battle tracks: each of the six areas has one for the area, the mutated area, its boss and its mutated boss. Mute always visible.
+**Claude composes the music.** Six melodies, one per area, each with changed versions for the mutated area, the boss and the mutated boss. The feel of Nintendo and Pokemon music, never their tunes. Nick, after hearing it: keep the core beats, but "a bit more fearful/sinister/agressive", because "this is a gorey fighting game".
+
+| Area | Mood, in Nick's words |
+|---|---|
+| Woods | beautiful and uneasy |
+| Jungle | wild and active |
+| Tundra | cold and slow |
+| Mountains | adventure and wonder but isolation |
+| Savanna | heat in the sun and rustling in the wind |
+| Delta | watery and an oasis |
+
+## Order
+1. Art test four. **Nick approves the look.** Meanwhile: rules engine without graphics, scripted and Sonnet playtests.
+2. Real fight rules with the test animals. **Nick plays it.**
+3. Woods complete: starters, six animals, Irish elk, building, death and body recovery.
+4. Balance (`npm run sim` in `game/`). Target, agreed by Nick: a new player clears an area within a few lives; beating the
+   game takes real skill and many tries. Scripted players run thousands of fights; Sonnet agents play full runs and report what is confusing or dull.
+5. The other five areas, then round 2. 6. Pages. Sound is being built now.
+
+**Browser on a computer only for now** (Nick); phones just get a "turn sideways" picture. **Later than 1.0:** animals looking tougher as they level up; scars, left by injuries that healed; Hogzilla starting smaller, if its size is still a problem; status moves that raise your own dodge or defense.

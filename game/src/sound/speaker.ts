@@ -1,0 +1,126 @@
+import { MARGIN } from './loops.ts';
+import type { Tune } from './tracks.ts';
+import { VOICE_NAMES } from './voices.ts';
+import type { Cue, VoiceName } from './voices.ts';
+
+// The only part that touches the browser's sound. Browsers stay silent until the first press, so it wakes up then.
+const LOUDNESS = { sounds: 0.45, music: 0.35 };
+const FADE = 0.8; // seconds for one tune to give way to the next
+
+type Sound = { readonly buffer: AudioBuffer; readonly from: number }; // from: where it really starts, in seconds
+// Compressed sound begins with a moment of silence, which would make every blow land late.
+const startOf = (buffer: AudioBuffer): number => Math.max(0, buffer.getChannelData(0).findIndex((value) => Math.abs(value) > 0.02) / buffer.sampleRate - 0.003);
+
+export class Speaker {
+  private context: AudioContext | null = null;
+  private master: GainNode | null = null;
+  private readonly sounds = new Map<VoiceName, Sound>();
+  private playing: (Tune & { readonly source: AudioBufferSourceNode; readonly gain: GainNode }) | null = null;
+  private wanted: Tune | null = null;
+  private loading = '';
+  private readonly base: string;
+  private quiet: boolean;
+
+  constructor(muted: boolean, base = '/') {
+    this.quiet = muted;
+    this.base = base;
+  }
+
+  get muted(): boolean {
+    return this.quiet;
+  }
+
+  wake(): void {
+    if (this.context === null) {
+      this.context = new AudioContext();
+      this.master = this.context.createGain();
+      this.master.gain.value = this.quiet ? 0 : 1;
+      this.master.connect(this.context.destination);
+      void this.fetchSounds(this.context);
+    }
+    if (this.context.state === 'suspended') void this.context.resume();
+    this.music(this.wanted);
+  }
+
+  mute(muted: boolean): void {
+    this.quiet = muted;
+    if (this.context !== null) this.master?.gain.setTargetAtTime(muted ? 0 : 1, this.context.currentTime, 0.02);
+  }
+
+  play(cues: readonly Cue[]): void {
+    const { context, master } = this;
+    if (context === null || master === null || this.quiet) return;
+    for (const { voice, pitch, late = 0 } of cues) {
+      const sound = this.sounds.get(voice);
+      if (sound === undefined) continue; // not here yet
+      const source = context.createBufferSource();
+      const gain = context.createGain();
+      gain.gain.value = LOUDNESS.sounds;
+      source.buffer = sound.buffer;
+      source.playbackRate.value = pitch;
+      source.connect(gain).connect(master);
+      source.start(context.currentTime + late, sound.from);
+    }
+  }
+
+  private read(context: AudioContext, file: string): Promise<AudioBuffer | null> {
+    return fetch(`${this.base}${file}`).then((answer) => answer.arrayBuffer()).then((bytes) => context.decodeAudioData(bytes)).catch(() => null);
+  }
+
+  private async fetchSounds(context: AudioContext): Promise<void> {
+    await Promise.all(VOICE_NAMES.map(async (voice) => {
+      const buffer = await this.read(context, `sounds/${voice}.mp3`);
+      if (buffer !== null) this.sounds.set(voice, { buffer, from: startOf(buffer) });
+    }));
+  }
+
+  // Asking for the tune that is already playing changes nothing, so this can be called all the time.
+  music(tune: Tune | null): void {
+    this.wanted = tune;
+    const { context } = this;
+    if (context === null || (this.playing?.file ?? null) === (tune?.file ?? null)) return;
+    if (this.playing !== null) this.fadeOut(context);
+    if (tune === null || this.loading === tune.file) return;
+    this.loading = tune.file;
+    void this.start(context, tune);
+  }
+
+  // A missing or broken file is silence. It is not asked for again until another tune has been.
+  private async start(context: AudioContext, tune: Tune): Promise<void> {
+    const buffer = await this.read(context, tune.file);
+    if (buffer === null) return;
+    if (this.loading === tune.file) this.loading = '';
+    // By now another tune may be wanted, or this one may have been asked for twice and be playing already.
+    if (this.wanted?.file === tune.file && this.playing === null) this.loop(context, buffer, tune, 0);
+  }
+
+  // For the listening page: hear the moment where the tune starts again without waiting for it.
+  nearEnd(seconds: number): void {
+    const { context, playing } = this;
+    const buffer = playing?.source.buffer ?? null;
+    if (context === null || playing === null || buffer === null) return;
+    this.fadeOut(context);
+    this.loop(context, buffer, playing, playing.seconds - seconds);
+  }
+
+  private loop(context: AudioContext, buffer: AudioBuffer, { file, seconds }: Tune, from: number): void {
+    if (this.master === null) return;
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    Object.assign(source, { buffer, loop: true, loopStart: MARGIN, loopEnd: MARGIN + seconds });
+    gain.gain.setValueAtTime(0, context.currentTime);
+    gain.gain.linearRampToValueAtTime(LOUDNESS.music, context.currentTime + FADE);
+    source.connect(gain).connect(this.master);
+    source.start(0, MARGIN + from);
+    this.playing = { file, seconds, source, gain };
+  }
+
+  private fadeOut({ currentTime }: AudioContext): void {
+    if (this.playing === null) return;
+    const { source, gain } = this.playing;
+    this.playing = null;
+    gain.gain.cancelScheduledValues(currentTime);
+    gain.gain.setTargetAtTime(0, currentTime, FADE / 4);
+    source.stop(currentTime + FADE * 2);
+  }
+}

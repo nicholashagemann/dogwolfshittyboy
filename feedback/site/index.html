@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>dogwolfshittyboy: creature book</title>
+<meta name="claude:search" content="A creature book and feedback page for a pixel-art animal splicing game. Pick any animal, secret hybrid or home-made splice, play its attack animations, read its stat hexagon and ability, and write notes on the sprite, the animation and the balance. Like a monster index or bestiary with a character viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css"></head>
+<body data-place="home">
+<header><h1>dogwolfshittyboy</h1><nav aria-label="Sections"><a href="#new">New</a><a href="#pixels">Pixel size</a><a href="#animals">Animals</a><a href="#secrets">Secrets</a><a href="#splicer">Unholy Union</a><a href="#mutations">Mutations</a><a href="#balance">Balance</a></nav></header>
+<section id="theater" aria-label="Animal viewer">
+  <div id="scene"><canvas id="stage" width="352" height="284" role="img"></canvas><button id="prev" aria-label="Previous">◀</button><button id="next" aria-label="Next">▶</button></div>
+  <div id="moves" role="group" aria-label="Animations"></div>
+</section>
+<main></main>
+<footer><p id="saved" role="status">Opening your notes…</p><button id="copy">Copy all notes</button></footer>
+<script type="module" src="app.js"></script>
+</body></html>

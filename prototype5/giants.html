@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dogwolfshittyboy: two giants</title>
+<style>
+body{margin:0;background:#1a1430;color:#f3e6cb;font:16px/1.4 ui-rounded,system-ui,sans-serif;padding:20px}
+main{display:grid;gap:28px;justify-content:center}h1{font-size:20px;margin:0}
+.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap}select{font:inherit;min-height:44px;padding:0 10px;background:#3a2b56;color:inherit;border:1px solid #7a6892;border-radius:6px}
+select:focus-visible{outline:3px solid #ffd268}h2{font-size:17px;margin:0 0 8px}canvas{display:block;image-rendering:pixelated;max-width:100%}
+</style>
+<main><h1>Two giants in one fight</h1><div class="pick"><label>You <select id="a"></select></label><label>Enemy <select id="b"></select></label></div>
+<section><h2>A. As it is now</h2><canvas id="now" role="img" aria-label="The giants overlap"></canvas></section>
+<section><h2>B. The camera pulls back (my pick)</h2><canvas id="back" role="img" aria-label="Both giants fit, drawn smaller"></canvas></section>
+<section><h2>C. They run off the screen</h2><canvas id="off" role="img" aria-label="The giants stay full size and are cut off by the screen edges"></canvas></section></main>
+<script type="module" src="giants.js"></script></html>

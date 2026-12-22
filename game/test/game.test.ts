@@ -1,0 +1,200 @@
+import assert from 'node:assert/strict';
+import { RULES } from '../src/rules/balance.ts';
+import { levelOf, purebred } from '../src/rules/creature.ts';
+import { act, mutationCost, newGame, options, replay, roundOf } from '../src/rules/game.ts';
+import type { Game } from '../src/rules/game.ts';
+import { mutation } from '../src/rules/moves.ts';
+import { pick } from '../src/rules/rng.ts';
+import { STARTERS } from '../src/rules/species.ts';
+import type { SpeciesId } from '../src/rules/species.ts';
+import { NOTHING, load, read, write } from '../src/ui/save.ts';
+import { at, check, choose, finish, hunting, onMap, SEEDS, strikes } from './arena.ts';
+
+const fighters = ({ scene }: Game) => {
+  if (scene.at === 'fight') return [scene.fight.you, scene.fight.foe];
+  return scene.at === 'lab' ? [] : [scene.self];
+};
+const wander = (seed: number, steps: number): { game: Game; picks: number[]; trail: Game[] } => {
+  const dice = { seed };
+  const picks: number[] = [];
+  const trail = [newGame(seed)];
+  let [game] = [newGame(seed)];
+  for (let i = 0; i < steps; i++) {
+    const choice = pick(dice, [...options(game).keys()]);
+    const action = options(game)[choice];
+    assert.ok(action !== undefined);
+    game = act(game, action);
+    picks.push(choice);
+    trail.push(game);
+  }
+  return { game, picks, trail };
+};
+const fleeAs = (id: SpeciesId) => choose(choose(finish(hunting(3, id)), ({ do: verb }) => verb === 'lick'), ({ do: verb }) => verb === 'flee');
+const mauled = (last: number): Game => {
+  for (const seed of SEEDS) {
+    const game = { ...hunting(), seed };
+    const { fight } = at(game, 'fight');
+    Object.assign(fight.you, { hp: 0.001, last });
+    fight.intent = { move: 'bite', shown: 'bite', aim: 'body', focus: false };
+    const next = choose(game, ({ do: verb }) => verb === 'flee');
+    if (strikes(next.events).some(({ damage }) => damage > 0)) return next;
+  }
+  throw new Error('it never hit');
+};
+const afterwards = (verb: string, id: SpeciesId = 'dog') => at(choose(finish(hunting(1, id)), (action) => action.do === verb), 'fight');
+const clear = (game: Game): Game => {
+  let now = choose(game, ({ do: verb }) => verb === 'hunt');
+  while (now.scene.at !== 'map' && now.scene.at !== 'won') now = now.scene.at === 'fight' ? finish(now) : choose(now, ({ do: verb }) => verb === 'lick');
+  return now;
+};
+
+// ---------- any game ----------
+check('every option offered is safe, and the numbers stay in range', () => {
+  for (const seed of SEEDS) for (const game of wander(seed, 60).trail) {
+    assert.ok(options(game).length > 0);
+    for (const { hp, charge, parts, focus, creature } of fighters(game)) {
+      assert.ok(hp > 0 && hp <= 1 && focus >= 0);
+      assert.ok(Object.values(charge).every((value) => value >= 1 && value <= RULES.full));
+      assert.ok(Object.values(parts).every((value) => value >= 0 && value <= 1));
+      assert.equal(new Set(creature.mutations.map((id) => mutation(id).part)).size, creature.mutations.length);
+    }
+  }
+});
+check('acting never changes the game you had', () => {
+  for (const game of wander(5, 60).trail) {
+    const before = structuredClone(game);
+    const [action] = options(game);
+    assert.ok(action !== undefined);
+    act(game, action);
+    assert.deepEqual(game, before);
+  }
+});
+check('an action from another place is refused', () => { assert.throws(() => act(newGame(1), { do: 'flee' }), /cannot flee/u); });
+check('the same seed and picks give the same game, through a save and back', () => {
+  for (const seed of [1, 2, 3]) {
+    const { game, picks } = wander(seed, 80);
+    assert.deepEqual(replay(seed, picks), game);
+    const saved = read(write({ seed, before: NOTHING, picks }, game));
+    assert.ok(saved !== null);
+    assert.deepEqual(load(saved), game);
+  }
+  assert.notDeepEqual(hunting(1).scene, hunting(2).scene);
+});
+check('a broken or older save is ignored', () => { for (const text of ['', '0 5 1', '1', '1 x', '1 5 y']) assert.equal(read(text), null, text); });
+
+// ---------- a run ----------
+check('specials under three charge and aimed blows while blind are not offered', () => {
+  const game = hunting(1, 'bull');
+  const { you } = at(game, 'fight').fight;
+  const plans = () => options(game).flatMap((action) => (action.do === 'turn' ? [action.plan] : []));
+  assert.ok(plans().some(({ move, aim }) => move === 'special' && aim === 'head'));
+  you.charge.special = RULES.specialCharge - 1;
+  you.status.blind = 1;
+  assert.ok(plans().every(({ move, aim }) => move !== 'special' && aim === 'body'));
+});
+check('the killing blow is the move that learns', () => {
+  for (const move of ['bite', 'leg', 'body'] as const) {
+    const { creature } = at(finish(hunting(), move), 'spoils').self;
+    assert.deepEqual(Object.entries(creature.xp).filter(([, kills]) => kills > 0), [[move, 1]]);
+    assert.equal(levelOf(creature, move), 2);
+  }
+});
+check('fleeing costs one blow and the area starts over', () => {
+  const away = fleeAs('dog');
+  assert.deepEqual(strikes(away.events).map(({ by }) => by), ['foe']);
+  assert.equal(at(choose(away, ({ do: verb }) => verb === 'hunt'), 'fight').hunt.step, 0);
+  assert.equal(fleeAs('horse').events.length, 0);
+});
+check('Last Stand saves you once, and only a boss gives it back', () => {
+  const saved = at(mauled(1), 'map').self;
+  assert.deepEqual([saved.hp, saved.last], [0.01, 0]);
+  assert.equal(mauled(0).scene.at, 'lab');
+  const spent = hunting();
+  at(spent, 'fight').fight.you.last = 0;
+  let game = finish(spent);
+  assert.equal(at(game, 'spoils').self.last, 0);
+  for (let i = 0; i < 3; i++) game = finish(choose(game, ({ do: verb }) => verb === 'feast'));
+  assert.equal(at(game, 'spoils').self.last, 1);
+});
+check('beasts you beat become parents after you die', () => {
+  const game = choose(finish(hunting(4)), ({ do: verb }) => verb === 'lick');
+  const { run, fight } = at(game, 'fight');
+  Object.assign(fight.you, { hp: 0.0001, last: 0 });
+  let dead = game;
+  while (dead.scene.at === 'fight') dead = choose(dead, (action) => action.do === 'turn' && action.plan.move === 'call');
+  assert.deepEqual(at(dead, 'lab').parents, [...STARTERS, ...run.trophies]);
+  const born = options(dead).map((action) => (action.do === 'born' ? action.genome : null));
+  assert.ok(!dead.mixing && run.trophies.length > 0);
+  assert.deepEqual(born, [...STARTERS, ...run.trophies].map(purebred)); // each on its own, before Unholy Union opens
+  assert.equal(run.trophies.length, 1);
+});
+check('a mutation costs more each time and brings a new offer for the parts left', () => {
+  let game = onMap();
+  for (const cost of RULES.mutate) {
+    const { run, self } = at(game, 'map');
+    assert.equal(mutationCost(self), cost);
+    run.dna = cost - 1;
+    assert.ok(options(game).every(({ do: verb }) => verb !== 'mutate'));
+    run.dna = cost;
+    game = choose(game, ({ do: verb }) => verb === 'mutate');
+    assert.equal(at(game, 'map').run.dna, 0);
+  }
+  assert.deepEqual(at(game, 'map').run.offer, []);
+});
+check('healing, feasting and stalking do what they say', () => {
+  const game = onMap();
+  const { run, self } = at(game, 'map');
+  Object.assign(self, { hp: 0.2 });
+  run.dna = RULES.heal.cost;
+  const healed = at(choose(game, ({ do: verb }) => verb === 'heal'), 'map');
+  assert.deepEqual([healed.self.hp, healed.run.dna], [0.7, 0]);
+  assert.deepEqual([afterwards('feast').run.dna, afterwards('feast', 'goat').run.dna], [3, 4]);
+  assert.equal(afterwards('stalk').fight.you.charge.bite, RULES.start + RULES.stalk);
+});
+check('a boss alone gives more than enough DNA to heal completely', () => {
+  let game = onMap();
+  const { run, self } = at(game, 'map');
+  run.dna = RULES.bossDna;
+  Object.assign(self, { hp: 0.01 });
+  Object.assign(self.parts, { head: 0, body: 0, legs: 0, tail: 0 });
+  while (options(game).some(({ do: verb }) => verb === 'heal')) game = choose(game, ({ do: verb }) => verb === 'heal');
+  const after = at(game, 'map');
+  assert.deepEqual([after.self.hp, after.self.parts.head, after.self.parts.tail], [1, 1, 1]);
+  assert.ok(after.run.dna > 0);
+});
+check('round two opens after all six areas, with mutants, and then you have won', () => {
+  let game = onMap(9);
+  for (let i = 0; i < 6; i++) {
+    assert.equal(roundOf(at(game, 'map').run), 0);
+    assert.equal(options(game).filter(({ do: verb }) => verb === 'hunt').length, 6 - i);
+    game = clear(game);
+  }
+  assert.equal(roundOf(at(game, 'map').run), 1);
+  const { foes } = at(choose(game, ({ do: verb }) => verb === 'hunt'), 'fight').hunt;
+  assert.deepEqual(foes.map(({ creature }) => creature.mutations.length), [1, 1, 1, 2]);
+  const secrets: (string | null)[][] = [];
+  const counts: number[][] = [];
+  for (let i = 0; i < 6; i++) {
+    const pack = at(choose(game, ({ do: verb }) => verb === 'hunt'), 'fight').hunt.foes;
+    secrets.push(pack.map(({ creature }) => creature.secret));
+    counts.push([pack[0], pack[3]].map((foe) => foe?.creature.mutations.length ?? 0));
+    game = clear(game);
+  }
+  assert.equal(game.scene.at, 'won');
+  assert.deepEqual(counts, [[1, 2], [2, 3], [2, 3], [3, 4], [3, 4], [4, 5]]);
+  assert.ok(secrets.slice(0, 5).flat().every((id) => id === null));
+  const last = secrets.at(-1) ?? [];
+  assert.deepEqual(last.slice(0, 3), [null, null, null]);
+  assert.equal(typeof last[3], 'string');
+});
+const mixes = (game: Game): number => options(game).filter((action) => action.do === 'born' && action.genome.head !== action.genome.body).length;
+check('two animals can only be crossed once a mutant boss has been beaten, and then for good', () => {
+  let game = onMap(9);
+  for (let i = 0; i < 6; i++) game = clear(game);
+  assert.equal(game.mixing, false);
+  assert.equal(mixes({ ...game, scene: { at: 'lab', parents: STARTERS } }), 0);
+  assert.equal(options({ ...game, scene: { at: 'lab', parents: STARTERS } }).length, STARTERS.length);
+  game = clear(game);
+  assert.equal(game.mixing, true);
+  assert.ok(mixes({ ...game, scene: { at: 'lab', parents: STARTERS } }) > 0);
+});

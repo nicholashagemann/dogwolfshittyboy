@@ -1,0 +1,58 @@
+import { BEASTS, draw, GX, GY, H, W } from '../../../prototype5/beast.js';
+import type { Anchors, Gene } from '../../../prototype5/beast.js';
+import { maim } from '../../../prototype5/gore.js';
+import { hybrid, MIXED } from '../../../prototype5/hybrid.js';
+import { dress } from '../../../prototype5/looks.js';
+import { mutate } from '../../../prototype5/mutations.js';
+import type { Creature } from '../rules/creature.ts';
+import type { Fighter } from '../rules/fight.ts';
+import { PARTS } from '../rules/moves.ts';
+import type { Part } from '../rules/moves.ts';
+
+// From the rules' idea of an animal to the picture of it: its parts, its special look, its mutations, then its wounds.
+export const SHEET = { w: W, h: H, x: GX, y: GY } as const;
+type Looks = Pick<Creature, 'genome' | 'mutations' | 'secret'>;
+
+const GENES = new Map<string, Gene>();
+export const geneOf = ({ genome, mutations, secret }: Looks, broken: readonly Part[] = []): Gene => {
+  const { head, body, legs, tail } = genome;
+  const key = [head, body, legs, tail, secret ?? '', ...mutations, '-', ...broken].join(' ');
+  const known = GENES.get(key);
+  if (known !== undefined) return known;
+  const plain = hybrid({ head, body, legs, tail }, secret === null ? MIXED : 0); // parents' colours blend, but a special pair has a coat of its own
+  if (plain === null) throw new Error(`no picture of ${key}`);
+  const born = secret === null ? plain : dress(plain, secret);
+  const grown = mutations.length === 0 ? born : mutate(born, mutations);
+  const gene = broken.length === 0 ? grown : maim(grown, broken);
+  GENES.set(key, gene);
+  return gene;
+};
+export const woundsOf = ({ parts }: Fighter): Part[] => PARTS.filter((part) => part !== 'body' && parts[part] === 0);
+
+// How far an animal reaches from the point it stands on, and where its parts are, measured from the picture itself.
+export type Reach = { readonly front: number; readonly back: number; readonly top: number; readonly spots: Readonly<Record<Part, readonly [number, number]>> };
+const REACHES = new WeakMap<Gene, Reach>();
+const spot = ([x, y]: readonly [number, number] = [GX, GY - 40]): readonly [number, number] => [x - GX, GY - y];
+const measure = (gene: Gene): Reach => {
+  const out: Anchors = {};
+  const pixels = draw(gene, { tick: 0, out });
+  let [left, right, top] = [W, 0, H];
+  for (let i = 0; i < W * H; i++) {
+    if (pixels[i * 4 + 3] === 0) continue;
+    left = Math.min(left, i % W);
+    right = Math.max(right, i % W);
+    top = Math.min(top, Math.floor(i / W));
+  }
+  return { front: right - GX, back: GX - left, top: GY - top, spots: { head: spot(out.head), body: spot(out.body), legs: spot(out.legs), tail: spot(out.tail) } };
+};
+export const reachOf = (gene: Gene): Reach => {
+  const known = REACHES.get(gene) ?? measure(gene);
+  REACHES.set(gene, known);
+  return known;
+};
+
+export const isDrawn = (id: string): boolean => BEASTS[id] !== undefined;
+export type { Anchors, Gene } from '../../../prototype5/beast.js';
+export { draw } from '../../../prototype5/beast.js';
+export { feast, FEAST } from '../../../prototype5/feast.js';
+export { lick, LICK } from '../../../prototype5/lick.js';

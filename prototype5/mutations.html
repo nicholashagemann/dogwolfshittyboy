@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dogwolfshittyboy: mutations</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#1b1230;--paper:#f4e7c6;--gold:#ffc94d;--deep:#2c1d54}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:120px}
+body{margin:0;background:var(--deep);color:var(--paper);font:17px/1.4 "Atkinson Hyperlegible",Verdana,sans-serif}
+h1,h2,nav a,button{font-family:"Pixelify Sans","Trebuchet MS",sans-serif;font-variant-ligatures:none;font-weight:700}
+header{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;padding:8px 20px;background:var(--ink)}
+h1{margin:0;font-size:26px}nav{display:flex;flex-wrap:wrap}nav a{padding:10px;min-height:44px;color:var(--paper);text-decoration:none;font-size:18px}nav a:hover{color:var(--gold)}
+header button{min-height:44px;padding:8px 14px;border:0;background:var(--paper);color:var(--ink);font-size:17px;cursor:pointer}header button[aria-pressed=true]{background:var(--gold)}
+main{max-width:1500px;margin:auto;padding:8px 20px 60px}
+section{margin-top:26px}h2{display:inline;font-size:26px;margin:0 12px 0 0}section p{display:inline;opacity:.85}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.row button{display:grid;grid-template-rows:auto 1fr;padding:0;border:0;background:#c9b071;color:var(--ink);cursor:pointer;font-size:16px}
+.row canvas{display:block;width:100%;image-rendering:pixelated}.row span{display:block;padding:4px;background:var(--paper)}
+.row.wide{grid-template-columns:repeat(2,1fr)}.bench{display:grid;grid-template-columns:minmax(0,560px) 1fr;gap:16px;margin-top:8px}.bench>button{padding:0;border:0;background:#c9b071;color:var(--ink);font-size:18px;cursor:pointer}.bench canvas{display:block;width:100%;image-rendering:pixelated}.bench span{display:block;padding:4px;background:var(--paper)}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start}.picks label{display:grid;gap:2px}.picks select,.picks button{min-height:44px;padding:6px 10px;border:0;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}.picks button{align-self:end}.picks button[aria-pressed=true]{background:#dc3a34;color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:900px){.row{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){header{position:static}html{scroll-padding-top:8px}.row,.row.wide{grid-template-columns:1fr}.bench{grid-template-columns:1fr}main,header{padding-inline:12px}}
+</style>
+<header><h1>Mutations</h1><nav></nav><button id="plain" aria-pressed="false">Without</button></header><main></main>
+<script type="module">
+import { draw, BEASTS, W, H, GX, GY } from './beast.js';
+import { mutate } from './mutations.js';
+import { SLOTS, CAST, TOP, CLASH, TYPICAL, FULL, BROKEN, FEASTS, TWISTS } from './mutation-cast.js';
+import { maim, PARTS } from './gore.js';
+import { feast, FEAST } from './feast.js';
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const ease = t => t * t * (3 - 2 * t), seg = (t, a, b) => ease(Math.max(0, Math.min(1, (t - a) / (b - a)))), cards = [];
+// The part that mutated is the part that moves when you click.
+const MOVES = {
+  Head: t => { const a = seg(t, .05, .3), d = seg(t, .38, .5), r = 1 - seg(t, .72, 1); return { dx: (-8 * a + 24 * d) * r, head: .16 * a * r * (1 - d), hy: 7 * a * r * (1 - d), jaw: (.45 * a + .3 * d) * r * (1 - seg(t, .55, .62)) }; },
+  Legs: t => { const a = seg(t, .05, .32), d = seg(t, .42, .54), r = 1 - seg(t, .72, 1); return { tilt: -.2 * a * r * (1 - d), paw: [(8 * a + 22 * d) * r, (-44 * a + 26 * d) * r], dx: 12 * d * r }; },
+  Tail: t => { const a = seg(t, .05, .35), d = seg(t, .42, .55), r = 1 - seg(t, .72, 1); return { tail: (-.35 * a + 1.3 * d) * r, dx: 12 * d * r }; },
+  Body: t => { const a = seg(t, .05, .32), d = seg(t, .42, .54), r = 1 - seg(t, .7, 1); return { dx: (-10 * a + 32 * d) * r, dy: 5 * a * r * (1 - d), tilt: .05 * a * r }; },
+};
+MOVES.Senses = MOVES.Head; MOVES.Reflexes = t => { const a = seg(t, .05, .25), r = 1 - seg(t, .6, 1); return { dx: -22 * a * r, dy: -9 * Math.sin(Math.min(1, t * 1.6) * Math.PI), tilt: -.08 * a * r }; };
+let plain = false, tick = 0;
+const seen = new IntersectionObserver(list => { for (const e of list) { const { card } = e.target; card.on = e.isIntersecting; if (card.on && !card.shown) { card.shown = true; paint(card); } } }, { rootMargin: '80px' });
+const main = document.querySelector('main'), names = Object.fromEntries(SLOTS.flatMap(([, l]) => l.map(([id, name]) => [id, name.toLowerCase()])));
+const jump = id => document.querySelector('nav').append(el('a', { href: `#${id}`, textContent: id }));
+// One card of any animal: `grow` makes the changed animal the first time it is needed.
+function addCard(row, a, label, say, top, move, grow) {
+  const c = el('canvas', { width: W, height: Math.min(H, GY + 8) - top }), b = el('button', {}, c, el('span', { textContent: label })), card = { c, top, on: false, move, t: 99, i: cards.length % 6, g: c.getContext('2d'), bare: BEASTS[a], get grown() { return this.made ||= grow(BEASTS[a]); } };
+  b.setAttribute('aria-label', `${say}: play its move`); b.onclick = () => { card.t = 0; }; c.card = card; cards.push(card); row.append(b); seen.observe(c); return card;
+}
+const part = (id, title, text, row) => main.append(el('section', { id }, el('h2', { textContent: title }), el('p', { textContent: text }), row));
+// Build your own: one mutation for each part, and anything broken.
+{
+  jump('Builder'); const row = el('div', { className: 'bench' }), box = el('div', { className: 'picks' }), pick = (label, list) => { const s = el('select', {}, ...list.map(([v, t]) => el('option', { value: v, textContent: t }))); box.append(el('label', {}, label, s)); s.onchange = () => redo(); return s; };
+  const who = pick('Animal', Object.keys(BEASTS).filter(k => !/^(liowolf|venomwolf|stingwolf|glowlion)$/.test(k) && !BEASTS[k].mut).map(k => [k, BEASTS[k].name]).sort((a, b) => a[1].localeCompare(b[1]))), on = SLOTS.map(([slot, l]) => pick(slot, [['', 'none'], ...l.map(([id, name]) => [id, name])])), hurt = new Set();
+  const card = addCard(row, 'wolf', '', 'your animal', 0, MOVES.Body, g => g), redo = () => { const ids = on.map(s => s.value).filter(Boolean); card.bare = BEASTS[who.value]; card.made = maim(mutate(card.bare, ids), [...hurt]); card.c.nextSibling.textContent = ids.length ? `${card.bare.name}, ${ids.length} mutation${ids.length > 1 ? 's' : ''}` : card.bare.name; paint(card); };
+  PARTS.forEach((id, i) => { const b = el('button', { textContent: `Break ${['jaw', 'legs', 'tail'][i]}` }); b.setAttribute('aria-pressed', false); b.onclick = () => { hurt.has(id) ? hurt.delete(id) : hurt.add(id); b.setAttribute('aria-pressed', hurt.has(id)); redo(); }; box.append(b); });
+  const roll = n => { who.selectedIndex = Math.random() * who.length | 0; const keep = on.map((_, i) => i).sort(() => Math.random() - .5).slice(0, n); on.forEach((s, i) => { s.selectedIndex = keep.includes(i) ? 1 + (Math.random() * 3 | 0) : 0; }); redo(); };
+  for (const [n, t] of [[3, 'Shuffle three'], [6, 'Shuffle all six']]) box.append(el('button', { textContent: t, onclick: () => roll(n) }));
+  row.append(box); part('Builder', 'Builder', 'mix any animal, mutations and broken parts', row); who.value = 'wolf'; queueMicrotask(() => roll(3));
+}
+{
+  jump('Unique'); const row = el('div', { className: 'row' }), slot = id => SLOTS.find(([, l]) => l.some(m => m[0] === id))[0];
+  for (const [name, each] of TWISTS) { const [id, a] = each.split('/'); addCard(row, a, name, `${name}: ${BEASTS[a].name} with ${names[id]}`, TOP.Unique, MOVES[slot(id)], g => mutate(g, [id])); }
+  part('Unique', 'Unique mutations', 'the one animal that takes each mutation too far', row);
+}
+{
+  jump('Feast'); const row = el('div', { className: 'row wide' });
+  for (const [a, f] of FEASTS) { const c = el('canvas', { width: FEAST.width, height: FEAST.height }), label = `${BEASTS[a].name} eats ${BEASTS[f].name}`, b = el('button', {}, c, el('span', { textContent: label })), card = { c, on: false, t: cards.length * 9 % 60, g: c.getContext('2d'), play() { this.show ||= feast(BEASTS[a], BEASTS[f]); this.show(this.g, this.t); this.t = (this.t + 1) % (FEAST.frames + 14); } }; b.setAttribute('aria-label', `${label}: play again`); b.onclick = () => { card.t = 0; }; c.card = card; cards.push(card); row.append(b); seen.observe(c); }
+  part('Feast', 'Feasting', 'down to the ribs, then a burp', row);
+}
+jump('Broken');
+BROKEN.forEach(([id, title, list], n) => { const row = el('div', { className: 'row' }); for (const a of list) addCard(row, a, BEASTS[a].name, `${BEASTS[a].name}, ${title.toLowerCase()}`, TOP[`broken ${id}`], MOVES.Body, g => maim(g, [id])); part(n ? `broken-${id}` : 'Broken', title, ['hangs off its hinge', 'the foot stays behind', 'still twitching'][n], row); });
+for (const [id, title, text, list] of [['Overlaps', 'Tightest overlaps', 'the pairs that share the most space', CLASH], ['Typical', 'A typical run', 'three mutations', TYPICAL], ['Full', 'Fully upgraded', 'all six, the most it can ever be', FULL]]) {
+  jump(id); const row = el('div', { className: 'row' }); for (const each of list) { const [ids, a] = each.split('/'), L = ids.split('+'); addCard(row, a, L.length === 6 ? BEASTS[a].name : L.map(i => names[i]).join(', '), `${BEASTS[a].name} with ${L.map(i => names[i]).join(', ')}`, TOP[id], MOVES.Head, g => mutate(g, L)); } part(id, title, text, row);
+}
+for (const [slot, list] of SLOTS) {
+  document.querySelector('nav').append(el('a', { href: `#${slot}`, textContent: slot }));
+  list.forEach(([id, name, does], n) => {
+    const row = el('div', { className: 'row' }), top = TOP[id];
+    for (const a of CAST[id]) addCard(row, a, BEASTS[a].name, `${BEASTS[a].name} with ${name.toLowerCase()}`, top, MOVES[slot], g => mutate(g, [id]));
+    document.querySelector('main').append(el('section', { id: n ? id : slot }, el('h2', { textContent: name }), el('p', { textContent: does }), row));
+  });
+}
+function paint(card) {
+  if (card.play) { card.play(); return; }
+  const s = Math.sin(tick * .3 + card.i), p = { dy: s > .3 ? 1 : 0, hy: s > -.2 ? 0 : 1, tail: Math.sin(tick * .22 + card.i) * .12, blink: (tick + card.i * 9) % 47 < 2, tick }, t = card.t++ / 14, m = t <= 1 ? card.move(t) : {};
+  for (const k in m) p[k] = typeof m[k] === 'number' ? (p[k] || 0) + m[k] : m[k];
+  card.g.putImageData(new ImageData(draw(plain ? card.bare : card.grown, p), W, H), 0, -card.top);
+}
+document.querySelector('#plain').onclick = e => { plain = !plain; e.target.setAttribute('aria-pressed', plain); cards.forEach(c => { c.shown = false; if (c.on) { c.shown = true; paint(c); } }); };
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+// Every card on screen moves at 11 frames a second. A slow computer gets fewer frames, never a stuck page.
+let due = [], next = 0;
+const turn = now => {
+  if (!due.length && now >= next) { next = now + 90; tick++; due = cards.filter(c => c.on && (!still.matches || c.t <= 15)); }
+  const end = performance.now() + 12; while (due.length && performance.now() < end) paint(due.pop());
+  requestAnimationFrame(turn);
+};
+requestAnimationFrame(turn);
+</script></html>

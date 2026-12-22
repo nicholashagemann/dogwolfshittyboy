@@ -1,0 +1,72 @@
+import { RULES } from './balance.ts';
+import { movesOf, perk } from './creature.ts';
+import type { Fight, Fighter, Side, Table } from './fight.ts';
+import { PARTS } from './moves.ts';
+import type { FullMove, Part, Status } from './moves.ts';
+import { STATS } from './species.ts';
+
+// What can be done to a fighter, one small change at a time.
+export const other = (side: Side): Side => (side === 'you' ? 'foe' : 'you');
+export const over = ({ you, foe }: Fight): boolean => you.hp <= 0 || foe.hp <= 0;
+export const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
+export const snap = ({ fight }: Table) => ({ after: structuredClone(fight) });
+
+export const addCharge = (me: Fighter, by: number): void => {
+  for (const id of movesOf(me.creature)) me.charge[id] = clamp(me.charge[id] + by, 1, RULES.full);
+};
+
+// Hurt it badly enough and it stops being sleepy.
+const wake = (me: Fighter): void => {
+  if (me.awake || perk(me.creature, 'rude awakening') === 0) return;
+  me.awake = true;
+  addCharge(me, RULES.full);
+  me.sneak = RULES.rude;
+};
+
+// Says whether a Last Stand saved it. That is told after the blow that caused it, by `stand`.
+export const lose = (table: Table, side: Side, amount: number): boolean => {
+  const me = table.fight[side];
+  me.hp = Math.max(0, me.hp - amount);
+  if (me.hp > 0 && me.hp <= 0.5) wake(me);
+  if (me.hp > 0 || me.last === 0) return false;
+  me.hp = 0.01;
+  return true;
+};
+
+export const stand = (table: Table, side: Side): void => {
+  const me = table.fight[side];
+  me.last -= 1;
+  if (perk(me.creature, 'possum') > 0 && me.last === 0) me.sneak = RULES.sneak;
+  table.events.push({ kind: 'last', on: side, ...snap(table) });
+};
+
+export const harm = (table: Table, on: Side, from: 'bleed' | 'poison' | 'thorns', amount: number): void => {
+  if (amount <= 0 || over(table.fight)) return;
+  const saved = lose(table, on, amount);
+  table.events.push({ kind: 'harm', on, from, ...snap(table) });
+  if (saved) stand(table, on);
+};
+
+export const afflict = (table: Table, on: Side, status: Status): void => {
+  const them = table.fight[on];
+  if (them.hp <= 0 || perk(them.creature, `no ${status}`) > 0) return;
+  them.status[status] = RULES.lastsFor[status];
+  table.events.push({ kind: 'status', on, status, ...snap(table) });
+};
+
+// Moods stop at a limit; a loudmouth's calls push twice as hard and twice as far.
+export const shift = (me: Fighter, by: FullMove['sap'], times = 1): void => {
+  for (const name of STATS) {
+    const far = RULES.shift * times;
+    if (by[name] !== undefined) me.mods[name] = clamp(me.mods[name] + by[name] * times, -Math.max(far, -me.mods[name]), Math.max(far, me.mods[name]));
+  }
+};
+
+const aloof = (them: Fighter, part: Part): boolean => part === 'head' && them.parts.legs > 0 && perk(them.creature, 'high horse') > 0;
+export const breakable = (them: Fighter, part: Part): boolean => part !== 'body' && !aloof(them, part) && perk(them.creature, `firm ${part}`) === 0;
+export const crack = (them: Fighter, part: Part, amount: number): void => {
+  if (breakable(them, part)) them.parts[part] = Math.max(0, them.parts[part] - amount * RULES.part);
+};
+
+export const brokenParts = (them: Fighter): number => PARTS.filter((part) => them.parts[part] === 0).length;
+export const heal = (me: Fighter, amount: number): void => { if (me.hp > 0) me.hp = Math.min(1, me.hp + amount); };

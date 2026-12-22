@@ -1,0 +1,23 @@
+{
+  "name": "dogwolfshittyboy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 8941 --strictPort",
+    "build": "vite build",
+    "roster": "node test/roster.ts",
+    "sim": "node test/balance.ts",
+    "music": "node music/render.ts",
+    "sounds": "node music/cut.ts",
+    "check": "tsc && oxlint --type-aware --deny-warnings && knip && node --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "knip": "^6.57.0",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "wasm-media-encoders": "^0.7.0"
+  }
+}
