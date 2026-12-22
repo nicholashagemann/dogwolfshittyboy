@@ -1,0 +1,346 @@
+--- a/game/src/art/animal.ts	2026-12-22 02:05:41
++++ b/game/src/art/animal.ts	2026-12-22 15:59:06
+@@ -4,6 +4,7 @@
+ import { hybrid, MIXED } from '../../../prototype5/hybrid.js';
+ import { dress } from '../../../prototype5/looks.js';
+ import { mutate } from '../../../prototype5/mutations.js';
++import { crowned, shed } from '../../../prototype5/shed.js';
+ import type { Creature } from '../rules/creature.ts';
+ import type { Fighter } from '../rules/fight.ts';
+ import { PARTS } from '../rules/moves.ts';
+@@ -14,20 +15,27 @@
+ type Looks = Pick<Creature, 'genome' | 'mutations' | 'secret'>;
+ 
+ const GENES = new Map<string, Gene>();
+-export const geneOf = ({ genome, mutations, secret }: Looks, broken: readonly Part[] = []): Gene => {
+-  const { head, body, legs, tail } = genome;
+-  const key = [head, body, legs, tail, secret ?? '', ...mutations, '-', ...broken].join(' ');
++export type Gone = Part | 'antlers';
++const sheds = ({ genome, secret }: Looks): boolean => secret === null && genome.special === 'irishelk'; // a special pair has an ability of its own
++const hurt = (gene: Gene, broken: readonly Gone[]): Gene => {
++  const parts = broken.filter((part) => part !== 'antlers');
++  const maimed = parts.length === 0 ? gene : maim(gene, parts);
++  return broken.includes('antlers') ? shed(maimed) : maimed;
++};
++export const geneOf = (looks: Looks, broken: readonly Gone[] = []): Gene => {
++  const { genome: { head, body, legs, tail }, mutations, secret } = looks;
++  const key = [head, body, legs, tail, secret ?? '', sheds(looks) ? 'sheds' : '', ...mutations, '-', ...broken].join(' ');
+   const known = GENES.get(key);
+   if (known !== undefined) return known;
+   const plain = hybrid({ head, body, legs, tail }, secret === null ? MIXED : 0); // parents' colours blend, but a special pair has a coat of its own
+   if (plain === null) throw new Error(`no picture of ${key}`);
+   const born = secret === null ? plain : dress(plain, secret);
+-  const grown = mutations.length === 0 ? born : mutate(born, mutations);
+-  const gene = broken.length === 0 ? grown : maim(grown, broken);
++  const topped = sheds(looks) ? crowned(born) : born;
++  const gene = hurt(mutations.length === 0 ? topped : mutate(topped, mutations), broken);
+   GENES.set(key, gene);
+   return gene;
+ };
+-export const woundsOf = ({ parts }: Fighter): Part[] => PARTS.filter((part) => part !== 'body' && parts[part] === 0);
++export const woundsOf = (fighter: Fighter): Gone[] => [...PARTS.filter((part) => part !== 'body' && fighter.parts[part] === 0), ...(fighter.shed ? ['antlers' as const] : [])];
+ 
+ // How far an animal reaches from the point it stands on, and where its parts are, measured from the picture itself.
+ export type Reach = { readonly front: number; readonly back: number; readonly top: number; readonly spots: Readonly<Record<Part, readonly [number, number]>> };
+@@ -52,7 +60,7 @@
+ };
+ 
+ export const isDrawn = (id: string): boolean => BEASTS[id] !== undefined;
+-export type { Anchors, Gene } from '../../../prototype5/beast.js';
++export type { Anchors, Gene, Pose } from '../../../prototype5/beast.js';
+ export { draw } from '../../../prototype5/beast.js';
+ export { feast, FEAST } from '../../../prototype5/feast.js';
+ export { lick, LICK } from '../../../prototype5/lick.js';
+--- a/game/src/ui/beast.ts	2026-12-22 02:23:08
++++ b/game/src/ui/beast.ts	2026-12-22 15:59:06
+@@ -1,6 +1,6 @@
+ import { draw, geneOf, reachOf, SHEET } from '../art/animal.ts';
+ import { bayer, WORLD } from '../places/plot.ts';
+-import type { Anchors, Reach } from '../art/animal.ts';
++import type { Anchors, Gone, Pose, Reach } from '../art/animal.ts';
+ import type { Creature } from '../rules/creature.ts';
+ import type { Part, Status } from '../rules/moves.ts';
+ import { makeCanvas } from './brush.ts';
+@@ -11,7 +11,7 @@
+ 
+ // One animal standing in the world.
+ export type Beast = {
+-  readonly x: number; readonly flip: boolean; readonly creature: Creature; readonly broken: readonly Part[]; readonly growth: number; readonly lunge: number;
++  readonly x: number; readonly flip: boolean; readonly creature: Creature; readonly broken: readonly Gone[]; readonly growth: number; readonly lunge: number;
+   readonly stage: Stage; readonly flash: boolean; readonly mark: Part | null; readonly glint: boolean;
+   readonly down: boolean; readonly moods: readonly Status[]; readonly shade: Shade | null;
+ };
+@@ -66,10 +66,13 @@
+ // Every animal goes through this one sheet. Kept off the graphics chip, or Safari mixes up one animal with the next.
+ const sheet = makeCanvas(SHEET.w, SHEET.h);
+ const onSheet = sheet.getContext('2d', { willReadFrequently: true });
+-const stamp = ({ context }: Brush, { creature, broken, growth, stage, flash, down, shade }: Beast, at: number, facing: number, { shift, drop }: Sheet): Anchors => {
++// Shed antlers stay where they fell while the animal lunges, jumps or turns around.
++const left = ({ x, flip, stage }: Beast, at: number, facing: number): Pick<Pose, 'stay' | 'about' | 'lift'> => ({ stay: (x - at) * facing, about: facing * (flip ? -1 : 1), lift: Math.round(stage.rise) });
++const stamp = ({ context }: Brush, beast: Beast, at: number, facing: number, { shift, drop }: Sheet): Anchors => {
++  const { creature, broken, growth, stage, flash, down, shade } = beast;
+   const out: Anchors = {};
+   const gene = geneOf(creature, broken);
+-  const pixels = draw({ ...gene, size: (gene.size ?? 1) * growth }, { ...(down ? { fallen: true } : stage), flip: facing < 0, shift, drop, out });
++  const pixels = draw({ ...gene, size: (gene.size ?? 1) * growth }, { ...(down ? { fallen: true } : { ...stage, ...left(beast, at, facing) }), flip: facing < 0, shift, drop, out });
+   const tint = flash ? FLASH : shade;
+   if (tint !== null || stage.fade > 0) treat(pixels, tint, stage.fade);
+   onSheet?.putImageData(new ImageData(pixels, SHEET.w, SHEET.h), 0, 0);
+--- a/game/src/ui/duel.ts	2026-12-22 14:48:18
++++ b/game/src/ui/duel.ts	2026-12-22 15:58:55
+@@ -112,7 +112,7 @@
+     const { creature, hp, status } = fight[side];
+     return {
+       x: x + tremble(status.fear, showing), growth, creature, broken: woundsOf(fight[side]), lunge: stand.lunge, flip: side === 'foe', flash: flash === side,
+-      stage: poseFor(doing[side], hp, tick, side === 'you' ? 3 : 8), mark: marks[side], glint: glint && side === 'foe',
++      stage: { ...poseFor(doing[side], hp, tick, side === 'you' ? 3 : 8), shed: showing.shed?.[side] ?? 1 }, mark: marks[side], glint: glint && side === 'foe',
+       down: doing[side].kind === 'fallen', moods: dark === 0 && STILL.has(doing[side].kind) ? shownMoods(status, tick) : [], shade: dark > 0 ? { ...NIGHT[side], amount: NIGHT[side].amount * dark } : null,
+     };
+   });
+--- a/game/src/ui/letters.ts	2026-12-22 07:03:32
++++ b/game/src/ui/letters.ts	2026-12-22 15:59:20
+@@ -1,5 +1,5 @@
+ import { movesOf, perk } from '../rules/creature.ts';
+-import type { Fight, FightEvent, Side } from '../rules/fight.ts';
++import type { Fight, FightEvent, Fighter, Side } from '../rules/fight.ts';
+ import type { Game } from '../rules/game.ts';
+ import { PARTS, STATUSES } from '../rules/moves.ts';
+ import type { Status } from '../rules/moves.ts';
+@@ -30,6 +30,10 @@
+   const missed = on === 'you' && focus < RULES.focus && perk(creature, 'blood focus') === 0;
+   return [{ on, tone: 'guard', words: missed ? 'broke through: no focus' : 'broke through' }];
+ };
++const partLetters = (was: Fighter, is: Fighter, on: Side): Letter[] => [
++  ...PARTS.filter((part) => was.parts[part] > 0 && is.parts[part] === 0).map((part): Letter => ({ on, tone: 'part', words: `${part} broken` })),
++  ...(is.shed && !was.shed ? [{ on, tone: 'part', words: 'shed' } as const] : []),
++];
+ const moveLetters = (event: Of<'move'>, was: Fight): Letter[] => {
+   const { by, result, after } = event;
+   const them = other(by);
+@@ -42,7 +46,7 @@
+       const lost = result === 'hit' ? chargeLost(was, after, them) : 0;
+       return [
+         ...guardLetters(event, was, them),
+-        ...PARTS.filter((part) => was[them].parts[part] > 0 && after[them].parts[part] === 0).map((part): Letter => ({ on: them, tone: 'part', words: `${part} broken` })),
++        ...partLetters(was[them], after[them], them),
+         ...(lost > 0 ? [{ on: them, tone: 'charge', words: `-${lost} Charge` } as const] : []),
+       ];
+     }
+--- a/game/src/ui/motion.ts	2026-12-22 04:59:20
++++ b/game/src/ui/motion.ts	2026-12-22 15:58:55
+@@ -8,6 +8,7 @@
+   readonly off: number; readonly rise: number; // how far it has lunged, and how high it is off the ground
+   readonly turned: boolean; readonly glare: boolean; readonly quake: number;
+   readonly fade: number; // 0 solid to 1 gone
++  readonly shed?: number; // its antlers on their way down: 0 on its head, 1 on the ground
+ };
+ export type Doing =
+   | { readonly kind: 'waiting' }
+--- a/game/src/ui/page.ts	2026-12-22 14:10:41
++++ b/game/src/ui/page.ts	2026-12-22 15:59:06
+@@ -7,6 +7,7 @@
+ import type { AreaId, SpeciesId } from '../rules/species.ts';
+ import type { Quiet } from '../sound/speaker.ts';
+ import { woundsOf } from '../art/animal.ts';
++import type { Gone } from '../art/animal.ts';
+ import type { Beast } from './beast.ts';
+ import type { Effect } from './facts.ts';
+ import type { Icon } from './icons.ts';
+@@ -48,7 +49,7 @@
+ export type At<Place extends Scene['at']> = Extract<Scene, { at: Place }>;
+ export type Showing = {
+   readonly tick: number; readonly dots: number; // screen pixels for each pixel of the picture
+-  readonly doing: Readonly<Record<Side, Doing>> | null; readonly flash: Side | null; readonly caption: string; readonly calm: boolean;
++  readonly doing: Readonly<Record<Side, Doing>> | null; readonly flash: Side | null; readonly shed?: Partial<Record<Side, number>>; readonly caption: string; readonly calm: boolean;
+   readonly typed?: string; readonly names?: readonly string[]; // what is being written, and who plays here
+   readonly home?: PlaceId; // where you are between fights
+   readonly over?: Press | null; // what the pointer or the keyboard is on
+@@ -92,7 +93,7 @@
+ };
+ 
+ // One animal with nothing to do, somewhere between two edges of the screen.
+-type Resting = { readonly creature: Creature; readonly hp?: number; readonly broken?: readonly Part[] };
++type Resting = { readonly creature: Creature; readonly hp?: number; readonly broken?: readonly Gone[] };
+ export const resting = ({ creature, hp = 1, broken = [] }: Resting, room: readonly [number, number], { tick, dots, doing }: Showing): Pick<Page, 'zoom' | 'beasts'> => {
+   const { x, zoom, growth } = standAlone(creature, room, dots);
+   return { zoom, beasts: [{ x, growth, creature, broken, flip: false, lunge: 0, stage: poseFor(doing?.you ?? { kind: 'waiting' }, hp, tick, 3), flash: false, mark: null, glint: false, down: false, moods: [], shade: null }] };
+--- a/game/src/ui/playback.ts	2026-12-22 04:59:20
++++ b/game/src/ui/playback.ts	2026-12-22 15:59:20
+@@ -15,7 +15,7 @@
+ import { pointsLost } from './points.ts';
+ 
+ // Playing back a turn. `game` is what the screen shows: it catches up with each event as that event lands.
+-export type Playback = { readonly game: Game; readonly events: readonly FightEvent[]; readonly t: number; readonly focused?: boolean }; // focused: you spent focus on this turn, which shows when it begins
++export type Playback = { readonly game: Game; readonly events: readonly FightEvent[]; readonly t: number; readonly focused?: boolean; readonly shed?: Side | null }; // focused: you spent focus on this turn, which shows when it begins
+ export type Frame = { readonly playback: Playback | null; readonly landed: FightEvent | null };
+ 
+ const NOTE = 9; // frames spent on anything that is not an attack
+@@ -24,6 +24,7 @@
+ const FALL = 3; // frames between the last blow and lying flat
+ const STANDING = { length: 18, hit: 1 }; // time to read it
+ const LEAVING = { length: 16, hit: 1 };
++const DROP = 11; // frames for antlers to fall and settle
+ const RUSE = { length: 30, hit: 13 }; // it lies still for a second, then it is up and away
+ type Moved = Extract<FightEvent, { kind: 'move' }>;
+ const motionIn = ({ after, by, id }: Moved): MotionName => motionOf(after[by].creature, id);
+@@ -34,19 +35,25 @@
+   return event.kind === 'move' && event.result !== 'stunned' && event.result !== 'broken' ? { length: lengthOf(motionIn(event)), hit: motion(motionIn(event)).hit } : { length: NOTE, hit: 1 };
+ };
+ 
++export const fightIn = ({ scene }: Game): Fight | null => (scene.at === 'fight' ? scene.fight : null);
++const SIDES = ['you', 'foe'] as const;
+ const isDown = ({ after }: FightEvent, side: Side): boolean => after[side].hp <= 0;
+ const showAfter = (game: Game, { after }: FightEvent): Game => (game.scene.at === 'fight' ? { ...game, scene: { ...game.scene, fight: after } } : game);
+ 
+-export const advance = ({ game, events, t }: Playback): Frame => {
++const shedBy = ({ after }: FightEvent, was: Fight | null): Side | null => SIDES.find((side) => after[side].shed && was?.[side].shed === false) ?? null;
++const dropEnds = (shed: Side | null, hit: number): number => (shed === null ? 0 : hit + DROP);
++export const advance = (playback: Playback): Frame => {
++  const { game, events, t } = playback;
+   const [event, ...rest] = events;
+   if (event === undefined) return { playback: null, landed: null };
+   const { length, hit } = beats(event);
+   const landed = t + 1 === hit ? event : null;
+   const shown = landed === null ? game : showAfter(game, landed);
+-  const fell = isDown(event, 'you') || isDown(event, 'foe');
+-  const done = t + 1 >= length + (fell ? LAST_PAUSE : PAUSE);
++  const fell = SIDES.some((side) => isDown(event, side));
++  const shed = landed === null ? playback.shed ?? null : shedBy(landed, fightIn(game));
++  const done = t + 1 >= Math.max(length + (fell ? LAST_PAUSE : PAUSE), dropEnds(shed, hit));
+   if (done && rest.length === 0) return { landed, playback: null }; // one more frame with nothing to play would stand the dead up again
+-  return { landed, playback: done ? { game: shown, events: rest, t: 0 } : { game: shown, events, t: t + 1 } };
++  return { landed, playback: done ? { game: shown, events: rest, t: 0 } : { game: shown, events, t: t + 1, shed } };
+ };
+ 
+ const other = (side: Side): Side => (side === 'you' ? 'foe' : 'you');
+@@ -74,7 +81,7 @@
+   return { flash: hurts && t === hit ? other(event.by) : null, doing: pair(event.by, acting, hurts ? HURT : WAITING) };
+ };
+ 
+-type Shown = Pick<Showing, 'tick' | 'doing' | 'flash' | 'caption'>;
++type Shown = Pick<Showing, 'tick' | 'doing' | 'flash' | 'caption' | 'shed'>;
+ const showEvent = (event: FightEvent, t: number, tick: number): Shown & Pair => {
+   const caption = captionFor(event);
+   if (event.kind === 'move') return { tick, caption, ...showMove(event, t) };
+@@ -85,11 +92,11 @@
+   }
+   return { tick, caption, flash: null, doing: pair(event.on, event.kind === 'harm' && t < 5 ? HURT : WAITING, WAITING) };
+ };
+-export const show = ({ events: [event], t }: Playback, tick: number): Shown => {
++export const show = ({ events: [event], t, shed = null }: Playback, tick: number): Shown => {
+   if (event === undefined) return { tick, doing: pair('you', WAITING, WAITING), flash: null, caption: '' };
+   const shown = showEvent(event, t, tick);
+   const lies = (side: Side): Doing => (isDown(event, side) && t >= beats(event).hit + FALL ? FALLEN : shown.doing[side]);
+-  return { ...shown, doing: { you: lies('you'), foe: lies('foe') } };
++  return { ...shown, doing: { you: lies('you'), foe: lies('foe') }, shed: shed === null ? {} : { [shed]: Math.min(1, (t + 1 - beats(event).hit) / DROP) } };
+ };
+ 
+ // Where a part of someone is in the world. The parts of a giant that are off the screen are hit at its edge.
+@@ -118,9 +125,8 @@
+ const burstOn = (after: Fight, { on, status }: Burst): Effect => ({ kind: 'mood', status, life: BURST, ...spotOn(standFor(after)[on], FACING[on], anchorOf(status)) });
+ export const effectsOf = (event: FightEvent, before: Fight): Effect[] => [
+   ...blowEffects(event, before), ...burstsFor(event).map((burst) => burstOn(event.after, burst)),
+-  ...(['you', 'foe'] as const).filter((side) => isDown(event, side)).map((side): Effect => ({ kind: 'dust', x: spotOn(standFor(event.after)[side], FACING[side], 'body').x, y: WORLD.floor, d: 1, life: DUST + FALL })),
++  ...SIDES.filter((side) => isDown(event, side)).map((side): Effect => ({ kind: 'dust', x: spotOn(standFor(event.after)[side], FACING[side], 'body').x, y: WORLD.floor, d: 1, life: DUST + FALL })),
+ ];
+-export const fightIn = ({ scene }: Game): Fight | null => (scene.at === 'fight' ? scene.fight : null);
+ export const lastEffects = (game: Game): Effect[] => {
+   const { scene } = game;
+   return scene.at === 'fight' ? fearAfter(game).map((burst) => burstOn(scene.fight, burst)) : [];
+--- a/prototype5/beast.d.ts	2026-12-22 01:23:08
++++ b/prototype5/beast.d.ts	2026-12-22 15:59:06
+@@ -1,10 +1,12 @@
+ // What the game may use of the art engine. The engine itself stays plain JavaScript, shared with the test pages.
+ export type Gene = { readonly name: string; readonly size?: number };
+ export type Anchors = { eye?: readonly [number, number]; mouth?: readonly [number, number]; head?: readonly [number, number]; body?: readonly [number, number]; legs?: readonly [number, number]; tail?: readonly [number, number] };
++// shed: antlers on their way down, 0 to 1. stay, about, lift: where they lie while the animal itself moves.
+ export type Pose = {
+   readonly tick?: number; readonly dy?: number; readonly tilt?: number; readonly head?: number; readonly hx?: number; readonly hy?: number; readonly jaw?: number; readonly tail?: number;
+   readonly paw?: readonly number[]; readonly far?: readonly number[]; readonly rear?: readonly number[]; readonly rearFar?: readonly number[];
+-  readonly turn?: number; readonly lick?: number; readonly blink?: boolean; readonly glare?: boolean; readonly flip?: boolean; readonly shift?: number; readonly drop?: number; readonly fallen?: boolean; readonly out?: Anchors;
++  readonly turn?: number; readonly lick?: number; readonly blink?: boolean; readonly glare?: boolean; readonly flip?: boolean; readonly shift?: number; readonly drop?: number; readonly fallen?: boolean;
++  readonly shed?: number; readonly stay?: number; readonly about?: number; readonly lift?: number; readonly out?: Anchors;
+ };
+ export const W: number;
+ export const H: number;
+--- a/prototype5/shed.d.ts	1969-12-31 17:00:00
++++ b/prototype5/shed.d.ts	2026-12-22 15:58:55
+@@ -0,0 +1,3 @@
++import type { Gene } from './beast.js';
++export function crowned(gene: Gene): Gene;
++export function shed(gene: Gene): Gene;
+--- a/prototype5/shed.js	1969-12-31 17:00:00
++++ b/prototype5/shed.js	2026-12-22 15:58:02
+@@ -0,0 +1,72 @@
++// Shed, the Irish elk's ability: once a fight its antlers break instead of another part. A cross sheds whatever its head carries; a bare head grows a small pair first.
++import { MARKS } from './animals.js';
++import { GX, GY, HEAD, TALLEST } from './beast.js';
++import { clamp, span, wear } from './mutations.js';
++
++const topOf = D => Math.min(...D.shape.map(v => v[1]));
++const headOf = g => g.headData || HEAD[g.head];
++const armed = D => Boolean(D.horns?.length || D.palm);
++
++// Two forked spikes, enough to tell that this one can shed.
++const SPIKES = [[[0, 2, 2.6], [-5, -7, 2.3], [-13, -13, 2], [-20, -22, .7]], [[-5, -7, 1.9], [-5, -14, 1.5], [-2, -20, .6]], [[-12, -12, 1.8], [-14, -19, 1.4], [-12, -26, .6]]];
++export const crowned = g => {
++  const D = headOf(g);
++  if (armed(D)) return g;
++  const s = clamp(span(D), .8, 1.15), y = topOf(D) + 1, put = (side, dx) => SPIKES.map(P => P.map(([u, v, r]) => [u * s * side + dx, y + v * s, r * s]));
++  const top = (g.size || 1) * -(D.at[1] + y - 27 * s);
++  return { ...g, size: (g.size || 1) * Math.min(1, TALLEST / top), headData: { ...D, horns: [{ ramp: 'antler', shift: [0, 0], tubes: put(1, -1), farTubes: put(-.84, 4) }] } };
++};
++
++// Everything on the head as loose pieces: a pair of antlers comes off whole, horns one by one.
++const side = (D, far) => {
++  const all = [], whole = { ramp: 'antler', tubes: [], polys: far ? D.palm?.far || [] : D.palm?.near || [], far };
++  for (const { ramp, tubes, farTubes, shift } of D.horns || []) {
++    if (far && !farTubes && !shift[0] && !shift[1]) continue; // horns in a row down the nose have no far side
++    const list = (far && farTubes) || tubes.map(P => P.map(([x, y, r]) => [x + (far ? shift[0] : 0), y + (far ? shift[1] : 0), r]));
++    if (ramp === 'antler') whole.tubes.push(...list); else for (const P of list) all.push({ ramp, tubes: [P], polys: [], far });
++  }
++  return whole.tubes.length || whole.polys.length ? [whole, ...all] : all;
++};
++const piecesOf = D => [...side(D, 1), ...side(D, 0)];
++
++// What is left standing: a short stump, and the raw middle of the break.
++const stump = ([[x, y, r], [u, v]], s) => {
++  const m = Math.hypot(u - x, v - y) || 1, at = n => [x + (u - x) / m * n, y + (v - y) / m * n], n = r * .7 + 1.8 * s;
++  return [[[x, y, r], [...at(n), r * .92]], [[...at(n + r * .3), r * .5], [...at(n + r * .5), r * .5]]];
++};
++const stumps = (D, s) => {
++  const cut = (ramp, tubes) => (ramp === 'antler' ? tubes.slice(0, 1) : tubes).map(P => stump(P, s));
++  return (D.horns || []).flatMap(({ ramp, tubes, farTubes, shift }) => { const near = cut(ramp, tubes), far = farTubes && cut(ramp, farTubes); return [0, 1].map(i => ({ ramp: i ? 'gut' : ramp, shift, tubes: near.map(P => P[i]), ...(far && { farTubes: far.map(P => P[i]) }) })); });
++};
++
++const smooth = t => t * t * (3 - 2 * t);
++// Where a piece is on its way down: straight off the head, over once, a small bounce, then flat with its points up.
++const fallen = (k, { tubes, polys }, i, t, slot) => {
++  const root = tubes[0]?.[0] || polys[0][1][0], ends = [...tubes.map(P => P.at(-1)), ...polys.flatMap(([, P]) => P)];
++  const tip = ends.reduce((a, b) => (Math.hypot(b[0] - root[0], b[1] - root[1]) > Math.hypot(a[0] - root[0], a[1] - root[1]) ? b : a));
++  const way = tip[0] < root[0] ? -1 : 1, lie = Math.atan2(tip[1] - root[1], (tip[0] - root[0]) * way) * -way * .72, u = clamp(t * 1.25 - i * .12, 0, 1), down = Math.min(1, (u / .72) ** 2), hop = u > .72 ? Math.sin((u - .72) / .28 * Math.PI) * 7 : 0;
++  const turn = lie * smooth(Math.min(1, u / .8)) + (1 - u) * u * way * 1.6, c = Math.cos(turn), n = Math.sin(turn), spin = ([x, y]) => [(x - root[0]) * c - (y - root[1]) * n, (x - root[0]) * n + (y - root[1]) * c];
++  const low = Math.max(...tubes.flatMap(P => P.map(v => spin(v)[1] + v[2])), ...polys.flatMap(([, P]) => P.map(v => spin(v)[1])));
++  const from = k.h(root), to = [slot, GY - low + 1], x = from[0] + (to[0] - from[0]) * down, y = from[1] + (to[1] - from[1]) * down - hop;
++  const { stay = 0, about = 1, lift: rise = 0 } = k.p, size = k.g.size || 1; // while the animal lunges or turns around, they stay where they fell
++  return v => { const [a, b] = spin(v); return [GX + (x + a - GX) * about + stay / size, y + b + rise / size, v[2]]; };
++};
++
++export const shed = g => {
++  const D = headOf(g);
++  if (!armed(D)) return g;
++  const s = clamp(span(D), .8, 1.25), pieces = piecesOf(D), y = topOf(D), tips = Array.from({ length: 7 }, (_, i) => [-4 + i * 1.6, y - 3]);
++  return wear(g, [{
++    data: d => ({ ...d, horns: stumps(D, s), palm: undefined, tips: { near: tips, far: tips } }),
++    head: k => { // on the ground behind everything, for the rest of the fight
++      const { out, tube, poly, blank } = k, t = k.p.shed ?? 1, front = [out.t.slice(), out.r.slice()], x = D.at[0] + GX;
++      out.t.fill(-1);
++      pieces.forEach((piece, i) => {
++        const wide = Math.max(...piece.tubes.flat().map(v => Math.abs(v[0])), ...piece.polys.flatMap(([, P]) => P.map(v => Math.abs(v[0])))), at = fallen(k, piece, piece.far ? 1 : 0, t, x + (piece.far ? -.55 : .3) * wide);
++        for (const P of piece.tubes) out.stamp(tube(P.map(at), { hatch: 0, mark: piece.ramp === 'horn' ? MARKS.rings : null }), piece.ramp, { far: piece.far });
++        if (piece.polys.length) { const T = blank(); for (const [tone, P] of piece.polys) poly(T, P.map(v => at([...v, 0]).slice(0, 2)), tone); out.stamp(T, 'antler', { far: piece.far }); }
++      });
++      for (let i = 0; i < front[0].length; i++) if (front[0][i] >= 0) { out.t[i] = front[0][i]; out.r[i] = front[1][i]; }
++    },
++  }], []);
++};
