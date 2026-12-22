@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>How big is a cross?</title>
+<style>
+@font-face { font-family: rubik; font-weight: 400; src: url(../../game/src/ui/rubik-400.woff2); } @font-face { font-family: rubik; font-weight: 600; src: url(../../game/src/ui/rubik-600.woff2); }
+* { box-sizing: border-box; margin: 0; } body { background: #120d22; color: #f3e6cb; font: 400 17px/1.45 rubik, sans-serif; padding: 26px 20px 60px; } main { max-width: 1400px; margin: 0 auto; } h1 { font-size: 30px; font-weight: 400; } p { color: #b9a6c9; max-width: 80ch; }
+.ways, .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 20px; } .ways { position: sticky; top: 0; background: #120d22; padding: 14px 24px; border-bottom: 3px solid #46356e; margin-top: 12px; } .ways b { font-weight: 600; font-size: 28px; color: #ffd268; margin-right: 10px; }
+h2 { font-size: 22px; font-weight: 400; margin: 30px 0 8px; } .row { background: #a99a6c; border-radius: 6px; padding: 20px 24px 0; align-items: end; border-bottom: 14px solid #7d7048; } img { image-rendering: pixelated; display: block; max-width: 100%; }
+</style></head><body><main>
+<h1>How big is a cross?</h1><p>Legs from a small animal make the whole cross smaller, legs from a big one make it bigger. One letter is enough. Shown at half their size in the game.</p>
+<div class="ways"><div><b>A</b>As it is now</div><div><b>B</b>A bit</div><div><b>C</b>About as much as its stats already count</div></div><div id="all"></div></main>
+<script>
+const CAST = { 'mammoth-hare': 'Mammoth on hare legs', 'hare-mammoth': 'Mammoth body, hare head and legs', 'elephant-cat': 'Elephant on cat legs', 'rhino-skunk': 'Rhino on skunk legs', 'mammoth-armadillo': 'Fortress: mammoth on armadillo legs', 'bull-goat': 'Longhorn on goat legs', 'cat-elephant': 'The other way round: cat on elephant legs', 'hare-on-mammoth': 'Hare on mammoth legs', 'wolf-bull': 'Wolf on longhorn legs' };
+document.getElementById('all').innerHTML = Object.entries(CAST).map(([k, name]) => `<h2>${name}</h2><div class="row">${['A', 'B', 'C'].map((w) => `<img src="crosses/art/${k}-${w}.png" alt="${name}, ${w}">`).join('')}</div>`).join('');
+Promise.all([...document.images].map((i) => { i.onload = null; return i.decode().then(() => { i.style.width = `${i.naturalWidth * 1.5}px`; }); })).then(() => { document.body.dataset.ready = 1; });
+</script></body></html>

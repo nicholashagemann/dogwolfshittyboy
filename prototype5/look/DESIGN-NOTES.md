@@ -12,3 +12,13 @@ What the next session needs. Pages are on http://127.0.0.1:8940/prototype5/look/
 - Animals: `FINE` in beast.js. Canvas width must be a multiple of 4 and whole. Effects in looks.js, mutations.js and gore.js that count in raw pixels (glints, drips) must be scaled too: the dogwolf's glints drift off its body otherwise. game/src/art/animal.ts has 400x312 written out.
 - At 1440 wide on a Retina screen only 50% gives whole screen pixels per dot at full size. The game's own `dotsFor` would show 10% and 30% at 93% and 95% of full size, and leave 20%, 40% and 60% uneven.
 - Fonts: sizes/glyphs.py makes the letters from sizes/fonts.json; the picked font still needs its odd letters fixed by hand, and its licence in game/public/licences.txt.
+
+## Size of a cross (crosses.html), waiting for Nick's letter
+- Nick: "shouldn't the body get a bit smaller if we use a mammoth body and like rabbit legs?" A: as now, B: a bit, C: about the rules' size (`sizeOf` in creature.ts). My pick: C, and small bodies on big legs grow by the same rule.
+- The change is one line in prototype5/hybrid.js, `let size = gb.size || 1;` becomes
+  `let size = (gb.size || 1) * (legs === body ? 1 : (bulk(Bl) * (gl.size || 1) / (bulk(Bb) * (gb.size || 1))) ** (1 / 3));` (B: 1 / 6).
+- Tried C on 967 of the 6768 crosses: none runs off the picture. Before it goes live, look at all 24 special crosses, the mutations and the giants once more, run the game's tests, and rebuild the creature book.
+
+## Decided 2026-12-22, to write into PLAN.md and the creature book when balance lands it
+- Second-round bosses are random each time, "random but good": strong, not overpowered. The six names on bosses.html are dropped; the last boss stays the special cross.
+- Starters stay at 16 points; longhorn becomes 443311. Starter ability changes approved. Sounds stay for now. Power on a card keeps rising with charge.

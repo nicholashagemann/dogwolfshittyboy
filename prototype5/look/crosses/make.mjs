@@ -1,0 +1,16 @@
+// node make.mjs: the same crosses at three sizes, for crosses.html. A: as in the game now. B: halfway. C: the rules' size, body counting twice and legs once.
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { crc32, deflateSync } from 'node:zlib';
+const here = import.meta.dirname, live = join(here, '../..'), art = join(here, 'art'), WAYS = { A: 0, B: 1 / 6, C: 1 / 3 };
+const CAST = { 'mammoth-hare': ['mammoth', 'mammoth', 'hare', 'hare'], 'hare-mammoth': ['hare', 'mammoth', 'hare', 'mammoth'], 'elephant-cat': ['elephant', 'elephant', 'cat', 'cat'], 'rhino-skunk': ['rhino', 'rhino', 'skunk', 'skunk'], 'mammoth-armadillo': ['mammoth', 'mammoth', 'armadillo', 'armadillo', 'fortress'], 'bull-goat': ['bull', 'bull', 'goat', 'goat'], 'cat-elephant': ['cat', 'cat', 'elephant', 'elephant'], 'hare-on-mammoth': ['hare', 'hare', 'mammoth', 'mammoth'], 'wolf-bull': ['wolf', 'wolf', 'bull', 'bull'] };
+const png = (file, w, h, px) => { const raw = Buffer.alloc((w * 4 + 1) * h); for (let y = 0; y < h; y++) Buffer.from(px.buffer, px.byteOffset + y * w * 4, w * 4).copy(raw, y * (w * 4 + 1) + 1); const part = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), o = Buffer.alloc(b.length + 8); o.writeUInt32BE(d.length, 0); b.copy(o, 4); o.writeUInt32BE(crc32(b) >>> 0, b.length + 4); return o; }; const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head.set([8, 6, 0, 0, 0], 8); writeFileSync(join(art, file), Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), part('IHDR', head), part('IDAT', deflateSync(raw, { level: 9 })), part('IEND', Buffer.alloc(0))])); };
+rmSync(art, { recursive: true, force: true }); mkdirSync(art, { recursive: true });
+for (const [way, power] of Object.entries(WAYS)) {
+  const dir = mkdtempSync(join(tmpdir(), 'crosses-')); for (const f of readdirSync(live)) if (f.endsWith('.js')) cpSync(join(live, f), join(dir, f)); writeFileSync(join(dir, 'package.json'), '{"type":"module"}');
+  if (power) { const file = join(dir, 'hybrid.js'), was = readFileSync(file, 'utf8'), now = was.replace('let size = gb.size || 1;', `let size = (gb.size || 1) * (legs === body ? 1 : (bulk(Bl) * (gl.size || 1) / (bulk(Bb) * (gb.size || 1))) ** ${power});`); if (now === was) throw new Error('hybrid.js changed: the size line is not there'); writeFileSync(file, now); }
+  const E = { ...await import(join(dir, 'beast.js')), ...await import(join(dir, 'hybrid.js')), ...await import(join(dir, 'looks.js')) }, { W, H } = E;
+  for (const [name, [head, body, legs, tail, secret]] of Object.entries(CAST)) { const h = E.hybrid({ head, body, legs, tail }, secret ? 0 : E.MIXED), px = E.draw(secret ? E.dress(h, secret) : h, { tick: 20 }); let [l, r, t, b] = [W, 0, H, 0]; for (let i = 0; i < W * H; i++) if (px[i * 4 + 3]) { const x = i % W, y = i / W | 0; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); } const w = r - l + 1, hh = b - t + 1, o = new Uint8Array(w * hh * 4); for (let y = 0; y < hh; y++) o.set(px.subarray(((y + t) * W + l) * 4, ((y + t) * W + l + w) * 4), y * w * 4); png(`${name}-${way}.png`, w, hh, o); }
+  rmSync(dir, { recursive: true });
+}
