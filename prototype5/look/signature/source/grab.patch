@@ -1,0 +1,514 @@
+diff --git a/game/src/art/animal.ts b/game/src/art/animal.ts
+index fe308ad..87efb4d 100644
+--- a/game/src/art/animal.ts
++++ b/game/src/art/animal.ts
+@@ -53,6 +53,6 @@ export const reachOf = (gene: Gene): Reach => {
+ 
+ export const isDrawn = (id: string): boolean => BEASTS[id] !== undefined;
+ export type { Anchors, Gene } from '../../../prototype5/beast.js';
+-export { draw } from '../../../prototype5/beast.js';
++export { draw, handsOf } from '../../../prototype5/beast.js';
+ export { feast, FEAST, remains } from '../../../prototype5/feast.js';
+ export { lick, LICK } from '../../../prototype5/lick.js';
+diff --git a/game/src/rules/fight.ts b/game/src/rules/fight.ts
+index 0db5924..0516152 100644
+--- a/game/src/rules/fight.ts
++++ b/game/src/rules/fight.ts
+@@ -41,7 +41,7 @@ export type Fight = { readonly you: Fighter; readonly foe: Fighter; intent: Inte
+ 
+ type Result = 'hit' | 'guarded' | 'dodged' | 'done' | 'broken' | 'stunned';
+ export type FightEvent = { readonly after: Fight } & (
+-  | { readonly kind: 'move'; readonly by: Side; readonly id: MoveId; readonly move: FullMove; readonly aim: Part; readonly result: Result; readonly damage: number; readonly critical: boolean }
++  | { readonly kind: 'move'; readonly by: Side; readonly id: MoveId; readonly move: FullMove; readonly aim: Part; readonly result: Result; readonly damage: number; readonly critical: boolean; readonly full: boolean } // full: struck with a full charge
+   | { readonly kind: 'status'; readonly on: Side; readonly status: Status }
+   | { readonly kind: 'harm'; readonly on: Side; readonly from: 'bleed' | 'poison' | 'thorns' }
+   | { readonly kind: 'ruse'; readonly on: 'you' } // it only played dead, and gets away
+@@ -139,9 +139,10 @@ const perform = (table: Table, by: Side, plan: Plan, whole: Fighter['parts']): v
+   const me = table.fight[by];
+   const move = moveOf(me.creature, plan.move);
+   if (move === null) throw new Error(`no ${plan.move} to use`);
++  const full = me.charge[plan.move] === RULES.full;
+   const { result, damage, critical, saved } = attempt(table, { by, plan, move }, whole);
+   if (result === 'stunned') me.status.stun = 0;
+-  table.events.push({ kind: 'move', by, id: plan.move, move, aim: plan.aim, result, damage, critical, ...snap(table) });
++  table.events.push({ kind: 'move', by, id: plan.move, move, aim: plan.aim, result, damage, critical, full, ...snap(table) });
+   if (saved) stand(table, other(by));
+   if (result === 'hit' || result === 'done') follow(table, by, plan.move, move);
+ };
+diff --git a/game/src/sound/voices.ts b/game/src/sound/voices.ts
+index 8d49c3a..25394d8 100644
+--- a/game/src/sound/voices.ts
++++ b/game/src/sound/voices.ts
+@@ -29,7 +29,7 @@ const CALLS: Readonly<Record<SpeciesId, VoiceName>> = {
+   elephant: 'trumpet', mammoth: 'trumpet', gorilla: 'ape', gigantopithecus: 'ape',
+ };
+ const MADE_BY: Readonly<Record<MotionName, VoiceName | 'own'>> = {
+-  bite: 'bite', snap: 'bite', hamstring: 'bite', chomp: 'chomp', nip: 'nip', swipe: 'claw', flurry: 'claw', maul: 'maul', rampage: 'maul', vanish: 'vanish',
++  bite: 'bite', snap: 'bite', hamstring: 'bite', chomp: 'chomp', nip: 'nip', swipe: 'claw', flurry: 'claw', maul: 'maul', grabbed: 'maul', grab: 'maul', rampage: 'maul', vanish: 'vanish',
+   punch: 'punch', buck: 'kick', chop: 'kick', stomp: 'stomp', slam: 'slam', crash: 'slam', rump: 'slam', butt: 'butt', pounce: 'pounce', hook: 'gore', charge: 'gore',
+   beat: 'drum', spray: 'spray', guard: 'guard', howl: 'own', moonsong: 'own', roar: 'own', growl: 'own', glare: 'own',
+ };
+diff --git a/game/src/ui/beast.ts b/game/src/ui/beast.ts
+index 277f54c..9de1bd8 100644
+--- a/game/src/ui/beast.ts
++++ b/game/src/ui/beast.ts
+@@ -76,8 +76,10 @@ const stamp = ({ context }: Brush, { creature, broken, growth, stage, flash, dow
+   const trim = growth === 1 ? 0 : SEAM;
+   const [w, h] = [SHEET.w - trim * 2, SHEET.h - trim * 2];
+   context.save();
+-  context.translate(at - (SHEET.x + shift) * facing, WORLD.floor - SHEET.y - drop - Math.round(stage.rise));
+-  context.scale(facing, 1);
++  const up = SHEET.y + drop;
++  const ground = WORLD.floor - Math.round(stage.rise);
++  context.translate(at - (SHEET.x + shift) * facing, stage.over ? ground + up - Math.round(reachOf(gene).top * growth) : ground - up);
++  context.scale(facing, stage.over ? -1 : 1);
+   context.drawImage(sheet, trim, trim, w, h, trim, trim, w, h);
+   context.restore();
+   return out;
+diff --git b/game/src/ui/brew.ts b/game/src/ui/brew.ts
+new file mode 100644
+index 0000000..9566664
+--- /dev/null
++++ b/game/src/ui/brew.ts
+@@ -0,0 +1,29 @@
++import { moveOf } from '../rules/creature.ts';
++import type { Fighter } from '../rules/fight.ts';
++import { RULES } from '../rules/balance.ts';
++import { INK } from './brush.ts';
++import { atFull, motionOf } from './motions.ts';
++import { spoken } from './pen.ts';
++import type { Pen } from './pen.ts';
++
++// A boss's signature move, filling up under the far end of its plate, clear of its face: one mark for each charge, all gold once it is ready.
++export type Brew = { readonly box: readonly [number, number, number, number]; readonly charge: number; readonly hint: string };
++export const BREW = 14; // what hangs under its plate moves down this far
++export const brewOf = ({ creature, rank, charge }: Fighter, x: number): Brew | null => {
++  const name = motionOf(creature, 'special');
++  const move = moveOf(creature, 'special');
++  if (rank !== 'boss' || move === null || atFull(name) === name) return null;
++  return { box: [x + 56, 50, 76, 12], charge: charge.special, hint: `${spoken(move.name)}: it uses this at ${RULES.full} charge` };
++};
++
++const PIP = { w: 7, pitch: 9 };
++export const paintBrew = (pen: Pen, { box: [x, y, w, h], charge }: Brew): void => {
++  const ready = charge >= RULES.full;
++  pen.slab([x, y, w, h], INK, 4);
++  if (ready) pen.slab([x + 1, y + 1, w - 2, h - 2], '#8f5710', 3);
++  pen.icon('special', x + 4, y + 1, ready ? '#fff1b8' : '#cbb8ea', 10);
++  for (let i = 0; i < RULES.full; i++) {
++    const left = x + 18 + i * PIP.pitch;
++    pen.slab([left, y + 4, PIP.w, 4], i < charge ? '#ffd268' : '#4a3a68', 1);
++  }
++};
+diff --git a/game/src/ui/duel.ts b/game/src/ui/duel.ts
+index ad441e4..422027a 100644
+--- a/game/src/ui/duel.ts
++++ b/game/src/ui/duel.ts
+@@ -1,4 +1,4 @@
+-import { woundsOf } from '../art/animal.ts';
++import { geneOf, woundsOf } from '../art/animal.ts';
+ import { moveOf, movesOf, perk, statOf, titleOf } from '../rules/creature.ts';
+ import { isCalm } from '../rules/fight.ts';
+ import { standsOf } from '../rules/lives.ts';
+@@ -10,8 +10,10 @@ import { RULES } from '../rules/balance.ts';
+ import { PARTS, TELLS } from '../rules/moves.ts';
+ import type { MoveId, Part } from '../rules/moves.ts';
+ import type { Beast } from './beast.ts';
++import { heldBy } from './grip.ts';
+ import { FIELD, pivot, standFor, toScreen, zoomFor } from './camera.ts';
+ import type { Stand } from './camera.ts';
++import { brewOf } from './brew.ts';
+ import { tagsOf } from './tags.ts';
+ import { livesSpots } from './lives.ts';
+ import { WORLD } from '../places/plot.ts';
+@@ -105,6 +107,10 @@ const controls = (game: Game, { you, foe }: Fight, choice: Choice, boxes: Return
+ ];
+ 
+ // Pointing at the heart on a plate, or at a label under it, says what it is.
++const brewing = (x: number, fighter: Fighter): Widget[] => {
++  const brew = brewOf(fighter, x);
++  return brew === null ? [] : [{ kind: 'brew', ...brew }, { kind: 'spot', box: brew.box, label: '', hint: brew.hint, press: null, on: false }];
++};
+ const signs = (x: number, fighter: Fighter): Widget[] => [
+   ...(standsOf(fighter.creature, fighter.rank) === 0 ? [] : [{ box: [x + 114, 25, 15, 12], hint: 'last stand: survives one killing blow' } as const]), ...tagsOf(fighter, x),
+ ].map(({ box, hint }): Widget => ({ kind: 'spot', box, label: '', hint, press: null, on: false })).concat(livesSpots(fighter, x));
+@@ -115,14 +121,17 @@ const STILL: ReadonlySet<Doing['kind']> = new Set(['waiting', 'threatening']);
+ const NIGHT = { you: { colour: [70, 20, 26], amount: 0.55 }, foe: { colour: [12, 7, 16], amount: 0.96 } } as const;
+ // Fear shows as a tremble of one pixel, only while it stands waiting, so it is never mistaken for a stance.
+ const tremble = (fear: number, { doing, calm, tick }: Showing): number => Number(fear > 0 && doing === null && !calm && tick % 4 === 0);
++const other = (side: Side): Side => (side === 'you' ? 'foe' : 'you');
+ const beastsIn = (fight: Fight, { stand, doing, marks, glint, dark = 0 }: Cast, showing: Showing): Beast[] =>
+-  (['you', 'foe'] as const).map((side) => {
++  (doing.foe.kind === 'taking' ? ['foe', 'you'] as const : ['you', 'foe'] as const).map((side) => { // whoever is picked up is behind the hands
+     const { x, growth } = stand[side];
++    const does = doing[side];
++    const { shift, ...held } = does.kind === 'taking' ? heldBy({ stand, by: other(side), gene: geneOf(fight[other(side)].creature) }, does.motion, does.t) : { shift: 0 };
+     const { tick, flash } = showing;
+     const { creature, hp, status } = fight[side];
+     return {
+-      x: x + tremble(status.fear, showing), growth, creature, broken: woundsOf(fight[side]), lunge: stand.lunge, flip: side === 'foe', flash: flash === side,
+-      stage: poseFor(doing[side], hp, tick, side === 'you' ? 3 : 8), mark: marks[side], glint: glint && side === 'foe',
++      x: x + shift + tremble(status.fear, showing), growth, creature, broken: woundsOf(fight[side]), lunge: stand.lunge, flip: side === 'foe', flash: flash === side,
++      stage: { ...poseFor(does, hp, tick, side === 'you' ? 3 : 8), ...held }, mark: marks[side], glint: glint && side === 'foe',
+       down: doing[side].kind === 'fallen', moods: dark === 0 && STILL.has(doing[side].kind) ? shownMoods(status, tick) : [], shade: dark > 0 ? { ...NIGHT[side], amount: NIGHT[side].amount * dark } : null,
+     };
+   });
+@@ -150,7 +159,7 @@ export const fightPage = (game: Game, scene: At<'fight'>, choice: Choice, showin
+       { kind: 'plate', x: 118, fighter: you, level: levelIn(run) },
+       { kind: 'plate', x: 336, fighter: foe, level: levelIn(run) },
+       chip([273, 25, 40, 22], { title: '', icon: 'compare', label: '', hint: 'compare stats', on: choice.compare, press: { kind: 'compare' } }),
+-      ...signs(118, you), ...signs(336, foe),
++      ...signs(118, you), ...signs(336, foe), ...brewing(336, foe),
+       ...(choice.compare && idle ? [{ kind: 'chart', x: 292, y: 93, animals: [you, foe] } as const] : []),
+       { kind: 'words', x: 292, y: 230, words: caption },
+       ...(idle ? controls(game, fight, choice, boxes) : []),
+diff --git b/game/src/ui/grip.ts b/game/src/ui/grip.ts
+new file mode 100644
+index 0000000..fda7b98
+--- /dev/null
++++ b/game/src/ui/grip.ts
+@@ -0,0 +1,27 @@
++import { handsOf } from '../art/animal.ts';
++import type { Gene } from '../art/animal.ts';
++import type { Side } from '../rules/fight.ts';
++import { pivot } from './camera.ts';
++import type { Stand, Standing } from './camera.ts';
++import { poseFor } from './motion.ts';
++import type { MotionName } from './motions.ts';
++
++// A signature move can pick the enemy up. It hangs between the attacker's front paws, wherever its legs let them reach, by its own size.
++export type Grip = { readonly stand: Stand; readonly by: Side; readonly gene: Gene }; // gene: the attacker's
++type Held = { readonly shift: number; readonly rise: number; readonly over: boolean };
++const DEEP = 12; // how far the paws reach over it
++const TOO_BIG = 1.7; // this many times taller than the attacker, and it only gets a yank
++const YANK = 16;
++const tall = ({ reach, growth }: Standing): number => reach.top * growth;
++
++export const heldBy = ({ stand, by, gene }: Grip, name: MotionName, t: number): Held => {
++  const [me, it, d] = by === 'you' ? [stand.you, stand.foe, 1] : [stand.foe, stand.you, -1];
++  const mine = poseFor({ kind: 'acting', motion: name, t }, 1, 0, 0);
++  const { hold, lift, over, rise } = poseFor({ kind: 'taking', motion: name, t }, 1, 0, 0);
++  if (tall(it) > tall(me) * TOO_BIG) return { shift: -YANK * hold * d, rise: 0, over: false };
++  const [along, up] = handsOf(gene, mine).map((each) => each * me.growth);
++  const paws = me.x + (mine.off * (mine.off > 0 ? stand.lunge : 1) + (mine.turned ? pivot(me.reach, me.growth) : 0) + (along ?? 0)) * d;
++  const { front, back } = it.reach;
++  const goal = paws + (front - Math.min(DEEP, (front + back) / 2)) * it.growth * d;
++  return { shift: (goal - it.x) * hold, rise: rise + Math.max(0, (up ?? 0) - tall(it) / 2) * lift, over };
++};
+diff --git a/game/src/ui/motion.ts b/game/src/ui/motion.ts
+index 7fec04b..3214b18 100644
+--- a/game/src/ui/motion.ts
++++ b/game/src/ui/motion.ts
+@@ -1,5 +1,5 @@
+ import { lengthOf, motion } from './motions.ts';
+-import type { Amount, Change, Limb, MotionName } from './motions.ts';
++import type { Amount, Change, Keys, Limb, MotionName } from './motions.ts';
+ 
+ // Where an animal is and how it stands in one frame of whatever it is doing.
+ type Reach = readonly [x: number, y: number, spin: number];
+@@ -8,18 +8,22 @@ export type Stage = Readonly<Record<'tick' | 'dy' | 'tilt' | 'head' | 'hx' | 'hy
+   readonly off: number; readonly rise: number; // how far it has lunged, and how high it is off the ground
+   readonly turned: boolean; readonly glare: boolean; readonly quake: number;
+   readonly fade: number; // 0 solid to 1 gone
++  readonly over: boolean; // upside down
++  readonly hold: number; // 0 on its own feet to 1 between the attacker's front paws
++  readonly lift: number; // 0 on the ground to 1 as high as those paws
+ };
+ export type Doing =
+   | { readonly kind: 'waiting' }
+   | { readonly kind: 'threatening'; readonly motion: MotionName }
+   | { readonly kind: 'acting'; readonly motion: MotionName; readonly t: number }
++  | { readonly kind: 'taking'; readonly motion: MotionName; readonly t: number } // what a signature move does with the enemy
+   | { readonly kind: 'leaving'; readonly t: number; readonly turned?: boolean } // turned: it runs with its back to the fight
+   | { readonly kind: 'hurt' }
+   | { readonly kind: 'fallen' };
+ 
+ const HURT: Change = { off: -8, tilt: -0.07, head: -0.2, jaw: 0.35 };
+ const WEARY: Change = { dy: 3, head: 0.16, hy: 3 };
+-const AMOUNTS: readonly Amount[] = ['off', 'rise', 'dy', 'tilt', 'head', 'hx', 'hy', 'jaw', 'tail', 'turn', 'glare', 'quake', 'fade'];
++const AMOUNTS: readonly Amount[] = ['off', 'rise', 'dy', 'tilt', 'head', 'hx', 'hy', 'jaw', 'tail', 'turn', 'glare', 'quake', 'fade', 'over', 'hold', 'lift'];
+ const LIMBS: readonly Limb[] = ['paw', 'far', 'rear', 'rearFar'];
+ const ease = (t: number): number => t * t * (3 - 2 * t);
+ 
+@@ -31,8 +35,7 @@ const blend = (from: Change, to: Change, t: number): Change => {
+   };
+ };
+ 
+-const keyPose = (name: MotionName, t: number): Change => {
+-  const { keys } = motion(name);
++const keyPose = (keys: Keys, t: number): Change => {
+   const next = keys.findIndex(([frame]) => frame > t);
+   const [[start, from], [end, to]] = [keys[next - 1] ?? [0, {}], keys[next] ?? [1, {}]];
+   return next < 0 ? {} : blend(from, to, ease((t - start) / (end - start)));
+@@ -41,8 +44,9 @@ const keyPose = (name: MotionName, t: number): Change => {
+ const changeFor = (doing: Doing): Change => {
+   switch (doing.kind) {
+     case 'waiting': case 'fallen': return {};
+-    case 'threatening': return keyPose(doing.motion, 0);
+-    case 'acting': return doing.t < lengthOf(doing.motion) ? keyPose(doing.motion, doing.t) : {};
++    case 'threatening': return keyPose(motion(doing.motion).keys, 0);
++    case 'acting': return doing.t < lengthOf(doing.motion) ? keyPose(motion(doing.motion).keys, doing.t) : {};
++    case 'taking': return keyPose(motion(doing.motion).them ?? [], doing.t);
+     case 'leaving': return { off: -14 * doing.t, dy: -2 * (doing.t % 2), turn: Number(doing.turned === true) };
+     case 'hurt': return HURT;
+   }
+@@ -57,6 +61,6 @@ export const poseFor = (doing: Doing, hp: number, tick: number, phase: number):
+   return {
+     tick, off: sum('off'), rise: sum('rise'), dy: sum('dy'), tilt: sum('tilt'), head: sum('head'), hx: sum('hx'), hy: sum('hy'), jaw: sum('jaw'), tail: sum('tail'),
+     paw: reach('paw'), far: reach('far'), rear: reach('rear'), rearFar: reach('rearFar'),
+-    turned: sum('turn') >= 0.5, glare: sum('glare') >= 0.5, quake: sum('quake'), fade: sum('fade'), blink: doing.kind === 'hurt' || (tick + phase) % 47 < 2,
++    turned: sum('turn') >= 0.5, glare: sum('glare') >= 0.5, quake: sum('quake'), fade: sum('fade'), over: sum('over') >= 0.5, hold: sum('hold'), lift: sum('lift'), blink: doing.kind === 'hurt' || (tick + phase) % 47 < 2,
+   };
+ };
+diff --git a/game/src/ui/motions.ts b/game/src/ui/motions.ts
+index 6260eec..1a91d4c 100644
+--- a/game/src/ui/motions.ts
++++ b/game/src/ui/motions.ts
+@@ -5,12 +5,13 @@ import type { MoveId, Part } from '../rules/moves.ts';
+ import { growthOf } from '../rules/creature.ts';
+ 
+ // Every way an animal can move, as key poses at twelve frames a second. The first pose is the tell: what it holds while it threatens, and where the attack starts.
+-export type Amount = 'off' | 'rise' | 'dy' | 'tilt' | 'head' | 'hx' | 'hy' | 'jaw' | 'tail' | 'turn' | 'glare' | 'quake' | 'fade';
++export type Amount = 'over' | 'hold' | 'lift' | 'off' | 'rise' | 'dy' | 'tilt' | 'head' | 'hx' | 'hy' | 'jaw' | 'tail' | 'turn' | 'glare' | 'quake' | 'fade';
+ export type Limb = 'paw' | 'far' | 'rear' | 'rearFar'; // near and far front foot, near and far hind foot
+ export type Change = Partial<Record<Amount, number>> & Partial<Record<Limb, readonly number[]>>; // a foot moves x, y and turns
+ type Key = readonly [frame: number, pose: Change];
+ export type Gesture = 'bite' | 'claw' | 'slam' | 'howl' | 'guard'; // what the hit looks like
+-type Motion = { readonly gesture: Gesture; readonly hit: number; readonly keys: readonly Key[] };
++export type Keys = readonly Key[];
++type Motion = { readonly gesture: Gesture; readonly hit: number; readonly keys: readonly Key[]; readonly them?: readonly Key[] }; // them: what it does to the enemy meanwhile, if it lands
+ 
+ const BITING = { off: 72, dy: 1, tilt: 0.08, head: 0.05, hx: 6 };
+ const BUTTING = { off: 78, dy: 3, tilt: 0.14, head: 0.95, hx: 12, hy: 13 };
+@@ -22,6 +23,10 @@ const SHOUTING = { off: 6, tilt: 0.04, head: 0.02, hx: 10, hy: 2 };
+ const SNARLING = { off: 4, dy: 5, head: 0.2, hy: 11, hx: 6, jaw: 0.2, tail: 0.3 };
+ const STARING = { off: 9, tilt: 0.04, head: 0.16, hx: 9, hy: 7, glare: 1 };
+ const BEATING = { tilt: -0.34, head: -0.1, jaw: 0.4 };
++const OPEN = { tilt: -0.4, head: 0.12, paw: [34, -58], far: [40, -70], jaw: 0.35 };
++const HUGGED = { off: 92, tilt: -0.16, head: 0.1, paw: [40, -50], far: [44, -62], jaw: 0.2 };
++const HOISTED = { off: 70, tilt: -0.42, head: -0.1, paw: [30, -84], far: [38, -90], jaw: 0.6 };
++const SLAMMED = { off: 84, dy: 8, tilt: 0.12, head: 0.2, hy: 4, paw: [30, -8], far: [36, -10], jaw: 0.7 };
+ const SPRAYING = { turn: 1, off: 34, tilt: 0.16, head: 0.1, tail: 1.1 };
+ 
+ const LOW = { off: 70, dy: 11, tilt: 0.16, head: 0.28, hx: 8, hy: 24, tail: 0.3 };
+@@ -62,6 +67,14 @@ const MOTIONS = {
+   hook: { gesture: 'slam', hit: 8, keys: [[0, { head: 0.68, hy: 14, hx: 2, dy: 4, tilt: 0.07, paw: [-7, -7], tail: 0.6 }], [2, { head: 0.74, hy: 15, dy: 5, tilt: 0.08, off: -7, paw: [-15, -2], tail: 0.7 }], [4, { head: 0.78, hy: 16, dy: 5, tilt: 0.08, off: -13, paw: [-4, -8], tail: 0.7 }], [7, { off: 62, head: 0.8, hx: 7, hy: 15, dy: 3, tilt: 0.12 }], [8, { ...TOSSED, off: 70, head: -0.2, hy: 0, tilt: -0.06 }], [9, TOSSED], [12, TOSSED], [17, {}]] },
+   // paws the ground, then gallops the whole way with its head down and keeps shoving
+   charge: { gesture: 'slam', hit: 12, keys: [[0, { head: 0.42, hy: 12, hx: 4, dy: 3, tilt: 0.05, paw: [8, -14] }], [2, { ...AIMING, off: -6, paw: [-10, -1] }], [4, { ...AIMING, off: -10, paw: [8, -14] }], [6, { ...AIMING, off: -16, paw: [-10, -1] }], [8, { ...AIMING, off: 6, rise: 5, paw: [18, -14], far: [14, -18], rear: [-14, -8, 0.5], rearFar: [-10, -5, 0.4] }], [10, { ...AIMING, off: 38, rise: 1, paw: [-12, -7], far: [-16, -10], rear: [14, -5], rearFar: [18, -8] }], [12, { ...SHOVING, off: 78, rise: 3, paw: [16, -9], far: [12, -14], rear: [-14, -6, 0.5], rearFar: [-10, -4, 0.4], quake: 1 }], [14, { ...SHOVING, off: 90, tilt: -0.02, paw: [-6, 0], rear: [8, 0] }], [16, { ...SHOVING, off: 84, head: 0.3, hy: 4 }], [22, {}]] },
++  // Grab at full charge: arms wide, a leap, out of the air with it, overhead, upside down, and into the ground.
++  grabbed: { gesture: 'slam', hit: 16,
++    keys: [[0, OPEN], [3, { ...OPEN, off: -10, dy: 6, jaw: 0.5 }], [6, { ...OPEN, off: 62, rise: 6, jaw: 0.9 }], [7, HUGGED], [9, HUGGED], [11, { ...HOISTED, off: 60 }], [14, { ...HOISTED, jaw: 0.95, quake: 0.4 }], [16, { ...SLAMMED, quake: 1 }], [19, { ...SLAMMED, quake: 1 }], [24, {}]],
++    them: [[0, {}], [3, { dy: 6 }], [6, { rise: 22, tilt: -0.12, jaw: 0.4, lift: 1 }], [7, { hold: 1, lift: 1, tilt: 0.1, jaw: 0.6 }], [9, { hold: 1, lift: 1, jaw: 0.6 }], [11, { hold: 1, lift: 1, over: 1, jaw: 0.6 }], [14, { hold: 1, lift: 1, over: 1, jaw: 0.7 }], [16, { hold: 1, over: 1, jaw: 0.8 }], [19, { hold: 0.9, over: 1, jaw: 0.5 }], [20, { hold: 0.6, rise: 12, dy: 6 }], [24, {}]] },
++  // Below full charge: a short snatch, a small lift, and it drops it.
++  grab: { gesture: 'slam', hit: 10,
++    keys: [[0, OPEN], [2, { ...OPEN, off: -6, dy: 4 }], [4, HUGGED], [6, HUGGED], [8, { ...HUGGED, tilt: -0.3, paw: [36, -72], far: [42, -80], jaw: 0.5 }], [10, { ...SLAMMED, off: 76 }], [12, { ...SLAMMED, off: 76 }], [17, {}]],
++    them: [[0, {}], [4, { hold: 1, jaw: 0.4 }], [6, { hold: 1, lift: 0.45, jaw: 0.5 }], [8, { hold: 1, lift: 1, tilt: -0.12, jaw: 0.6 }], [10, { hold: 0.9, dy: 8, jaw: 0.7 }], [12, { hold: 0.6, dy: 6 }], [17, {}]] },
+   beat: { gesture: 'howl', hit: 6, keys: [[0, { tilt: -0.16, paw: [-4, -24], jaw: 0.1 }], [3, { ...BEATING, paw: [-2, -42], far: [12, -30] }], [5, { ...BEATING, paw: [10, -30], far: [2, -44] }], [7, { ...BEATING, paw: [-2, -42], far: [12, -30] }], [9, { ...BEATING, paw: [10, -30], far: [2, -44] }], [11, { ...BEATING, paw: [-2, -42], far: [12, -30] }], [16, {}]] },
+   spray: { gesture: 'howl', hit: 6, keys: [[0, { turn: 1, tail: 0.75, tilt: 0.06, paw: [2, -5] }], [3, { turn: 1, off: 8, tail: 0.5, dy: 5 }], [6, SPRAYING], [10, { ...SPRAYING, tail: 1 }], [12, { turn: 1, off: 20 }], [13, { off: 16 }], [16, {}]] },
+   // voices and stares
+@@ -99,7 +112,7 @@ const BODIES: Choices = {
+ const SPECIALS: Choices = {
+   ...all('charge', 'moose'), ...all('hook', 'bull', 'irishelk', 'boar', 'rhino', 'sable', 'mammoth', 'elephant', 'giraffe'),
+   ...all('chomp', 'smilodon', 'hyena', 'daeodon', 'hippo'), ...all('hamstring', 'wolf'), ...all('spray', 'skunk'), ...all('beat', 'gorilla'), ...all('roar', 'lion'),
+-  ...all('butt', 'bighorn', 'armadillo'), ...all('crash', 'bison'), ...all('stomp', 'polarbear'), ...all('rampage', 'grizzly'), ...all('vanish', 'lynx'), ...all('maul', 'megatherium', 'anteater', 'gigantopithecus'),
++  ...all('butt', 'bighorn', 'armadillo'), ...all('crash', 'bison'), ...all('stomp', 'polarbear'), ...all('rampage', 'grizzly'), ...all('vanish', 'lynx'), ...all('maul', 'megatherium', 'anteater'), ...all('grab', 'gigantopithecus'),
+   ...all('pounce', 'cougar', 'cheetah', 'arcticfox', 'snowleopard'), ...all('rump', 'spidermonkey'),
+ };
+ const BY_PART: Readonly<Record<Part, MotionName>> = { head: 'bite', legs: 'swipe', body: 'slam', tail: 'rump' };
+@@ -109,6 +122,10 @@ const trick = (id: SpeciesId): MotionName => {
+   return SPECIALS[id] ?? (special.kind === 'move' ? BY_PART[special.move.part] : 'slam');
+ };
+ 
++// A boss's signature move shows more at full charge.
++const AT_FULL: Readonly<Partial<Record<MotionName, MotionName>>> = { grab: 'grabbed' };
++export const atFull = (name: MotionName): MotionName => AT_FULL[name] ?? name;
++
+ // Each part moves the way its own parent moves it.
+ export const motionOf = (creature: Creature, id: MoveId): MotionName => {
+   const { genome: { head, legs, body, special } } = creature;
+diff --git a/game/src/ui/playback.ts b/game/src/ui/playback.ts
+index dec225c..a9503f7 100644
+--- a/game/src/ui/playback.ts
++++ b/game/src/ui/playback.ts
+@@ -9,7 +9,7 @@ import { DUST, LIFE } from './effects.ts';
+ import type { Effect } from './effects.ts';
+ import { livesLeft } from './lives.ts';
+ import type { Doing } from './motion.ts';
+-import { lengthOf, motion, motionOf } from './motions.ts';
++import { atFull, lengthOf, motion, motionOf } from './motions.ts';
+ import type { MotionName } from './motions.ts';
+ import { anchorOf, BURST, burstsFor, fearAfter } from './moods.ts';
+ import type { Burst } from './moods.ts';
+@@ -28,7 +28,10 @@ const STANDING = { length: 18, hit: 1 }; // time to read it
+ const LEAVING = { length: 16, hit: 1 };
+ const RUSE = { length: 30, hit: 13 }; // it lies still for a second, then it is up and away
+ type Moved = Extract<FightEvent, { kind: 'move' }>;
+-const motionIn = ({ after, by, id }: Moved): MotionName => motionOf(after[by].creature, id);
++const motionIn = ({ after, by, id, full, result }: Moved): MotionName => {
++  const name = motionOf(after[by].creature, id);
++  return full && result === 'hit' ? atFull(name) : name; // nobody lifts what got away
++};
+ const beats = (event: FightEvent): { length: number; hit: number } => {
+   if (event.kind === 'left') return LEAVING;
+   if (event.kind === 'ruse' || event.kind === 'life') return RUSE;
+@@ -69,12 +72,16 @@ const HURT: Doing = { kind: 'hurt' };
+ const FALLEN: Doing = { kind: 'fallen' };
+ const pair = (side: Side, one: Doing, two: Doing): Record<Side, Doing> => (side === 'you' ? { you: one, foe: two } : { you: two, foe: one });
+ 
++// A signature move that lands has the enemy in its grip.
++const takenBy = ({ result }: Moved, acting: Doing): Doing | null =>
++  (acting.kind === 'acting' && result === 'hit' && motion(acting.motion).them !== undefined ? { ...acting, kind: 'taking' } : null);
++
+ type Pair = { readonly doing: Record<Side, Doing> };
+ const showMove = (event: Moved, t: number): Pick<Showing, 'flash'> & Pair => {
+   const { hit, length } = beats(event);
+   const hurts = event.damage > 0 && t >= hit && t < hit + 5;
+   const acting: Doing = length > NOTE && t < length ? { kind: 'acting', motion: motionIn(event), t } : WAITING;
+-  return { flash: hurts && t === hit ? other(event.by) : null, doing: pair(event.by, acting, hurts ? HURT : WAITING) };
++  return { flash: hurts && t === hit ? other(event.by) : null, doing: pair(event.by, acting, takenBy(event, acting) ?? (hurts ? HURT : WAITING)) };
+ };
+ 
+ type Shown = Pick<Showing, 'tick' | 'doing' | 'flash' | 'caption'>;
+@@ -101,6 +108,7 @@ export const spotOn = ({ x, reach: { spots }, growth }: Standing, d: number, par
+   return { x: Math.min(WORLD.middle + 175, Math.max(WORLD.middle - 165, x + along * growth * d)), y: WORLD.floor - Math.min(140, up * growth) };
+ };
+ const FACING: Readonly<Record<Side, number>> = { you: 1, foe: -1 };
++const slammed = (event: Moved, x: number): Effect[] => (event.result === 'hit' && motion(motionIn(event)).them !== undefined ? [{ kind: 'dust', x, y: WORLD.floor, d: 1, life: DUST }] : []);
+ const blowEffects = (event: FightEvent, before: Fight): Effect[] => {
+   if (event.kind !== 'move' || event.result === 'stunned' || event.result === 'broken') return [];
+   const { gesture: kind } = motion(motionIn(event));
+@@ -114,7 +122,7 @@ const blowEffects = (event: FightEvent, before: Fight): Effect[] => {
+   const spot = { ...spotOn(them, -d, event.aim), d };
+   const front = spotOn(them, -d, 'body');
+   const shield: Effect[] = event.result === 'guarded' ? [{ kind: 'guard', x: front.x - 26 * d, y: front.y, d: -d, life: 7 }] : [];
+-  return [...shield, { ...spot, kind, life }, { ...spot, kind: 'spark', life: 9 }, ...(event.result === 'guarded' ? [] : [{ kind: 'number' as const, on: other(event.by), x: spot.x, y: Math.max(WORLD.floor - 150, spot.y - 30), life: 13, words: String(pointsLost(before[other(event.by)].hp, event.damage)) }])];
++  return [...shield, ...slammed(event, front.x - 14 * d), { ...spot, kind, life }, { ...spot, kind: 'spark', life: 9 }, ...(event.result === 'guarded' ? [] : [{ kind: 'number' as const, on: other(event.by), x: spot.x, y: Math.max(WORLD.floor - 150, spot.y - 30), life: 13, words: String(pointsLost(before[other(event.by)].hp, event.damage)) }])];
+ };
+ 
+ // Statuses burst when they do something, and whoever falls raises the dust.
+diff --git a/game/src/ui/tags.ts b/game/src/ui/tags.ts
+index 18d4469..d556cfb 100644
+--- a/game/src/ui/tags.ts
++++ b/game/src/ui/tags.ts
+@@ -3,6 +3,7 @@ import { STATUSES } from '../rules/moves.ts';
+ import type { Status } from '../rules/moves.ts';
+ import { STATS } from '../rules/species.ts';
+ import type { Stat } from '../rules/species.ts';
++import { BREW, brewOf } from './brew.ts';
+ import type { Letter } from './letters.ts';
+ 
+ // What is wrong with an animal, and how far its numbers have been pushed: little labels under its health, each explained when you point at it.
+@@ -28,7 +29,7 @@ const statTag = (stat: Stat, by: number): Label => ({ words: `${stat} ${signed(b
+ export const tagsOf = (fighter: Fighter, x: number): Tag[] => {
+   const { status, mods } = fighter;
+   return [...STATUSES.filter((each) => status[each] > 0).map((each) => statusTag(each, status[each])), ...STATS.filter((each) => mods[each] !== 0).map((each) => statTag(each, mods[each]))]
+-    .map(({ words, mood, hint }, i) => ({ words, mood, hint, box: [x + (i % PER_ROW) * SIZE.across, 50 + Math.floor(i / PER_ROW) * SIZE.down, SIZE.w, SIZE.h] }));
++    .map(({ words, mood, hint }, i) => ({ words, mood, hint, box: [x + (i % PER_ROW) * SIZE.across, 50 + (brewOf(fighter, x) === null ? 0 : BREW) + Math.floor(i / PER_ROW) * SIZE.down, SIZE.w, SIZE.h] }));
+ };
+ 
+ // What a move did to anyone's numbers. The turn is recorded just before they change, so it is found by comparing with what came next.
+diff --git a/game/src/ui/widgets.ts b/game/src/ui/widgets.ts
+index a421d9a..058a32a 100644
+--- a/game/src/ui/widgets.ts
++++ b/game/src/ui/widgets.ts
+@@ -1,3 +1,5 @@
++import { paintBrew } from './brew.ts';
++import type { Brew } from './brew.ts';
+ import { titleOf } from '../rules/creature.ts';
+ import type { AreaPlace } from '../places/places.ts';
+ import type { Creature } from '../rules/creature.ts';
+@@ -66,6 +68,7 @@ export type Widget =
+   | { readonly kind: 'sheet' } // how to play, over everything else
+   | { readonly kind: 'plate'; readonly x: number; readonly fighter: Fighter; readonly level: number }
+   | { readonly kind: 'chart'; readonly x: number; readonly y: number; readonly animals: readonly Rated[] }
++  | ({ readonly kind: 'brew' } & Brew)
+   | { readonly kind: 'words'; readonly x: number; readonly y: number; readonly words: string }
+   | { readonly kind: 'icon'; readonly x: number; readonly y: number; readonly icon: Icon }
+   | { readonly kind: 'field'; readonly box: Box; readonly words: string; readonly blink: boolean };
+@@ -132,6 +135,7 @@ const paintStill = (pen: Pen, widget: Exclude<Widget, { kind: 'card' | 'chip' }>
+     case 'sheet': { paintSheet(pen); break; }
+     case 'field': { paintField(pen, widget); break; }
+     case 'plate': { paintPlate(pen, widget); break; }
++    case 'brew': { paintBrew(pen, widget); break; }
+     case 'chart': { paintChart(pen, widget); break; }
+     case 'icon': {
+       pen.slab([widget.x - 3, widget.y - 2, 17, 15], INK, 4);
+diff --git b/game/test/grip.test.ts b/game/test/grip.test.ts
+new file mode 100644
+index 0000000..0b16df2
+--- /dev/null
++++ b/game/test/grip.test.ts
+@@ -0,0 +1,47 @@
++import assert from 'node:assert/strict';
++import { geneOf, handsOf } from '../src/art/animal.ts';
++import { born, purebred } from '../src/rules/creature.ts';
++import type { Genome } from '../src/rules/creature.ts';
++import { fighter } from '../src/rules/fight.ts';
++import type { Side } from '../src/rules/fight.ts';
++import { AREA_IDS, STARTERS, area } from '../src/rules/species.ts';
++import { standFor } from '../src/ui/camera.ts';
++import { heldBy } from '../src/ui/grip.ts';
++import type { Grip } from '../src/ui/grip.ts';
++import { poseFor } from '../src/ui/motion.ts';
++import { lengthOf, motion } from '../src/ui/motions.ts';
++import { check } from './arena.ts';
++
++const SPECIES_IDS = [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey.concat(area(id).boss))];
++
++const APE = purebred('gigantopithecus');
++const APES = [APE, ...area('jungle').prey.map((legs): Genome => Object.assign(purebred('gigantopithecus'), { legs, tail: legs }))]; // every kind of legs a boss of the jungle can have
++const between = (you: Genome, foe: Genome, by: Side): Grip => ({
++  by, stand: standFor({ you: fighter(born(you), 'player'), foe: fighter(born(foe), 'boss') }), gene: geneOf(born(by === 'you' ? you : foe)),
++});
++const LIFT = 14;
++
++const PAIRS = APES.flatMap((ape) => SPECIES_IDS.flatMap((id) => [between(purebred(id), ape, 'foe'), between(ape, purebred(id), 'you')].map((grip) => ({ grip, who: `${id} held by an ape on the legs of a ${ape.legs}` }))));
++check('a full Grab holds every animal upside down in its paws, and puts it back where it stood', () => {
++  for (const { grip, who } of PAIRS) {
++    const [me, it] = grip.by === 'you' ? [grip.stand.you, grip.stand.foe] : [grip.stand.foe, grip.stand.you];
++    const { rise, over } = heldBy(grip, 'grabbed', LIFT);
++    const paws = handsOf(grip.gene, poseFor({ kind: 'acting', motion: 'grabbed', t: LIFT }, 1, 0, 0))[1];
++    assert.equal(over, it.reach.top <= me.reach.top * 1.7, `${who} is lifted unless it is far too tall`);
++    if (over) assert.ok(rise <= paws && paws <= rise + it.reach.top, `${who} hangs beside its paws`);
++    const end = heldBy(grip, 'grabbed', lengthOf('grabbed'));
++    assert.deepEqual({ rise: end.rise, over: end.over, moved: Math.round(Math.abs(end.shift)) }, { rise: 0, over: false, moved: 0 }, who);
++  }
++});
++
++check('it lands on its back when the blow counts', () => {
++  const { rise, over } = heldBy(between(purebred('wolf'), APE, 'foe'), 'grabbed', motion('grabbed').hit);
++  assert.deepEqual({ rise, over }, { rise: 0, over: true });
++});
++
++check('what is far too big for the ape only gets a yank', () => {
++  const { stand, ...grip } = between(APE, purebred('pig'), 'you');
++  const { rise, over, shift } = heldBy({ ...grip, stand: { ...stand, foe: { ...stand.foe, growth: 9 } } }, 'grabbed', LIFT);
++  assert.deepEqual({ rise, over }, { rise: 0, over: false });
++  assert.ok(shift < 0, 'towards the ape');
++});
+diff --git a/prototype5/beast.d.ts b/prototype5/beast.d.ts
+index 225baf2..088180c 100644
+--- a/prototype5/beast.d.ts
++++ b/prototype5/beast.d.ts
+@@ -11,4 +11,5 @@ export const H: number;
+ export const GX: number;
+ export const GY: number;
+ export const BEASTS: Readonly<Record<string, Gene>>;
++export function handsOf(gene: Gene, pose?: Pose): readonly [number, number];
+ export function draw(gene: Gene, pose?: Pose): Uint8ClampedArray<ArrayBuffer>;
+diff --git a/prototype5/beast.js b/prototype5/beast.js
+index e8017a6..6c532c8 100644
+--- a/prototype5/beast.js
++++ b/prototype5/beast.js
+@@ -155,6 +155,11 @@ export const flat = foe => {
+   return { dead: 1, dy, hy: -1 - chin - D.at[1] - dy, hx: 5, head: .08, jaw: .3, tail: -.3, tick: 3, paw: [26, 0], far: [16, 0], rear: [-14, 0, 0], rearFar: [-20, 0, 0] };
+ };
+ const fallen = (g, { shift, drop = 0, flip, out }) => { const px = draw(g, { ...flat(g), shift, drop, flip, out }); px.fill(0, Math.min(H, GY + drop + 1) * W * 4); return px; }; // nothing sinks into the floor
++// Halfway between its front paws in this pose, from the point it stands on. Everything held in them hangs there.
++export const handsOf = (g, { paw = [0, 0], far = [0, 0], tilt = 0 } = {}) => {
++  const B = g.bodyData || BODY[g.body], [wide, low] = B.reach || [1, 1], up = B.paw === 'hoof' || B.paw === 'pad' ? Math.min(1, Math.max(0, -tilt / .3)) : 0, size = (g.size || 1) * FINE;
++  return [((B.foreX ?? 21) - 4 + (paw[0] + far[0]) / 2 * wide) * size, -(paw[1] + far[1]) / 2 * (low + (1 - low) * up) * size];
++};
+ export function draw(g, pose = {}) {
+   if (pose.fallen) return fallen(g, pose);
+   L = [pose.flip ? -LX : LX, Math.abs(L[1]) * LY, L[2]];   // keep the sun on the left when the sprite is mirrored
