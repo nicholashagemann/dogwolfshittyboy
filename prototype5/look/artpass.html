@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Smaller dots</title>
+<style>
+@font-face { font-family: rubik; font-weight: 400; src: url(font/rubik-400.woff2); } @font-face { font-family: rubik; font-weight: 600; src: url(font/rubik-600.woff2); }
+body { margin: 0; padding: 26px 24px 60px; background: #241a36; color: #f4e7c6; font: 400 17px/1.45 rubik, sans-serif; }
+h1 { font-size: 26px; margin: 0; } h2 { font-size: 21px; color: #ffcf5a; margin: 36px 0 10px; } p { margin: 4px 0; color: #b9a9d6; max-width: 70ch; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; } figure { margin: 0; min-width: 0; } figcaption { margin-bottom: 5px; color: #b9a9d6; } figcaption b { color: #f4e7c6; }
+h1, h2, b { font-weight: 600; } canvas { display: block; max-width: 100%; border-radius: 6px; image-rendering: pixelated; background: #7a9480; }
+@media (max-width: 700px) { .pair { grid-template-columns: 1fr; } }
+.pair.wide { grid-template-columns: 1fr; }
+</style>
+<body><h1>Animals in smaller dots</h1><p>Only the dots are smaller. Shading, fur and necks come next.</p><main></main>
+<script type="module">
+// The same drawing twice: today's animals, and the second set (../fine). `?time` measures one drawing of each, `?still` stops the movement.
+const ask = new URLSearchParams(location.search), load = async (d) => ({ ...await import(`${d}/beast.js`), ...await import(`${d}/mutations.js`), ...await import(`${d}/hybrid.js`), ...await import(`${d}/looks.js`), ...await import(`${d}/gore.js`) });
+const sets = [['Today', await load('..')], ['Smaller dots', await load('../fine')]], main = document.querySelector('main');
+const plain = (id) => (E) => E.BEASTS[id], cross = (head, body, legs, tail) => (E) => E.hybrid({ head, body, legs, tail }, E.MIXED);
+const sheets = new Map(), sheetFor = (E) => { if (!sheets.has(E)) { const c = document.createElement('canvas'); c.width = E.W; c.height = E.H; sheets.set(E, c); } return sheets.get(E); };
+const stand = (E, g, gene, pose, x, y) => { const F = E.W / 400, c = sheetFor(E); c.getContext('2d', { willReadFrequently: true }).putImageData(new ImageData(E.draw(gene, pose), E.W, E.H), 0, 0); g.save(); g.translate(Math.round(x * F), Math.round(y * F)); if (pose.flip) g.scale(-1, 1); g.drawImage(c, -E.GX, -E.GY); g.restore(); };
+const breathe = (t, late = 0) => ({ tick: t, dy: Math.sin((t + late) * .3) * .8, tail: Math.sin((t + late) * .22) * .25, jaw: (t + late) % 60 > 48 ? .35 : 0, blink: (t + late) % 41 < 2 });
+const live = [], seen = new IntersectionObserver((list) => { for (const { target, isIntersecting } of list) live.find((l) => l.c === target).on = isIntersecting; }); // only what is on the screen moves
+const reach = (E, gene) => { const F = E.W / 400, px = E.draw(gene, { tick: 0 }); let [l, r, t] = [400, 0, 312]; for (let i = 3; i < px.length; i += 4) if (px[i]) { const q = i >> 2, x = q % E.W / F, y = (q / E.W | 0) / F; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); } return [172 - l, r - 172, 296 - t]; };
+const pair = (name, w, h, paint, wide = '') => { const row = document.createElement('div'); row.className = `pair ${wide}`; for (const [label, E] of sets) { const F = E.W / 400, f = document.createElement('figure'), c = document.createElement('canvas'), k = document.createElement('figcaption'); c.width = w * F; c.height = h * F; k.innerHTML = `<b>${name}</b> ${label}`; f.append(k, c); row.append(f); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; live.push({ c, w, on: true, paint: (t) => { g.clearRect(0, 0, c.width, c.height); paint(E, g, t, F); } }); seen.observe(c); } main.append(row); };
+const group = (name) => { const h = document.createElement('h2'); h.textContent = name; main.append(h); };
+const show = (name, make) => { const genes = new Map(sets.map(([, E]) => [E, make(E)])), [back, front, top] = reach(sets[0][1], genes.get(sets[0][1])), w = Math.max(220, back + front + 24), h = top + 22; pair(name, Math.round(w), Math.round(h), (E, g, t) => stand(E, g, genes.get(E), breathe(t), (w + back - front) / 2, h - 8)); };
+const field = new Image(); field.src = 'artpass/savanna.png'; await field.decode();
+const fight = (name, you, foe) => { const genes = new Map(sets.map(([, E]) => [E, [you(E), foe(E)]])); pair(name, 380, 214, (E, g, t, F) => { g.drawImage(field, 140, 52, 380, 214, 0, 0, 380 * F, 214 * F); const [a, b] = genes.get(E); g.fillStyle = 'rgba(30,18,44,.4)'; for (const [x, half] of [[96, 50], [282, 62]]) for (let k = -5 * F; k <= 5 * F; k++) { const wide = Math.floor(half * F * Math.sqrt(1 - (k / 5.6 / F) ** 2)); g.fillRect(x * F - wide, 195 * F + k, wide * 2, 1); } stand(E, g, a, breathe(t), 96, 195); stand(E, g, b, { ...breathe(t, 20), flip: true }, 282, 195); }, 'wide'); };
+group('A fight'); fight('Wolf and longhorn', plain('wolf'), plain('bull'));
+group('Animals'); for (const [n, id] of [['Wolf', 'wolf'], ['Longhorn', 'bull'], ['Elephant', 'elephant'], ['Cat', 'cat'], ['Skunk', 'skunk'], ['Moose', 'moose']]) show(n, plain(id));
+group('A cross, a special cross, mutations, wounds');
+show('Tiger, bison, horse and fox', cross('tiger', 'bison', 'horse', 'arcticfox')); show('Dogwolf', (E) => E.dress(E.hybrid({ head: 'dog', body: 'wolf', legs: 'wolf', tail: 'dog' }), 'dogwolf'));
+show('Horse with hexagon hide and shock pads', (E) => E.mutate(E.BEASTS.horse, ['plates', 'shock'])); show('Wolf, badly hurt', (E) => E.maim(E.BEASTS.wolf, ['legs', 'tail']));
+const fit = () => { const r = devicePixelRatio || 1; for (const { c, w } of live) c.style.width = `${Math.max(1, Math.floor(c.parentElement.clientWidth * r / w / 2)) * 2 * w / r}px`; }; fit(); addEventListener('resize', fit); // whole screen dots for every dot
+let t = 8; const step = () => { for (const l of live) if (l.on) l.paint(t); t++; }; step(); document.body.dataset.ready = 1; if (!ask.has('still') && !ask.has('time')) setInterval(() => { if (!document.hidden) step(); }, 1000 / 12);
+if (ask.has('time')) { const out = {}; for (const [n, make, more = {}] of [['elephant', plain('elephant')], ['wolf', plain('wolf')], ['muskox', plain('muskox')], ['elephant with hexagon hide', (E) => E.mutate(E.BEASTS.elephant, ['plates'])], ['hogzilla grown 3x, one sheet', (E) => { const g = E.dress(E.hybrid({ head: 'pig', body: 'polarbear', legs: 'polarbear', tail: 'pig' }), 'hogzilla'); return { ...g, size: (g.size ?? 1) * 3 }; }]]) for (const [label, E] of sets) { const gene = make(E), c = document.createElement('canvas'); c.width = E.W; c.height = E.H; const g = c.getContext('2d'); const once = (i) => stand(E, g, gene, breathe(i), 172, 296); for (let i = 0; i < 15; i++) once(i); const all = []; for (let i = 0; i < 40; i++) { const a = performance.now(); once(i); g.getImageData(0, 0, 1, 1); all.push(performance.now() - a); } all.sort((a, b) => a - b); (out[n] ??= {})[label] = [all[20].toFixed(1), all[37].toFixed(1)].join(' / '); } document.title = JSON.stringify(out, null, 1); }
+</script></body></html>
