@@ -13,8 +13,9 @@ Nick, 22 Dec: "art pass: a way back to the first version, player can pick low or
 
 ## What it costs
 - Size: today's set is about 95 KB packed, 27 of it the shared proportions. Higher starts at about 70 KB more and will grow with the shading; only players who pick it load it.
-- Speed, one drawing in a browser, Low then Higher: wolf 7.6 and 2.9 ms, elephant 14.8 and 8.6, elephant with hexagon hide 24.5 and 28.4. Hogzilla at 6x, four sheets (node): 159 and 113; with hexagon hide 377 and 438, with a broken leg 225 and 250. A game frame has 83 ms, so big mutated giants are too slow in both.
-- The faster engine also draws Low (`FINE = 1`): of 957 drawings 21 differ, 20 of them only in the smoke of ghost saber, juggernaut, reaper and stink bomb, and one by a single dot. Hogzilla at 6x: 159 becomes 42 ms, with hexagon hide 377 becomes 135. Not in the game; needs a yes.
+- Speed, one drawing in a browser, Low then Higher: wolf 7.6 and 2.9 ms, elephant 14.8 and 8.6, elephant with hexagon hide 24.5 and 28.4. A game frame has 83 ms.
+- Giants, as the game's own camera shows them against a giraffe (four sheets, outside the browser, other programs running, so rough): hogzilla at 3.4x takes 247 ms in Low and 118 in Higher; with hexagon hide 231 and 239; at 6x with hexagon hide 312 and 323. Too slow in both.
+- The faster engine also draws Low (`FINE = 1`): of 957 drawings only the smoke of ghost saber, juggernaut, reaper and stink bomb, a broken leg and one single dot differ. The same giants: 31 ms, 78 and 158. Not in the game; needs Nick's yes. In Higher, a giant can then fall back to these bigger dots when it would be too slow.
 - Work: every later change to an animal's look is made twice, or Nick says Low stays as it is for good.
 
 ## Stages, each only in Higher. Nick's yes after 1, 2 and 3.
