@@ -9,7 +9,8 @@ import { newGame } from '../src/rules/game.ts';
 import { bossOf } from '../src/rules/pack.ts';
 import { breakable } from '../src/rules/wounds.ts';
 import { area, AREA_IDS } from '../src/rules/species.ts';
-import type { Stat } from '../src/rules/species.ts';
+import type { SpeciesId, Stat } from '../src/rules/species.ts';
+import type { MoveId } from '../src/rules/moves.ts';
 import { at, check, choose, finish, hunting, landed, SEEDS, strikes, turn } from './arena.ts';
 import type { Setup } from './arena.ts';
 
@@ -27,7 +28,7 @@ const taught = (id: SecretId | null) => {
   give(fight.you, id);
   return at(finish(game), 'spoils').self.creature.xp.bite;
 };
-const nose = (move: 'bite' | 'leg' | 'body') => landed({ you: 'dog', move, prepare: (fight) => { give(fight.foe, 'stink'); } }).fight.you.status.blind > 0;
+const nose = (move: MoveId, you: SpeciesId = 'dog') => landed({ you, move, prepare: (fight) => { give(fight.foe, 'stink'); } }).fight.you.status.blind > 0;
 const blows = (now: number) => strikes(turn({ you: 'dog', move: 'bite', secret: 'blur', prepare: (fight) => { fight.turn = now; } }).events).filter(({ by }) => by === 'you').length;
 const eat = (legs: number) => both('bone', { you: 'dog', move: 'bite', aim: 'legs', prepare: (fight) => { fight.you.hp = 0.5; fight.foe.parts.legs = legs; } }, ({ fight }) => fight.you.hp);
 const rush = (id: SecretId | null) => {
@@ -56,10 +57,11 @@ check('dogwolf: born knowing its moves, and a kill teaches twice', () => {
   assert.deepEqual([taught(null), taught('dogwolf')], [1, 2]);
   const [pup, mutt] = [builds('dog', 'wolf'), builds('dog', 'cat')].map(([genome]) => born(genome ?? purebred('dog')));
   assert.ok(pup !== undefined && mutt !== undefined);
-  assert.deepEqual([levelOf(pup, 'bite'), levelOf(pup, 'leg'), levelOf(mutt, 'bite')], [3, 3, 1]);
+  assert.deepEqual([levelOf(pup, 'bite'), levelOf(pup, 'leg'), levelOf(mutt, 'bite')], [4, 4, 1]);
 });
-check('stink bomb: biting it blinds, slamming it does not', () => {
-  assert.deepEqual([nose('bite'), nose('leg'), nose('body')], [true, true, false]);
+check('stink bomb: whatever touches it is blinded, a call or a spray is not', () => {
+  assert.deepEqual([nose('bite'), nose('leg'), nose('body'), nose('special', 'grizzly')], [true, true, true, true]);
+  assert.deepEqual([nose('call'), nose('special', 'skunk'), nose('special', 'lion')], [false, false, false]);
 });
 check('blur: two blows on the third turn only', () => {
   assert.deepEqual([0, 1, 2, 3, 4, 5].map(blows), [1, 1, 2, 1, 1, 2]);
@@ -121,19 +123,19 @@ const rung = (id: SecretId | null) => guarding(id)?.fight.you.ringing;
 const shut = (legs: number, id: SecretId | null) => breakable(turn({ you: 'horse', move: 'call', prepare: ({ you }) => { give(you, id); you.parts.legs = legs; } }).fight.you, 'head');
 const quieted = (id: SecretId | null) => turn({ you: 'dog', move: 'call', prepare: ({ you }) => { give(you, id); } }).fight.foe.mods.attack;
 
-check('evergreen: broken parts are whole again after every third turn', () => {
-  assert.deepEqual([legsAfter(1, 'evergreen'), legsAfter(2, 'evergreen'), legsAfter(2, null)], [0, 1, 0]);
+check('evergreen: broken parts are half whole again after every third turn', () => {
+  assert.deepEqual([legsAfter(1, 'evergreen'), legsAfter(2, 'evergreen'), legsAfter(2, null)], [0, RULES.regrow, 0]);
 });
 check('juggernaut: a head broken this turn still bites', () => {
   assert.equal(crippled(null), 'broken');
   assert.ok(['hit', 'dodged'].includes(crippled('juggernaut') ?? ''));
 });
-check('juggernaut: a hurt head bites as hard as a whole one', () => {
-  close(biteWith('juggernaut', 0.2), biteWith('juggernaut', 1));
+check('juggernaut: a broken head weakens its bite half as much', () => {
+  close(biteWith('juggernaut', 0.01), biteWith(null, RULES.regrow));
   assert.ok(biteWith(null, 0.2) < biteWith(null, 1));
 });
 check('devil horns: the enemy starts scared, unless nothing scares it', () => {
-  assert.deepEqual([scared('devil', 'bison'), scared('devil', 'honeybadger'), scared(null, 'bison')], [RULES.lastsFor.fear, 0, 0]);
+  assert.deepEqual([scared('devil', 'bison'), scared('devil', 'honeybadger'), scared(null, 'bison')], [RULES.horned, 0, 0]);
 });
 check('big ego: harder hits until it is badly hurt', () => {
   close(boast(1, 'ego') / boast(1, null), 1 + RULES.ego);

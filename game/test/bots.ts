@@ -1,6 +1,7 @@
 import { moveOf, movesOf } from '../src/rules/creature.ts';
 import { takeTurn, usable } from '../src/rules/fight.ts';
 import type { Fight, Fighter, Plan } from '../src/rules/fight.ts';
+import { chanceOf } from '../src/rules/aim.ts';
 import { strength } from '../src/rules/force.ts';
 import type { MoveId } from '../src/rules/moves.ts';
 import { pick, roll } from '../src/rules/rng.ts';
@@ -20,7 +21,7 @@ const DEPTH = 3; // turns imagined after the choice itself
 const strongest = (me: Fighter, them: Fighter): Plan => {
   const worth = (id: MoveId): number => {
     const move = moveOf(me.creature, id);
-    return move === null ? 0 : strength(me, them, id, move);
+    return move === null ? 0 : strength(me, them, id, move) * chanceOf(me, them, id, move);
   };
   const [move = 'bite'] = usable(me).toSorted((a, b) => worth(b) - worth(a));
   return { move, aim: 'body', focus: false };

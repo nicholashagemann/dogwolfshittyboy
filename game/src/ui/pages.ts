@@ -1,8 +1,9 @@
 import { achievement, ACHIEVEMENT_IDS } from '../rules/achievements.ts';
 import type { AchievementId } from '../rules/achievements.ts';
 import { RULES } from '../rules/balance.ts';
-import { born, builds, nameOf, purebred, titleOf } from '../rules/creature.ts';
+import { born, builds, nameOf, perk, purebred, titleOf } from '../rules/creature.ts';
 import type { Creature, Genome } from '../rules/creature.ts';
+import type { Fighter } from '../rules/fight.ts';
 import { levelIn, mutationCost, options, roundOf } from '../rules/game.ts';
 import type { Action, Game } from '../rules/game.ts';
 import { mutation, PARTS } from '../rules/moves.ts';
@@ -19,6 +20,7 @@ import type { At, CardText, Choice, Page, Showing } from './page.ts';
 import { points } from './points.ts';
 import type { Origin, Press, Widget } from './widgets.ts';
 import { spoken } from './pen.ts';
+import { chartAt } from './chart.ts';
 import { winPage, wonAt } from './win.ts';
 
 // ---------- lab ----------
@@ -97,7 +99,7 @@ const labPage = (game: Game, { parents }: At<'lab'>, choice: Choice, showing: Sh
     widgets: [
       ...cards(labCards(game, choice, genome)),
       ...parentChips(parents, choice),
-      { kind: 'chart', x: 198, y: 170, animals: [{ creature }] },
+      ...chartAt(198, 170, { creature }),
       { kind: 'words', x: 292, y: 68, words: `${[...new Set(leaning.parents)].map((id) => species(id).name).join(' + ')}${leaning === choice ? '' : '? Not picked yet'}` },
       { kind: 'words', x: 292, y: 228, words: showing.caption === '' ? words : showing.caption },
       ...PARTS.map((part, i) => chip([110 + i * 91, 246, 89, 22], { title: part, note: species(shown[part]).name, press: null })),
@@ -170,7 +172,7 @@ const mapPage = (game: Game, scene: At<'map'>, showing: Showing): Page => {
         hint: game.grave?.area === id ? 'your last body lies here' : '', press: act(open.find((action) => action.do === 'hunt' && action.area === id)),
       }))),
       { kind: 'plate', x: 118, fighter: self, level: levelIn(run) },
-      { kind: 'chart', x: 198, y: 150, animals: [{ creature: self.creature }] },
+      ...chartAt(198, 150, self),
       { kind: 'icon', x: 420, y: 26, icon: 'helix' },
       { kind: 'words', x: 448, y: 24, words: String(run.dna) },
       { kind: 'words', x: 330, y: 201, words: showing.caption },
@@ -192,12 +194,13 @@ const withPicked = (list: readonly Action[]): (Action | null)[] => {
 };
 const missedFeast = ({ tricked }: At<'spoils'>): Pick<CardText, 'note' | 'hint'> =>
   (tricked ? { note: 'it got away', hint: 'it was playing dead' } : { note: 'picked clean', hint: 'you ate here before' });
+const lickHint = ({ creature, last }: Fighter): string => `heals you and your injuries${perk(creature, 'nine lives') > last ? ', brings back your last stand' : ''}`;
 const spoilsPage = (game: Game, scene: At<'spoils'>, showing: Showing): Page => {
   const { run, self } = scene;
   const list = withPicked(options(game)).flatMap((action): CardText[] => {
     if (action === null) return [{ icon: 'helix', cover: 'feast', title: 'feast', press: null, ...missedFeast(scene) }];
     const press = act(action);
-    if (action.do === 'lick') return [{ icon: 'stand', cover: 'lick', title: 'lick wounds', press, hint: 'heals you and your injuries' }];
+    if (action.do === 'lick') return [{ icon: 'stand', cover: 'lick', title: 'lick wounds', press, hint: lickHint(self) }];
     if (action.do === 'feast') return [{ icon: 'helix', cover: 'feast', title: 'feast', press, hint: 'more DNA' }];
     if (action.do === 'stalk') return [{ icon: 'eye', cover: 'stalk', title: 'stalk', press, hint: 'start the next fight charged' }];
     if (action.do === 'leave') return [{ icon: 'back', cover: { leaving: self }, title: 'retreat', press, hint: 'go home, this area starts over' }];

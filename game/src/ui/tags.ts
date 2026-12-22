@@ -10,7 +10,7 @@ export type Mood = Status | 'up' | 'down';
 type Tag = { readonly words: string; readonly mood: Mood; readonly hint: string; readonly box: readonly [number, number, number, number] };
 const STATUS_HINTS: Readonly<Record<Status, string>> = {
   bleed: 'loses more health', poison: 'loses a little health every turn', stun: 'loses its next turn',
-  blind: 'misses half its blows and cannot aim', fear: 'loses charge every turn', rage: 'hits harder but cannot guard',
+  blind: 'hits half as often, cannot aim', fear: 'loses charge every turn', rage: 'hits harder but cannot guard',
 };
 export const signed = (value: number): string => (value > 0 ? `+${value}` : String(value));
 const turns = (count: number): string => `${count} more turn${count === 1 ? '' : 's'}`;

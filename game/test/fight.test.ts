@@ -34,7 +34,7 @@ const misses = (blind: number) => SEEDS.filter((seed) => turn({ you: 'dog', move
 const aimsAt = (id: SpeciesId) => new Set(SEEDS.map((seed) => {
   const you = fighter(born(purebred(id)), 'player');
   const foe = fighter(born(purebred('mammoth')), 'boss');
-  const fight: Fight = { you, foe, turn: 1, blow: 'bite', intent: { move: 'guard', shown: 'guard', aim: 'body', focus: false } };
+  const fight: Fight = { you, foe, turn: 1, first: 'you', blow: 'bite', intent: { move: 'guard', shown: 'guard', aim: 'body', focus: false } };
   you.charge.bite = RULES.full;
   takeTurn({ seed }, fight, { move: 'guard', aim: 'body', focus: false });
   return fight.intent.aim;
@@ -54,7 +54,7 @@ const feints = (mutations: MutationId[]) => SEEDS.filter((seed) => {
   const { intent } = begin({ seed }, fighter(born(purebred('dog'), 0, mutations), 'player'), fighter(born(purebred('mammoth')), 'boss'));
   return intent.shown !== intent.move;
 }).length;
-const results = (setup: Parameters<typeof turn>[0]): Set<string | undefined> => new Set(SEEDS.map((seed) => turn(setup, seed).yours?.result));
+const hareDodges = (move: MoveId) => SEEDS.filter((seed) => turn({ you: 'anteater', foe: 'hare', move }, seed).yours?.result === 'dodged').length;
 
 // ---------- knobs ----------
 check('haste: a leap beats a hare, an ice breaker loses a tie', () => {
@@ -63,9 +63,8 @@ check('haste: a leap beats a hare, an ice breaker loses a tie', () => {
   assert.equal(mover(firstMove('polarbear', 'mammoth', 'bite')), 'you');
   assert.equal(mover(firstMove('polarbear', 'mammoth', 'special')), 'foe');
 });
-check('sure: a hooked hug never misses a hare, a bite does', () => {
-  assert.deepEqual(results({ you: 'anteater', foe: 'hare', move: 'special' }), new Set(['hit']));
-  assert.ok(results({ you: 'anteater', foe: 'hare', move: 'bite' }).has('dodged'));
+check('sure: a hooked hug ignores how well a hare dodges, a bite does not', () => {
+  assert.ok(hareDodges('special') < SEEDS.length * 0.12 && hareDodges('bite') > SEEDS.length * 0.15, `${hareDodges('special')} and ${hareDodges('bite')}`);
 });
 // How often each side's bite is dodged by a hare, at a given charge.
 const dodges = (charge: number) => (['yours', 'theirs'] as const).map((side) => SEEDS.filter((seed) => turn({
@@ -89,7 +88,7 @@ check('the forecast is exactly the damage a clean hit does: aim, focus, ambush, 
       fight.foe.status.stun = 1;
       return fight;
     };
-    const clean = SEEDS.map((seed) => strikes(takeTurn({ seed }, ready(seed), { move, aim, focus })).find(({ by }) => by === 'you')).find((event) => event?.result === 'hit');
+    const clean = SEEDS.map((seed) => strikes(takeTurn({ seed }, ready(seed), { move, aim, focus })).find(({ by }) => by === 'you')).find((event) => event?.result === 'hit' && !event.critical);
     close(clean?.damage ?? 0, forecast(ready(1), { move, aim, focus }));
   }
   assert.equal(forecast(begin({ seed: 1 }, fighter(born(purebred('dog')), 'player'), fighter(born(purebred('moose')), 'prey')), { move: 'guard', aim: 'body', focus: false }), 0);
@@ -151,13 +150,14 @@ check('they need a ripe move', () => {
 });
 check('some animals shrug them off', () => {
   assert.equal(inflicted(RULES.ripe.stun, 'bighorn'), 1);
-  assert.equal(inflicted(RULES.ripe.stun, 'bighorn', 'cat'), 0);
+  assert.equal(inflicted(RULES.ripe.stun, 'bighorn', 'honeybadger'), 0);
   assert.equal(inflicted(RULES.ripe.fear, 'lion', 'honeybadger'), 0);
 });
 check('a stun costs exactly one turn', () => {
   const { yours, fight } = turn({ you: 'dog', move: 'bite', prepare: ({ you }) => { you.status.stun = 1; } });
   assert.equal(yours?.result, 'stunned');
   assert.equal(fight.you.status.stun, 0);
+  assert.deepEqual([fight.you.charge.bite, fight.you.charge.leg], [RULES.start, RULES.start + 1]); // it keeps the bite it had ready
 });
 check('fear drains charge instead of building it', () => { assert.equal(sick('fear', 2).fight.you.charge.body, RULES.start - 1); });
 check('rage hits harder and cannot guard', () => {
@@ -203,9 +203,11 @@ check('unsuspecting: the enemy loses the first turn and only the first', () => {
 });
 
 // ---------- senses and reflexes ----------
-check('each reflex slips one kind of blow and no other', () => {
-  for (const [id, slipped] of [['skin', 'bite'], ['trigger', 'leg'], ['ragdoll', 'body']] as const)
-    for (const move of ['bite', 'leg', 'body'] as const) assert.equal(slips(move, id) > 18, move === slipped, `${id} ${move}`);
+check('each reflex slips one kind of blow far more than any other', () => {
+  for (const [id, slipped] of [['skin', 'bite'], ['trigger', 'leg'], ['ragdoll', 'body']] as const) {
+    const extra = (move: 'bite' | 'leg' | 'body'): number => slips(move, id) - slips(move, 'spines'); // spines never make anything miss
+    for (const move of ['bite', 'leg', 'body'] as const) assert.equal(extra(move) > SEEDS.length / 4, move === slipped, `${id} ${move} ${extra(move)}`);
+  }
 });
 check('dead eye: aiming at a part costs nothing', () => {
   close(aimed('head'), aimed('body'));

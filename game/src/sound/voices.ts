@@ -84,6 +84,7 @@ const felt = (event: Exclude<FightEvent, { kind: 'move' | 'left' }>, before: Fig
   const [was, now] = [before[event.on], event.after[event.on]];
   return [{ voice: feltAs(event), pitch: pitchOf(now.creature) }, ...(event.kind === 'harm' ? criesOf(was, now, false) : [])];
 };
+const DEEP = 0.6; // a critical hit lands heavier
 const moved = (event: Extract<FightEvent, { kind: 'move' }>, before: Fight): Cue[] => {
   const { after } = event;
   if (event.result === 'stunned' || event.result === 'broken') return [{ voice: event.result === 'stunned' ? 'stun' : 'miss', pitch: 1 }];
@@ -93,7 +94,7 @@ const moved = (event: Extract<FightEvent, { kind: 'move' }>, before: Fight): Cue
   const theirs = pitchOf(after[them].creature);
   return [
     moveCue(me.creature, event.id),
-    ...(came === null ? [] : [{ voice: came, pitch: theirs }]),
+    ...(came === null ? [] : [{ voice: came, pitch: event.critical ? theirs * DEEP : theirs }]),
     ...(broke ? [{ voice: 'crack', pitch: theirs } as const] : []),
     ...(event.result === 'hit' ? criesOf(before[them], after[them], broke) : []),
   ];

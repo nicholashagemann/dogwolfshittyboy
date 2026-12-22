@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import { oddsOf } from '../src/rules/aim.ts';
+import { RULES } from '../src/rules/balance.ts';
+import { born, inflicts, movesOf, purebred, ripeOf } from '../src/rules/creature.ts';
+import type { Fight } from '../src/rules/fight.ts';
+import { MOVES, MUTATION_IDS } from '../src/rules/moves.ts';
+import { newGame } from '../src/rules/game.ts';
+import { STARTERS, STATS, AREA_IDS, area } from '../src/rules/species.ts';
+import { UNDECIDED } from '../src/ui/page.ts';
+import type { Choice } from '../src/ui/page.ts';
+import { pageFor } from '../src/ui/pages.ts';
+import { effectsFor, hintFor, oddsIn } from '../src/ui/facts.ts';
+import { at, check, finish, hunting } from './arena.ts';
+
+const STILL = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' };
+const ready = (prepare: (fight: Fight) => void = () => {}): Fight => {
+  const { fight } = at(hunting(1, 'dog'), 'fight');
+  Object.assign(fight.foe, { creature: born(purebred('hare')) });
+  prepare(fight);
+  return fight;
+};
+const said = (prepare: (fight: Fight) => void, focus = false): string => oddsIn(ready(prepare), { move: 'bite', aim: 'body', focus });
+check('an attack begins with its real chance to hit, from the rules, and a call has none', () => {
+  const fight = ready();
+  const { hit } = oddsOf(fight, 'you', { move: 'bite', aim: 'body', focus: false }) ?? { hit: 0 };
+  assert.ok(hit > 0.2 && hit < 1);
+  assert.ok(said(() => {}).startsWith(`${Math.round(hit * 100)}% to hit, `));
+  for (const move of ['call', 'guard'] as const) assert.equal(oddsIn(fight, { move, aim: 'body', focus: false }), '');
+});
+check('a full charge always hits, also when focus fills it, and looking does not spend the focus', () => {
+  assert.match(said(({ you }) => { you.charge.bite = RULES.full; }), /^can't be dodged, /);
+  const fight = ready(({ you }) => { you.charge.bite = RULES.full - 1; });
+  const before = structuredClone(fight);
+  assert.match(oddsIn(fight, { move: 'bite', aim: 'body', focus: true }), /^can't be dodged, /);
+  assert.doesNotMatch(oddsIn(fight, { move: 'bite', aim: 'body', focus: false }), /^can't be dodged/);
+  assert.deepEqual(fight, before);
+});
+check('sharp senses show a chance of a critical hit, and blindness takes it away', () => {
+  assert.match(said(({ you }) => { you.mods.senses = 6; }), /% critical, $/);
+  assert.doesNotMatch(said(({ you }) => { Object.assign(you.mods, { senses: 6 }); you.status.blind = 1; }), /critical/);
+});
+check('the card of an attack says it, and it still fits', () => {
+  const game = hunting(1, 'dog');
+  const choice: Choice = { ...UNDECIDED };
+  const cards = pageFor(game, choice, STILL).widgets.filter((widget) => widget.kind === 'card');
+  assert.deepEqual(cards.map(({ move, hint }) => [move, /^(\d+% to hit|can't be dodged), /.test(hint)]), [['bite', true], ['leg', true], ['body', true], ['call', false], ['guard', false]]);
+  const everyone = [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey.concat(area(id).boss))];
+  for (const creature of everyone.flatMap((id) => [born(purebred(id)), born(purebred(id), 0, ['venom', 'shock', 'stinger']), born(purebred(id), 0, ['dread', 'glow'])])) {
+    const fight = ready(({ you }) => { Object.assign(you, { creature }); you.mods.senses = 6; });
+    for (const move of movesOf(creature)) {
+      const hint = oddsIn(fight, { move, aim: 'body', focus: false }) + hintFor(fight, move);
+      assert.ok(hint.length <= 90, `${hint.length}: ${hint}`);
+    }
+  }
+});
+check('pointing at a name on the hexagon says what that number is for', () => {
+  const { widgets } = pageFor(newGame(1), UNDECIDED, STILL);
+  const hints = widgets.flatMap((widget) => (widget.kind === 'spot' ? [[widget.label, widget.hint]] : []));
+  assert.deepEqual(hints.map(([label]) => label), [...STATS]);
+  assert.ok(new Set(hints.map(([, hint]) => hint)).size === 6 && hints.every(([, hint = '']) => hint.length > 5 && hint.length <= 90));
+});
+check('the hover of focus fits too', () => {
+  const chips = pageFor(hunting(1, 'cat'), UNDECIDED, STILL).widgets.filter((widget) => widget.kind === 'chip');
+  const focus = chips.find(({ title }) => title === 'focus');
+  assert.ok(focus !== undefined && focus.hint.includes('cannot be dodged') && focus.hint.length <= 90, String(focus?.hint.length));
+});
+check('a mutation that works earlier says so, in the hover and on the card', () => {
+  const early = MUTATION_IDS.flatMap((id) => MOVES.flatMap((move) => {
+    const creature = born(purebred('dog'), 0, [id]);
+    return inflicts(creature, move).filter((status) => ripeOf(creature, move, status) < RULES.ripe[status]).map((status) => ({ creature, move, status }));
+  }));
+  assert.ok(early.length >= 3);
+  for (const { creature, move, status } of early) {
+    const fight = ready(({ you }) => { Object.assign(you, { creature }); });
+    const needs = ripeOf(creature, move, status);
+    assert.ok(hintFor(fight, move).includes(`at ${needs} charge`), `${creature.mutations.join()} ${move}`);
+    assert.equal(effectsFor(fight, move).find((each) => each.status === status)?.needs, needs);
+  }
+});
+const focusHint = (id: 'dog' | 'cat'): string => pageFor(hunting(1, id), UNDECIDED, STILL).widgets.flatMap((widget) => (widget.kind === 'chip' && widget.title === 'focus' ? [widget.hint] : [])).join('');
+check('the hover of focus counts what it adds, and a dog gets more', () => {
+  assert.ok(focusHint('cat').startsWith(`${RULES.focusCharge} more charge, ${RULES.focusGuard} on guard;`), focusHint('cat'));
+  assert.ok(focusHint('dog').startsWith(`${RULES.focusCharge + 1} more charge, ${RULES.focusGuard} on guard;`), focusHint('dog'));
+  assert.ok(focusHint('dog').length <= 90);
+});
+const lickSays = (id: 'dog' | 'cat', last: number): string => {
+  const game = finish(hunting(1, id));
+  at(game, 'spoils').self.last = last;
+  return pageFor(game, UNDECIDED, STILL).widgets.flatMap((widget) => (widget.kind === 'card' && widget.title === 'lick wounds' ? [widget.hint] : [])).join('');
+};
+check('licking wounds says when it brings back the last stand of a cat', () => {
+  assert.match(lickSays('cat', 0), /last stand/);
+  for (const plain of [lickSays('cat', 1), lickSays('dog', 0)]) assert.equal(plain, 'heals you and your injuries');
+});

@@ -86,12 +86,22 @@ const tilt = (stat: Stat, size: number): number => {
   const big = (size - 3) / 4;
   return stat === 'speed' || stat === 'dodge' ? 1 + big : 1 - big;
 };
+// Adds points where there is most room below a 5.
+const fill = (stats: Record<Stat, number>, points: number): Readonly<Record<Stat, number>> => {
+  const room = (stat: Stat): number => Math.max(0, RULES.fed - stats[stat]);
+  const share = points / STATS.reduce((sum, stat) => sum + room(stat), 0);
+  for (const stat of STATS) stats[stat] += share * room(stat);
+  return stats;
+};
 const carried = (genome: Genome, hidden: SecretId | null): Readonly<Record<Stat, number>> => {
   const best = bestOf(hidden);
   const at = (stat: Stat): number => (best.includes(stat) ? BEST : inherited(genome, stat));
   const stats = { health: at('health'), attack: at('attack'), defense: at('defense'), speed: at('speed'), dodge: at('dodge'), senses: at('senses') };
-  const over = STATS.reduce((sum, stat) => sum + stats[stat], 0) - RULES.cap[hidden === null ? 'cross' : 'special'];
-  if (over <= 0 || isPure(genome)) return stats;
+  const total = STATS.reduce((sum, stat) => sum + stats[stat], 0);
+  if (isPure(genome)) return stats;
+  if (hidden !== null && total < RULES.floor) return fill(stats, RULES.floor - total);
+  const over = total - RULES.cap[hidden === null ? 'cross' : 'special'];
+  if (over <= 0) return stats;
   const room = (stat: Stat): number => (best.includes(stat) ? 0 : (stats[stat] - LEAST) * tilt(stat, sizeOf(genome)));
   const share = over / STATS.reduce((sum, stat) => sum + room(stat), 0);
   const lost = STATS.map((stat) => [stat, room(stat) * share] as const);
@@ -128,6 +138,12 @@ export const movesOf = (creature: Creature): MoveId[] => MOVES.filter((id) => mo
 
 export const inflicts = (creature: Creature, id: MoveId): Status[] =>
   [moveOf(creature, id)?.inflict, ...creature.mutations.map((each) => mutation(each).inflict?.[id])].filter((status) => status !== undefined);
+
+// The charge a status needs on this move: some mutations are quicker about it.
+export const ripeOf = (creature: Creature, id: MoveId, status: Status): number => {
+  const early = creature.mutations.map((each) => mutation(each)).filter(({ inflict }) => inflict?.[id] === status).map(({ ripe }) => ripe ?? RULES.ripe[status]);
+  return Math.min(...(moveOf(creature, id)?.inflict === status ? [RULES.ripe[status], ...early] : early));
+};
 
 // One mutation each for some of the parts that have not mutated yet.
 export const drawMutations = (dice: Dice, { mutations }: Creature, count: number): MutationId[] => {

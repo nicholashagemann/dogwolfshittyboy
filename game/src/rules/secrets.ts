@@ -5,8 +5,8 @@ import type { SpeciesId, Stat } from './species.ts';
 // Some pairs make something no single animal is. It is born with the hybrid, whichever way the parts are split, and stays a secret until then.
 type Secret = { readonly name: string; readonly text: string; readonly pair: readonly [SpeciesId, SpeciesId]; readonly perks: Perks; readonly six?: readonly Stat[] };
 const SECRETS = {
-  dogwolf: { name: 'dogwolf', text: 'every move starts at level 3 and levels up twice as fast', pair: ['dog', 'wolf'], perks: { 'quick study': 1 } },
-  stink: { name: 'stink bomb', text: 'biting it or using a leg attack on it blinds', pair: ['skunk', 'porcupine'], perks: { stinks: 1 } },
+  dogwolf: { name: 'dogwolf', text: 'every move starts at level 4 and levels up twice as fast', pair: ['dog', 'wolf'], perks: { 'quick study': 1 } },
+  stink: { name: 'stink bomb', text: 'touching it blinds', pair: ['skunk', 'porcupine'], perks: { stinks: 1 } },
   blur: { name: 'blur', text: 'every third turn it moves twice', pair: ['hare', 'cheetah'], perks: { blur: 1 }, six: ['speed', 'dodge'] },
   undying: { name: 'undying', text: 'two last stands', pair: ['opossum', 'wolverine'], perks: { undying: 1 } },
   phantom: { name: 'phantom stripes', text: 'harder to hit, and after a dodge the next blow cannot miss and hits harder', pair: ['zebra', 'tiger'], perks: { phantom: 1 }, six: ['dodge'] },
@@ -15,10 +15,10 @@ const SECRETS = {
   ghost: { name: 'ghost saber', text: 'every bite bleeds, and the bleeding hurts twice as much', pair: ['snowleopard', 'smilodon'], perks: { 'ghost saber': 1 } },
   bone: { name: 'bone eater', text: 'heals when it breaks a part', pair: ['hyena', 'daeodon'], perks: { 'bone eater': 1 } },
   eyes: { name: 'dead eye', text: 'aimed blows lose nothing', pair: ['lynx', 'cougar'], perks: { 'true aim': 1 }, six: ['senses'] },
-  minotaur: { name: 'minotaur', text: 'pays health, not focus, for a full charge that hits harder and never misses', pair: ['bull', 'gigantopithecus'], perks: { 'blood focus': 1 } },
+  minotaur: { name: 'minotaur', text: 'pays health, not focus, for a full charge that hits harder', pair: ['bull', 'gigantopithecus'], perks: { 'blood focus': 1 } },
   reaper: { name: 'reaper', text: 'full charge smashes guards and hits harder', pair: ['anteater', 'megatherium'], perks: { reaper: 1 } },
-  evergreen: { name: 'evergreen', text: 'every third turn, broken parts grow back and it heals a little', pair: ['irishelk', 'moose'], perks: { evergreen: 1 } },
-  juggernaut: { name: 'juggernaut', text: 'broken parts never stop or weaken it, and nothing stuns it', pair: ['elephant', 'rhino'], perks: { unstoppable: 1, 'no stun': 1 } },
+  evergreen: { name: 'evergreen', text: 'every third turn, broken parts grow back halfway and it heals a little', pair: ['irishelk', 'moose'], perks: { evergreen: 1 } },
+  juggernaut: { name: 'juggernaut', text: 'broken parts never stop it and weaken it half as much; nothing stuns it', pair: ['elephant', 'rhino'], perks: { unstoppable: 1, 'no stun': 1 } },
   devil: { name: 'devil horns', text: 'the enemy starts every fight scared, losing charge', pair: ['goat', 'sable'], perks: { 'devil horns': 1 } },
   ego: { name: 'big ego', text: 'hits harder until it is badly hurt', pair: ['cat', 'lion'], perks: { 'big ego': 1 } },
   headbanger: { name: 'headbanger', text: 'the first hit it guards each fight loads a blow that stuns', pair: ['bighorn', 'muskox'], perks: { headbanger: 1 } },

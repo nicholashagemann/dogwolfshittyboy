@@ -3,7 +3,7 @@
 import { execFile } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { promisify } from 'node:util';
-import { born, builds, purebred } from '../src/rules/creature.ts';
+import { born, builds, perk, purebred } from '../src/rules/creature.ts';
 import type { Creature, Genome } from '../src/rules/creature.ts';
 import { begin, fighter, takeTurn } from '../src/rules/fight.ts';
 import { act, fightPlans, newGame, options } from '../src/rules/game.ts';
@@ -90,7 +90,7 @@ const fed = (dice: Dice, build: number, meals: number): Row[] => {
 const wanted = (game: Game): readonly Action['do'][] => {
   const { scene } = game;
   if (scene.at === 'map') return [...(scene.self.hp < 0.6 ? ['heal'] as const : []), ...(PARTS.some((part) => scene.self.parts[part] < 0.5) ? ['mend'] as const : []), 'mutate', 'heal', 'hunt'];
-  if (scene.at === 'spoils') return scene.self.hp < 0.65 ? ['inherit', 'lick'] : ['inherit', 'feast', 'lick'];
+  if (scene.at === 'spoils') return scene.self.hp < 0.65 || (scene.self.last === 0 && perk(scene.self.creature, 'nine lives') > 0) ? ['inherit', 'lick'] : ['inherit', 'feast', 'lick'];
   return ['born'];
 };
 

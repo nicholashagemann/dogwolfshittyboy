@@ -16,7 +16,7 @@ import { WORLD } from '../places/plot.ts';
 import { poseFor } from './motion.ts';
 import type { Doing } from './motion.ts';
 import { motionOf } from './motions.ts';
-import { effectsFor, hintFor, killsFor, levelShown, powerOf } from './facts.ts';
+import { effectsFor, hintFor, killsFor, levelShown, oddsIn, powerOf } from './facts.ts';
 import type { Effect } from './facts.ts';
 import { points } from './points.ts';
 import { epitaphOf, moodAt } from './death.ts';
@@ -49,7 +49,7 @@ const moveCard = (allowed: readonly Action[], fight: Fight, choice: Choice, id: 
   const extra = plan.focus ? focused(you, id) - charge : 0; // what focus adds shows on the card before you spend it
   return {
     icon: id, cover: id === 'guard' ? 'guard' : null, title: move?.name ?? id, note: powerOf(you, id, plan.focus), pips: [charge, RULES.full, extra], press: act(action),
-    level: levelShown(you.creature, id), effects: id === 'guard' && you.status.rage > 0 ? [RAGING] : effectsFor(fight, id), kills: killsFor(you.creature, id), move: id, hint: hintFor(fight, id),
+    level: levelShown(you.creature, id), effects: id === 'guard' && you.status.rage > 0 ? [RAGING] : effectsFor(fight, id), kills: killsFor(you.creature, id), move: id, hint: oddsIn(fight, plan) + hintFor(fight, id),
   };
 };
 
@@ -73,10 +73,17 @@ export const aimBoxes = ({ foe: { x, reach } }: Pick<Stand, 'foe'>, zoom: number
 };
 
 // How much is left, as dots. A minotaur has no dots: it pays in blood.
-const focusLeft = ({ creature, focus }: Fighter): Pick<Parameters<typeof chip>[1], 'left' | 'label' | 'hint'> => {
+const focusAdds = (you: Fighter, id: MoveId): number => {
+  const dream = structuredClone(you);
+  dream.charge[id] = 0;
+  concentrate(dream, id);
+  return dream.charge[id];
+};
+const focusLeft = (you: Fighter): Pick<Parameters<typeof chip>[1], 'left' | 'label' | 'hint'> => {
+  const { creature, focus } = you;
   if (perk(creature, 'blood focus') > 0) return { label: 'focus', hint: 'full charge, paid in blood' };
   const lasts = perk(creature, 'good boy') > 0 ? 'full again after every fight' : 'has to last the whole area';
-  return { left: [focus, RULES.focus], label: `focus, ${focus} of ${RULES.focus} left`, hint: `two more charge, one on guard - ${lasts}` };
+  return { left: [focus, RULES.focus], label: `focus, ${focus} of ${RULES.focus} left`, hint: `${focusAdds(you, 'bite')} more charge, ${focusAdds(you, 'guard')} on guard; a full charge cannot be dodged - ${lasts}` };
 };
 
 const controls = (game: Game, { you, foe }: Fight, choice: Choice, boxes: ReturnType<typeof aimBoxes>): Widget[] => [

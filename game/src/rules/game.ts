@@ -246,7 +246,7 @@ const isTricked = (game: Game, scene: At<'spoils'>, action: Action): boolean => 
 
 // What each choice after a win gives you.
 const SPOILS = {
-  lick: ({ self }: At<'spoils'>): void => { recuperate(self, RULES.lick + perk(self.creature, 'lick')); },
+  lick: ({ self }: At<'spoils'>): void => { recuperate(self, RULES.lick + perk(self.creature, 'lick')); self.last = Math.max(self.last, perk(self.creature, 'nine lives')); },
   feast: (scene: At<'spoils'>): void => {
     const { run, hunt, self: { creature } } = scene;
     if (!canFeast(scene)) refuse({ do: 'feast' });

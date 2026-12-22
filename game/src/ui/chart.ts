@@ -1,9 +1,10 @@
 import { statOf, titleOf } from '../rules/creature.ts';
 import type { Fighter } from '../rules/fight.ts';
 import { STATS } from '../rules/species.ts';
+import type { Stat } from '../rules/species.ts';
 import { CREAM, INK } from './brush.ts';
 import type { Pen } from './pen.ts';
-import type { Of } from './widgets.ts';
+import type { Of, Widget } from './widgets.ts';
 
 // An animal's six numbers as a shape, and two of them on top of each other to compare.
 export type Rated = Pick<Fighter, 'creature'> & Partial<Pick<Fighter, 'mods'>>; // mods: what calls did to them in this fight
@@ -55,3 +56,16 @@ export const paintChart = (pen: Pen, { x, y, animals }: Of<'chart'>): void => {
     pen.text(name + value, x + dx, y + dy, '#2b1d3f', { align: 'middle' });
   }
 };
+
+// One animal's hexagon, and what each number is for when you point at its name.
+const MEANS: Readonly<Record<Stat, string>> = {
+  health: 'how much it can take', attack: 'how hard it hits', defense: 'how well it takes a hit',
+  speed: 'who goes first', dodge: 'how often blows miss it', senses: 'how often it hits, and critical hits',
+};
+export const chartAt = (x: number, y: number, { creature }: Rated): Widget[] => [
+  { kind: 'chart', x, y, animals: [{ creature }] },
+  ...STATS.map((name, i): Widget => {
+    const [dx, dy] = LABELS[i] ?? [0, 0];
+    return { kind: 'spot', box: [x + dx - 28, y + dy - 2, 56, 11], label: name, hint: MEANS[name], press: null, on: false };
+  }),
+];

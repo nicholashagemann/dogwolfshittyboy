@@ -29,11 +29,11 @@ export const turn = ({ you, foe = 'bison', move, aim = 'body', foeMove = 'call',
   return { fight, events, yours: strikes(events).find(({ by }) => by === 'you'), theirs: strikes(events).find(({ by }) => by === 'foe') };
 };
 
-// The same turn, on the first seed where your blow connects.
+// The same turn, on the first seed where your blow connects, without luck.
 export const landed = (setup: Setup): Outcome & { readonly yours: Strike } => {
   for (const seed of SEEDS) {
     const outcome = turn(setup, seed);
-    if (outcome.yours !== undefined && ['hit', 'guarded', 'done'].includes(outcome.yours.result)) return { ...outcome, yours: outcome.yours };
+    if (outcome.yours?.critical === false && ['hit', 'guarded', 'done'].includes(outcome.yours.result)) return { ...outcome, yours: outcome.yours };
   }
   throw new Error(`${setup.you} never landed ${setup.move}`);
 };

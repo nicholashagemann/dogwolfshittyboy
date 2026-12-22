@@ -40,7 +40,8 @@ check('purebreds and senses are never resized, except for a dead eye, and nothin
     const all = STATS.reduce((sum, stat) => sum + statOf(beast, stat), 0);
     const most = RULES.cap[beast.secret === null ? 'cross' : 'special'];
     assert.ok(all < most + 1e-9, `${JSON.stringify(genome)} holds ${all}`);
-    if (all < most - 1e-9) assert.equal(statOf(beast, 'senses'), beast.secret === 'eyes' ? 6 : species(genome.senses).stats.senses);
+    if (beast.secret !== null) assert.ok(all > RULES.floor - 1e-9 && STATS.every((stat) => statOf(beast, stat) <= 6), `${JSON.stringify(genome)} holds ${all}`);
+    if (beast.secret === null && all < most - 1e-9) assert.equal(statOf(beast, 'senses'), species(genome.senses).stats.senses);
     assert.ok(STATS.every((stat) => statOf(beast, stat) >= 0.4));
   }
 });
@@ -50,6 +51,11 @@ const lost = (head: SpeciesId, legs: SpeciesId): readonly [number, number] => {
   assert.equal(senses, 0);
   return [Math.max(health ?? 1, attack ?? 1, defense ?? 1), Math.max(speed ?? 1, dodge ?? 1)];
 };
+const held = (a: SpeciesId, b: SpeciesId): number[] => builds(a, b).map((genome) => STATS.reduce((sum, stat) => sum + statOf(born(genome), stat), 0));
+check('a special cross with weak parents grows to a good number of points, and one with strong parents does not', () => {
+  assert.ok(held('goat', 'sable').some((all) => Math.abs(all - RULES.floor) < 1e-9), held('goat', 'sable').join(' '));
+  assert.ok(held('pig', 'polarbear').every((all) => all > RULES.floor - 1e-9));
+});
 check('a cross that would hold too many points loses them where its size says, but keeps what it is born best at', () => {
   const [small, large] = [lost('wolverine', 'hare'), lost('mammoth', 'giraffe')]; // the same size, so no part had to be resized
   assert.ok(small[0] > small[1] * 2 && small[1] > 0.05, small.join(' '));

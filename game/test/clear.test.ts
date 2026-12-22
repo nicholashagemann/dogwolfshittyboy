@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { RULES } from '../src/rules/balance.ts';
-import { born, inflicts, moveOf, movesOf, purebred } from '../src/rules/creature.ts';
+import { born, inflicts, moveOf, movesOf, purebred, ripeOf } from '../src/rules/creature.ts';
 import type { Creature } from '../src/rules/creature.ts';
 import { fighter } from '../src/rules/fight.ts';
 import type { Fight } from '../src/rules/fight.ts';
@@ -41,8 +41,10 @@ const cardOf = (prepare: (fight: Fight) => void, id: MoveId, choice: Partial<Cho
 };
 
 const pips = (charge: number, focus: boolean, prepare: (fight: Fight) => void = () => {}) => cardOf((fight) => { prepare(fight); fight.you.charge.bite = charge; }, 'bite', { focus }).pips;
+const asCat = (fight: Fight): void => { Object.assign(fight.you, { creature: born(purebred('cat')) }); };
 check('focus shows on the card before you spend it, and never past full', () => {
-  assert.deepEqual([pips(3, false), pips(3, true), pips(5, true)], [[3, 6, 0], [3, 6, 2], [5, 6, 1]]);
+  assert.deepEqual([pips(3, false, asCat), pips(3, true, asCat), pips(5, true, asCat)], [[3, 6, 0], [3, 6, 2], [5, 6, 1]]);
+  assert.deepEqual([pips(2, true), pips(5, true)], [[2, 6, 3], [5, 6, 1]]); // a good boy
 });
 check('a minotaur pays blood for a full charge, and its card shows all of it', () => {
   assert.deepEqual(pips(1, true, (fight) => { Object.assign(fight.you.creature, { secret: 'minotaur' }); }), [1, 6, 5]);
@@ -53,7 +55,7 @@ check('every move says what it does, with the charge its status needs', () => {
     for (const move of movesOf(creature)) {
       const hint = hintFor(facing(creature), move);
       assert.ok(hint.length > 3 && hint.length <= 90, `${id} ${move}: ${hint}`);
-      for (const status of inflicts(creature, move)) assert.ok(hint.includes(`${RULES.ripe[status]} charge`), `${id} ${move}: ${hint}`);
+      for (const status of inflicts(creature, move)) assert.ok(hint.includes(`${ripeOf(creature, move, status)} charge`), `${id} ${move}: ${hint}`);
     }
   }
 });
