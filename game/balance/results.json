@@ -573,7 +573,7 @@
   },
   "lines": {
     "date": "2026-12-22",
-    "note": "Win rates are measured with the other changes decided for the next update: hit chance from 0 to 100% and reflexes that halve. Each is the average of the twelve ways to build that cross. Lines and abilities may still change.",
+    "note": "Win rates are measured with the other changes decided for the next update: hit chance from 0 to 100%, reflexes that halve, and only its own ability for every special cross. Each is the average of the twelve ways to build that cross. Lines and abilities may still change.",
     "rows": [
       {
         "id": "dogwolf",
@@ -599,9 +599,9 @@
           "dodge": 3,
           "senses": 4
         },
-        "percent": 75.0,
-        "plusMinus": 6.1,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "blur",
@@ -613,9 +613,9 @@
           "dodge": 6,
           "senses": 4
         },
-        "percent": 72.4,
-        "plusMinus": 6.3,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "undying",
@@ -655,9 +655,9 @@
           "dodge": 2,
           "senses": 4
         },
-        "percent": 78.1,
-        "plusMinus": 5.8,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "fortress",
@@ -683,9 +683,9 @@
           "dodge": 3,
           "senses": 3
         },
-        "percent": 73.4,
-        "plusMinus": 6.2,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "bone",
@@ -711,9 +711,9 @@
           "dodge": 3,
           "senses": 6
         },
-        "percent": 84.4,
-        "plusMinus": 5.1,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "minotaur",
@@ -753,9 +753,9 @@
           "dodge": 2,
           "senses": 3
         },
-        "percent": 87.5,
-        "plusMinus": 4.7,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "juggernaut",
@@ -767,9 +767,9 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": 89.1,
-        "plusMinus": 4.4,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "devil",
@@ -781,9 +781,9 @@
           "dodge": 3,
           "senses": 3
         },
-        "percent": 71.9,
-        "plusMinus": 6.4,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "ego",
@@ -795,9 +795,9 @@
           "dodge": 4,
           "senses": 3
         },
-        "percent": 76.6,
-        "plusMinus": 6.0,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "headbanger",
@@ -809,9 +809,9 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": 83.9,
-        "plusMinus": 5.2,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "highhorse",
@@ -823,9 +823,9 @@
           "dodge": 2,
           "senses": 4
         },
-        "percent": 87.5,
-        "plusMinus": 4.7,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "loudmouth",
@@ -837,9 +837,9 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": 82.8,
-        "plusMinus": 5.3,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "ninetails",
@@ -858,16 +858,16 @@
       {
         "id": "unbreakable",
         "stats": {
-          "health": 3,
+          "health": 4,
           "attack": 3,
-          "defense": 5,
+          "defense": 6,
           "speed": 2,
           "dodge": 2,
           "senses": 5
         },
-        "percent": 59.4,
-        "plusMinus": 6.9,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "hogzilla",
@@ -879,9 +879,9 @@
           "dodge": 2,
           "senses": 4
         },
-        "percent": 87.5,
-        "plusMinus": 4.7,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "awakening",
@@ -893,9 +893,9 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": 82.8,
-        "plusMinus": 5.3,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "stampede",
@@ -907,9 +907,9 @@
           "dodge": 2,
           "senses": 3
         },
-        "percent": 79.7,
-        "plusMinus": 5.7,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       }
     ]
   },
@@ -987,7 +987,23 @@
       "since": "2026-12-22"
     },
     {
-      "what": "Undying: only its two last stands, no ability from a parent as well",
+      "what": "Special crosses: only their own ability, none from a parent",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "High Horse: head attacks no longer miss it more often; its leg attacks do 40 or 50% more damage",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Dogwolf: each kill counts twice, and nothing else",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Hogzilla: every feast adds 0.1 health or 0.1 attack, in turn",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Unbreakable: 4 health and 6 defense",
       "since": "2026-12-22"
     }
   ],
