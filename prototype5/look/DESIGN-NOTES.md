@@ -16,16 +16,19 @@ What the next session needs. Pages are on http://127.0.0.1:8940/prototype5/look/
 
 Three letters on the page differ from the drawing's name in the code. Page 12k = `12j` (web, spider, crows, mist), page 17f = `17d` (its fish removed), page 28i = `28d` and `flightLayers()` (tidied). What is baked is right.
 
-Made without a pick, to show Nick: Play and How to play (r5/menus.js).
+Later on 22 Dec, page letters with their code names:
+- Attack backgrounds 9e on every attack card: `SHAPES`/`markOf` in backs.js, coloured by `ui/marks.ts`. Swipe's cuts 9j.
+- Kick 8g `kickB`, Punch 8i `punchC`, Focus 19d `EYES['19d']`, Lantern skin (was Flash organs).
+- Play: the dog of 20d on the background of 20a (`play` in menus.js). How to play stays as it was.
 
 ### Still open
-- Leg attacks. Kick: "no second animal. in fact just draw a hoof leg in the act of kicking". Punch: "looks better but the fist still looks off"; it comes from the left with an impact sign. Claws 8d: no answer.
-- Attack backgrounds 9: the same for every animal, not dependent on it. Now: "add the scales as a background though [Guard], and consider what background we can add to the other attacks".
-- Focus 19: "19d is good give me some more variants"; 19d to 19i are on the page.
-- Mutation buttons 36: the fade is liked in principle; "36l right looks off".
-- Mutation sprites: spring tendons "should connect to the foot at the bottom, wind up, then reconnect towards the top, so smaller at top and bottom"; shock pads "less flat"; flash organs "I liked having the line along the spine", and a new name.
-- Places: 38, where extinct animals start (scenes.html). Den's cave entrance "too scratchy"; the lab's picture must show something; the jungle's waterfall needs a source; Drowned Delta, Broken Peaks (volcano), Ancient Woods (spooky, no faces) and Fever Jungle (redo) need mutated things. The rest is good.
-- Extinct screen: "make the extinct letters more pixelated and just show that". Whether a bone also lies in the fight: being asked.
+- Claws 8d (`claw`): Nick asked what it is; it is the sign on the claw attacks. Stomp 9k (`stomp`, on Shove's cracks): my proposal.
+- Mutated areas, fixed on Nick's notes (scenes.html): waiting for a yes. Patch: mutated.
+
+### Places and the end, decided 22 Dec
+- Den, lab and jungle approved and in the game. 38b, the glacier: three versions, each with three others in the ice (`glacierOf` says which). Smilodon and mammoth 1, Irish elk and megatherium 2, gigantopithecus and daeodon 3.
+- Extinct screen: only the word, in dots of 5 stage units, dripping blood (`ui/extinct.ts`).
+- The fight against your killer: your old body, eaten, behind the two (`remains` in feast.js, `ui/remains.ts`).
 
 ### Out
 7c, 28b, 28h, the first 28d (before it was tidied into 28i), 29c, 34b, 35a, 9c, fonts other than 62. Spare: 28c.

@@ -23,7 +23,7 @@ export const pen = (g) => {
   // the same pen, moved and scaled: for drawings that are used at two sizes
   p.at = (x, y, s = 1, flip = false) => { const m = new DOMMatrix([flip ? -s : s, 0, 0, s, x, y]), f = flip ? -1 : 1, go = (d) => { const b = new Path2D(); b.addPath(new Path2D(d), m); return b; }; return { path: (d, c) => { const a = go(d); rows((i, j) => probe.isPointInPath(a, i, j), c); }, stroke: (d, c, w = 2) => { const a = go(d); probe.lineWidth = Math.max(1.1, w * s); probe.lineCap = 'round'; probe.lineJoin = 'round'; rows((i, j) => probe.isPointInStroke(a, i, j), c); }, disc: (a, b, r, c, q) => p.disc(x + a * s * f, y + b * s, r * s, c, q), map: (a, b, art, colours) => p.map(R(x + a * s), R(y + b * s), art, colours), dot: (a, b, w, h, c) => p(x + (flip ? -a - w : a) * s, y + b * s, w * s, h * s, c) }; };
   p.g = g; p.w = W; p.h = H; return p; };
-export const draw = (w, h, f) => { const c = canvas(w, h); f(pen(c.getContext('2d'))); return c; };
+export const draw = (w, h, f) => { const c = canvas(w, h); f(pen(c.getContext('2d', { willReadFrequently: true }))); return c; };
 export const slab = (p, x, y, w, h, r, c) => { for (let k = 0; k < h; k++) { const d = Math.max(r - k - .5, k + .5 - (h - r), 0), q = d ? r - Math.sqrt(Math.max(0, r * r - d * d)) : 0; p(x + R(q), y + k, w - R(q) * 2, 1, c); } };
 
 // ---- a button: w and h in old pixels. cover draws on a pen of w by h, then `on` draws what lies on the button.

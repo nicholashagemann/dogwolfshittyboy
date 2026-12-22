@@ -39,7 +39,13 @@ export const SIGNS = {
     p.path('M0 13 L8 12 L12.6 8.6 L13.6 4 L18 7.4 L25.6 6 L28 3.6 L31.4 4.6 L32.6 10.6 L30.4 13.4 L26.6 12 L19.4 13.8 L15.4 21 L8 28 L0 29.4 Z', w);
     p.path('M0 24.6 L8 22.6 L13.4 16.6 L18 10.8 L26.6 9.4 L32.4 9.6 L32.6 10.6 L30.4 13.4 L26.6 12 L19.4 13.8 L15.4 21 L8 28 L0 29.4 Z', t);
     p.path('M31 3 L40 1 L42.6 15 L33.6 14 Z', k); p.path('M32.6 4 L38.8 2.6 L41 13.4 L34.6 12.8 Z', t); p.path('M32.6 4 L35 3.4 L37 13 L34.6 12.8 Z', w); // the hoof, sole first
-    p.stroke('M19 20.6 L31 18 M17 25.4 L27 23.2', w, 1.4); p.stroke('M43 19 L41.6 17.6 M37.6 21.6 L37 18.6', w, 1.4); }],
+    p.stroke('M19 20.6 L31 18 M17 25.4 L27 23.2', w, 1.4); p.stroke('M43 19 L41.6 17.6 M37.6 21.6 L37 18.6', w, 1.4); p.cut((z, b) => z(0, 0, 2, 30, b)); }], // it comes out from under the rim of the card
+  stomp: [44, 29, (p, w, t, k) => { // a foot like a tree trunk, coming down
+    p.path('M11 0 L31 0 L31.6 9 Q32 14 36 17.4 Q38 22 34.6 23.6 L8.4 23.6 Q5 22 7 17.4 Q11 13 11 9 Z', w);
+    p.path('M24.6 0 L31 0 L31.6 9 Q32 14 36 17.4 Q38 22 34.6 23.6 L25 23.6 Q29.6 19 27 13 Q24.6 7 24.6 0 Z', t);
+    p.stroke('M12.6 5 Q18 7 23.6 5 M12.4 9.6 Q18 11.6 24.6 9.6', t, 1.2);
+    for (const x of [9, 16.4, 23.8, 31]) { p.path(`M${x} 23.6 L${x} 20.8 Q${x + 2.2} 17.8 ${x + 4.4} 20.8 L${x + 4.4} 23.6 Z`, k); }
+    p(3, 26, 38, 1, w); for (const [x, y] of [[1, 20], [3, 23], [40, 23], [42, 20]]) p(x, y, 2, 2, w); p(8, 28, 6, 1, t); p(28, 28, 8, 1, t); }],
   punchC: [44, 29, (p, w, t, k) => { // a gorilla's fist from the left: a hairy arm, four fat fingers, the thumb below the first
     p.path('M30 0 L34 4 L39 0 L38.4 6.4 L44 7.4 L40.6 13 L44 19 L38.6 20 L39.6 27 L34 24 L30 29 Z', t);
     p.path('M0 5.6 L10 5.6 L14 0 L30 0 Q37 2 36.4 13 Q36 27 28 28.4 L16 28.4 Q11 27.6 9 22.4 L7 26 L4.6 22.4 L2 25.4 L0 22.4 Z', k);
