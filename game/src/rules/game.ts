@@ -125,7 +125,7 @@ const die = (game: Game, { run, hunt, fight }: At<'fight'>): Scene => {
   return { at: 'lab', parents: parentsAfter(run) };
 };
 
-// It was not dead at all: home it goes, as if it had fled, and the area starts over. It works again once you beat an area.
+// It was not dead at all: home it goes, as if it had fled, and the area starts over. It works once before the areas mutate and once after.
 const playDead = (game: Game, { run, fight }: At<'fight'>): Scene => {
   Object.assign(fight.you, { hp: RULES.playDead, ruse: 0 });
   game.events = [...game.events, { kind: 'ruse', on: 'you', after: structuredClone(fight) }];
@@ -162,7 +162,7 @@ const win = (game: Game, { run, hunt, fight }: At<'fight'>): Scene => {
   delete run.eaten[hunt.area];
   run.dna += RULES.bossDna;
   self.last = standsOf(self.creature, 'player');
-  self.ruse = rusesOf(self.creature, 'player');
+  if (areasBeaten(run) === AREA_IDS.length) self.ruse = rusesOf(self.creature, 'player'); // round two begins
   return roundOf(run) === 2 ? { at: 'won', self, parents: parentsAfter(run) } : { at: 'spoils', run, hunt, self, gifts, tricked: false };
 };
 

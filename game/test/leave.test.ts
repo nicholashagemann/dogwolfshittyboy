@@ -3,6 +3,7 @@ import { RULES } from '../src/rules/balance.ts';
 import { born, purebred } from '../src/rules/creature.ts';
 import { act, newGame, options } from '../src/rules/game.ts';
 import type { Game } from '../src/rules/game.ts';
+import { AREA_IDS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { at, check, choose, finish, hunting } from './arena.ts';
 
@@ -37,7 +38,7 @@ const doomed = (game: Game, last = 0): Game => {
   while (now.scene.at === 'fight') now = choose(now, (action) => action.do === 'turn' && action.plan.move === 'call');
   return now;
 };
-check('an opossum plays dead once and gets home alive, and again only after beating an area', () => {
+check('an opossum plays dead once and gets home alive, and again only in round two', () => {
   const start = finish(as('opossum'));
   const second = choose(start, ({ do: verb }) => verb === 'feast');
   const { run, self } = at(doomed(second), 'map');
@@ -48,8 +49,12 @@ check('an opossum plays dead once and gets home alive, and again only after beat
   assert.equal(at(back, 'fight').hunt.step, 0);
   assert.equal(doomed(back).scene.at, 'lab'); // the second time it is dead
   let game = finish(back);
-  for (let i = 0; i < 3; i++) game = finish(choose(game, ({ do: verb }) => verb === 'lick'));
-  assert.equal(at(game, 'spoils').self.ruse, 1);
+  for (let i = 0; i < 2; i++) game = finish(choose(game, ({ do: verb }) => verb === 'lick'));
+  const boss = choose(game, ({ do: verb }) => verb === 'lick');
+  assert.equal(at(finish(boss), 'spoils').self.ruse, 0); // one area beaten is not enough
+  const { run: later, hunt } = at(boss, 'fight');
+  for (const area of AREA_IDS) later.beaten[area] = Number(area !== hunt.area);
+  assert.equal(at(finish(boss), 'spoils').self.ruse, 1);
 });
 check('playing dead waits for the Last Stand, works on the way out, and only for whoever has the ability', () => {
   assert.equal(at(doomed(as('opossum'), 1), 'map').self.last, 0);

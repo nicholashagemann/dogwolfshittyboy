@@ -30,7 +30,7 @@ export const RULES = {
   aimLow: 0.3,
   aimHigh: 0.95, // nothing is surer than this but a full charge or a hit a hybrid has earned; what senses have to spare becomes luck
   luck: 0.05, // everyone's chance of a critical hit
-  luckMost: 0.5,
+  luckMost: 0.25, // the most that senses and luck can make of it: above this it would be chance, not skill
   insight: 0.06, // more of it for a third eye
   critical: 2, // force of a critical hit
   resize: 0.5, // stat lost per size step a part is stretched or shrunk
@@ -71,7 +71,7 @@ export const RULES = {
   reaper: 0.2, // extra at full charge
   deep: 1, // extra bleeding from a ghost saber's bites
   zigzag: 1, // charge gained by a dodge
-  playDead: 0.1, // health an opossum gets home with
+  playDead: 0.25, // health an opossum gets home with
   lick: 0.35,
   stalk: 2,
   feast: 3,

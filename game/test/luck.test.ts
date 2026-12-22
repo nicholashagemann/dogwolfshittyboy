@@ -23,7 +23,7 @@ const share = (part: readonly unknown[], all: readonly unknown[]): number => par
 check('senses beyond the surest hit make critical hits', () => {
   const [even, sharp] = [blows(3, 3), blows(6, 1)];
   assert.ok(share(critical(even), even) < 0.15);
-  assert.ok(share(critical(sharp), sharp) > 0.25 && share(critical(sharp), sharp) < 0.6);
+  assert.ok(share(critical(sharp), sharp) > 0.15 && share(critical(sharp), sharp) < 0.4);
 });
 const seen = (senses: number, dodge: number, charge: number, focus = false) => {
   const { fight } = turn({ you: 'dog', move: 'guard' });
@@ -83,6 +83,10 @@ check('a stinger drains only at full charge, and a call can scare early', () => 
   const dread = born(purebred('wolf'), 0, ['dread', 'saw']);
   assert.ok(ripeOf(dread, 'call', 'fear') < RULES.ripe.fear && ripeOf(dread, 'bite', 'bleed') < RULES.ripe.bleed);
   assert.equal(ripeOf(born(purebred('smilodon')), 'special', 'bleed'), RULES.ripe.bleed);
+});
+check('at most one blow in four is critical, however slow the enemy', () => {
+  const { fight } = turn({ you: 'lynx', foe: 'mammoth', move: 'guard' });
+  assert.equal(oddsOf(fight, 'you', { move: 'body', aim: 'body', focus: false })?.critical, 0.25);
 });
 check('a third eye is luckier than its senses alone', () => {
   close(odds('third', 'bison').critical - odds('echo', 'bison').critical, RULES.insight);

@@ -35,7 +35,7 @@ const SPECIES = {
   skunk: animal('skunk', '223245', 1, ['claw', 'glare'], move('spray', 'blinds, ignores dodge', { power: 0.6, part: 'tail', sure: 1, far: 1, inflict: 'blind' })),
   porcupine: animal('porcupine', '325224', 1, ['claw', 'glare'], trait('quills', 'biting it or using a leg attack on it hurts', { thorns: 1.5 })),
   boar: animal('boar', '434313', 3, ['kick', 'growl'], move('tusk rip', 'hits harder on a hurt part', { power: 0.9, part: 'head', opening: 1 })),
-  opossum: animal('opossum', '323325', 1, ['claw', 'glare'], trait('play dead', 'plays dead and gets away, once per area beaten', { possum: 1 })),
+  opossum: animal('opossum', '323325', 1, ['claw', 'glare'], trait('play dead', 'plays dead and gets away, once; again when the areas mutate', { possum: 1 })),
   irishelk: animal('Irish elk', '543313', 5, ['kick', 'roar'], move('great antlers', 'also hurts the legs', { power: 0.95, part: 'head', splash: 'legs' })),
   smilodon: animal('sabertooth', '362423', 4, ['claw', 'roar'], move('saber stab', 'bleeds', { power: 1.2, part: 'head', inflict: 'bleed' })),
 
