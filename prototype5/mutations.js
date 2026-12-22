@@ -10,7 +10,7 @@ Object.assign(RAMP, {
   lamp: ['#10284a', '#1b5c8c', '#2aa3c4', '#5fe0e0', '#b4fff0', '#ffffff'],
   volt: ['#4a2c08', '#a86c0c', '#f0b014', '#ffdc3c', '#fff48c', '#ffffff'],
   sinew: ['#3c1018', '#84303a', '#c85a5c', '#f0948a', '#ffc8b4', '#fff2e6'],
-  rush: ['#360824', '#780f46', '#c8226c', '#f65490', '#ff9cba', '#ffe4ec'],
+  rush: ['#2a0408', '#6c0a12', '#a8121a', '#d8202a', '#f4483c', '#ffb09a'],
   club: ['#2a2430', '#5d5158', '#94867c', '#c4b69c', '#e6dabd', '#fff8e0'],
   stone: ['#1c1824', '#453d48', '#756a6c', '#a3968c', '#cfc2ac', '#f4ead0'],
   keratin: ['#2a1c1e', '#5e4840', '#9c8468', '#d0bc94', '#f0e4c4', '#fffbec'],
@@ -45,8 +45,9 @@ const ridge = (k, t) => {
 // and each one is a raised bump with its own light and shade.
 const SUN = [-.447, -.745, .496], MIX = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], H3 = Math.sqrt(3);
 const cellOf = (x, y, s) => { const q = x * 2 / 3 / s, r = (-x / 3 + H3 / 3 * y) / s; let a = Math.round(q), c = Math.round(r); const e = Math.round(-q - r), da = Math.abs(a - q), dc = Math.abs(c - r), de = Math.abs(e + q + r); if (da > dc && da > de) a = -c - e; else if (dc > de) c = -a - e; return [s * 1.5 * a, s * H3 * (c + a / 2)]; };
-export const hide = (k, S, { s, R, fade, allow, reach = 1.08, start = 1, end = 1, dark = 0 }) => {
-  const { out, g, zx, zy, p } = k, size = zy(1) - zy(0), ramp = out.ramp(tint(g.coat, 'stone', .42)), thin = R * 2.3 / s, sun = [p.flip ? -SUN[0] : SUN[0], SUN[1], SUN[2]], U = [0], n = S.length - 1;
+// Every pixel of a round part, with where it sits on the skin: u along it, phi round it (0 faces you, -1.57 is the top), and the way the skin faces there.
+const skin = (k, S, { thin, R, allow, reach = 1.08, start = 1, end = 1 }, visit) => {
+  const { out, zx, zy } = k, size = zy(1) - zy(0), U = [0], n = S.length - 1;
   for (let i = 1; i <= n; i++) U.push(U[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]) * R / Math.max(thin, (S[i][2] + S[i - 1][2]) / 2));
   const box = q => [Math.min(...S.map(v => v[q] - v[2] * reach)), Math.max(...S.map(v => v[q] + v[2] * reach))], [x0, x1] = box(0), [y0, y1] = box(1), tall = allow ? 26 : 0;
   for (let Y = Math.max(0, Math.round(zy(y0 - tall))); Y <= Math.min(H - 1, GY + OY - 1, zy(y1)); Y++) for (let X = Math.max(0, Math.round(zx(x0))); X <= Math.min(W - 1, zx(x1)); X++) {
@@ -56,21 +57,26 @@ export const hide = (k, S, { s, R, fade, allow, reach = 1.08, start = 1, end = 1
     const A = S[Math.max(0, q - 1)], E = S[Math.min(n, q + 1)], m = Math.hypot(E[0] - A[0], E[1] - A[1]) || 1, ax = (E[0] - A[0]) / m, ay = (E[1] - A[1]) / m, side = ax < -.2 ? -1 : 1, qx = -ay * side, qy = ax * side; // along the part, and across it
     const ox = px - S[q][0], oy = py - S[q][1], slip = ox * ax + oy * ay, over = (q === 0 && slip < 0) || (q === n && slip > 0) ? slip : 0, r = S[q][2]; if (Math.abs(over) > r * (over < 0 ? start : end)) continue;
     const near = Math.sqrt(Math.max(.12, 1 - (over / r) ** 2)), v = (ox * qx + oy * qy) / (r * near); if (v > reach || (!tall && v < -reach)) continue;
-    const phi = Math.asin(clamp(v, -1, 1)) + (Math.abs(v) > 1 ? v - Math.sign(v) : 0), u = U[q] + (over ? Math.asin(clamp(over / r, -1, 1)) : slip / Math.max(thin, r)) * R, w = phi * R, [cu, cw] = cellOf(u, w, s), du = (u - cu) / s, dw = (w - cw) / s;
-    const power = (fade(u / U[n], v, px) + fade(cu / U[n], Math.sin(clamp(cw / R, -1.57, 1.57)), px)) / 2 + (chance(Math.round(cu * 3 + cw * 7)) - .5) * .2; if (power <= .06) continue;
-    const edge = Math.max(Math.abs(dw), Math.abs(du) * H3 / 2 + Math.abs(dw) / 2) / (H3 / 2), B = .35 + edge * edge * 1.05, turn = clamp(phi, -1.35, 1.35), sn = Math.sin(turn), cs = Math.cos(turn), c = dw * B, a = du * B;
-    const N = [qx * (sn + c * cs) + ax * a, qy * (sn + c * cs) + ay * a, cs - c * sn], l = (N[0] * sun[0] + N[1] * sun[1] + N[2] * sun[2]) / Math.hypot(...N), groove = edge > .86;
-    const face = l > .93 ? 5 : l > .68 ? 4 : l > .3 ? 3 : l > -.1 ? 2 : 1, mix = MIX[(Y % 4) * 4 + X % 4] / 16;
-    if (power > .4 + mix * .4) { out.t[i] = Math.max(dark ? 0 : 1, (groove ? (l > .5 ? 2 : 1) : face) - dark); out.r[i] = ramp; } else if (power > .06 + mix * .3) { if (groove || l < .1) out.t[i] = Math.max(1, out.t[i] - 1); else if (l > .86) out.t[i] = Math.min(5, out.t[i] + 1); } // toward the rim they turn see-through: the coat shows, with only the grooves and a little shine over it
+    const phi = Math.asin(clamp(v, -1, 1)) + (Math.abs(v) > 1 ? v - Math.sign(v) : 0), u = U[q] + (over ? Math.asin(clamp(over / r, -1, 1)) : slip / Math.max(thin, r)) * R;
+    visit({ X, Y, i, u, phi, v, px, long: U[n], ax, ay, qx, qy });
   }
 };
-// Where the flash organs sit: high on the side, from the hip to the shoulder, or bunched between the glands when there are glands on both. They stop short of the head.
-const lampRow = k => {
-  const { b, back, D } = k, face = b(...D.at)[0] + Math.min(...D.shape.map(v => v[0])) - 5; if (worn(k.g, 'adrenal')) return { n: 6, at: i => .29 + i * .078 };
-  let end = 1; while (end > .7 && back(end)[0] > face) end -= .02;
-  const long = back(end)[0] - back(.2)[0], n = clamp(Math.round(long / (5.6 * clamp(k.B.mid[2] / 13, .8, 1.35))), 6, 10); return { n, at: i => .2 + (end - .2) * i / (n - 1) };
+const sunOf = ({ p }) => [p.flip ? -SUN[0] : SUN[0], SUN[1], SUN[2]];
+// How much sun falls on a bump on that skin: a leans along the part, c across it.
+const litAt = ({ phi, ax, ay, qx, qy }, a, c, sun) => { const turn = clamp(phi, -1.35, 1.35), sn = Math.sin(turn), cs = Math.cos(turn), N = [qx * (sn + c * cs) + ax * a, qy * (sn + c * cs) + ay * a, cs - c * sn]; return (N[0] * sun[0] + N[1] * sun[1] + N[2] * sun[2]) / Math.hypot(...N); };
+const toneOf = l => l > .93 ? 5 : l > .68 ? 4 : l > .3 ? 3 : l > -.1 ? 2 : 1;
+export const hide = (k, S, { s, R, fade, dark = 0, ...rest }) => {
+  const { out, g } = k, ramp = out.ramp(tint(g.coat, 'stone', .42)), sun = sunOf(k);
+  skin(k, S, { ...rest, R, thin: R * 2.3 / s }, at => {
+    const { X, Y, i, u, phi, v, px, long } = at, w = phi * R, [cu, cw] = cellOf(u, w, s), du = (u - cu) / s, dw = (w - cw) / s;
+    const power = (fade(u / long, v, px) + fade(cu / long, Math.sin(clamp(cw / R, -1.57, 1.57)), px)) / 2 + (chance(Math.round(cu * 3 + cw * 7)) - .5) * .2; if (power <= .06) return;
+    const edge = Math.max(Math.abs(dw), Math.abs(du) * H3 / 2 + Math.abs(dw) / 2) / (H3 / 2), B = .35 + edge * edge * 1.05, l = litAt(at, du * B, dw * B, sun), groove = edge > .86;
+    const face = toneOf(l), mix = MIX[(Y % 4) * 4 + X % 4] / 16;
+    if (power > .4 + mix * .4) { out.t[i] = Math.max(dark ? 0 : 1, (groove ? (l > .5 ? 2 : 1) : face) - dark); out.r[i] = ramp; } else if (power > .06 + mix * .3) { if (groove || l < .1) out.t[i] = Math.max(1, out.t[i] - 1); else if (l > .86) out.t[i] = Math.min(5, out.t[i] + 1); } // toward the rim they turn see-through: the coat shows, with only the grooves and a little shine over it
+  });
 };
-const lampSpot = (k, t, i) => flank(k, t, i % 2 ? -.56 : -.24);
+// The line of the back, humps and shells included, before anything is painted on it.
+const backLine = ({ out, zx, zy }, S) => { const size = zy(1) - zy(0), old = out.t.slice(), top = new Map(); return X => { if (top.has(X)) return top.get(X); const x = GX + (X - GX - OX) / size; let q = S[0]; for (const v of S) if (v[0] <= x) q = v; let Y = Math.round(zy(q[1])); const stop = Y - (q[2] + 26) * size; while (Y > stop && Y > 1 && old[(Y - 1) * W + X] >= 0) Y--; top.set(X, Y); return Y; }; };
 // One thorn, coat-coloured where it leaves the skin and pale at the point.
 const thorn = ({ out, tube, g }, x, y, n, lean, w) => out.stamp(tube([[x, y + 1, w], [x - lean * .3, y - n * .5, w * .62], [x - lean, y - n, .1]], { hatch: 0, mark: (X, Y, v, t) => t < .18 ? 1 : t < .4 ? Math.min(v, 2) : Math.min(5, v + (t > .7 ? 2 : 1)) }), tint(g.coat, 'keratin', .7));
 const edged = (out, T, how) => { out.rim = true; out.stamp(T, 'bone', how); out.rim = false; };
@@ -96,6 +102,12 @@ export const up = ({ foot, low, bend }, d) => {
 const crease = ({ out, spline, zx, zy }, P, by) => { const seen = new Set(); spline(P.map(([x, y]) => [x, y, 1])).forEach(([x, y]) => { const i = (zy(y) | 0) * W + (zx(x) | 0); if (seen.has(i) || out.t[i] < 0) return; seen.add(i); out.t[i] = clamp(out.t[i] + by, 0, 5); }); };
 // A flat ring round a limb.
 const roll = (tube, x, y, r, h, o) => tube([[x - Math.max(0, r - h), y, h], [x + Math.max(.1, r - h), y - .4, h]], { hatch: 0, ...o });
+// A spring between two points: the far side of every turn is dark and thin, the near side bright and thick, and you can see between them.
+export const coil = ({ out, tube }, [x0, y0], [x1, y1], { w, wire, turns, far = 0 }) => {
+  const m = Math.hypot(x1 - x0, y1 - y0) || 1, ax = (x1 - x0) / m, ay = (y1 - y0) / m, at = q => { const u = q / turns, a = -Math.cos(q * 2 * Math.PI) * w; return [x0 + ax * m * u - ay * a, y0 + ay * m * u + ax * a]; }; // across the spring once for every half turn
+  const half = (from, r, how) => out.stamp(tube([0, .12, .25, .38, .5].map(d => [...at(from + d), r]), { hatch: 0, ...how }), 'sinew', { far, line: how.line });
+  loop(turns, i => half(i + .5, wire * .7, { mark: () => 1, line: false })); loop(turns + 1, i => { if (i < turns) half(i, wire, { add: 1, line: true }); });
+};
 // How thick a leg is just above the foot.
 export const shank = B => 3.2 * B.leg * (B.shin || 1);
 // How big this head is, next to a wolf's, and where its ear is rooted.
@@ -182,17 +194,15 @@ export const MUTANTS = {
   plates: { // the hide hardens into hexagons over the whole body, fading out down the legs and up the neck; every other mutation is drawn on top
     cut: k => { if (!k.tailLine) return; const S = k.spline(k.tailLine, 14), R = Math.max(...S.map(v => v[2])); hide(k, S, { R, s: clamp(R * .62, 2.7, 4.6), reach: 1.3, start: 1, end: .8, fade: () => 1 }); }, // the tail is all there is to paint on yet
     hide: k => {
-      const { out, zx, zy, D, B, b, spline } = k, size = zy(1) - zy(0), S = spline([B.hip, B.mid, B.chest].map(([x, y, r]) => [...b(x, y), r]), 14), short = B.shell || B.quills, face = b(D.at[0] + Math.min(...D.shape.map(q => q[0])), D.at[1])[0], old = out.t.slice(), top = new Map();
-      const ridgeAt = X => { if (top.has(X)) return top.get(X); const x = GX + (X - GX - OX) / size; let q = S[0]; for (const v of S) if (v[0] <= x) q = v; let Y = Math.round(zy(q[1])); const stop = Y - (q[2] + 26) * size; while (Y > stop && Y > 1 && old[(Y - 1) * W + X] >= 0) Y--; top.set(X, Y); return Y; };
+      const { zy, D, B, b, spline } = k, size = zy(1) - zy(0), S = spline([B.hip, B.mid, B.chest].map(([x, y, r]) => [...b(x, y), r]), 14), short = B.shell || B.quills, face = b(D.at[0] + Math.min(...D.shape.map(q => q[0])), D.at[1])[0], ridgeAt = backLine(k, S);
       hide(k, S, { R: B.mid[2], s: 6.2 / Math.min(1, size) ** .5, reach: 1, allow: (X, Y) => Y >= ridgeAt(X), fade: (a, v, x) => Math.min(((short ? .22 : .98) - v) / .5, (1.3 - a) / .4, (face - x - 1) / 17) });
     },
     limb: (k, { top, bend, low, far, front }) => { if (!far && !k.g.skirt && !k.g.drape && !k.g.shag && !k.B.shell && !k.B.quills) { const leg = k.B.leg, R = (front ? 8.5 : 11) * leg ** .5; hide(k, k.spline([[...top, R], [...bend, (front ? 5 : 6.6) * leg], [...low, 3.3 * leg * (k.B.shin || 1)]], 14), { R, s: 5.2, reach: .98, end: 0, fade: u => .95 - u * 1.5 }); } },
     nape: k => { const { h, D, B, b, g, out } = k, coats = [g.coat, g.neck].filter(Boolean).map(n => out.ramp(n)), N = b(B.chest[0] + 4, B.chest[1] - 5), E = h([-5, 3]), [bx, by] = D.bow || [0, 0], M = [N[0] + (E[0] - N[0]) * .55 + bx, N[1] + (E[1] - N[1]) * .5 + by]; hide(k, k.spline([[...N, D.neck[0] + 2.8], [...M, (D.neck[0] + D.neck[1]) / 2 + 2.8], [...E, D.neck[1] + 2.8]], 14), { R: D.neck[0], s: 5.4, reach: 1, start: .9, end: 0, allow: (X, Y, i) => coats.includes(out.r[i]), fade: u => .95 - u * 1.75 }); }, // the neck's fur sticks out a little past its radius
   },
   glow: {
-    over: k => { if (/Mane(>|$)/.test(k.g.mane)) lamps(k); }, // a big mane falls over them
-    nape: k => { if (!/Mane(>|$)/.test(k.g.mane)) lamps(k); }, // otherwise the neck would hide the ones on the shoulder
-    paint: k => { const { n, at } = lampRow(k), c = k.hex('#b4fff0'); loop(n, i => { if ((i + (k.tick >> 2)) % 6 >= 1) return; const [x, y] = lampSpot(k, at(i), i); loop(5 + k.tick % 2, q => { if (q < 3) return; for (const [a, b] of [[q, 0], [-q, 0], [0, q], [0, -q]]) k.put(k.zx(x) + a, k.zy(y) + b, c); }); }); },
+    hide: k => lamps(k), // in the skin itself, so the legs, the neck and a mane pass over them
+    paint: k => { const { out, tick, put } = k, ramp = out.ramp('lamp'), c = k.hex('#b4fff0'); (k.memo.lamps || []).forEach(([X, Y], i) => { if ((i + (tick >> 2)) % 6 >= 1 || out.r[Y * W + X] !== ramp) return; loop(2 + tick % 2, q => { for (const [a, b] of [[q + 3, 0], [-q - 3, 0], [0, q + 3], [0, -q - 3]]) put(X + a, Y + b, c); }); }); },
   },
   // Legs
   shock: {
@@ -206,9 +216,8 @@ export const MUTANTS = {
       limbs.forEach((l, i) => loop(3, q => { const t = tick + i * 5 + q * 3; if (t % 6 > 2) return; const x = zx(l.foot[0]) + (chance(t + q) - .3) * 22, y = zy(l.foot[1]) - 2 - chance(t * 3 + q) * 10; put(x, y, c[1]); put(x + 1, y - 1, c[0]); }));
     },
   },
-  tendons: { limb: ({ out, tube, B }, joints) => { // a short coil of tendon behind each ankle
-    const { far } = joints, r = shank(B), k = clamp(r / 3.2, .85, 1.35);
-    loop(5, i => { const [x, y] = up(joints, 7 + i * 2.7 * k), w = 1.5 * k, X = x - r * .8 - .6 - Math.sin(i / 4 * Math.PI) * 1.3; out.stamp(tube([[X - w, y + .8, 1.5 * k], [X + w, y - .8, 1.5 * k]], { hatch: 0, add: 1 }), 'sinew', { far }); });
+  tendons: { limb: (k, joints) => { // the tendon behind each ankle, wound into a spring
+    const { far } = joints, r = shank(k.B), s = clamp(r / 3.2, .9, 1.5), w = 2.7 * s, off = ([x, y], d) => [x - r * .8 - d, y]; coil(k, off(up(joints, 4.6), w * .55), off(up(joints, 4.6 + 14.5 * s), w * .75), { w, wire: 1.05 * s, turns: 4, far });
   } },
   adrenal: { // on the hip and the shoulder, with veins running up over the back and down to the feet
     over: k => {
@@ -242,11 +251,10 @@ export const MUTANTS = {
     paint: k => { for (const stalk of k.memo.stalks || []) stalkEye(k, stalk); },
   },
   echo: {
-    ear: ({ out, poly, blank, h, D, g, tick }, ox, far) => {
-      const [x, y] = earRoot(D), s = Math.max(.8, span(D)), turn = (tick % 40 < 4 ? .14 : 0) + (far ? .3 : 0), c = Math.cos(turn), n = Math.sin(turn), at = P => P.map(([u, v]) => h([x + ox + (u * c - v * n) * s, y + 2 + (u * n + v * c) * s])), T = blank();
-      poly(T, at([[5, 2], [9, -9], [9, -22], [3, -36], [-1, -42], [-9, -33], [-15, -22], [-14, -9], [-6, 2]]), 3); out.stamp(T, g.headCoat || g.coat, { far });
-      const I = poly(blank(), at([[3, -2], [6, -10], [6, -21], [1, -33], [-1, -36], [-7, -29], [-11, -20], [-10, -9], [-4, -1]]), 2); poly(I, at([[3, -2], [6, -10], [6, -21], [1, -33], [0, -14]]), 3);
-      out.stamp(I, 'pink', { far, line: false }); loop(5, i => out.stamp(poly(blank(), at([[-9 + i * .6, -8 - i * 5], [5 - i * .4, -10 - i * 5], [5 - i * .4, -8.6 - i * 5], [-9 + i * .6, -6.6 - i * 5]]), 1), 'pink', { far, line: false }));
+    ear: (k, ox, far) => {
+      const { out, poly, blank, h, D, g, tick } = k, [x, y] = earRoot(D), s = Math.max(.8, span(D)), turn = (tick % 40 < 4 ? .14 : 0) + (far ? .3 : 0), c = Math.cos(turn), n = Math.sin(turn), at = P => P.map(([u, v]) => h([x + ox + (u * c - v * n) * s, y + 2 + (u * n + v * c) * s])), T = blank();
+      poly(T, at([[5, 2], [9, -9], [9, -22], [3, -36], [-1, -42], [-9, -33], [-15, -22], [-14, -9], [-6, 2]]), 3); poly(T, at([[-1, -42], [-9, -33], [-15, -22], [-14, -9], [-11.5, -9], [-12.4, -21], [-7.4, -31]]), 4); poly(T, at([[5, 2], [9, -9], [9, -22], [7, -22], [7, -10], [3, 1]]), 2); out.stamp(T, g.headCoat || g.coat, { far });
+      cup(k, at, [[3, -2], [6, -10], [6, -21], [1, -33], [-1, -36], [-7, -29], [-11, -20], [-10, -9], [-4, -1]], { far });
     },
     paint: ({ h, D, put, zx, zy, hex, tick }) => { const [x, y] = h([D.lip[0][0] + 2, D.lipY - 1]), X = zx(x), Y = zy(y); loop(3, i => { const t = (tick * .035 + i / 3) % 1, r = 5 + t * 30, c = hex(t < .4 ? '#ffffff' : t < .75 ? '#a8e8ff' : '#5aa8e0'); for (let a = -.75; a <= .75; a += 1 / r) if (X + r < W - 2 && (t < .6 || Math.floor(a * r) % 3)) put(X + Math.cos(a) * r, Y + Math.sin(a) * r, c); }); },
   },
@@ -278,15 +286,24 @@ export const MUTANTS = {
   },
 };
 // An eye on a soft, ringed stalk growing from a point on the head.
+// The inside of a big ear: a hollow with folds running across it. The wall turned to the sun is light, the deep part dark, and every fold has a lit top and a shadow under it.
+export const cup = ({ out, poly, blank, zx, zy, p }, at, E, { far, folds = 6 }) => {
+  const T = poly(blank(), at(E), 3), [O, A, B] = at([[0, 0], [1, 0], [0, 1]]).map(([x, y]) => [zx(x), zy(y)]), a = A[0] - O[0], b = B[0] - O[0], c = A[1] - O[1], d = B[1] - O[1], det = a * d - b * c, sun = [p.flip ? -SUN[0] : SUN[0], SUN[1], SUN[2]], top = Math.min(...E.map(v => v[1])), low = Math.max(...E.map(v => v[1]));
+  const wide = v => { const X = []; E.forEach((q, i) => { const n = E[(i + 1) % E.length]; if ((q[1] <= v) !== (n[1] <= v)) X.push(q[0] + (v - q[1]) / (n[1] - q[1]) * (n[0] - q[0])); }); return X.length > 1 ? [Math.min(...X), Math.max(...X)] : [0, 0]; };
+  for (let i = 0; i < T.length; i++) { if (T[i] < 0) continue; const x = i % W + .5 - O[0], y = (i / W | 0) + .5 - O[1], u = (x * d - y * b) / det, v = (y * a - x * c) / det, [l, r] = wide(v), q = r > l ? clamp((u - (l + r) / 2) / ((r - l) / 2), -1, 1) : 0, down = clamp((v - top) / (low - top), 0, 1);
+    const wave = ((down + (1 - q * q) * .075) * folds) % 1, fold = down > .08 && down < .93 ? (wave < .5 ? -1.05 : wave < .74 ? 1.3 : .1) * (1 - q ** 4) : 0, N = [-q * 1.15, (.5 - down) * .7 + fold, 1], light = (N[0] * sun[0] + N[1] * sun[1] + N[2] * sun[2]) / Math.hypot(...N) - (1 - q * q) * down * .3;
+    T[i] = light > .82 ? 4 : light > .5 ? 3 : light > .06 ? 2 : light > -.3 ? 1 : 0; }
+  out.stamp(T, 'pink', { far, line: false });
+};
 export const eyeStalk = (k, root, s, { lag = 0, up = 1, lean = 7, size = 1 } = {}) => {
   const { out, tube, h, a3, g, tick, p } = k, sway = wave(tick, .16, lag) * 1.6 - p.head * 5 - p.dx * .12, coat = tint(g.face || g.headCoat || g.coat, 'pink', .35), tip = [root[0] + lean * s + sway, root[1] - 17 * s * up + Math.abs(sway) * .3];
   const P = [[...root, 2.8 * s], [root[0] - 1 * s + sway * .2, root[1] - 7 * s * up, 2.1 * s], [root[0] + lean * .28 * s + sway * .6, root[1] - 14 * s * up, 1.8 * s], [...tip, 2 * s]];
   out.stamp(tube(P.map(([a, c, r]) => a3(h([a, c]), r)), { hatch: 0, mark: (X, Y, v, t) => Math.floor(t * 9) % 3 === 2 ? Math.max(1, v - 1) : v }), coat);
-  const at = h([tip[0] + 1.5 * s, tip[1] - .5]); (k.memo.stalks ||= []).push([...at, lag, size]); out.stamp(tube([[...at, 5.4 * s * size], [at[0] + .4, at[1], 5.4 * s * size]], { hatch: 0 }), coat);
+  const at = h([tip[0] + 1.5 * s, tip[1] - .5]); (k.memo.stalks ||= []).push([...at, lag, size]); out.stamp(tube([[...at, 6 * s * size], [at[0] + .4, at[1], 6 * s * size]], { hatch: 0 }), coat);
 };
-export const stalkEye = ({ D, g, put, zx, zy, hex, tick }, [sx, sy, lag, size]) => {
-  const X = Math.round(zx(sx)) + 1, Y = Math.round(zy(sy)), shut = (tick + lag * 11) % 53 < 3, iris = (g.iris || D.iris).map(hex), R = clamp(Math.round(4.2 * span(D) * size * (zy(1) - zy(0))), 3, 5), roam = R > 3 ? 1 : 0, lx = roam + Math.round(wave(tick, .07, lag) * (roam || .6)), ly = Math.round(wave(tick, .11, 2 + lag * 2) * roam), ink = hex('#120d1c');
-  for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) { const d = (u * u + v * v) / (R + .4) ** 2; if (d > 1) continue; const e = (u - lx + .5) ** 2 + (v - ly + .5) ** 2; put(X + u, Y + v, shut ? (v === 0 ? ink : hex(RAMP[g.coat][3])) : d > .78 ? ink : e < 1 ? ink : e < (R > 3 ? 5 : 3) ? iris[v < ly ? 0 : 1] : hex('#fffbe8')); }
+export const stalkEye = ({ D, g, put, zx, zy, hex, tick }, [sx, sy, lag, size]) => { // nearly all white, with a small pupil that wanders
+  const X = Math.round(zx(sx)) + 1, Y = Math.round(zy(sy)), shut = (tick + lag * 11) % 53 < 3, iris = (g.iris || D.iris).map(hex), R = Math.max(4, Math.round(5.4 * clamp(span(D), .8, 1.1) * size * (zy(1) - zy(0)))), roam = R * .2, lx = Math.round(roam + wave(tick, .07, lag) * roam), ly = Math.round(wave(tick, .11, 2 + lag * 2) * roam), ink = hex('#120d1c'), ring = Math.max(2.6, (R * .36) ** 2), dot = Math.max(1, (R * .2) ** 2);
+  for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) { const d = Math.hypot(u, v); if (d > R + .3) continue; const e = (u - lx + .5) ** 2 + (v - ly + .5) ** 2; put(X + u, Y + v, shut ? (v === 0 ? ink : hex(RAMP[g.coat][3])) : d > R - .75 ? ink : e < dot ? ink : e < ring ? iris[v < ly ? 0 : 1] : hex(u + v > R * .75 ? '#d8cfc8' : '#fffbe8')); }
   if (!shut) put(X + lx - 1, Y + ly - 1, hex('#ffffff'));
 };
 // A scorpion's tail, in any coat and thickness.
@@ -308,10 +325,21 @@ export const lash = (k, { lag = 0, lift = 0, pull = 1, far = 0, back = 0 } = {})
   out.stamp(tube(P, { hatch: 0, mark: (X, Y, v, t) => t > .35 && Math.floor(t * 22) % 2 ? Math.max(1, v - 1) : v }), g.tailCoat || g.coat, { far });
   out.stamp(tube(P.slice(-3), { hatch: 0, add: 1 }), 'gore', { line: false, far }); (k.tips ||= []).push(P.at(-1));
 };
+// Lenses set in the skin, on the same curved surface as the plates: round where the flank faces you, squeezed flat toward the back, each in a dark socket. The largest sit lowest.
 const lamps = k => {
-  const { out, tube, tick, B } = k, size = clamp(B.mid[2] / 13, .8, 1.35), { n, at } = lampRow(k);
-  loop(n, i => { const [x, y] = lampSpot(k, at(i), i), on = (i + (tick >> 2)) % 6 < 2 ? 1 : 0, r = (i % 2 ? 2.5 : 3.6) * size; out.stamp(tube([[x, y, r + 1.2], [x + .5, y, r + 1.2]], { hatch: 0, add: -2 }), 'lamp'); out.stamp(tube([[x, y, r], [x + .5, y, r]], { hatch: 0, add: on }), 'lamp', { line: false }); });
-  const m = Math.round(n * 1.4); loop(m, i => { const [x, y] = flank(k, at(i * (n - 1) / (m - 1)), -.84); out.stamp(tube([[x, y, 1.5 * size], [x + .4, y, 1.5 * size]], { hatch: 0, add: (i + (tick >> 1)) % 9 < 3 ? 1 : 0 }), 'lamp', { line: false }); });
+  const { out, spline, b, B, D, tick } = k, S = spline([B.hip, B.mid, B.chest].map(([x, y, r]) => [...b(x, y), r]), 14), R = B.mid[2], ramp = out.ramp('lamp'), sun = sunOf(k), ridgeAt = backLine(k, S), face = b(D.at[0] + Math.min(...D.shape.map(q => q[0])), D.at[1])[0];
+  const E = clamp(R, 11, 16), low = -.02 * R, up = 1.32 * R, count = Math.max(3, Math.round((low + up) / (E * .58)) + 1), [from, to] = worn(k.g, 'adrenal') ? [.3, .7] : [.06, .97], best = new Map(); // a giant gets more of them, not bigger ones
+  const rows = Array.from({ length: count }, (_, i) => { const q = i / (count - 1), size = E * (.35 - .2 * q); return { w: low - (low + up) * (q * 1.12 - q * q * .12), r: size, step: size * (2.75 + q * .4), shift: (i % 2) * .5 }; });
+  skin(k, S, { R, thin: R * .55, reach: 1, allow: (X, Y) => Y >= ridgeAt(X) }, at => {
+    const { X, Y, i, u, phi, px, long } = at; if (px > face - 3) return; const w = phi * R;
+    rows.forEach(({ w: cw, r, step, shift }, row) => {
+      const n = Math.max(1, Math.floor(long * (to - from) / step)), gap = long * (to - from) / n, q = Math.round((u - long * from) / gap - shift), cu = long * from + (q + shift) * gap; if (q < 0 || q + shift > n) return;
+      const a = (u - cu) / r, c = (w - cw) / r, d = Math.hypot(a, c), on = (q * 2 + row + (tick >> 2)) % 6 < 2; if (d > 1.7) return;
+      if (d <= 1) { const l = litAt(at, a * .95, c * .95, sun), key = row * 40 + q; out.t[i] = d > .8 && l < .6 ? (on ? 2 : 1) : l > .965 && d < .75 ? 5 : clamp(toneOf(l) - (on ? 0 : 1), 1, 4); out.r[i] = ramp; if (row < 2 && d < (best.get(key)?.[2] ?? .5)) best.set(key, [X, Y, d]); }
+      else if (out.r[i] !== ramp) { if (d < 1 + 1.5 / r) out.t[i] = Math.max(0, Math.min(out.t[i], 1)); else if (on && (X + Y) % 2 && row < 2) out.t[i] = Math.min(5, out.t[i] + 1); } // the socket, and light spilling on the coat
+    });
+  });
+  k.memo.lamps = [...best.values()];
 };
 const beat = ({ tick }) => [1.12, 1.2, 1.06, 1, 1, 1.08, 1, 1, 1, 1][tick % 10];
 const gland = (k, c, r) => {

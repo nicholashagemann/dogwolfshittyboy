@@ -1,6 +1,6 @@
 // The second half of the unique mutations. Living tissue only: even the chainsaw is made of tusk.
 import { GX, GY, OY, RAMP } from './beast.js';
-import { chance, clamp, loop, span, sting, tailRoot, wave } from './mutations.js';
+import { chance, clamp, coil, loop, span, sting, tailRoot, wave } from './mutations.js';
 
 Object.assign(RAMP, {
   tusk: ['#2a2028', '#7c6a62', '#b8a48c', '#ded0b0', '#f4ead0', '#fffdf0'],
@@ -49,9 +49,9 @@ export const UNIQUE_B = [
   { id: 'pogo', mutation: 'tendons', part: 'legs', animals: ['goat'], name: 'Pogoat', look: { // no shins, only springs, and it cannot stand still
     build: B => ({ ...B, shin: .34 }),
     pose: p => ({ dy: p.dy - Math.abs(Math.sin((p.tick || 0) * .32)) * 7 + 2 }),
-    limb: ({ out, tube }, { bend, low, foot, far }) => {
+    limb: (k, { bend, low, foot, far }) => {
       const P = [[foot[0] - 1, foot[1] - 7], low, [bend[0] + (low[0] - bend[0]) * .08, bend[1] + (low[1] - bend[1]) * .08]], A = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]), C = Math.hypot(P[2][0] - P[1][0], P[2][1] - P[1][1]), at = u => { const d = u * (A + C); const [a, b, q] = d < A ? [P[0], P[1], d / A] : [P[1], P[2], (d - A) / C]; return [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]; };
-      for (const front of [0, 1]) loop(4, i => { const [x, y] = at((i + (front ? .55 : .05)) / 4), w = 5.4; out.stamp(tube(front ? [[x - w, y - 1.8, 1.2], [x, y + .4, 1.4], [x + w, y + 1.6, 1.2]] : [[x + w, y - 1.8, .9], [x - w, y + 1.6, .9]], { hatch: 0, add: front ? 1 : -1 }), 'sinew', { far }); }); // the back of each coil first, then the front
+      coil(k, at(.02), at(.98), { w: 5, wire: 1.5, turns: 4, far });
     },
   } },
   { id: 'zoom', mutation: 'adrenal', part: 'head', animals: ['housecat'], name: 'Zoomies', look: { // all pupil, and a tail like a bottle brush

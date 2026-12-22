@@ -1,7 +1,7 @@
 // One animal for each mutation takes it further than any other. These replace parts of the normal look, never the rules.
 import { GY, H, OY, W } from './beast.js';
 import { UNIQUE_B } from './unique-b.js';
-import { chance, clamp, earRoot, eyeStalk, hide, lash, loop, wave } from './mutations.js';
+import { chance, clamp, cup, earRoot, eyeStalk, hide, lash, loop, wave } from './mutations.js';
 
 const WHERE = { head: g => g.head, body: g => g.body, legs: g => g.legs || g.body, tail: g => (g.tailGene || g).body };
 const lit = (tick, i) => (tick >> 3) % 2 === i; // the two humps take turns
@@ -12,12 +12,11 @@ export const UNIQUE = [
   } },
   { id: 'dutch', mutation: 'whip', part: 'tail', animals: ['spidermonkey'], name: 'Double Dutch', look: { tail: k => { lash(k, { lag: 2.6, lift: 26, pull: .8, far: 1, back: 13 }); lash(k); } } }, // two of them
   { id: 'dish', mutation: 'echo', part: 'head', animals: ['hare'], name: 'Satellite Dish', look: { // ears taller than the hare
-    ear: ({ out, poly, blank, h, D, g, tick }, ox, far) => {
-      const [x, y] = earRoot(D), turn = (far ? .34 : -.1) + (tick % 40 < 4 ? .1 : 0) + wave(tick, .13, far ? 1 : 0) * .025, c = Math.cos(turn), n = Math.sin(turn), coat = g.headCoat || g.coat, at = P => P.map(([u, v]) => h([x + ox + u * c - v * n, y + 2 + u * n + v * c]));
+    ear: (k, ox, far) => {
+      const { out, poly, blank, h, D, g, tick } = k, [x, y] = earRoot(D), turn = (far ? .34 : -.1) + (tick % 40 < 4 ? .1 : 0) + wave(tick, .13, far ? 1 : 0) * .025, c = Math.cos(turn), n = Math.sin(turn), coat = g.headCoat || g.coat, at = P => P.map(([u, v]) => h([x + ox + u * c - v * n, y + 2 + u * n + v * c]));
       const E = [[5, 2], [11, -14], [15, -36], [12, -60], [4, -78], [-2, -84], [-10, -74], [-18, -54], [-19, -32], [-14, -12], [-6, 2]], T = poly(blank(), at(E), 3);
       poly(T, at([[12, -60], [4, -78], [-2, -84], [-10, -74], [-14.5, -63], [-2, -66]]), 0); out.stamp(T, coat, { far }); // the black tips it was born with
-      const I = poly(blank(), at([[3, -3], [8, -16], [11, -36], [8, -56], [0, -66], [-9, -58], [-14, -44], [-14, -30], [-10, -12], [-4, -1]]), 2); poly(I, at([[3, -3], [8, -16], [11, -36], [8, -56], [2, -62], [1, -24]]), 3); out.stamp(I, 'pink', { far, line: false });
-      loop(8, i => out.stamp(poly(blank(), at([[-11 + Math.abs(i - 4) * .7, -10 - i * 6], [8 - Math.abs(i - 4) * .7, -13 - i * 6], [8 - Math.abs(i - 4) * .7, -11.4 - i * 6], [-11 + Math.abs(i - 4) * .7, -8.4 - i * 6]]), 1), 'pink', { far, line: false }));
+      cup(k, at, [[3, -3], [8, -16], [11, -36], [8, -56], [0, -66], [-9, -58], [-14, -44], [-14, -30], [-10, -12], [-4, -1]], { far, folds: 9 });
     },
   } },
   { id: 'metal', mutation: 'plates', part: 'body', animals: ['armadillo'], name: 'Full Metal Armadillo', look: { // plated from nose to tail, legs too: only the eyes show
@@ -28,7 +27,7 @@ export const UNIQUE = [
       hide(k, k.spline([0, .35, .7, 1].map(u => { const x = back + 6 + (front - back - 8) * u, [y, r] = mid(x); return [...h([x, y]), Math.max(4, r + 1.5)]; }), 14), { R: 10, s: 4.6, reach: 1.25, fade: () => 1, allow: (X, Y, i) => out.t[i] > 0 && own.includes(out.r[i]) }); },
   } },
   { id: 'beams', mutation: 'glow', part: 'body', animals: ['camel'], name: 'High Beams', look: { // both humps are lamps
-    nape: undefined,
+    hide: undefined,
     over: k => { const { out, tube, b, B, tick } = k; B.humps.forEach(([dx, dy, r], i) => { const [x, y] = b(B.mid[0] + dx, B.mid[1] + dy), on = lit(tick, i) ? 1 : 0; for (const [wide, add, line] of [[1, on - 1, false], [.72, on, false]]) out.stamp(tube([[x + 1, y + 9, r * 1.12 * wide], [x, y + 3, r * .98 * wide], [x - 1, y - 4, r * .8 * wide]], { hatch: 0, add }), 'lamp', { line }); }); },
     paint: k => { const { b, B, put, zx, zy, hex, tick, out } = k, pale = hex('#b4fff0'), blue = hex('#5fe0e0'); B.humps.forEach(([dx, dy, r], i) => { if (!lit(tick, i)) return; const [x, y] = b(B.mid[0] + dx, B.mid[1] + dy), X = Math.round(zx(x - 1)), Y = Math.round(zy(y - 1)), n = 11 + tick % 2; loop(n, q => { const a = Math.PI * (1.04 + .92 * q / (n - 1)), long = q % 2 ? 9 : 15; for (let d = r + 4; d < r + 4 + long; d++) { const px = Math.round(X + Math.cos(a) * d), py = Math.round(Y + Math.sin(a) * d); if (px >= 0 && px < W && py >= 0 && out.t[py * W + px] < 0) { put(px, py, d < r + 9 ? pale : blue); if (d < r + 9) put(px + 1, py, pale); } } }); }); },
   } },
