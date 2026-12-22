@@ -33,3 +33,4 @@ export const aim = (key) => [['head', 1, true], ['body', 1], ['legs', .45], ['ta
   return button({ w, h: 20, face: on ? GOLD : FACE, on: (p) => { const m = p.at(8, 7); if (mark) p.g.drawImage(draw(18, 14, (q) => mark(q, c, on ? GOLD[0] : FACE[0])), 8, 8); if (whole) for (const k in WOLF) m.path(WOLF[k], k === part ? (dead ? '#ff8b98' : on ? '#c2401e' : '#ffd268') : on ? '#8a6414' : '#2a2048');
     slab(p, 10, 28, u(w) - 20, 6, 3, INK); if (life) slab(p, 11, 29, (u(w) - 22) * life, 4, 2, life < .6 ? '#ffd268' : '#6fdc92'); else for (let x = 13; x < u(w) - 14; x += 8) p(x, 30, 4, 2, '#ff6b7d'); }, texts: [[name, left + (w - left) / 2, 7, 'small', { align: 'c', colour: c, flat: on }]] }); });
 export const AIMS = { '20a': 'Plain', '20b': 'Face, ribs, foot, tail', '20c': 'Skull, heart, paw, curl', '20d': 'The animal, with that part lit' };
+export const AIM_MARKS = MARKS['20b'];
