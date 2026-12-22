@@ -64,7 +64,7 @@
   "starters": {
     "date": "2026-12-22",
     "commit": "3783af2",
-    "note": "Played by the same scripted player. none: takes no mutations; any: takes any offered; best: takes the strongest offered. One rare case differed: a blinded animal using a special that ignores dodge at full charge.",
+    "note": "Played by the same scripted player. none: takes no mutations; any: takes any offered; best: takes the strongest offered. One rare case differed: a blinded animal using a special that ignores dodge at full charge. The cat was measured again after its latest change: 1,200 games taking any, 600 each for none and best.",
     "lives": 1600,
     "rows": [
       {
@@ -86,6 +86,12 @@
         "best": 4.6
       },
       {
+        "id": "cat",
+        "none": 0.0,
+        "any": 2.9,
+        "best": 2.2
+      },
+      {
         "id": "goat",
         "none": 0.0,
         "any": 1.9,
@@ -96,12 +102,6 @@
         "none": 0.0,
         "any": 0.8,
         "best": 1.1
-      },
-      {
-        "id": "cat",
-        "none": 0.1,
-        "any": 0.0,
-        "best": 0.1
       }
     ]
   },
@@ -279,7 +279,7 @@
   "animals": {
     "date": "2026-12-22",
     "commit": "3783af2",
-    "note": "Whole games won by each animal on its own, uncrossed, taking mutations as they are offered. Played by the same scripted player. Farm animals: 1,600 games each. The others: 360 each.",
+    "note": "Whole games won by each animal on its own, uncrossed, taking mutations as they are offered. Played by the same scripted player. Farm animals: 1,600 games each. The others: 360 each. The cat, wolf and lynx were measured again after their latest changes, 1,200 games each.",
     "rows": [
       {
         "id": "mammoth",
@@ -426,6 +426,12 @@
         "lives": 360
       },
       {
+        "id": "wolf",
+        "percent": 18.4,
+        "plusMinus": 2.2,
+        "lives": 1200
+      },
+      {
         "id": "camel",
         "percent": 17.5,
         "plusMinus": 3.9,
@@ -450,27 +456,21 @@
         "lives": 360
       },
       {
+        "id": "lynx",
+        "percent": 14.5,
+        "plusMinus": 2.0,
+        "lives": 1200
+      },
+      {
         "id": "tiger",
         "percent": 14.4,
         "plusMinus": 3.6,
         "lives": 360
       },
       {
-        "id": "wolf",
-        "percent": 13.1,
-        "plusMinus": 3.5,
-        "lives": 360
-      },
-      {
         "id": "hyena",
         "percent": 12.5,
         "plusMinus": 3.4,
-        "lives": 360
-      },
-      {
-        "id": "lynx",
-        "percent": 11.1,
-        "plusMinus": 3.2,
         "lives": 360
       },
       {
@@ -534,6 +534,12 @@
         "lives": 1600
       },
       {
+        "id": "cat",
+        "percent": 2.9,
+        "plusMinus": 1.0,
+        "lives": 1200
+      },
+      {
         "id": "spidermonkey",
         "percent": 2.2,
         "plusMinus": 1.5,
@@ -561,12 +567,6 @@
         "id": "dog",
         "percent": 0.8,
         "plusMinus": 0.4,
-        "lives": 1600
-      },
-      {
-        "id": "cat",
-        "percent": 0.0,
-        "plusMinus": 0.0,
         "lives": 1600
       }
     ]
@@ -915,10 +915,6 @@
   },
   "testing": [
     {
-      "what": "The cat: real nine lives, each one lost for good",
-      "since": "2026-12-22"
-    },
-    {
       "what": "Senses: more critical hits, with a cap above 25%",
       "since": "2026-12-22"
     },
@@ -975,7 +971,7 @@
       "since": "2026-12-22"
     },
     {
-      "what": "Minotaur: focus costs 10% health, fully charges the attack and enrages it",
+      "what": "Minotaur: focus costs 10% health, fully charges an attack and enrages it; attacks only",
       "since": "2026-12-22"
     },
     {
@@ -987,7 +983,7 @@
       "since": "2026-12-22"
     },
     {
-      "what": "Special crosses: only their own ability, none from a parent",
+      "what": "Special crosses: only their own ability, and no special move from a parent",
       "since": "2026-12-22"
     },
     {
@@ -1004,6 +1000,66 @@
     },
     {
       "what": "Unbreakable: 4 health and 6 defense",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Extinct animals: weaker signature moves with something extra at full charge; bosses use them only at full charge",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Last bosses: the extinct parent's signature move besides their own ability",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Bison: Stampede does up to 30% more damage, not 60%",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Porcupine: whoever hits its guard gets hurt",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Anteater: heals 10% after every fight",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Armadillo: no charge or focus while rolled up",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Spider monkey: Tail grab stops the enemy dodging, this turn and the next",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Cougar: every turn without an attack makes its next one stronger",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Camel: heals when it is below half health",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Hell pig: 5 attack and 2 senses",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Hyena: more damage to an enemy below half health",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Cheetah: the faster it is than the enemy, the harder it is to hit",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Polar bear: ignores defense with 100% of a bite's damage, and no longer goes last",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Wolverine: more damage in steps, below 75%, 50% and 25% health",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Bosses: hitting at 85% of a player's strength instead of 80%",
       "since": "2026-12-22"
     }
   ],
