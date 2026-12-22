@@ -5,7 +5,7 @@ import { own } from './beasts.js';
 import { PETITE, THINGS } from './things.js';
 import * as kit from './kit.js';
 // The words of the sheet. {names} are numbers the game fills in from its own rules, so they can never be wrong.
-const RULES = { focus: 3, 'focus charge': 2, full: 6, 'bleed turns': 3 };
+const RULES = { focus: 3 };
 export const WORDS = [
   ['Every turn', 'You both pick a move. Guard goes first, then the faster animal.'],
   ['Charge', 'Moves you don\'t use grow stronger. Effects start at the flag.'],
@@ -13,7 +13,7 @@ export const WORDS = [
   ['Watch', 'How the enemy stands shows its next move. Bosses can bluff.'],
   ['Attacks can miss', 'Senses hit, dodge avoids. A full charge can\'t be dodged.'],
   ['Aim', 'Click a part to weaken what it does. The body loses most health.'],
-  ['Focus', '+{focus charge} charge for a move. {focus} an area, and a block gives one back.'],
+  ['Focus', 'Adds charge to a move. {focus} an area, and a block gives one back.'],
   ['After a win', 'Pick one. DNA heals, mends, and grows mutations.'],
   ['When you die', 'Next life, play an animal you beat. Your old body holds DNA.'],
 ];
