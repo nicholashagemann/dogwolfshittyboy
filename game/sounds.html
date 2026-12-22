@@ -11,24 +11,21 @@ button.game{min-width:150px;text-align:left}button.made{border-style:dashed;bord
 table{border-collapse:collapse}th{text-align:left;font-weight:400;padding:4px 16px 4px 0}td{padding:2px 14px 2px 0;vertical-align:top}tr+tr td{border-top:1px solid #2f2549}thead th{color:#b9a7d0}
 label{margin-right:16px}
 button.heard{outline:2px dashed #ffd268;outline-offset:2px}button.all{min-width:96px}button.take,button.answer{border-color:#ffd268}button.take:disabled{opacity:.35;cursor:default}
-tr.done{background:#241c40}tr.done .take::after{content:' ✓'}
+tr.done{background:#241c40}tr.done .take::after{content:' ✓'}tr.done:has(.none[aria-pressed=true]) .take::after{content:none}
 body{padding-bottom:150px}#bar{position:fixed;inset:auto 0 0;background:#120d24;border-top:2px solid #5d4a72;padding:10px 24px;display:flex;gap:14px;align-items:center}#bar textarea{flex:1;height:84px;background:#1a1430;color:inherit;border:1px solid #5d4a72;font:14px ui-monospace,monospace}
 summary{cursor:pointer;font-size:18px;margin-bottom:8px}
 </style>
 <body>
 <section>
   <p><button class="made" disabled>Dashed pink</button> made with Stable Audio. <button class="real" disabled>Green</button> a real recording or instrument, free to use.</p>
-  <p>In each row: <b>Play all</b>, then <b>This one</b> when you hear the one you like (or press any sound yourself first). Your choices are kept and collect at the bottom: copy them to Claude when you are done. Nothing here changes the game.</p>
-  <p>In a hurry? <button id="recordings">Take the first recording in every row I have not chosen</button></p>
+  <p>In each row: <b>Play all</b>, then <b>This one</b> when you hear the one you like (or press any sound yourself first). If none is right, press <b>None of these</b> and I will look for others. Your choices are kept and collect at the bottom: copy them to Claude when you are done. Nothing changes in the game until then.</p>
 </section>
-<section><h2>New, listen to these first</h2><table id="new"></table></section>
-<section><h2>Jungle boss: is the tune loud enough?</h2><table id="lifted"></table></section>
-<section><h2>Music: dark and mean enough?</h2><table id="music"></table><button id="stop">Stop</button><button id="end">Jump to 5 seconds before it loops</button></section>
-<section><h2>The six weakest animals</h2><table id="weak"></table></section>
-<section><h2>Other animals</h2><table id="animals"></table></section>
-<section><h2>Moves</h2><p id="size">Attacker: </p><table id="moves"></table></section>
-<section><h2>What comes of them</h2><table id="outcomes"></table></section>
+<section><h2>New candidates for the two you did not like</h2><table id="new"></table></section>
+<section><h2>Animals, as they are now</h2><table id="animals"></table></section>
+<section><h2>Moves, as they are now</h2><p id="size">Attacker: </p><table id="moves"></table></section>
+<section><h2>What comes of them, as it is now</h2><table id="outcomes"></table></section>
 <details><summary>Nothing to decide: these are recordings already</summary><table id="settled"></table></details>
+<details><summary>Nothing to decide: the music</summary><table id="music"></table><button id="stop">Stop</button><button id="end">Jump to 5 seconds before it loops</button></details>
 <div id="bar"><div><b id="count"></b><br><button id="copy">Copy my choices</button> <button id="forget">Clear</button></div><textarea id="text" readonly aria-label="Your choices"></textarea></div>
 <script type="module">
 import { Speaker } from '/src/sound/speaker.ts';
@@ -41,10 +38,10 @@ import { SPARES } from '/music/spares.ts';
 // The credits say what came from Stable Audio, so this page cannot disagree with them.
 const [, made] = (await (await fetch('/music/CREDITS.md')).text()).split(/^## (?:Made with Stable Audio|Standing by)/m);
 const isMade = (voice) => RECIPES[voice].layers.some(({ file }) => made.includes(`\`${file}\``));
-const OTHERS = {ape:3,bark:3,bear:3,bellow:2,bison:1,bite:3,bleat:2,bugle:2,camel:2,claw:2,diebig:2,diedog:2,grunt:2,hippo:2,hiss:2,hit:2,howl:4,hurtbig:2,hurtdog:2,laugh:2,lion:3,neigh:2,screech:2,snarl:2,squeal:2,trumpet:2,yip:2,yowl:3,zebra:2}; // other takes, in music/others
+const OTHERS = {bark:3,bison:1,bleat:2,bugle:2,claw:2,diebig:2,diedog:2,grunt:2,hippo:2,hiss:2,howl:4,hurtbig:2,snarl:2,yip:2,zebra:2}; // other takes, in music/others
 const REAL = ['howl-2', 'howl-4', 'howl-5', 'hiss-2', 'lion-2', 'bison-2', 'bleat-2', 'bugle-2']; // the others that are recordings
 const NAMES = { chew: 'A feast bite', mutate: 'Buying a mutation', beat: 'Win: one drum beat', apex: 'Win: the fanfare', yip: 'Fox', bark: 'Dog', howl: 'Wolf', yowl: 'Cat', hiss: 'Hiss (skunk, opossum, porcupine)', badger: 'Badger', snarl: 'Cougar', bellow: 'Bull', bugle: 'Elk', laugh: 'Hyena', screech: 'Monkey', trumpet: 'Elephant', ape: 'Gorilla', bleat: 'Goat', neigh: 'Horse', grunt: 'Boar', squeal: 'Pig', snort: 'Snort (giraffe, rhino, hare)', drum: 'Chest drumming', hurtcat: 'Hurt: cat', hurtdog: 'Hurt: dog', hurtgoat: 'Hurt: goat', hurtpig: 'Hurt: pig', hurthorse: 'Hurt: horse', hurtbig: 'Hurt: giant', diecat: 'Death: cat', diedog: 'Death: dog', diegoat: 'Death: goat', diepig: 'Death: pig', diebig: 'Death: giant' };
-const NEW = ['chew', 'mutate', 'beat', 'apex'], WEAK = ['trumpet', 'laugh', 'ape', 'screech', 'hippo', 'badger'];
+const NEW = ['mutate', 'beat'];
 const capital = (words) => words[0].toUpperCase() + words.slice(1);
 const $ = (id) => document.querySelector(`#${id}`);
 const speaker = new Speaker(), split = VOICE_NAMES.indexOf('hit'), animals = VOICE_NAMES.indexOf('bark');
@@ -78,15 +75,17 @@ other.addEventListener('ended', () => { queue.shift()?.(); });
 // options: { it: its button, words: how the choice is written down, play }. The last one heard is the one "This one" takes.
 const decide = (name, row, options) => {
   let heard = null;
-  const take = button('This one', 'take', `${name}: take the one I just heard`, () => {
+  const choose = (words) => {
     queue = [];
     other.pause();
-    chosen.set(name, heard.words);
+    chosen.set(name, words);
     tellAll();
     const next = rows.slice(rows.findIndex((each) => each.row === row) + 1).find((each) => !chosen.has(each.name));
     next?.first.focus();
     next?.row.scrollIntoView({ block: 'center' });
-  });
+  };
+  const take = button('This one', 'take', `${name}: take the one I just heard`, () => { choose(heard.words); });
+  const none = { it: button('None of these', 'none', `${name}: none of these, find others`, () => { choose(none.words); }), words: 'none of these, find others' };
   take.disabled = true;
   const hear = (option) => {
     heard = option;
@@ -101,31 +100,23 @@ const decide = (name, row, options) => {
   });
   const cell = row.insertCell(0);
   cell.append(all);
-  row.insertCell(1).append(take);
-  rows.push({ name, row, options, first: all });
+  row.insertCell(1).append(take, none.it);
+  rows.push({ name, row, options: [...options, none], first: all });
+  if (![...options, none].some(({ words }) => words === chosen.get(name))) chosen.delete(name); // what you chose from before is no longer here
 };
 const file = (path, pitch = 1) => { if (other.loop) quiet(); other.src = path; other.volume = 0.45; other.playbackRate = pitch; other.play().catch(() => {}); }; // another press may cut it off
-// For what has no other version yet: only whether it is right.
-const verdict = (name, answers) => {
-  const options = answers.map((words) => ({ words: words.toLowerCase(), it: button(words, 'answer', `${name}: ${words}`, () => { chosen.set(name, words.toLowerCase()); tellAll(); }) }));
-  queueMicrotask(() => { rows.push({ name, row: options[0].it.closest('tr'), options, first: options[0].it }); });
-  return options.map(({ it }) => it);
-};
 let size = 'wolf';
 for (const id of ['cat', 'wolf', 'lion', 'mammoth']) $('size').insertAdjacentHTML('beforeend', `<label><input type="radio" name="size" value="${id}"${id === size ? ' checked' : ''}> ${capital(id)}</label>`);
 $('size').addEventListener('change', ({ target }) => { size = target.value; });
 
-for (const id of ['weak', 'animals', 'moves', 'outcomes', 'settled']) $(id).innerHTML = '<thead><tr><th></th><th></th><th scope="col">In the game</th><th scope="col">Recordings</th><th scope="col">Other takes</th></tr></thead><tbody></tbody>';
+for (const id of ['new', 'animals', 'moves', 'outcomes', 'settled']) $(id).innerHTML = '<thead><tr><th></th><th></th><th scope="col">In the game</th><th scope="col">Recordings</th><th scope="col">Other takes</th></tr></thead><tbody></tbody>';
 const placeOf = (voice, i) => {
   if (NEW.includes(voice)) return 'new';
   if (!isMade(voice)) return 'settled';
-  if (WEAK.includes(voice)) return 'weak';
   if (i < animals) return 'moves';
   return i < split ? 'animals' : 'outcomes';
 };
-const inOrder = [...WEAK, ...VOICE_NAMES.filter((voice) => !WEAK.includes(voice))];
-for (const voice of inOrder) {
-  const i = VOICE_NAMES.indexOf(voice);
+for (const [i, voice] of VOICE_NAMES.entries()) {
   const place = placeOf(voice, i);
   const name = NAMES[voice] ?? capital(voice);
   const own = place === 'new' || (i >= animals && i < split) || i > split + 4;
@@ -138,12 +129,9 @@ for (const voice of inOrder) {
   const spares = (SPARES[voice] ?? []).map(({ what }, n) => option(capital(what), 'real', `recording: ${what}`, `recording ${n + 1} (${what})`, `/music/others/${voice}-spare-${n + 1}.mp3`));
   const takes = Array.from({ length: OTHERS[voice] ?? 0 }, (_, n) => `${voice}-${n + 2}`).map((take, n) => option(String(n + 2), REAL.includes(take) ? 'real' : 'made', `take ${n + 2}`, `take ${n + 2}`, `/music/others/${take}.mp3`));
   row.insertCell().append(game.it);
-  if (place !== 'new') {
-    row.insertCell().append(...spares.map(({ it }) => it));
-    row.insertCell().append(...takes.map(({ it }) => it));
-  }
-  if (place === 'new') row.insertCell().append(...verdict(name, ['Good', 'Not good']));
-  else if (place === 'settled') { row.insertCell(0); row.insertCell(0); }
+  row.insertCell().append(...spares.map(({ it }) => it));
+  row.insertCell().append(...takes.map(({ it }) => it));
+  if (place === 'settled') { row.insertCell(0); row.insertCell(0); }
   else decide(name, row, [game, ...spares, ...takes]);
 }
 
@@ -157,25 +145,12 @@ const cells = (table, name, buttons) => {
   row.innerHTML = `<th scope="row">${name}</th>`;
   for (const each of buttons) row.insertCell().append(each);
 };
-// Lifted, against arrange.ts as it is: in seatsFor a trumpet at wish 0, loud 2.2, with the area's own lead at wish 0, loud 1.8 (and a clarinet at 0, 0.7 when mutated); a boss's strings 0.55 instead of 0.75, its bass 0.52 instead of 0.62.
-for (const [name, id] of [['Jungle boss', 'wild jungle boss'], ['Mutated jungle boss', 'mutated jungle boss']]) cells($('lifted'), name, [
-  tune('As it is now', `${name}, as it is now`, () => { speaker.music(tuneFor(id)); }),
-  tune('Tune louder and higher', `${name}, tune louder and higher`, () => { other.src = `/music/others/${id.replaceAll(' ', '-')}-lifted.mp3`; other.loop = true; other.playbackRate = 1; other.volume = 0.35; other.play().catch(() => {}); }),
-  ...verdict(`${name} tune`, ['Keep as it is', 'Take the louder one']),
-]);
 for (const area of AREA_IDS) cells($('music'), capital(area), [['normal', `wild ${area}`], ['boss', `wild ${area} boss`], ['mutated', `mutated ${area}`], ['mutated boss', `mutated ${area} boss`]].map(([label, id]) => {
   if (!TRACK_IDS.includes(id)) throw new Error(id);
   return tune(capital(label), `${area}, ${label}`, () => { speaker.music(tuneFor(id)); });
-}).concat(verdict(`Music, ${area}`, ['Good', 'Still too cheerful', 'Something else'])));
+}));
 show(null);
 queueMicrotask(tellAll);
-$('recordings').addEventListener('click', () => {
-  for (const { name, options } of rows) {
-    const recording = options.find(({ words }) => words.startsWith('recording '));
-    if (!chosen.has(name) && recording !== undefined) chosen.set(name, recording.words);
-  }
-  tellAll();
-});
 $('copy').addEventListener('click', async () => {
   $('text').select();
   const copied = await navigator.clipboard.writeText($('text').value).then(() => true, () => document.execCommand('copy'));
