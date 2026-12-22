@@ -1,0 +1,618 @@
+{
+  "updated": "2026-12-22",
+  "caps": {
+    "soft": 90,
+    "hard": 95
+  },
+  "winRates": {
+    "date": "2026-12-22",
+    "commit": "3783af2",
+    "note": "Share of whole games won by a scripted player that reads the enemy's stance. Crosses: ten good ordinary ones. Specials: all 288 special builds. The caps are Nick's; the ranges are the game manager's reading of what Nick asked for. One rare case differed: a blinded animal using a special that ignores dodge at full charge.",
+    "rows": [
+      {
+        "kind": "starters",
+        "percent": 2.0,
+        "plusMinus": 0.6,
+        "lives": 2400,
+        "aim": [
+          1,
+          8
+        ],
+        "goal": "can win, but rarely"
+      },
+      {
+        "kind": "wild",
+        "percent": 20.2,
+        "plusMinus": 3.6,
+        "lives": 480
+      },
+      {
+        "kind": "extinct",
+        "percent": 49.2,
+        "plusMinus": 4.5,
+        "lives": 480,
+        "aim": [
+          25,
+          40
+        ],
+        "goal": "clearly better than a starter"
+      },
+      {
+        "kind": "crosses",
+        "percent": 70.5,
+        "plusMinus": 2.8,
+        "lives": 1000,
+        "aim": [
+          55,
+          70
+        ],
+        "goal": "wins more often than not"
+      },
+      {
+        "kind": "specials",
+        "percent": 66.6,
+        "plusMinus": 1.4,
+        "lives": 4608,
+        "aim": [
+          55,
+          80
+        ],
+        "goal": "stronger than an ordinary cross"
+      }
+    ]
+  },
+  "starters": {
+    "date": "2026-12-22",
+    "commit": "3783af2",
+    "note": "Played by the same scripted player. none: takes no mutations; any: takes any offered; best: takes the strongest offered. One rare case differed: a blinded animal using a special that ignores dodge at full charge.",
+    "lives": 1600,
+    "rows": [
+      {
+        "id": "bull",
+        "none": 0.0,
+        "any": 5.6,
+        "best": 7.9
+      },
+      {
+        "id": "pig",
+        "none": 0.2,
+        "any": 5.3,
+        "best": 5.7
+      },
+      {
+        "id": "horse",
+        "none": 0.0,
+        "any": 2.9,
+        "best": 4.6
+      },
+      {
+        "id": "goat",
+        "none": 0.0,
+        "any": 1.9,
+        "best": 2.2
+      },
+      {
+        "id": "dog",
+        "none": 0.0,
+        "any": 0.8,
+        "best": 1.1
+      },
+      {
+        "id": "cat",
+        "none": 0.1,
+        "any": 0.0,
+        "best": 0.1
+      }
+    ]
+  },
+  "stats": {
+    "date": "2026-12-22",
+    "commit": "3783af2",
+    "note": "Extra wins out of 100 fights from one more point; in a duel, the average of what it wins you and what it costs you when the enemy has it. Boss: an extinct animal.",
+    "fights": 1600,
+    "plusMinus": {
+      "duel": 2.1,
+      "boss": 2.9
+    },
+    "rows": [
+      {
+        "stat": "health",
+        "duel": 9.5,
+        "boss": 9.4
+      },
+      {
+        "stat": "attack",
+        "duel": 9.4,
+        "boss": 8.2
+      },
+      {
+        "stat": "defense",
+        "duel": 10.2,
+        "boss": 9.8
+      },
+      {
+        "stat": "speed",
+        "duel": 7.2,
+        "boss": 4.9
+      },
+      {
+        "stat": "dodge",
+        "duel": 7.8,
+        "boss": 6.2
+      },
+      {
+        "stat": "senses",
+        "duel": 5.5,
+        "boss": 3.8
+      }
+    ]
+  },
+  "mutations": {
+    "date": "2026-12-22",
+    "commit": "3783af2",
+    "note": "Played by the same scripted player. Extra wins out of 100 fights from having the mutation. Boss: an extinct animal. One rare case differed: a blinded animal using a special that ignores dodge at full charge.",
+    "fights": 1600,
+    "plusMinus": {
+      "duel": 3.1,
+      "boss": 3.0
+    },
+    "rows": [
+      {
+        "id": "shock",
+        "duel": 17.6,
+        "boss": 15.8,
+        "view": "strong in both; keep, watch"
+      },
+      {
+        "id": "trigger",
+        "duel": 16.4,
+        "boss": 12.1,
+        "view": "fine",
+        "change": "same figure as the other two, shown in the game"
+      },
+      {
+        "id": "ragdoll",
+        "duel": 16.6,
+        "boss": 11.8,
+        "view": "fine",
+        "change": "same figure as the other two, shown in the game"
+      },
+      {
+        "id": "adrenal",
+        "duel": 15.1,
+        "boss": 12.3,
+        "view": "fine in strength",
+        "change": "one fixed bonus below half health"
+      },
+      {
+        "id": "club",
+        "duel": 15.3,
+        "boss": 11.4,
+        "view": "fine"
+      },
+      {
+        "id": "plates",
+        "duel": 14.7,
+        "boss": 11.6,
+        "view": "fine"
+      },
+      {
+        "id": "third",
+        "duel": 9.9,
+        "boss": 15.8,
+        "view": "best against bosses, low in duels; keep"
+      },
+      {
+        "id": "venom",
+        "duel": 17.4,
+        "boss": 8.0,
+        "view": "fine"
+      },
+      {
+        "id": "saw",
+        "duel": 16.2,
+        "boss": 9.1,
+        "view": "fine"
+      },
+      {
+        "id": "skin",
+        "duel": 14.3,
+        "boss": 8.9,
+        "view": "fine",
+        "change": "same figure as the other two, shown in the game"
+      },
+      {
+        "id": "glow",
+        "duel": 13.1,
+        "boss": 9.7,
+        "view": "fine",
+        "change": "renamed Lantern skin"
+      },
+      {
+        "id": "stinger",
+        "duel": 14.8,
+        "boss": 7.2,
+        "view": "fine in strength",
+        "change": "drains charge again, with a condition on its poison"
+      },
+      {
+        "id": "tendons",
+        "duel": 13.9,
+        "boss": 7.4,
+        "view": "a little low against bosses",
+        "change": "+0.5 dodge as well as +2 speed"
+      },
+      {
+        "id": "hound",
+        "duel": 13.9,
+        "boss": 7.4,
+        "view": "fine, a little low against bosses"
+      },
+      {
+        "id": "whip",
+        "duel": 12.8,
+        "boss": 8.0,
+        "view": "fine; 10% a point took away its lead"
+      },
+      {
+        "id": "dread",
+        "duel": 6.2,
+        "boss": 12.1,
+        "view": "weakest in duels, good against bosses; keep"
+      },
+      {
+        "id": "spines",
+        "duel": 13.1,
+        "boss": 5.2,
+        "view": "low against bosses",
+        "change": "may hurt only attacks aimed at the body"
+      },
+      {
+        "id": "echo",
+        "duel": 9.6,
+        "boss": 3.6,
+        "view": "weakest against bosses",
+        "change": "+1.5 senses, and no more finding the hidden"
+      }
+    ]
+  },
+  "specials": {
+    "date": "2026-12-22",
+    "commit": "3783af2",
+    "note": "Played by the same scripted player. The 20 strongest of 288 special builds, played again with fresh dice. One rare case differed: a blinded animal using a special that ignores dodge at full charge.",
+    "average": {
+      "percent": 66.6,
+      "plusMinus": 1.4,
+      "lives": 4608
+    },
+    "rows": [
+      {
+        "id": "fortress",
+        "build": {
+          "head": "mammoth",
+          "body": "mammoth",
+          "legs": "armadillo",
+          "tail": "armadillo",
+          "senses": "mammoth",
+          "special": "armadillo"
+        },
+        "percent": 91.3,
+        "plusMinus": 4.5,
+        "lives": 150
+      },
+      {
+        "id": "undying",
+        "build": {
+          "head": "wolverine",
+          "body": "opossum",
+          "legs": "opossum",
+          "tail": "wolverine",
+          "senses": "wolverine",
+          "special": "opossum"
+        },
+        "percent": 90.0,
+        "plusMinus": 4.8,
+        "lives": 150
+      },
+      {
+        "id": "undying",
+        "build": {
+          "head": "opossum",
+          "body": "opossum",
+          "legs": "wolverine",
+          "tail": "wolverine",
+          "senses": "wolverine",
+          "special": "opossum"
+        },
+        "percent": 90.0,
+        "plusMinus": 4.8,
+        "lives": 150
+      },
+      {
+        "id": "undying",
+        "build": {
+          "head": "wolverine",
+          "body": "wolverine",
+          "legs": "opossum",
+          "tail": "opossum",
+          "senses": "wolverine",
+          "special": "opossum"
+        },
+        "percent": 89.3,
+        "plusMinus": 4.9,
+        "lives": 150
+      },
+      {
+        "id": "headbanger",
+        "build": {
+          "head": "bighorn",
+          "body": "muskox",
+          "legs": "bighorn",
+          "tail": "muskox",
+          "senses": "muskox",
+          "special": "bighorn"
+        },
+        "percent": 87.3,
+        "plusMinus": 5.3,
+        "lives": 150
+      },
+      {
+        "id": "awakening",
+        "build": {
+          "head": "grizzly",
+          "body": "buffalo",
+          "legs": "grizzly",
+          "tail": "buffalo",
+          "senses": "grizzly",
+          "special": "buffalo"
+        },
+        "percent": 87.3,
+        "plusMinus": 5.3,
+        "lives": 150
+      },
+      {
+        "id": "unbreakable",
+        "build": {
+          "head": "honeybadger",
+          "body": "wombat",
+          "legs": "honeybadger",
+          "tail": "wombat",
+          "senses": "honeybadger",
+          "special": "wombat"
+        },
+        "percent": 87.3,
+        "plusMinus": 5.3,
+        "lives": 150
+      },
+      {
+        "id": "undying",
+        "build": {
+          "head": "opossum",
+          "body": "wolverine",
+          "legs": "wolverine",
+          "tail": "opossum",
+          "senses": "wolverine",
+          "special": "opossum"
+        },
+        "percent": 86.7,
+        "plusMinus": 5.4,
+        "lives": 150
+      },
+      {
+        "id": "undying",
+        "build": {
+          "head": "opossum",
+          "body": "wolverine",
+          "legs": "opossum",
+          "tail": "wolverine",
+          "senses": "wolverine",
+          "special": "opossum"
+        },
+        "percent": 86.0,
+        "plusMinus": 5.6,
+        "lives": 150
+      },
+      {
+        "id": "ninetails",
+        "build": {
+          "head": "arcticfox",
+          "body": "arcticfox",
+          "legs": "spidermonkey",
+          "tail": "spidermonkey",
+          "senses": "spidermonkey",
+          "special": "arcticfox"
+        },
+        "percent": 85.3,
+        "plusMinus": 5.7,
+        "lives": 150
+      },
+      {
+        "id": "awakening",
+        "build": {
+          "head": "buffalo",
+          "body": "grizzly",
+          "legs": "buffalo",
+          "tail": "grizzly",
+          "senses": "grizzly",
+          "special": "buffalo"
+        },
+        "percent": 84.7,
+        "plusMinus": 5.8,
+        "lives": 150
+      },
+      {
+        "id": "stampede",
+        "build": {
+          "head": "boar",
+          "body": "bison",
+          "legs": "boar",
+          "tail": "bison",
+          "senses": "boar",
+          "special": "bison"
+        },
+        "percent": 84.0,
+        "plusMinus": 5.9,
+        "lives": 150
+      },
+      {
+        "id": "ninetails",
+        "build": {
+          "head": "spidermonkey",
+          "body": "spidermonkey",
+          "legs": "arcticfox",
+          "tail": "arcticfox",
+          "senses": "spidermonkey",
+          "special": "arcticfox"
+        },
+        "percent": 84.0,
+        "plusMinus": 5.9,
+        "lives": 150
+      },
+      {
+        "id": "minotaur",
+        "build": {
+          "head": "gigantopithecus",
+          "body": "bull",
+          "legs": "gigantopithecus",
+          "tail": "bull",
+          "senses": "gigantopithecus",
+          "special": "bull"
+        },
+        "percent": 80.7,
+        "plusMinus": 6.3,
+        "lives": 150
+      },
+      {
+        "id": "unbreakable",
+        "build": {
+          "head": "wombat",
+          "body": "honeybadger",
+          "legs": "honeybadger",
+          "tail": "wombat",
+          "senses": "honeybadger",
+          "special": "wombat"
+        },
+        "percent": 80.0,
+        "plusMinus": 6.4,
+        "lives": 150
+      },
+      {
+        "id": "undying",
+        "build": {
+          "head": "wolverine",
+          "body": "wolverine",
+          "legs": "opossum",
+          "tail": "opossum",
+          "senses": "opossum",
+          "special": "wolverine"
+        },
+        "percent": 79.3,
+        "plusMinus": 6.5,
+        "lives": 150
+      },
+      {
+        "id": "awakening",
+        "build": {
+          "head": "buffalo",
+          "body": "grizzly",
+          "legs": "grizzly",
+          "tail": "buffalo",
+          "senses": "buffalo",
+          "special": "grizzly"
+        },
+        "percent": 78.7,
+        "plusMinus": 6.6,
+        "lives": 150
+      },
+      {
+        "id": "headbanger",
+        "build": {
+          "head": "bighorn",
+          "body": "muskox",
+          "legs": "muskox",
+          "tail": "bighorn",
+          "senses": "bighorn",
+          "special": "muskox"
+        },
+        "percent": 74.7,
+        "plusMinus": 7.0,
+        "lives": 150
+      },
+      {
+        "id": "fortress",
+        "build": {
+          "head": "mammoth",
+          "body": "mammoth",
+          "legs": "armadillo",
+          "tail": "armadillo",
+          "senses": "armadillo",
+          "special": "mammoth"
+        },
+        "percent": 74.7,
+        "plusMinus": 7.0,
+        "lives": 150
+      },
+      {
+        "id": "stampede",
+        "build": {
+          "head": "bison",
+          "body": "boar",
+          "legs": "bison",
+          "tail": "boar",
+          "senses": "bison",
+          "special": "boar"
+        },
+        "percent": 66.0,
+        "plusMinus": 7.6,
+        "lives": 150
+      }
+    ]
+  },
+  "testing": [
+    {
+      "what": "The cat: real nine lives, each one lost for good",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Senses: more critical hits, with a cap above 25%",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Senses against dodge: 12% a point instead of 10%",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Adrenal glands: one fixed bonus below half health",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Stinger: drain back to normal, with a condition on its poison",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Spines: hurting only attacks aimed at the body",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "A small chance of a status below the charge it needs",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Spring tendons: +0.5 dodge as well as +2 speed",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Echolocation: +1.5 senses",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Loose skin, hair trigger and ragdoll: the same figure, 40, 45 or 50%",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Special crosses: one fixed line of stats each, whatever parts they are made of",
+      "since": "2026-12-22"
+    }
+  ],
+  "waiting": []
+}

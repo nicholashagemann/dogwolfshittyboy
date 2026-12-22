@@ -6,6 +6,7 @@
     "dev": "vite --host 127.0.0.1 --port 8941 --strictPort",
     "build": "vite build",
     "roster": "node test/roster.ts",
+    "balance-page": "node balance/build.ts",
     "sim": "node test/balance.ts",
     "music": "node music/render.ts",
     "sounds": "node music/cut.ts",

@@ -7,5 +7,5 @@
     "noUnusedLocals": true, "noUnusedParameters": true, "allowUnreachableCode": false,
     "erasableSyntaxOnly": true, "verbatimModuleSyntax": true, "isolatedModules": true
   },
-  "include": ["src", "test", "music"]
+  "include": ["src", "test", "music", "balance"]
 }
