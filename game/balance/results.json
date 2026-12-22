@@ -368,10 +368,10 @@
         "id": "fortress",
         "stats": {
           "health": 6,
-          "attack": 4,
+          "attack": 5,
           "defense": 6,
           "speed": 0,
-          "dodge": 1,
+          "dodge": 0,
           "senses": 3
         },
         "percent": null,
