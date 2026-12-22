@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pick a pixel font</title>
+<style>
+@font-face { font-family: now; src: url(../../game/src/ui/rubik-400.woff2); } @font-face { font-family: page; font-weight: 600; src: url(../../game/src/ui/rubik-600.woff2); }
+* { box-sizing: border-box; margin: 0; } body { background: #120d22; color: #f3e6cb; font: 17px/1.45 now, sans-serif; padding: 28px 20px 90px; } main { max-width: 1440px; margin: 0 auto; }
+h1 { font-size: 30px; font-weight: 400; } h1 + p { color: #b9a6c9; max-width: 75ch; margin: 4px 0 20px; } b { font: 600 32px/1 page, sans-serif; color: #ffd268; } b.ref { font-size: 17px; line-height: 1.2; color: #b9a6c9; } a { color: inherit; text-decoration: none; }
+.all { background: #241a3a; border-radius: 6px; } .all a { display: grid; grid-template-columns: 90px 1.1fr 1.5fr 1.1fr; gap: 24px; align-items: center; padding: 15px 24px; border-top: 1px solid #3a2d55; } .all a:first-child { border: 0; } .all a:is(:hover, :focus-visible) { background: #31244d; outline: 0; } .all .refs { background: #1a1330; }
+.all span { line-height: 1.2; } .name { color: #ffd268; }
+h2 { font-size: 23px; font-weight: 400; display: flex; gap: 14px; align-items: baseline; margin: 70px 0 6px; } h2 small { font: 17px now, sans-serif; color: #b9a6c9; }
+img { display: block; width: 100%; border-radius: 6px; margin-top: 12px; }
+@media (max-width: 900px) { .all a { grid-template-columns: 60px 1fr; } }
+</style></head><body><main>
+<h1>Pick a pixel font</h1>
+<p>From chunkiest to finest. All of them are made of square dots, with steps in every curve. The top and bottom rows are only there to compare: the one you found too pixelated, and today's, which is too clean. Below, each one in the real game. One number is enough.</p>
+<div class="all"></div><div class="each"></div>
+</main><script>
+// The last number is the height of a capital at size 1, so all of them show equally large.
+const FONTS = [['X', 'Pixelify Sans', 'Too pixelated, you said.', .7], [51, 'Grandstander, in dots', 'Cartoon lettering.', .67], [52, 'Fredoka, in dots', 'Round, with the thinnest lines.', .71], [53, 'Fredoka, in finer dots', 'Round and a bit bolder.', .7], [54, 'Rubik, in dots', "Today's letters, on a grid.", .7], [55, 'Baloo, in dots', 'Round and bouncy.', .63], [56, 'Patrick Hand, in dots', 'Handwritten and slim.', .7], [57, 'Alegreya Sans, in dots', 'Slim, like an old nature book.', .66], [58, 'Rubik, in finer dots', "Today's letters, finest grid.", .7], [59, 'Geist Pixel', 'Drawn by its makers as a pixel font. Light and wide.', .722], ['now', 'Rubik', "Today's: too clean.", .7]];
+const add = (html, to) => document.querySelector(to).insertAdjacentHTML('beforeend', html), ref = (k) => typeof k === 'string';
+for (const [k, name, about, cap] of FONTS) {
+  if (k !== 'now') document.head.insertAdjacentHTML('beforeend', `<style>@font-face { font-family: f${k}; src: url(${k === 'X' ? 'fonts/X.ttf' : `fonts2/${k}.ttf`}); }</style>`);
+  const f = (px) => `style="font-family:${k === 'now' ? 'now' : `f${k}`};font-size:${(px / cap).toFixed(1)}px"`, tag = ref(k) ? `<b class="ref">${k === 'X' ? 'Before' : 'Now'}</b>` : `<b>${k}</b>`;
+  add(`<a href="#f${k}" ${ref(k) ? 'class="refs"' : ''}>${tag}<span class="name" ${f(22)}>dogwolfshittyboy</span><span ${f(17)}>Hook 'em 39 &nbsp; Lv. 6 &nbsp; -2 Speed, 85%</span><span ${f(12.5)}>Legs: Shock pads. Leg attack stuns, less speed</span></a>`, '.all');
+  if (!ref(k)) add(`<section id="f${k}"><h2><b>${k}</b>${name}<small>${about}</small></h2>${['title', 'fight', 'hunt'].map((s) => `<img src="fonts2/${k}-${s}.png" alt="${s} in ${name}" width="2880" height="1620" loading="lazy">`).join('')}</section>`, '.each');
+}
+document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });
+</script></body></html>

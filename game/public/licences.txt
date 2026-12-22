@@ -127,4 +127,4 @@ Impact (shoves), howling wolf (calls) and cracked shield (Last Stand), by Lorc
 
 https://game-icons.net
 Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
-Changed: made smaller, and drawn in one colour.
+Changed: background square removed, made smaller, and recoloured.
