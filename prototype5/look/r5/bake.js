@@ -21,6 +21,8 @@ const PICKED = {
   begin: cover('21a'), union: cover('22b'), brags: cover('23a'), record: cover('24b'), play: cover('play', 186, 68, MENUS), howto: cover('howto', 186, 68, MENUS), lick: cover('25i'), feast: cover('26a'), stalk: cover('27a'), back: cover('32b', 186, 68, SMALL),
   heal: cover('30c', 124, 44, SMALL), mend: draw(178, 60, SMALL['31d'].at(-1)), compare: cover('33c', 80, 40, SMALL),
   music: top([], BAR['34d'][1]), musicoff: top([], BAR['34d'][2]), sound: top([], BAR['34e'][1]), soundoff: top([], BAR['34e'][2]), gear: draw(28, 28, (p) => { p.g.translate(1, 1); BAR['35d'][1](p); }),
+  // the cat's nine lives, beside its name: one still there, one lost
+  life: draw(10, 10, (p) => p.map(0, 0, ['.k......k.', 'klk....kkk', 'klkkkkkkkk', 'kllkkkkkkk', 'klkkkkkkkk', 'kyykkkkyyk', 'kyykkkkyyk', 'kkkknnkkkk', '.kkkkkkkk.', '..kkkkkk..'], { k: '#1b1230', l: '#5d4d80', y: '#ffd23c', n: '#ff9a9a' })), 'life gone': draw(10, 10, (p) => p.map(0, 0, ['.k......k.', 'kok....kok', 'kookkkkook', 'kooooooook', 'kxoxooxoxk', 'koxooooxok', 'kxoxooxoxk', 'kooooooook', '.kooooook.', '..kkkkkk..'], { k: '#a89a86', o: '#d9ccb4', x: '#7d6f60' })),
   skull: draw(14, 12, (p) => p.map(0, 0, ['..##########..', '.############.', '##############', '##############', '##...####...##', '#.....##.....#', '#.....##.....#', '##...####...##', '######..######', '.############.', '..##.####.##..', '..##.####.##..'], { '#': '#010101' })), heart: draw(22, 22, STANDS['18q'][1]), ...flightLayers(),
 };
 // colours by letter, then runs: a letter and how often it comes, if more than once. A dot stands for nothing there.
