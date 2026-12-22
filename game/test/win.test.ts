@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { born, purebred } from '../src/rules/creature.ts';
 import type { Game } from '../src/rules/game.ts';
-import { bossOf } from '../src/rules/pack.ts';
-import { AREA_IDS } from '../src/rules/species.ts';
+import { area, AREA_IDS } from '../src/rules/species.ts';
 import { endingOf, isShowing, noiseOfEnding, older, resumed, skipped, slams, tuneAfter } from '../src/ui/ending.ts';
 import type { Ending } from '../src/ui/ending.ts';
 import { newsOf } from '../src/ui/news.ts';
@@ -18,6 +17,7 @@ const lastFight = (): Game => {
   const ready = hunting(1, 'pig');
   const scene = at(ready, 'fight');
   for (const id of AREA_IDS) scene.run.beaten[id] = id === scene.hunt.area ? 1 : 2;
+  scene.run.bosses.push(...AREA_IDS.map((id) => purebred(area(id).boss)), ...AREA_IDS.slice(1).map((id) => Object.assign(purebred(area(id).boss), { legs: 'dog' })));
   scene.hunt.step = 3;
   Object.assign(scene.fight.you, { creature: born(purebred('bull'), 0, ['saw', 'whip']) });
   return ready;
@@ -93,11 +93,10 @@ check('after a reload the last picture is there, at home, and Again works', () =
   assert.equal(choose(after, ({ do: verb }) => verb === 'again').scene.at, 'lab');
 });
 check('the twelve shadows are the bosses you really beat, the very last one included', () => {
-  const { last } = winIn(started());
-  assert.equal(last, at(before, 'fight').hunt.area);
-  for (const [i, id] of AREA_IDS.entries()) {
-    assert.deepEqual(bossAt(i, last)?.genome, bossOf(id, 1));
-    assert.deepEqual(bossAt(i + 6, last)?.genome, bossOf(id, 2, id === last));
-  }
-  assert.notDeepEqual(bossOf(AREA_IDS[0] ?? 'woods', 2), bossOf(AREA_IDS[0] ?? 'woods', 1));
+  const { scene } = winIn(started());
+  const { run, fight } = at(before, 'fight');
+  const beaten = [...run.bosses, fight.foe.creature.genome];
+  assert.equal(beaten.length, 12);
+  assert.deepEqual(beaten.map((_, i) => bossAt(i, scene)?.genome), beaten);
+  assert.equal(bossAt(12, scene), null);
 });

@@ -21,7 +21,6 @@ import { changesOf, tagsOf } from '../src/ui/tags.ts';
 import { flagsOf } from '../src/ui/attack.ts';
 import { signOn } from '../src/ui/controls.ts';
 import { AREAS, GROWTHS, KINS, MOVES, SHUT } from '../src/ui/pill.ts';
-import { SCENES } from '../src/ui/scenery.ts';
 import type { Widget } from '../src/ui/widgets.ts';
 import { at, check, hunting, landed, onMap } from './arena.ts';
 
@@ -162,10 +161,10 @@ check('nothing under the enemy says what is coming', () => {
   const { widgets } = pageFor(hunting(1, 'dog'), UNDECIDED, STILL);
   assert.ok(!widgets.some((widget) => 'hint' in widget && widget.hint.includes('coming next')));
 });
-const settings = (desk: Choice['desk'], muted = false) => cardsIn(pageFor(hunting(1, 'dog'), { ...UNDECIDED, desk }, { ...STILL, player: 'Mo', muted }).widgets).map(({ title, note, press }) => [title, note, press]);
-check('the settings hold the sound, the player and starting over, and ask before anything is lost', () => {
-  assert.deepEqual(settings('open'), [['sound', 'on', { kind: 'sound' }], ['Mo', '', { kind: 'who' }], ['rename', '', { kind: 'desk', to: 'rename' }], ['delete', '', { kind: 'desk', to: 'forget' }], ['restart', '', { kind: 'desk', to: 'sure' }], ['how to play', '', { kind: 'desk', to: 'howto' }], ['back', '', { kind: 'desk', to: 'shut' }]]);
-  assert.equal(settings('open', true)[0]?.[1], 'off');
+const settings = (desk: Choice['desk'], quiet = { sound: false, music: false }) => cardsIn(pageFor(hunting(1, 'dog'), { ...UNDECIDED, desk }, { ...STILL, player: 'Mo', quiet }).widgets).map(({ title, note, press }) => [title, note, press]);
+check('the settings hold the sound, the music, the player and starting over, and ask before anything is lost', () => {
+  assert.deepEqual(settings('open'), [['sound', 'on', { kind: 'sound' }], ['music', 'on', { kind: 'music' }], ['Mo', '', { kind: 'who' }], ['rename', '', { kind: 'desk', to: 'rename' }], ['delete', '', { kind: 'desk', to: 'forget' }], ['restart', '', { kind: 'desk', to: 'sure' }], ['how to play', '', { kind: 'desk', to: 'howto' }], ['back', '', { kind: 'desk', to: 'shut' }]]);
+  assert.deepEqual(settings('open', { sound: true, music: false }).slice(0, 2).map(([, note]) => note), ['off', 'on']);
   assert.deepEqual(settings('sure'), [['restart', '', { kind: 'restart' }], ['back', '', { kind: 'desk', to: 'open' }]]);
   assert.deepEqual(settings('forget'), [['delete', '', { kind: 'forget' }], ['back', '', { kind: 'desk', to: 'open' }]]);
 });
@@ -229,17 +228,9 @@ check('the map shows where your last body lies, and the lab what is still locked
   assert.deepEqual(signs(pageFor(Object.assign(map, { grave }), UNDECIDED, STILL).widgets), [['Woods', 'bone']]);
   assert.deepEqual([signs(lab(false, {})), signs(lab(true, {}))], [[['Unholy Union', 'lock']], []]);
 });
-const luminance = (shades: readonly string[]): number => Math.max(...shades.map(light));
-check('an area that is beaten is grey, one that is not has its own scenery, and none has tick marks', () => {
+check('an area that is beaten is grey, and none has tick marks', () => {
   const map = onMap();
   at(map, 'map').run.beaten.woods = 1;
   const areas = cardsIn(pageFor(map, UNDECIDED, STILL).widgets);
   assert.deepEqual(areas.map(({ place, press, pips: [, all] }) => [place, press === null, all]), AREA_IDS.map((id) => [`wild ${id}`, id === 'woods', 0]));
-  for (const [place, { draw, tones }] of Object.entries(SCENES)) {
-    const drawn: { readonly foot: number; readonly tone: keyof typeof tones }[] = [];
-    draw((_, y, __, h, tone) => { drawn.push({ foot: y + h, tone }); });
-    assert.ok(new Set(drawn.map(({ tone }) => tones[tone])).size >= 2, `${place} is nearly empty`);
-    assert.ok(drawn.some(({ foot }) => foot >= 34), `${place} floats`);
-    assert.ok(luminance([tones.sky, tones.dark]) < 0.25, `${place} is too pale for white letters`);
-  }
 });

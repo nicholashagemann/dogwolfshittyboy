@@ -71,9 +71,9 @@ const dodges = (charge: number) => (['yours', 'theirs'] as const).map((side) => 
   you: side === 'yours' ? 'bison' : 'hare', foe: side === 'yours' ? 'hare' : 'bison', move: side === 'yours' ? 'bite' : 'call', foeMove: side === 'yours' ? 'call' : 'bite',
   prepare: ({ you, foe }) => { you.charge.bite = charge; foe.charge.bite = charge; },
 }, seed)[side]?.result === 'dodged').length);
-check('a fully charged move cannot be dodged, yours or theirs', () => {
-  assert.deepEqual(dodges(RULES.full), [0, 0]);
-  assert.ok(dodges(RULES.full - 1).every((count) => count > 5));
+check('a fully charged move is dodged less often, yours or theirs, but it can be', () => {
+  const [full, less] = [dodges(RULES.full), dodges(RULES.full - 1)];
+  assert.ok(full.every((count, i) => count > 0 && count < (less[i] ?? 0) * 0.85), `${full.join()} and ${less.join()}`);
 });
 check('the forecast is exactly the damage a clean hit does: aim, focus, ambush, hurt parts and runs of attacks included', () => {
   const plans = [

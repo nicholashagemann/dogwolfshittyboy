@@ -47,7 +47,7 @@ const NAMES = { chew: 'A feast bite', mutate: 'Buying a mutation', beat: 'Win: o
 const NEW = ['chew', 'mutate', 'beat', 'apex'], WEAK = ['trumpet', 'laugh', 'ape', 'screech', 'hippo', 'badger'];
 const capital = (words) => words[0].toUpperCase() + words.slice(1);
 const $ = (id) => document.querySelector(`#${id}`);
-const speaker = new Speaker(false), split = VOICE_NAMES.indexOf('hit'), animals = VOICE_NAMES.indexOf('bark');
+const speaker = new Speaker(), split = VOICE_NAMES.indexOf('hit'), animals = VOICE_NAMES.indexOf('bark');
 const other = new Audio(); // as loud as the game: sounds 0.45, music 0.35
 other.preservesPitch = false;
 const tunes = [];

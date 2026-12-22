@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
+import { isDeepStrictEqual } from 'node:util';
 import { RULES } from '../src/rules/balance.ts';
 import { levelOf, purebred } from '../src/rules/creature.ts';
+import type { Genome } from '../src/rules/creature.ts';
 import { act, mutationCost, newGame, options, replay, roundOf } from '../src/rules/game.ts';
 import type { Fighter } from '../src/rules/fight.ts';
 import type { Game } from '../src/rules/game.ts';
 import { mutation } from '../src/rules/moves.ts';
 import { pick } from '../src/rules/rng.ts';
-import { bossOf } from '../src/rules/pack.ts';
-import { area, STARTERS } from '../src/rules/species.ts';
+import { bossesOf } from '../src/rules/pack.ts';
+import { area, AREA_IDS, STARTERS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { NOTHING, load, read, write } from '../src/ui/save.ts';
 import { at, check, choose, finish, hunting, onMap, SEEDS, strikes } from './arena.ts';
@@ -165,6 +167,7 @@ check('a boss alone gives more than enough DNA to bring back all health', () => 
 });
 const genomesOf = (foes: readonly Fighter[]): SpeciesId[] => foes.slice(0, 3).flatMap(({ creature }) => Object.values(creature.genome));
 const packOf = (game: Game) => at(choose(game, ({ do: verb }) => verb === 'hunt'), 'fight').hunt.foes.map(({ creature }) => creature.genome);
+const byText = (a: unknown, b: unknown): number => JSON.stringify(a).localeCompare(JSON.stringify(b));
 check('round two opens after all six areas, with mutants, and then you have won', () => {
   let game = onMap(9);
   for (let i = 0; i < 6; i++) {
@@ -174,35 +177,41 @@ check('round two opens after all six areas, with mutants, and then you have won'
   }
   assert.equal(roundOf(at(game, 'map').run), 1);
   const { foes } = at(choose(game, ({ do: verb }) => verb === 'hunt'), 'fight').hunt;
-  assert.deepEqual(foes.map(({ creature }) => creature.mutations.length), [1, 1, 1, 2]);
+  assert.deepEqual(foes.map(({ creature }) => creature.mutations.length), [1, 1, 1, 1]);
   const secrets: (string | null)[][] = [];
   const counts: number[][] = [];
+  const met: (Genome | undefined)[] = AREA_IDS.map((id) => purebred(area(id).boss));
   for (let i = 0; i < 6; i++) {
     const pack = at(choose(game, ({ do: verb }) => verb === 'hunt'), 'fight').hunt.foes;
     secrets.push(pack.map(({ creature }) => creature.secret));
+    met.push(pack[3]?.creature.genome);
     counts.push([pack[0], pack[3]].map((foe) => foe?.creature.mutations.length ?? 0));
     game = clear(game);
   }
-  assert.equal(game.scene.at, 'won');
+  assert.deepEqual(at(game, 'won').bosses.toSorted(byText), met.toSorted(byText)); // the twelve it really fought
   const next = at(choose(game, ({ do: verb }) => verb === 'again'), 'lab');
   assert.ok(next.parents.length > STARTERS.length); // everything it beat on the way
-  assert.deepEqual(counts, [[1, 2], [2, 3], [2, 3], [3, 4], [3, 4], [4, 5]]);
+  assert.deepEqual(counts, [[1, 1], [1, 1], [2, 2], [2, 2], [3, 3], [3, 4]]);
   assert.ok(secrets.slice(0, 5).every((pack) => pack[3] === null));
   assert.equal(typeof secrets.at(-1)?.[3], 'string');
 });
-check('in a mutated area the six animals pair off into three crosses, led by the boss made for it', () => {
+check('in a mutated area the six animals pair off into three crosses, led by a boss that is new each time', () => {
   let game = onMap(9);
   assert.ok(packOf(game).every(({ head, body }) => head === body)); // round one is all purebred
   for (let i = 0; i < 6; i++) game = clear(game);
+  const led = new Set<string>();
   for (let seed = 1; seed <= 60; seed++) {
     const hunt = options(game).filter((action) => action.do === 'hunt')[seed % 6];
     assert.ok(hunt !== undefined);
     const { foes } = at(act({ ...game, seed }, hunt), 'fight').hunt;
     const parents = [...new Set(genomesOf(foes))];
     assert.deepEqual(parents.toSorted(), area(hunt.area).prey.toSorted());
-    assert.deepEqual(foes[3]?.creature.genome, bossOf(hunt.area, 2));
+    const boss = foes[3]?.creature.genome;
+    assert.ok(boss !== undefined && bossesOf(hunt.area).flat().some((each) => isDeepStrictEqual(each, boss)));
+    led.add(JSON.stringify(boss));
     for (const { creature } of foes.slice(0, 3)) assert.ok([null, 'stink', 'eyes'].includes(creature.secret));
   }
+  assert.ok(led.size > 30, `${led.size}`);
 });
 check('in a mutated area, what killed you is the body of the cross waiting where you fell', () => {
   let game = onMap(9);

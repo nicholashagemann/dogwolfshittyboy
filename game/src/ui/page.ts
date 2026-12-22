@@ -5,6 +5,7 @@ import type { Action, Scene } from '../rules/game.ts';
 import type { MoveId, Part } from '../rules/moves.ts';
 import { area, STARTERS } from '../rules/species.ts';
 import type { AreaId, SpeciesId } from '../rules/species.ts';
+import type { Quiet } from '../sound/speaker.ts';
 import { woundsOf } from '../art/animal.ts';
 import type { Beast } from './beast.ts';
 import type { Effect } from './facts.ts';
@@ -12,7 +13,7 @@ import type { Icon } from './icons.ts';
 import { standAlone } from './camera.ts';
 import type { Doing } from './motion.ts';
 import { poseFor } from './motion.ts';
-import type { Cover, Gene, Kin, Origin, Pips, Press, Widget, Wound } from './widgets.ts';
+import type { Cover, Gene, Kin, Odds, Origin, Pips, Press, Widget, Wound } from './widgets.ts';
 
 // What every page is made of.
 
@@ -51,21 +52,22 @@ export type Showing = {
   readonly typed?: string; readonly names?: readonly string[]; // what is being written, and who plays here
   readonly home?: PlaceId; // where you are between fights
   readonly over?: Press | null; // what the pointer or the keyboard is on
-  readonly player?: string; readonly muted?: boolean;
+  readonly player?: string; readonly quiet?: Quiet;
 };
 
 export const act = (action: Action | undefined): Press | null => (action === undefined ? null : { kind: 'act', action });
 
 export type CardText = { readonly icon: Icon; readonly title: string; readonly note?: string; readonly pips?: Pips; readonly hint?: string;
   readonly effects?: readonly Effect[]; readonly kills?: Pips; readonly move?: MoveId | null; readonly place?: AreaPlace | null; readonly cover?: Cover | null; // move: which one it is, for its colour
-  readonly level?: number; readonly press: Press | null };
-const PLAIN = { note: '', pips: [0, 0], hint: '', effects: [], kills: [0, 0], move: null, place: null, cover: null, level: 0 } as const satisfies Partial<CardText>;
+  readonly level?: number; readonly odds?: Odds | null; readonly press: Press | null };
+const PLAIN = { note: '', pips: [0, 0], hint: '', effects: [], kills: [0, 0], move: null, place: null, cover: null, level: 0, odds: null } as const satisfies Partial<CardText>;
 const readOut = ({ title, note, level, effects, kills: [made, all] }: Required<CardText>): string =>
   [title, level > 0 ? `level ${level}` : '', note, ...effects.map(({ word }) => word), all > 0 ? `${all - made} more to level ${level + 1}` : ''].filter((words) => words !== '').join(', ');
 export const cards = (list: readonly CardText[]): Widget[] => {
   const pitch = Math.min(46, Math.floor(248 / list.length));
+  const wayBack = pitch > 34 ? 'back' : null; // a lower button would cut the signpost in half
   return list.map((text, i) => {
-    const card = { ...PLAIN, ...text };
+    const card = { ...PLAIN, ...text, cover: text.cover ?? (text.icon === 'back' ? wayBack : null) } as const; // every way back looks the same
     return { ...card, kind: 'card', box: [5, 22 + i * pitch, 93, pitch - 5], on: false, label: readOut(card) };
   });
 };

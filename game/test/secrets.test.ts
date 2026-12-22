@@ -6,9 +6,9 @@ import { begin, fighter, takeTurn } from '../src/rules/fight.ts';
 import { secret, SECRET_IDS } from '../src/rules/secrets.ts';
 import type { SecretId } from '../src/rules/secrets.ts';
 import { newGame } from '../src/rules/game.ts';
-import { bossOf } from '../src/rules/pack.ts';
+import { bossesOf, lastBossOf } from '../src/rules/pack.ts';
 import { breakable } from '../src/rules/wounds.ts';
-import { area, AREA_IDS } from '../src/rules/species.ts';
+import { area, AREA_IDS, STATS } from '../src/rules/species.ts';
 import type { SpeciesId, Stat } from '../src/rules/species.ts';
 import type { MoveId } from '../src/rules/moves.ts';
 import { at, check, choose, finish, hunting, landed, SEEDS, strikes, turn } from './arena.ts';
@@ -102,7 +102,7 @@ check('bone eater: breaking a part heals, once a part', () => {
   assert.equal(eat(1)[0], 0.5);
   assert.equal(eat(0)[0], 0.5);
 });
-check('minotaur: a paid blow hits harder, never misses and costs blood, not focus', () => {
+check('minotaur: a paid blow hits harder and costs blood, not focus', () => {
   assert.ok(rush('minotaur').damage > rush(null).damage);
   close(rush(null).hp - rush('minotaur').hp, RULES.blood);
 });
@@ -199,15 +199,19 @@ check('an enemy has one attack at the level of its area, and the rest about half
     assert.deepEqual((['bite', 'leg', 'body'] as const).map((id) => levelOf(beast, id)).toSorted((a, b) => b - a), [level, rest, rest]);
   }
 });
-check('round-two bosses are the extinct animal on faster legs, and only the last one has a special mutation', () => {
+check('every area has a choice of good round-two bosses with the body of its extinct animal: not slow, not overpowered, and only the last one special', () => {
   for (const id of AREA_IDS) {
-    const [first, usual] = [born(bossOf(id, 1)), born(bossOf(id, 2))];
-    assert.deepEqual(first.genome, purebred(area(id).boss));
-    assert.deepEqual([usual.genome.head, usual.genome.body, usual.secret], [area(id).boss, area(id).boss, null]);
-    assert.ok(statOf(usual, 'speed') > 2.4, `${id} ${statOf(usual, 'speed')}`);
-    assert.ok(area(id).prey.includes(usual.genome.legs) && usual.genome.senses !== usual.genome.special);
+    const { boss, prey } = area(id);
+    const all = bossesOf(id);
+    assert.ok(all.length >= 3 && all.flat().length >= 6, `${id} ${all.length} ${all.flat().length}`);
+    for (const some of all) assert.equal(new Set(some.flatMap((genome) => Object.values(genome)).filter((each) => each !== boss && prey.includes(each))).size, 1);
+    for (const beast of all.flat().map((genome) => born(genome))) {
+      const points = STATS.reduce((sum, stat) => sum + statOf(beast, stat), 0);
+      assert.deepEqual([beast.genome.body, beast.secret], [boss, null]);
+      assert.ok(points >= 17 && points <= RULES.cap.cross + 0.001 && statOf(beast, 'speed') >= 2, `${id} ${points} ${statOf(beast, 'speed')}`);
+    }
   }
-  assert.deepEqual(AREA_IDS.map((id) => born(bossOf(id, 2, true)).secret), ['evergreen', 'ghost', 'minotaur', 'bone', 'fortress', 'reaper']);
+  assert.deepEqual(AREA_IDS.map((id) => born(lastBossOf(id)).secret), ['evergreen', 'ghost', 'minotaur', 'bone', 'fortress', 'reaper']);
 });
 check('four hybrids are born with a 6, however their parts are split, and mutations still add to it', () => {
   const sixes: Partial<Record<SecretId, readonly Stat[]>> = { fortress: ['defense'], blur: ['speed', 'dodge'], phantom: ['dodge'], eyes: ['senses'] };

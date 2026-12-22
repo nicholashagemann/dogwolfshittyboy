@@ -1,9 +1,8 @@
-import { draw, geneOf, reachOf, SHEET, woundsOf } from '../art/animal.ts';
+import { draw, geneOf, reachOf, SHEET } from '../art/animal.ts';
 import type { Creature } from '../rules/creature.ts';
-import type { Fighter } from '../rules/fight.ts';
 import type { MutationId } from '../rules/moves.ts';
 import { makeCanvas } from './brush.ts';
-import type { Gene, Wound } from './widgets.ts';
+import type { Gene } from './widgets.ts';
 
 // Your own animal as it would look with a mutation, close up on whatever that changes.
 type Frame = { readonly w: number; readonly h: number };
@@ -87,48 +86,6 @@ export const portraitOf = ({ creature, id }: Gene, shut: boolean): HTMLCanvasEle
   const known = TAKEN.get(key);
   if (known !== undefined) return known;
   const canvas = develop(lookAt(creature, id), shut);
-  TAKEN.set(key, canvas);
-  return canvas;
-};
-
-// Your own animal from behind, walking away.
-export const behind = (self: Fighter, [w, h]: readonly [number, number], shut: boolean): HTMLCanvasElement => {
-  const { creature: { genome: { head, body, legs, tail }, mutations } } = self;
-  const key = ['behind', head, body, legs, tail, ...mutations, '-', ...woundsOf(self), w, h, shut].join(' ');
-  const known = TAKEN.get(key);
-  if (known !== undefined) return known;
-  const [across, up] = reachOf(geneOf(self.creature)).spots.tail;
-  const pixels = draw(geneOf(self.creature, woundsOf(self)), { tick: TICK, tail: 0.5 });
-  const facing = makeCanvas(SHEET.w, SHEET.h);
-  facing.getContext('2d')?.putImageData(new ImageData(new Uint8ClampedArray(shut ? greyed(pixels) : pixels), SHEET.w, SHEET.h), 0, 0);
-  const canvas = makeCanvas(w, h);
-  const context = canvas.getContext('2d');
-  if (context !== null) {
-    context.scale(-1, 1);
-    context.drawImage(facing, -w - Math.round(SHEET.x + across + 10 - w / 2), -Math.round(SHEET.y - up - h / 2));
-    context.resetTransform();
-    fadeIn(context, { w, h });
-  }
-  TAKEN.set(key, canvas);
-  return canvas;
-};
-
-// The part of your animal that is hurt, with its wound if it is broken.
-const CLOSE: Frame = { w: 66, h: 46 };
-export const woundAt = ({ self, part }: Wound): Shot => {
-  const [across, up] = reachOf(geneOf(self.creature)).spots[part];
-  const low = part === 'legs' ? SHEET.y + 5 - CLOSE.h : SHEET.y - up - CLOSE.h / 2; // legs stand on the ground
-  return {
-    ...CLOSE, x: Math.min(SHEET.w - CLOSE.w, Math.max(0, Math.round(SHEET.x + across - CLOSE.w * 0.55))), y: Math.min(SHEET.h - CLOSE.h, Math.max(0, Math.round(low))),
-    pixels: draw(geneOf(self.creature, woundsOf(self)), { tick: TICK }).slice(),
-  };
-};
-export const woundOf = (wound: Wound, shut: boolean): HTMLCanvasElement => {
-  const { creature: { genome: { head, body, legs, tail }, mutations } } = wound.self;
-  const key = ['wound', head, body, legs, tail, ...mutations, '-', ...woundsOf(wound.self), '-', wound.part, shut].join(' ');
-  const known = TAKEN.get(key);
-  if (known !== undefined) return known;
-  const canvas = develop(woundAt(wound), shut);
   TAKEN.set(key, canvas);
   return canvas;
 };

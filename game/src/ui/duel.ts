@@ -16,6 +16,7 @@ import { WORLD } from '../places/plot.ts';
 import { poseFor } from './motion.ts';
 import type { Doing } from './motion.ts';
 import { motionOf } from './motions.ts';
+import { oddsOf } from '../rules/aim.ts';
 import { effectsFor, hintFor, killsFor, levelShown, oddsIn, powerOf } from './facts.ts';
 import type { Effect } from './facts.ts';
 import { points } from './points.ts';
@@ -49,7 +50,7 @@ const moveCard = (allowed: readonly Action[], fight: Fight, choice: Choice, id: 
   const extra = plan.focus ? focused(you, id) - charge : 0; // what focus adds shows on the card before you spend it
   return {
     icon: id, cover: id === 'guard' ? 'guard' : null, title: move?.name ?? id, note: powerOf(you, id, plan.focus), pips: [charge, RULES.full, extra], press: act(action),
-    level: levelShown(you.creature, id), effects: id === 'guard' && you.status.rage > 0 ? [RAGING] : effectsFor(fight, id), kills: killsFor(you.creature, id), move: id, hint: oddsIn(fight, plan) + hintFor(fight, id),
+    level: levelShown(you.creature, id), effects: id === 'guard' && you.status.rage > 0 ? [RAGING] : effectsFor(fight, id), kills: killsFor(you.creature, id), move: id, hint: oddsIn(fight, plan) + hintFor(fight, id), odds: oddsOf(fight, 'you', plan),
   };
 };
 
@@ -83,13 +84,13 @@ const focusLeft = (you: Fighter): Pick<Parameters<typeof chip>[1], 'left' | 'lab
   const { creature, focus } = you;
   if (perk(creature, 'blood focus') > 0) return { label: 'focus', hint: 'full charge, paid in blood' };
   const lasts = perk(creature, 'good boy') > 0 ? 'full again after every fight' : 'has to last the whole area';
-  return { left: [focus, RULES.focus], label: `focus, ${focus} of ${RULES.focus} left`, hint: `${focusAdds(you, 'bite')} more charge, ${focusAdds(you, 'guard')} on guard; a full charge cannot be dodged - ${lasts}` };
+  return { left: [focus, RULES.focus], label: `focus, ${focus} of ${RULES.focus} left`, hint: `${focusAdds(you, 'bite')} more charge, ${focusAdds(you, 'guard')} on guard; a full charge hits more often - ${lasts}` };
 };
 
 const controls = (game: Game, { you, foe }: Fight, choice: Choice, boxes: ReturnType<typeof aimBoxes>): Widget[] => [
   chip([110, 246, 62, 20], { title: 'focus', on: choice.focus && canFocus(you), press: canFocus(you) ? { kind: 'focus' } : null, ...focusLeft(you) }),
   chip([175, 246, 58, 20], { title: 'flee', cover: { leaving: you }, hint: perk(you.creature, 'bolt') > 0 ? 'no parting hit for this one' : 'it gets one free hit', press: act(options(game).find((action) => action.do === 'flee')) }),
-  ...PARTS.map((part, i) => chip([298 + i * 44, 250, 42, 16], { title: part, on: choice.aim === part, meter: part === 'body' ? foe.hp : foe.parts[part], press: { kind: 'aim', part } })),
+  ...PARTS.map((part, i) => chip([298 + i * 44, 246, 42, 20], { title: part, on: choice.aim === part, meter: part === 'body' ? foe.hp : foe.parts[part], press: { kind: 'aim', part } })),
   ...PARTS.map((part): Widget => ({ kind: 'spot', box: boxes[part], label: `aim at its ${part}`, hint: '', press: { kind: 'aim', part }, on: choice.aim === part })),
 ];
 
@@ -138,7 +139,7 @@ export const fightPage = (game: Game, scene: At<'fight'>, choice: Choice, showin
       ...cards(list),
       { kind: 'plate', x: 118, fighter: you, level: levelIn(run) },
       { kind: 'plate', x: 336, fighter: foe, level: levelIn(run) },
-      chip([280, 26, 26, 20], { title: '', icon: 'compare', label: '', hint: 'compare stats', on: choice.compare, press: { kind: 'compare' } }),
+      chip([273, 25, 40, 22], { title: '', icon: 'compare', label: '', hint: 'compare stats', on: choice.compare, press: { kind: 'compare' } }),
       ...signs(118, you), ...signs(336, foe),
       ...(choice.compare && idle ? [{ kind: 'chart', x: 292, y: 93, animals: [you, foe] } as const] : []),
       { kind: 'words', x: 292, y: 230, words: caption },

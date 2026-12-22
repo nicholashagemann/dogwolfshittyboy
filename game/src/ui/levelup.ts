@@ -42,7 +42,7 @@ const paintMove = (pen: Pen, news: MoveNews, t: number, { x, y }: Spot): void =>
   context.globalAlpha = 1 - late * 0.3;
   context.translate(x, y + slide);
   context.scale(news.up ? flatness(t) : 1, 1);
-  paint(pen, { kind: 'card', box: [-(CARD.w >> 1), -(CARD.h >> 1), CARD.w, CARD.h], icon: news.id, title, note: '', effects: [], kills: [0, 0], move: news.id, place: null, cover: news.id === 'guard' ? 'guard' : null, level: news.up && t >= BEATS.turned && news.from !== news.to ? news.level : 0, pips, label: title, hint: '', press: { kind: 'skip' }, on: news.up && t >= BEATS.turned });
+  paint(pen, { kind: 'card', box: [-(CARD.w >> 1), -(CARD.h >> 1), CARD.w, CARD.h], icon: news.id, title, note: '', effects: [], kills: [0, 0], move: news.id, place: null, cover: news.id === 'guard' ? 'guard' : null, level: news.up && t >= BEATS.turned && news.from !== news.to ? news.level : 0, pips, odds: null, label: title, hint: '', press: { kind: 'skip' }, on: news.up && t >= BEATS.turned });
   context.restore();
 };
 
@@ -50,7 +50,7 @@ const paintAnimal = (pen: Pen, level: number, t: number, { y }: Spot): void => {
   const age = t - BEATS.stamp;
   if (age < -2) return;
   burst(pen, { x: 292, y }, age, [GOLD, CREAM, '#ff8f86']);
-  pen.text(`Lv. ${level}`, 292, y - 12, GOLD, { size: age < 0 ? 4 : 2.4, align: 'middle', edge: INK, face: 'bold' });
+  pen.text(`Lv. ${level}`, 292, y - 12, GOLD, { size: age < 0 ? 4 : 2.4, align: 'middle', edge: INK });
 };
 
 export const paintNews = (pen: Pen, { list: [news], t }: Ticker, spot: Spot): void => {

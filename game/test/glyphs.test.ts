@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import { born, purebred } from '../src/rules/creature.ts';
+import { fighter } from '../src/rules/fight.ts';
+import { LADDERS, MUTATION_IDS, mutation, PARTS } from '../src/rules/moves.ts';
+import { area, AREA_IDS, species, STARTERS } from '../src/rules/species.ts';
+import { noteIn, pictureFor } from '../src/ui/attack.ts';
+import { COVER_IDS, coloursOf } from '../src/ui/covers.ts';
+import data from '../src/ui/dots.json' with { type: 'json' };
+import { drawPicture, rgbOf, sizeOf } from '../src/ui/dots.ts';
+import type { PictureId } from '../src/ui/dots.ts';
+import { fitting, hasLetter, roleFor, wideIn } from '../src/ui/glyphs.ts';
+import type { Role } from '../src/ui/glyphs.ts';
+import { homeSkin } from '../src/ui/homes.ts';
+import { placeName } from '../src/ui/page.ts';
+import { spoken } from '../src/ui/pen.ts';
+import { AREAS, edgeOf, GROWTHS, KINS, MOVES, PICKED, SHUT } from '../src/ui/pill.ts';
+import { coloursFrom, LEAVING } from '../src/ui/rear.ts';
+import { check } from './arena.ts';
+
+// The game's own letters and pictures: is everything there, does it fit, and can it be read?
+const ROLES = ['tiny', 'small', 'name', 'head', 'title', 'big', 'huge'] as const satisfies readonly Role[];
+const reads = (words: string, roles: readonly Role[] = ['tiny', 'small', 'name']): void => {
+  for (const role of roles) for (const letter of words) assert.ok(hasLetter(role, letter), `no ${letter} at ${role}, for ${words}`);
+};
+const fits = (words: string, size: number, room: number, least: Role): void => {
+  const role = fitting(roleFor(size), spoken(words), room * 2);
+  assert.ok(wideIn(role, spoken(words)) <= room * 2, `${words} is too long`);
+  assert.ok(ROLES.indexOf(role) >= ROLES.indexOf(least), `${words} is shrunk to ${role}`);
+};
+const ANIMALS = [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey.concat(area(id).boss))];
+const TITLES = [...Object.values(LADDERS).flat(), ...ANIMALS.flatMap((id) => { const { special } = species(id); return special.kind === 'move' ? [special.move.name] : []; }), 'howl', 'growl', 'glare', 'roar', 'guard'];
+
+check('every name in the game has its letters', () => {
+  for (const words of [...TITLES, ...ANIMALS.map((id) => species(id).name), ...MUTATION_IDS.flatMap((id) => [mutation(id).name, mutation(id).text])]) reads(spoken(words));
+  for (const id of AREA_IDS) for (const mutated of [false, true]) reads(placeName(id, mutated));
+  reads('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-%/.,:!?\''); // the names players type are made of these
+  reads('Lv. 0123456789!', ['head', 'title', 'big']);
+  reads('ExtinctApex', ['huge']); // the only two words of that size
+});
+check('every attack fits its card beside a power of three digits, and stays readable', () => {
+  for (const title of TITLES) fits(title, 1, 62 - wideIn('name', '188') / 2 - 3, 'small');
+});
+check('the title ends before the buttons of the header, and every area fits on its button', () => {
+  assert.ok(6 + wideIn('name', 'dogwolfshittyboy') / 2 <= 102);
+  for (const id of AREA_IDS) for (const mutated of [false, true]) fits(placeName(id, mutated), 1, 77, 'name');
+});
+const width = (words: string, size: number): number => wideIn(roleFor(size), words) / 2;
+check('a note leaves out what does not fit, and never cuts a word', () => {
+  const words = ['breaks parts', '-1 speed', 'ignores dodge'];
+  assert.equal(noteIn(words, 999, width).said, 'Breaks parts, -1 speed, ignores dodge');
+  const { said, size } = noteIn(words, 62, width);
+  assert.ok(said.startsWith('Breaks parts') && !said.includes('ignores') && width(said, size) <= 62, said);
+  assert.equal(noteIn(words, 3, width).said, '');
+});
+check('every picture has all its dots', () => {
+  for (const [name, { w, h, dots }] of Object.entries(data.pictures)) {
+    const all = [...dots.matchAll(/\D(\d*)/g)].reduce((sum, [, times]) => sum + (times === undefined || times === '' ? 1 : Number(times)), 0);
+    assert.equal(all, w * h, `${name} has ${all} dots for ${w} by ${h}`);
+  }
+});
+check('each call has a sign of its own, and so do the special, the shove and the guard', () => {
+  for (const title of LADDERS.bite) assert.equal(pictureFor({ icon: 'bite', title }), 'sign bite');
+  for (const title of LADDERS.body) assert.equal(pictureFor({ icon: 'body', title }), 'sign shove');
+  const calls = ['howl', 'growl', 'glare', 'roar'].map((title) => pictureFor({ icon: 'call', title }));
+  assert.ok(!calls.includes(null) && new Set(calls).size === 4);
+  assert.deepEqual([pictureFor({ icon: 'special', title: 'chest beat' }), pictureFor({ icon: 'special', title: 'grab' }), pictureFor({ icon: 'guard', title: 'guard' })], ['sign beat', 'sign special', 'sign guard']);
+});
+check('the four parts you can aim at look different', () => {
+  const drawn = PARTS.map((part) => {
+    const id: PictureId = `aim ${part}`;
+    const runs: string[] = [];
+    drawPicture(id, (...run) => { runs.push(run.join(' ')); });
+    assert.deepEqual(sizeOf(id), [18, 14]);
+    assert.ok(runs.length > 8, `${id} is nearly empty`);
+    return runs.join();
+  });
+  assert.equal(new Set(drawn).size, PARTS.length);
+});
+const part = (value: number): number => (value <= 10 ? value / 3294.6 : ((value / 255 + 0.055) / 1.055) ** 2.4);
+const luminance = (colour: string): number => {
+  const [r, g, b] = rgbOf(colour);
+  return part(r) * 0.2126 + part(g) * 0.7152 + part(b) * 0.0722;
+};
+check('the line around white letters is dark enough on every button', () => {
+  const ledges = [...[MOVES, AREAS, GROWTHS, KINS].flatMap((skins) => Object.values(skins)), homeSkin({ home: 'farm', extinct: false }), ...AREA_IDS.map((home) => homeSkin({ home, extinct: false }))].map(({ ledge }) => ledge);
+  for (const ledge of [...ledges, LEAVING[1], ...COVER_IDS.map((id) => coloursOf(id)[1])]) {
+    const contrast = 1.05 / (luminance(edgeOf({ ledge, ink: '#ffffff' })) + 0.05);
+    assert.ok(contrast >= 7, `white on the edge of ${ledge} is only ${contrast.toFixed(1)}`);
+  }
+  for (const { ledge, ink } of Object.values(SHUT)) assert.ok((luminance(ink) + 0.05) / (luminance(edgeOf({ ledge, ink })) + 0.05) >= 4.5, `${ink} on ${ledge}`);
+});
+check('dark letters on gold can be read as they are, without a line that would smudge them', () => {
+  assert.equal(edgeOf(PICKED), '');
+  assert.ok((luminance(PICKED.face) + 0.05) / (luminance(PICKED.ink) + 0.05) >= 7);
+});
+check('the animal that walks away has the colours of the one you play', () => {
+  const coats = (['cat', 'skunk', 'pig', 'elephant'] as const).map((id) => coloursFrom(fighter(born(purebred(id)), 'player')));
+  for (const { coat, tail } of coats) assert.match(coat + tail, /^(#[\da-f]{6}){2}$/);
+  assert.equal(new Set(coats.map(({ coat }) => coat)).size, coats.length);
+});

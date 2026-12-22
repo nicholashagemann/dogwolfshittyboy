@@ -10,7 +10,7 @@ export const lessonsFrom = ({ focus }: { readonly focus: number }): readonly Not
   { lesson: 'charge', title: 'Charge', words: "Moves you don't use grow stronger. Effects start at the flag." },
   { lesson: 'guard', title: 'Guard', words: 'Stops attacks charged no higher than it is. Halves the rest.' },
   { lesson: 'watch', title: 'Watch', words: 'How the enemy stands shows its next move. Bosses can bluff.' },
-  { lesson: 'miss', title: 'Attacks can miss', words: "Senses hit, dodge avoids. A full charge can't be dodged." },
+  { lesson: 'miss', title: 'Attacks can miss', words: "Senses hit, dodge avoids. A full charge hits more often." },
   { lesson: 'aim', title: 'Aim', words: 'Click a part to weaken what it does. The body loses most health.' },
   { lesson: 'focus', title: 'Focus', words: `Adds charge to a move. ${focus} an area, and a block gives one back.` },
   { lesson: 'win', title: 'After a win', words: 'Pick one. DNA heals, mends, and grows mutations.' },

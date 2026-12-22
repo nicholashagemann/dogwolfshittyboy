@@ -122,7 +122,7 @@ check('home is a farm until a boss is beaten, and joining two animals happens in
 const SCALE = 1.875;
 const fingerRoom = (parents: readonly SpeciesId[]): number[] => {
   const { widgets } = pageFor(lab(parents), { ...UNDECIDED, leaf: 0 }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' });
-  const buttons = [...widgets, ...corners(false, false)].flatMap((widget) => ('press' in widget ? [widget] : []));
+  const buttons = [...widgets, ...corners(false, { sound: false, music: false })].flatMap((widget) => ('press' in widget ? [widget] : []));
   const above = (560 / SCALE - 270) / 2;
   const areas = spread(buttons.map(({ box }) => box), Math.ceil(44 / SCALE), [0, -above, 480, 270 + above * 2]);
   return areas.filter((_, i) => ['parent', 'leaf'].includes(buttons[i]?.press?.kind ?? '')).map(([, , w, h]) => Math.min(w, h) * SCALE);

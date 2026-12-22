@@ -1,5 +1,6 @@
 import { hash } from '../places/plot.ts';
 import { makeCanvas } from './brush.ts';
+import { DOT } from './dots.ts';
 import { AREAS, skin } from './pill.ts';
 import type { Skin } from './pill.ts';
 import { sceneryOf } from './scenery.ts';
@@ -9,7 +10,7 @@ import type { Origin } from './widgets.ts';
 const FARM = skin('#a03c34', '#5c1d18');
 export const homeSkin = ({ home }: Origin): Skin => (home === 'farm' ? FARM : AREAS[`wild ${home}`]);
 
-const STRIP = { w: 80, h: 19 } as const;
+const STRIP = { w: 80, h: 19 } as const; // in steps of the stage: two dots each
 const BARN = [[1, 9, 12, 8, '#c9564b'], [-1, 9, 16, 1, '#5c1d18'], [1, 8, 12, 1, '#5c1d18'], [2, 7, 9, 1, '#5c1d18'], [4, 6, 6, 1, '#5c1d18'], [5, 12, 4, 5, '#f3dcb0']] as const;
 const paintFarm = (context: CanvasRenderingContext2D): void => {
   const put = (x: number, y: number, w: number, h: number, colour: string): void => {
@@ -48,8 +49,9 @@ const MADE = new Map<string, HTMLCanvasElement>();
 const made = (key: string, paint: (context: CanvasRenderingContext2D) => void): HTMLCanvasElement => {
   const known = MADE.get(key);
   if (known !== undefined) return known;
-  const canvas = makeCanvas(STRIP.w, STRIP.h);
+  const canvas = makeCanvas(STRIP.w / DOT, STRIP.h / DOT);
   const context = canvas.getContext('2d');
+  context?.scale(1 / DOT, 1 / DOT);
   if (context !== null) paint(context);
   MADE.set(key, canvas);
   return canvas;
@@ -57,6 +59,6 @@ const made = (key: string, paint: (context: CanvasRenderingContext2D) => void): 
 export const homeStrip = ({ home }: Origin): HTMLCanvasElement => made(home, (context) => {
   const scenery = home === 'farm' ? null : sceneryOf(`wild ${home}`, false);
   if (scenery === null) paintFarm(context);
-  else context.drawImage(scenery, -6, STRIP.h - scenery.height);
+  else context.drawImage(scenery, -6, STRIP.h - scenery.height * DOT, scenery.width * DOT, scenery.height * DOT);
 });
 export const stoneRim = (): HTMLCanvasElement => made('stone', paintStone);

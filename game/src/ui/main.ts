@@ -11,6 +11,7 @@ import { paintEffect, paintLetters } from './effects.ts';
 import type { Effect } from './effects.ts';
 import { canvas, form, input, stage, turn, world } from './elements.ts';
 import { corners, paintHeader } from './header.ts';
+import { recallQuiet, rememberQuiet } from './hush.ts';
 import { lean } from './lean.ts';
 import { chimeFor, paintNews, showOff, thumps } from './levelup.ts';
 import { chew, mealAfter, noiseOf, paintMeal, saysOf } from './meal.ts';
@@ -21,7 +22,7 @@ import type { Ticker } from './news.ts';
 import { afresh, aimAfter, FIELD_BOX, UNDECIDED } from './page.ts';
 import type { Choice, Page, Showing } from './page.ts';
 import { mealPage, pageFor, whoPage } from './pages.ts';
-import { FONTS, Pen } from './pen.ts';
+import { Pen } from './pen.ts';
 import { tidy } from './players.ts';
 import { advance, show } from './playback.ts';
 import type { Playback } from './playback.ts';
@@ -31,7 +32,6 @@ import { relive, restart } from './save.ts';
 import type { Saved } from './save.ts';
 import { fresh, names, reseat, seat, store, unseat } from './seats.ts';
 import { appearing } from './stack.ts';
-import { recall, remember } from './store.ts';
 import { paintTurn } from './touch.ts';
 import { dotsFor, jolt } from './camera.ts';
 import { inOneFrame, Window } from './view.ts';
@@ -44,11 +44,10 @@ import type { VoiceName } from '../sound/voices.ts';
 
 type App = { name: string | null; asking: boolean; typed: string; game: Game; records: Records; saved: Saved; choice: Choice; playback: Playback | null; meal: Meal | null; ending: Ending | null; news: Ticker; effects: Effect[]; shake: number; hint: string; over: Press | null; tick: number; dots: number; scale: number };
 
-const MUTED = 'dogwolfshittyboy-muted';
 const pen = new Pen(canvas, STAGE.w, STAGE.h);
 const view = new Window(world);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const speaker = new Speaker(recall(MUTED) === 'yes', import.meta.env.BASE_URL);
+const speaker = new Speaker(recallQuiet(), import.meta.env.BASE_URL);
 const say = (...voices: readonly VoiceName[]): void => { speaker.play(voices.map((voice) => ({ voice, pitch: 1 }))); };
 
 const start = fresh();
@@ -120,9 +119,9 @@ const happen = (what: Exclude<Deed, SeatDeed>): void => {
   switch (what.kind) {
     case 'act': { play(what.action); break; }
     case 'skip': { Object.assign(app, { meal: null, effects: [], ending: skipped(app.ending) }); break; }
-    case 'sound': {
-      speaker.mute(!speaker.muted);
-      remember(MUTED, speaker.muted ? 'yes' : 'no');
+    case 'sound': case 'music': {
+      speaker.flip(what.kind);
+      rememberQuiet(speaker.quiet);
     }
   }
 };
@@ -144,7 +143,7 @@ const isTyping = (): boolean => app.asking || app.choice.desk === 'rename';
 
 const look = (): Page => {
   const { playback, meal, ending, news, choice, tick, dots, game } = app;
-  const still: Showing = { tick, dots, calm: calm.matches, doing: null, flash: null, caption: app.hint, over: app.over, home: homeOf(app.records, game), player: app.name ?? '', muted: speaker.muted, typed: app.typed, names: names() };
+  const still: Showing = { tick, dots, calm: calm.matches, doing: null, flash: null, caption: app.hint, over: app.over, home: homeOf(app.records, game), player: app.name ?? '', quiet: speaker.quiet, typed: app.typed, names: names() };
   if (app.asking) return whoPage({ ...app, names: still.names ?? [] }, app);
   if (choice.desk === 'record') return recordPage(app.records, still);
   if (away()) return pageFor(game, choice, still);
@@ -181,11 +180,11 @@ const render = (): void => {
   pen.clear();
   pen.rect(0, 14, STAGE.panel, STAGE.h - 14, '#241a3a');
   pen.rect(STAGE.panel - 1, 14, 1, STAGE.h - 14, INK);
-  paintHeader(pen, { place: page.place, step: page.step, muted: speaker.muted, settings: !app.asking });
+  paintHeader(pen, { place: page.place, step: page.step, quiet: speaker.quiet, settings: !app.asking });
   for (const widget of page.widgets) paint(pen, widget, buttons.touch(widget));
   paintOver(page.zoom);
   canvas.setAttribute('aria-label', page.alt);
-  buttons.show([...page.widgets, ...(isEnding() || app.choice.desk === 'howto' ? [] : corners(app.asking ? null : away(), speaker.muted))].filter((widget) => 'press' in widget), app.scale);
+  buttons.show([...page.widgets, ...(isEnding() || app.choice.desk === 'howto' ? [] : corners(app.asking ? null : away(), speaker.quiet))].filter((widget) => 'press' in widget), app.scale);
   if (form.hidden === isTyping()) {
     form.hidden = !isTyping();
     if (isTyping()) input.focus();
@@ -272,5 +271,4 @@ addEventListener('keydown', (event) => {
 });
 resize();
 render();
-void Promise.all(FONTS.map((font) => document.fonts.load(font))).then(render); // the first picture may come before the letters do
 setInterval(step, 1000 / 12);

@@ -7,49 +7,58 @@ import type { Cue, VoiceName } from './voices.ts';
 const LOUDNESS = { sounds: 0.45, music: 0.35 };
 const FADE = 0.8; // seconds for one tune to give way to the next
 
+// What can be turned off on its own.
+export type Channel = 'sound' | 'music';
+export type Quiet = Readonly<Record<Channel, boolean>>;
 type Sound = { readonly buffer: AudioBuffer; readonly from: number }; // from: where it really starts, in seconds
 // Compressed sound begins with a moment of silence, which would make every blow land late.
 const startOf = (buffer: AudioBuffer): number => Math.max(0, buffer.getChannelData(0).findIndex((value) => Math.abs(value) > 0.02) / buffer.sampleRate - 0.003);
 
 export class Speaker {
   private context: AudioContext | null = null;
-  private master: GainNode | null = null;
+  private taps: Readonly<Record<Channel, GainNode>> | null = null; // everything heard runs through one of the two
   private readonly sounds = new Map<VoiceName, Sound>();
   private playing: (Tune & { readonly source: AudioBufferSourceNode; readonly gain: GainNode }) | null = null;
   private wanted: Tune | null = null;
   private loading = '';
   private readonly base: string;
-  private quiet: boolean;
+  private hushed: Quiet;
 
-  constructor(muted: boolean, base = '/') {
-    this.quiet = muted;
+  constructor(quiet: Quiet = { sound: false, music: false }, base = '/') {
+    this.hushed = quiet;
     this.base = base;
   }
 
-  get muted(): boolean {
-    return this.quiet;
+  get quiet(): Quiet {
+    return this.hushed;
   }
 
   wake(): void {
     if (this.context === null) {
       this.context = new AudioContext();
-      this.master = this.context.createGain();
-      this.master.gain.value = this.quiet ? 0 : 1;
-      this.master.connect(this.context.destination);
+      this.taps = { sound: this.tap(this.context, 'sound'), music: this.tap(this.context, 'music') };
       void this.fetchSounds(this.context);
     }
     if (this.context.state !== 'running') void this.context.resume();
     this.music(this.wanted);
   }
 
-  mute(muted: boolean): void {
-    this.quiet = muted;
-    if (this.context !== null) this.master?.gain.setTargetAtTime(muted ? 0 : 1, this.context.currentTime, 0.02);
+  // On if it was off, off if it was on. A tune plays on unheard, so it is still in its place when it comes back.
+  flip(channel: Channel): void {
+    this.hushed = { ...this.hushed, [channel]: !this.hushed[channel] };
+    if (this.context !== null) this.taps?.[channel].gain.setTargetAtTime(this.hushed[channel] ? 0 : 1, this.context.currentTime, 0.02);
+  }
+
+  private tap(context: AudioContext, channel: Channel): GainNode {
+    const tap = context.createGain();
+    tap.gain.value = this.hushed[channel] ? 0 : 1;
+    tap.connect(context.destination);
+    return tap;
   }
 
   play(cues: readonly Cue[]): void {
-    const { context, master } = this;
-    if (context === null || master === null || this.quiet) return;
+    const { context, taps } = this;
+    if (context === null || taps === null || this.hushed.sound) return;
     for (const { voice, pitch, late = 0 } of cues) {
       const sound = this.sounds.get(voice);
       if (sound === undefined) continue; // not here yet
@@ -58,7 +67,7 @@ export class Speaker {
       gain.gain.value = LOUDNESS.sounds;
       source.buffer = sound.buffer;
       source.playbackRate.value = pitch;
-      source.connect(gain).connect(master);
+      source.connect(gain).connect(taps.sound);
       source.start(context.currentTime + late, sound.from);
     }
   }
@@ -104,13 +113,13 @@ export class Speaker {
   }
 
   private loop(context: AudioContext, buffer: AudioBuffer, { file, seconds, loud = 1 }: Tune, from: number): void {
-    if (this.master === null) return;
+    if (this.taps === null) return;
     const source = context.createBufferSource();
     const gain = context.createGain();
     Object.assign(source, { buffer, loop: true, loopStart: MARGIN, loopEnd: MARGIN + seconds });
     gain.gain.setValueAtTime(0, context.currentTime);
     gain.gain.linearRampToValueAtTime(LOUDNESS.music * loud, context.currentTime + FADE);
-    source.connect(gain).connect(this.master);
+    source.connect(gain).connect(this.taps.music);
     source.start(0, MARGIN + from);
     this.playing = { file, seconds, source, gain };
   }

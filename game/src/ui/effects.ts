@@ -109,13 +109,13 @@ export const TONES: Readonly<Record<Tone, string>> = {
 const paintSaid = (pen: Pen, { words, tone, x, y, life, span: [from, to] }: Extract<Effect, { kind: 'said' }>): void => {
   const grown = tone === 'stand' ? 2.3 + Math.max(0, 3 - (STAND - life)) * 0.5 : 1.25; // a Last Stand lands big, and settles
   const room = to - from - 6;
-  const half = Math.min(room, pen.width(words, { size: grown, face: 'bold' })) / 2 + 3;
-  pen.text(words, Math.max(from + half, Math.min(to - half, x)), y, TONES[tone], { size: grown, align: 'middle', edge: INK, face: 'bold', room });
+  const half = Math.min(room, pen.width(words, { size: grown })) / 2 + 3;
+  pen.text(words, Math.max(from + half, Math.min(to - half, x)), y, TONES[tone], { size: grown, align: 'middle', edge: INK, room });
 };
 export const paintLetters = (pen: Pen, effect: Effect, zoom: number): void => {
   if (effect.kind === 'said') paintSaid(pen, effect);
   if (effect.kind !== 'number') return;
   const [x, y] = toScreen([effect.x, effect.y], zoom);
-  const half = pen.width(effect.words, { size: 1.8, face: 'bold' }) / 2 + 4;
-  pen.text(effect.words, Math.max(FIELD.x + half, Math.min(FIELD.x + FIELD.w - half, x)), y - Math.min(4, 13 - effect.life) * 3, '#fff6d8', { size: 1.8, align: 'middle', edge: INK, face: 'bold' });
+  const half = pen.width(effect.words, { size: 1.8 }) / 2 + 4;
+  pen.text(effect.words, Math.max(FIELD.x + half, Math.min(FIELD.x + FIELD.w - half, x)), y - Math.min(4, 13 - effect.life) * 3, '#fff6d8', { size: 1.8, align: 'middle', edge: INK });
 };

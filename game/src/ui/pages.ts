@@ -83,8 +83,8 @@ const labCards = (game: Game, choice: Choice, genome: Genome): CardText[] => {
       : { icon: 'lock', cover: 'union', title: CROSSING, press: null, hint: 'beat a mutant boss first' },
     ...(game.mixing ? [{ icon: 'eye', title: 'senses', press: turnTo(choice.build % 2 === 0 ? choice.build + 1 : choice.build - 1), hint: `senses ${species(genome.senses).name} - special ${species(genome.special).name}` } as const] : []),
     { icon: 'trophy', cover: 'brags', title: 'brags', note: String(game.found.length), hint: `${game.found.length} of ${ACHIEVEMENT_IDS.length} achievements`, press: { kind: 'brag', page: 1 } },
-    { icon: 'bone', title: 'record', hint: 'your best run, and what kills you', press: { kind: 'desk', to: 'record' } },
-    howtoCard,
+    { icon: 'bone', cover: 'record', title: 'record', hint: 'your best run, and what kills you', press: { kind: 'desk', to: 'record' } },
+    { ...howtoCard, cover: 'howto' },
   ];
 };
 const labPage = (game: Game, { parents }: At<'lab'>, choice: Choice, showing: Showing): Page => {
@@ -146,7 +146,7 @@ export const whoPage = ({ names, name, typed }: Asking, { tick }: Pick<Showing, 
   place: 'who are you?', step: 0, alt: 'type your name', scene: 'farm', zoom: 1, beasts: [],
   widgets: [
     ...cards([
-      { icon: 'play', title: 'play', press: typed === '' ? null : { kind: 'enter' } },
+      { icon: 'play', cover: 'play', title: 'play', press: typed === '' ? null : { kind: 'enter' } },
       ...(name === null ? [] : [{ icon: 'back', title: 'back', press: { kind: 'who' } } as const]),
     ]),
     { kind: 'field', box: FIELD_BOX, words: typed, blink: tick % 12 < 7 },
@@ -202,7 +202,7 @@ const spoilsPage = (game: Game, scene: At<'spoils'>, showing: Showing): Page => 
   const list = withPicked(options(game)).flatMap((action): CardText[] => {
     if (action === null) return [{ icon: 'helix', cover: 'feast', title: 'feast', press: null, ...missedFeast(scene) }];
     const press = act(action);
-    if (action.do === 'lick') return [{ icon: 'stand', cover: 'lick', title: 'lick wounds', press, hint: lickHint(self) }];
+    if (action.do === 'lick') return [{ icon: 'helix', cover: 'lick', title: 'lick wounds', press, hint: lickHint(self) }];
     if (action.do === 'feast') return [{ icon: 'helix', cover: 'feast', title: 'feast', press, hint: 'more DNA' }];
     if (action.do === 'stalk') return [{ icon: 'eye', cover: 'stalk', title: 'stalk', press, hint: 'start the next fight charged' }];
     if (action.do === 'leave') return [{ icon: 'back', cover: { leaving: self }, title: 'retreat', press, hint: 'go home, this area starts over' }];

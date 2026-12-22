@@ -12,8 +12,8 @@ import type { Lesson } from './howto.ts';
 import { poseFor } from './motion.ts';
 import type { Doing } from './motion.ts';
 import type { Pen } from './pen.ts';
-import { AREAS, MOODS, paintPill, skin } from './pill.ts';
-import { behind } from './portrait.ts';
+import { AREAS, edgeOf, MOODS, paintPill, skin } from './pill.ts';
+import { LEAVING, rearOf } from './rear.ts';
 import { sceneryOf } from './scenery.ts';
 
 // Draws the sheet that explains the game: nine small pictures, made of the same animals, signs and buttons as the game itself.
@@ -74,12 +74,12 @@ const guardRow = (pen: Pen, [x, y]: readonly [number, number], mine: number, the
 };
 const button = (pen: Pen, words: string, id: CoverId | null, [x, y]: readonly [number, number]): void => {
   const [w, h] = [66, 15];
-  const look = id === null ? skin('#5d5470', '#352e44') : skin(...coloursOf(id));
+  const look = id === null ? skin(...LEAVING) : skin(...coloursOf(id));
   paintPill(pen, [x, y, w, h], look, 'none', () => {
-    if (id === null) pen.picture(behind(fighter(born(purebred('dog')), 'player'), [48, 24], false), [x + w - 36, y - 2, 36, 18]);
-    else pen.picture(coverOf(id, [93, 35], false), [x - 13, y - 14, 93, 35]);
+    if (id === null) pen.dots(rearOf(fighter(born(purebred('dog')), 'player'), [116, 40], false), x + w - 58, y - 4);
+    else pen.dots(coverOf(id, 68, false), x - 13, y - 14);
   });
-  pen.text(words, x + w / 2, y + 3.2, '#ffffff', { size: 0.85, align: 'middle', edge: look.ledge, room: w - 8 });
+  pen.text(words, x + w / 2, y + 3.2, '#ffffff', { size: 0.85, align: 'middle', edge: edgeOf(look), room: w - 8 });
 };
 
 const PICTURES: Readonly<Record<Lesson, (pen: Pen, x: number, y: number) => void>> = {
@@ -99,7 +99,7 @@ const PICTURES: Readonly<Record<Lesson, (pen: Pen, x: number, y: number) => void
     const flag = x + 72 + (RULES.ripe.bleed - 1) * 11 + 4.75;
     pen.slab([flag - 16, y + 29.5, 32, 9.5], MOODS.bleed, 3.2);
     pen.tip(flag, y + 39, 2, MOODS.bleed);
-    pen.text('bleeds', flag, y + 30.6, INK, { size: 0.8, align: 'middle', face: 'bold' });
+    pen.text('bleeds', flag, y + 30.6, INK, { size: 0.8, align: 'middle' });
   },
   guard: (pen, x, y) => {
     guardRow(pen, [x, y + 17], 4, 3);
@@ -168,7 +168,7 @@ const strip = (pen: Pen, x: number, mood: 'wild' | 'mutated'): void => {
     const box = [x + i * 24, 246, 22, 17] as const;
     const scenery = sceneryOf(`${mood} ${id}`, false);
     pen.slab(box, AREAS[`${mood} ${id}`].face, 3);
-    if (scenery !== null) pen.inside(box, 3, () => { pen.picture(scenery, [box[0] - 8, 246 - 18, 93, 35]); });
+    if (scenery !== null) pen.inside(box, 3, () => { pen.dots(scenery, box[0] - 8, 246 - 17); });
   }
 };
 export const paintSheet = (pen: Pen): void => {

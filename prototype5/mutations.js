@@ -103,9 +103,11 @@ const crease = ({ out, spline, zx, zy }, P, by) => { const seen = new Set(); spl
 // A flat ring round a limb.
 const roll = (tube, x, y, r, h, o) => tube([[x - Math.max(0, r - h), y, h], [x + Math.max(.1, r - h), y - .4, h]], { hatch: 0, ...o });
 // A spring between two points: the far side of every turn is dark and thin, the near side bright and thick, and you can see between them.
-export const coil = ({ out, tube }, [x0, y0], [x1, y1], { w, wire, turns, far = 0 }) => {
-  const m = Math.hypot(x1 - x0, y1 - y0) || 1, ax = (x1 - x0) / m, ay = (y1 - y0) / m, at = q => { const u = q / turns, a = -Math.cos(q * 2 * Math.PI) * w; return [x0 + ax * m * u - ay * a, y0 + ay * m * u + ax * a]; }; // across the spring once for every half turn
+// `swell` makes it narrow at both ends and wide in the middle, standing out behind the line between them, with a strand that ties each end down.
+export const coil = ({ out, tube }, [x0, y0], [x1, y1], { w, wire, turns, far = 0, swell = false }) => {
+  const m = Math.hypot(x1 - x0, y1 - y0) || 1, ax = (x1 - x0) / m, ay = (y1 - y0) / m, at = q => { const u = q / turns, wide = swell ? w * (.22 + .78 * Math.sin(Math.PI * clamp(u, 0, 1)) ** .8) : w, a = -Math.cos(q * 2 * Math.PI) * wide - (swell ? wide * .8 : 0); return [x0 + ax * m * u - ay * a, y0 + ay * m * u + ax * a]; }; // across the spring once for every half turn
   const half = (from, r, how) => out.stamp(tube([0, .12, .25, .38, .5].map(d => [...at(from + d), r]), { hatch: 0, ...how }), 'sinew', { far, line: how.line });
+  if (swell) for (const [end, q] of [[-3.4, 0], [m + 3.4, turns]]) out.stamp(tube([[x0 + ax * end, y0 + ay * end, wire * 1.5], [...at(q), wire * 1.1]], { hatch: 0 }), 'sinew', { far });
   loop(turns, i => half(i + .5, wire * .7, { mark: () => 1, line: false })); loop(turns + 1, i => { if (i < turns) half(i, wire, { add: 1, line: true }); });
 };
 // How thick a leg is just above the foot.
@@ -206,9 +208,10 @@ export const MUTANTS = {
   },
   // Legs
   shock: {
-    limb: ({ out, tube, B, tick }, joints) => { // a pair of rings, always together, just above the foot
-      const { far, front } = joints, r = shank(B) + .8, on = (tick >> 1) % 3 === (front ? 0 : 1) ? 1 : 0, high = clamp(r * .42, 1.8, 2.5);
-      for (const d of [7.5, 7.5 + high * 1.9]) out.stamp(roll(tube, ...up(joints, d), r, high, { add: on }), 'volt', { far });
+    limb: ({ out, tube, B, tick }, joints) => { // fat round pads set all about the ankle, smaller where it turns away
+      const { far, front } = joints, r = shank(B) + .5, on = (tick >> 1) % 3 === (front ? 0 : 1) ? 1 : 0, R = clamp(r * .66, 2.5, 4.1), n = Math.max(1, Math.round(r / R / 1.15));
+      const row = (d, size, half) => { const [x, y] = up(joints, d), turns = []; for (let q = -n + half; q <= n - half; q++) turns.push(q * 1.25 / n); turns.sort((a, b) => Math.abs(b) - Math.abs(a)).forEach(a => { const c = Math.cos(a), w = size * (.45 + .55 * c), X = x + Math.sin(a) * r; out.stamp(tube([[X, y - size * (1 - w / size) * .3, w], [X + .3, y, w]], { hatch: 0, add: on - (a > .8 ? 1 : 0) }), 'volt', { far }); }); };
+      row(5 + R * 2.35, R * .8, .5); row(5 + R, R, 0);
     },
     paint: ({ limbs, put, zx, zy, hex, tick }) => {
       const near = limbs.filter(l => !l.far); if (near.length < 2) return; const [a, b] = near.map(l => { const [x, y] = up(l, 9); return [zx(x), zy(y)]; }), c = [hex('#fff48c'), hex('#ffffff'), hex('#f0b014')];
@@ -217,7 +220,7 @@ export const MUTANTS = {
     },
   },
   tendons: { limb: (k, joints) => { // the tendon behind each ankle, wound into a spring
-    const { far } = joints, r = shank(k.B), s = clamp(r / 3.2, .9, 1.5), w = 2.7 * s, off = ([x, y], d) => [x - r * .8 - d, y]; coil(k, off(up(joints, 4.6), w * .55), off(up(joints, 4.6 + 14.5 * s), w * .75), { w, wire: 1.05 * s, turns: 4, far });
+    const { far } = joints, r = shank(k.B), s = clamp(r / 3.2, .9, 1.5), w = 2.7 * s, off = ([x, y]) => [x - r * .7, y]; coil(k, off(up(joints, 6)), off(up(joints, 6 + 13.5 * s)), { w: w * 1.15, wire: 1.05 * s, turns: 4, far, swell: true });
   } },
   adrenal: { // on the hip and the shoulder, with veins running up over the back and down to the feet
     over: k => {
@@ -328,7 +331,7 @@ export const lash = (k, { lag = 0, lift = 0, pull = 1, far = 0, back = 0 } = {})
 // Lenses set in the skin, on the same curved surface as the plates: round where the flank faces you, squeezed flat toward the back, each in a dark socket. The largest sit lowest.
 const lamps = k => {
   const { out, spline, b, B, D, tick } = k, S = spline([B.hip, B.mid, B.chest].map(([x, y, r]) => [...b(x, y), r]), 14), R = B.mid[2], ramp = out.ramp('lamp'), sun = sunOf(k), ridgeAt = backLine(k, S), face = b(D.at[0] + Math.min(...D.shape.map(q => q[0])), D.at[1])[0];
-  const E = clamp(R, 11, 16), low = -.02 * R, up = 1.32 * R, count = Math.max(3, Math.round((low + up) / (E * .58)) + 1), [from, to] = worn(k.g, 'adrenal') ? [.3, .7] : [.06, .97], best = new Map(); // a giant gets more of them, not bigger ones
+  const E = clamp(R, 11, 16), low = -.02 * R, up = .98 * R, count = Math.max(3, Math.round((low + up) / (E * .58)) + 1), [from, to] = worn(k.g, 'adrenal') ? [.3, .7] : [.06, .97], best = new Map(); // a giant gets more of them, not bigger ones
   const rows = Array.from({ length: count }, (_, i) => { const q = i / (count - 1), size = E * (.35 - .2 * q); return { w: low - (low + up) * (q * 1.12 - q * q * .12), r: size, step: size * (2.75 + q * .4), shift: (i % 2) * .5 }; });
   skin(k, S, { R, thin: R * .55, reach: 1, allow: (X, Y) => Y >= ridgeAt(X) }, at => {
     const { X, Y, i, u, phi, px, long } = at; if (px > face - 3) return; const w = phi * R;
@@ -340,6 +343,10 @@ const lamps = k => {
     });
   });
   k.memo.lamps = [...best.values()];
+  // a string of small ones right along the spine, from the hip to the neck
+  const size = k.zy(1) - k.zy(0), bead = clamp(R / 13, .8, 1.35) * 1.55 * size, pitch = bead * 2 + size, X0 = k.zx(S[0][0] + (worn(k.g, 'adrenal') ? R * .7 : -R * .25)), X1 = k.zx(Math.min(face - 2, S.at(-1)[0] + (worn(k.g, 'adrenal') ? -R * .7 : R * .5)));
+  loop(Math.max(0, Math.floor((X1 - X0) / pitch)), n => { const cx = X0 + (n + .5) * pitch, cy = ridgeAt(Math.round(cx)) + bead * 1.75 + size, on = (n + (tick >> 1)) % 9 < 3 ? 1 : 0;
+    for (let Y = Math.floor(cy - bead - 1); Y <= cy + bead + 1; Y++) for (let X = Math.floor(cx - bead - 1); X <= cx + bead + 1; X++) { const i = Y * W + X, a = (X + .5 - cx) / bead, c = (Y + .5 - cy) / bead, d = Math.hypot(a, c); if (out.t[i] < 0) continue; if (d <= 1) { out.t[i] = clamp((a + c < -.5 ? 4 : a + c > .7 ? 2 : 3) + on, 1, 5); out.r[i] = ramp; } else if (d < 1 + 1.1 * size / bead && out.r[i] !== ramp) out.t[i] = Math.min(out.t[i], 1); } });
 };
 const beat = ({ tick }) => [1.12, 1.2, 1.06, 1, 1, 1.08, 1, 1, 1, 1][tick % 10];
 const gland = (k, c, r) => {

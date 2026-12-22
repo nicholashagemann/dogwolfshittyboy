@@ -27,9 +27,15 @@ check('an attack begins with its real chance to hit, from the rules, and a call 
   assert.ok(said(() => {}).startsWith(`${Math.round(hit * 100)}% to hit, `));
   for (const move of ['call', 'guard'] as const) assert.equal(oddsIn(fight, { move, aim: 'body', focus: false }), '');
 });
-check('a full charge always hits, also when focus fills it, and looking does not spend the focus', () => {
-  assert.match(said(({ you }) => { you.charge.bite = RULES.full; }), /^can't be dodged, /);
-  const fight = ready(({ you }) => { you.charge.bite = RULES.full - 1; });
+const brimming = (senses: number, dodge: number) => ({ you, foe }: Fight): void => {
+  you.mods.senses = senses;
+  foe.mods.dodge = dodge;
+  you.charge.bite = RULES.full;
+};
+check('a full charge hits more often, also when focus fills it, and looking does not spend the focus', () => {
+  assert.match(said(brimming(6, 0)), /^can't be dodged, /);
+  assert.doesNotMatch(said(brimming(0, 6)), /^can't be dodged/);
+  const fight = ready(({ you }) => { you.mods.senses = 6; you.charge.bite = RULES.full - 1; });
   const before = structuredClone(fight);
   assert.match(oddsIn(fight, { move: 'bite', aim: 'body', focus: true }), /^can't be dodged, /);
   assert.doesNotMatch(oddsIn(fight, { move: 'bite', aim: 'body', focus: false }), /^can't be dodged/);
@@ -62,7 +68,7 @@ check('pointing at a name on the hexagon says what that number is for', () => {
 check('the hover of focus fits too', () => {
   const chips = pageFor(hunting(1, 'cat'), UNDECIDED, STILL).widgets.filter((widget) => widget.kind === 'chip');
   const focus = chips.find(({ title }) => title === 'focus');
-  assert.ok(focus !== undefined && focus.hint.includes('cannot be dodged') && focus.hint.length <= 90, String(focus?.hint.length));
+  assert.ok(focus !== undefined && focus.hint.includes('a full charge hits more often') && focus.hint.length <= 90, String(focus?.hint.length));
 });
 check('a mutation that works earlier says so, in the hover and on the card', () => {
   const early = MUTATION_IDS.flatMap((id) => MOVES.flatMap((move) => {

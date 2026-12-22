@@ -36,12 +36,15 @@ const seen = (senses: number, dodge: number, charge: number, focus = false) => {
   assert.ok(odds !== null);
   return odds.hit;
 };
-check('a card promises what the dice do, and never a sure hit but at full charge', () => {
+check('a card promises what the dice do; only a full charge can make a hit certain, and dodge still counts against it', () => {
   close(seen(3, 3, 3), RULES.aim.bite);
   close(seen(4, 3, 3), RULES.aim.bite + RULES.aimStep);
   close(seen(6, 0, 3), RULES.aimHigh);
   close(seen(0, 6, 3), RULES.aimLow);
-  assert.deepEqual([seen(0, 6, RULES.full), seen(0, 6, 4, true), oddsOf(turn({ you: 'dog', move: 'guard' }).fight, 'you', { move: 'guard', aim: 'body', focus: false })], [1, 1, null]);
+  close(seen(3, 3, RULES.full), Math.min(1, RULES.aim.bite + RULES.fullAim));
+  for (const [charge, focus] of [[RULES.full, false], [4, true]] as const) close(seen(2, 5, charge, focus), RULES.aim.bite - 3 * RULES.aimStep + RULES.fullAim);
+  assert.equal(seen(6, 0, RULES.full), 1);
+  assert.equal(oddsOf(turn({ you: 'dog', move: 'guard' }).fight, 'you', { move: 'guard', aim: 'body', focus: false }), null);
   const landed = blows(3, 5).filter(({ result }) => result !== 'dodged').length / SEEDS.length;
   assert.ok(Math.abs(landed - seen(3, 5, 3)) < 0.15, `${landed}`);
 });

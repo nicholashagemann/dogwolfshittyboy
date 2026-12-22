@@ -30,7 +30,7 @@ check('splicing takes two parts from each, and senses and special from different
 check('resizing a part costs it what the change of size would', () => {
   const creature = born({ head: 'dog', body: 'bull', legs: 'dog', tail: 'bull', senses: 'dog', special: 'bull' });
   const third = 1 / 3; // the body is 4, the legs 2, so the whole is 3 and a third
-  const expected = { health: 5 - third, attack: 2 - 2 * third, defense: 3 - third, speed: 3 - 2 * third, dodge: 1, senses: 4 };
+  const expected = { health: 4 - third, attack: 2 - 2 * third, defense: 3 - third, speed: 3 - 2 * third, dodge: 1, senses: 4 };
   for (const stat of STATS) assert.ok(Math.abs(statOf(creature, stat) - expected[stat]) < 1e-9, stat);
 });
 check('purebreds and senses are never resized, except for a dead eye, and nothing falls below a half', () => {

@@ -1,9 +1,10 @@
 What this game uses from others
 
-== Rubik, the letters ==
+== Fredoka, the letters ==
 
-Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik) Rubik-Italic[wght].ttf: Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
+Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
 
+Changed: turned into dots, and the small sizes and some letters drawn again by hand.
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL
@@ -96,13 +97,6 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
-== Fredoka, the letters made of dots ==
-
-Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
-
-Changed: turned into dots, and the small sizes and some letters drawn again by hand.
-Licensed under the SIL Open Font License, Version 1.1, printed in full above.
-
 == Phosphor Icons, some of the icons ==
 
 MIT License
@@ -127,10 +121,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-== Four icons from game-icons.net ==
+== Three icons from game-icons.net ==
 
 Fangs (bites), by Skoll
-Impact (shoves), howling wolf (calls) and cracked shield (Last Stand), by Lorc
+Impact (shoves) and howling wolf (calls), by Lorc
 
 https://game-icons.net
 Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

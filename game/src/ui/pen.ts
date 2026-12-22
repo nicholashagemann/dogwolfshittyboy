@@ -1,16 +1,19 @@
-import { SHAPES } from './icons.ts';
-import type { Icon } from './icons.ts';
+import { DOT, pictureOf, sizeOf } from './dots.ts';
+import { capOf, fitting, roleFor, wideIn, write } from './glyphs.ts';
+import { isDrawn, SHAPES } from './icons.ts';
+import type { Icon, Shape } from './icons.ts';
 
-// Draws the controls: smooth letters, icons and boxes, as sharp as the screen can show them. Places are still given on the 480x270 stage.
-// Plain for nearly everything, bold for numbers that land, angry for rage.
-const FACES = { plain: '400', bold: '600', angry: 'italic 800' } as const;
-type Face = keyof typeof FACES;
-export const FONTS = Object.values(FACES).map((face) => `${face} 10px rubik`);
-type TextStyle = { readonly size?: number; readonly align?: 'left' | 'middle' | 'right'; readonly edge?: string; readonly room?: number; readonly face?: Face; readonly raw?: boolean }; // room: it shrinks to fit this
-const ALIGN = { left: 'left', middle: 'center', right: 'right' } as const;
-const LETTER = 8.2; // at size 1 a capital is nearly 6 high, and `y` is half a step above it
-const HALF = LETTER * 0.35; // half a capital
-const FACE = 'rubik, system-ui, sans-serif';
+// Draws the controls, in dots of half a step: letters, boxes and pictures. Places are given on the 480x270 stage. Only the icons that wait for a drawing of their own are still smooth.
+type TextStyle = { readonly size?: number; readonly align?: 'left' | 'middle' | 'right'; readonly edge?: string; readonly room?: number; readonly raw?: boolean }; // room: a smaller size is taken to fit this
+const snap = (value: number): number => Math.round(value / DOT) * DOT;
+type Box = readonly [number, number, number, number];
+// A round corner in steps: how far each row of dots starts from the side.
+const stepsOf = ([, , , h]: Box, round: number): number[] => Array.from({ length: Math.round(h / DOT) }, (_, k) => {
+  const [r, rows] = [round / DOT, Math.round(h / DOT)];
+  const d = Math.max(r - k - 0.5, k + 0.5 - (rows - r), 0);
+  return d === 0 ? 0 : Math.round(r - Math.sqrt(Math.max(0, r * r - d * d))) * DOT;
+});
+const snapped = ([x, y, w, h]: Box): Box => [snap(x), snap(y), snap(Math.max(0, w)), snap(h)];
 // Everything starts with a capital, except the name of the game. `raw` is for letters drawn one by one.
 const TITLE = 'dogwolfshittyboy';
 export const spoken = (words: string): string => (words === TITLE ? words : words.replace(/^[^a-zA-Z0-9]*[a-z]/, (start) => start.toUpperCase()));
@@ -22,8 +25,9 @@ export const linesIn = (words: string, room: number, width: (words: string) => n
   const [best] = breaks.toSorted((a, b) => Math.max(...a.map(width)) - Math.max(...b.map(width)));
   return best === undefined ? [words] : [...best];
 };
-const PATHS = new Map<Icon, Path2D>();
-const pathOf = (name: Icon): Path2D => {
+const MIDDLE = 3.5; // from `y` to the middle of the capitals, at size 1
+const PATHS = new Map<Shape, Path2D>();
+const pathOf = (name: Shape): Path2D => {
   const path = PATHS.get(name) ?? new Path2D(SHAPES[name]);
   PATHS.set(name, path);
   return path;
@@ -61,40 +65,45 @@ export class Pen {
   }
 
   // A box with round corners.
-  slab([x, y, w, h]: readonly [number, number, number, number], colour: string, round: number): void {
+  slab(box: Box, colour: string, round: number): void {
     const { context } = this;
     context.fillStyle = colour;
     context.beginPath();
-    context.roundRect(x, y, Math.max(0, w), h, Math.min(round, Math.max(0, w) / 2, h / 2));
+    this.trace(box, round);
     context.fill();
   }
 
-  // The outline of such a box.
-  ring([x, y, w, h]: readonly [number, number, number, number], colour: string, round: number, thick: number): void {
+  // Goes around a stepped box as one line, so no seams show between its rows.
+  private trace(box: Box, round: number): void {
     const { context } = this;
-    Object.assign(context, { strokeStyle: colour, lineWidth: thick });
+    const [x, y, w, h] = snapped(box);
+    const steps = stepsOf([x, y, w, h], Math.min(round, w / 2, h / 2));
+    for (const [k, inset] of steps.entries()) for (const at of [y + k * DOT, y + (k + 1) * DOT]) context.lineTo(x + inset, at);
+    for (const [k, inset] of [...steps.entries()].toReversed()) for (const at of [y + (k + 1) * DOT, y + k * DOT]) context.lineTo(x + w - inset, at);
+    context.closePath();
+  }
+
+  // The outline of such a box, drawn inside it.
+  ring([x, y, w, h]: Box, colour: string, round: number, thick: number): void {
+    const { context } = this;
+    context.fillStyle = colour;
     context.beginPath();
-    context.roundRect(x, y, w, h, round);
-    context.stroke();
+    this.trace([x, y, w, h], round);
+    this.trace([x + thick, y + thick, w - thick * 2, h - thick * 2], Math.max(0, round - thick));
+    context.fill('evenodd');
   }
 
   // The point under a flag.
   tip(x: number, y: number, size: number, colour: string): void {
-    const { context } = this;
-    context.fillStyle = colour;
-    context.beginPath();
-    context.moveTo(x - size, y);
-    context.lineTo(x + size, y);
-    context.lineTo(x, y + size);
-    context.fill();
+    for (let k = 0; k < size / DOT; k++) this.rect(snap(x) - size + k * DOT, snap(y) + k * DOT, (size - k * DOT) * 2, DOT, colour);
   }
 
   // Nothing drawn by `does` shows outside this box with round corners.
-  inside([x, y, w, h]: readonly [number, number, number, number], round: number, does: () => void): void {
+  inside(box: Box, round: number, does: () => void): void {
     const { context } = this;
     context.save();
     context.beginPath();
-    context.roundRect(x, y, w, h, round);
+    this.trace(box, round);
     context.clip();
     does();
     context.restore();
@@ -106,7 +115,17 @@ export class Pen {
     this.context.drawImage(image, x, y, w, h);
   }
 
+  // A picture in the game's own dots, never stretched.
+  dots(image: HTMLCanvasElement, x: number, y: number): void {
+    this.picture(image, [snap(x), snap(y), image.width * DOT, image.height * DOT]);
+  }
+
   icon(name: Icon, x: number, y: number, colour: string, size = 13): void {
+    if (isDrawn(name)) { // in the middle of where the icon would be
+      const [w, h] = sizeOf(name);
+      this.dots(pictureOf(name), x + (size - w * DOT) / 2, y + (size - h * DOT) / 2);
+      return;
+    }
     const { context } = this;
     context.save();
     context.translate(x, y);
@@ -116,23 +135,16 @@ export class Pen {
     context.restore();
   }
 
-  width(words: string, { size = 1, face = 'plain', raw = false }: TextStyle = {}): number {
-    this.context.font = `${FACES[face]} ${LETTER * size}px ${FACE}`;
-    return this.context.measureText(raw ? words : spoken(words)).width;
+  width(words: string, { size = 1, raw = false }: TextStyle = {}): number {
+    return wideIn(roleFor(size), raw ? words : spoken(words)) * DOT;
   }
 
-  text(words: string, x: number, y: number, colour: string, { size = 1, align = 'left', edge, room = Infinity, face = 'plain', raw = false }: TextStyle = {}): void {
-    const { context } = this;
-    const fits = size * Math.min(1, room / Math.max(1, this.width(words, { size, face, raw })));
+  text(words: string, x: number, y: number, colour: string, { size = 1, align = 'left', edge, room = Infinity, raw = false }: TextStyle = {}): void {
     const said = raw ? words : spoken(words);
-    context.font = `${FACES[face]} ${LETTER * fits}px ${FACE}`;
-    context.textAlign = ALIGN[align];
-    const base = y + 3.5 * size + HALF * fits;
-    if (edge !== undefined) {
-      Object.assign(context, { strokeStyle: edge, lineWidth: 2 + size * 0.6, lineJoin: 'round' });
-      context.strokeText(said, x, base);
-    }
-    context.fillStyle = colour;
-    context.fillText(said, x, base);
+    const role = fitting(roleFor(size), said, room / DOT);
+    const { image, left, base } = write(role, said, colour, edge);
+    const [wide, cap] = [wideIn(role, said) * DOT, capOf(role) * DOT];
+    const from = { left: 0, middle: wide / 2, right: wide }[align];
+    this.dots(image, x - from - left * DOT, y + MIDDLE * size + cap / 2 - base * DOT); // `y` is a little above the capitals, and they stay in the middle of the line whatever their size
   }
 }

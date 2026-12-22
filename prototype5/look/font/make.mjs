@@ -12,4 +12,5 @@ const sizes = {}; for (const role of ['tiny', 'small', 'name', 'head', 'title', 
   if (role in { head: 1, title: 1, big: 1 }) { const [top, rows] = made['3']; made['3'] = [top, rows.map((row, i) => (i < rows.length / 2 ? rows[rows.length - 1 - i] : row))]; } // its top was droopy: now the bottom, mirrored
   const glyphs = role === 'small' || role === 'tiny' ? hand[role] : { ...made, ...hand[role] }; sizes[role] = { cap: glyphs.H[1].length, glyphs };
 }
+{ const glyphs = JSON.parse(readFileSync(join(here, 'huge.json'), 'utf8')); sizes.huge = { cap: glyphs.E[1].length, glyphs }; } // only what Extinct and Apex need, see huge.py
 writeFileSync(join(here, 'font.json'), JSON.stringify({ sizes })); console.log(Object.entries(sizes).map(([k, { cap, glyphs }]) => `${k}: capitals ${cap} dots, ${Object.keys(glyphs).length} letters`).join('\n'));

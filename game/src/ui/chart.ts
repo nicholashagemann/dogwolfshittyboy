@@ -35,8 +35,8 @@ const paintRivals = (pen: Pen, [mine, theirs]: readonly Rated[], x: number, y: n
   if (mine === undefined || theirs === undefined) return;
   pen.slab([x - 89, y - 55, 178, 24], INK, 6);
   pen.slab([x - 88, y - 54, 176, 24], CREAM, 5);
-  pen.text(titleOf(mine.creature), x - 82, y - 50, INKS[0][0], { room: 78, face: 'bold' });
-  pen.text(titleOf(theirs.creature), x + 82, y - 50, INKS[1][0], { room: 78, face: 'bold', align: 'right' });
+  pen.text(titleOf(mine.creature), x - 82, y - 50, INKS[0][0], { room: 78 });
+  pen.text(titleOf(theirs.creature), x + 82, y - 50, INKS[1][0], { room: 78, align: 'right' });
 };
 export const LABELS = [[0, -39.5], [54, -20], [54, 13], [0, 31.5], [-54, 13], [-54, -20]] as const;
 export const paintChart = (pen: Pen, { x, y, animals }: Of<'chart'>): void => {
