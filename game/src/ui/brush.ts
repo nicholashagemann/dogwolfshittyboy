@@ -13,7 +13,7 @@ export const TINTS: Readonly<Record<Icon, Tint>> = {
   paw: ['#4d3a1c', '#97743a', '#e8cf8e'], heart: ['#5c1631', '#c22f4a', '#ff8f86'], helix: ['#1d4a3a', '#2f9568', '#a5ecb4'],
   eye: ['#3a2566', '#8052c4', '#d2aaff'], lock: ['#3a2b56', '#5a4875', '#b9a6c9'], play: ['#1d4a3a', '#2f9568', '#a5ecb4'], back: ['#3a2b56', '#5a4875', '#b9a6c9'], skip: ['#3a2b56', '#5a4875', '#b9a6c9'],
   pencil: ['#33415c', '#5b7394', '#c8d8ee'], bin: ['#5c1631', '#c22f4a', '#ff8f86'],
-  bone: ['#6b5a48', '#b39a7c', '#f3e6cb'], again: ['#1d4a3a', '#2f9568', '#a5ecb4'], trophy: ['#6d4a12', '#e0a92e', '#ffe98a'], compare: ['#3a2b56', '#5a4875', '#b9a6c9'], gear: ['#3a2b56', '#5a4875', '#b9a6c9'],
+  bone: ['#6b5a48', '#b39a7c', '#f3e6cb'], skull: ['#6b5a48', '#b39a7c', '#f3e6cb'], again: ['#1d4a3a', '#2f9568', '#a5ecb4'], trophy: ['#6d4a12', '#e0a92e', '#ffe98a'], compare: ['#3a2b56', '#5a4875', '#b9a6c9'], gear: ['#3a2b56', '#5a4875', '#b9a6c9'],
   woods: ['#1d4a3a', '#2f7d58', '#a5ecb4'], mountains: ['#33415c', '#5b7394', '#c8d8ee'], jungle: ['#2f5a1c', '#5b9a34', '#c6ee9a'], savanna: ['#7a4a12', '#d88a2b', '#ffd98a'], tundra: ['#1c3d63', '#4d92c4', '#d3f0ff'], delta: ['#134a55', '#22899a', '#a5e8ee'],
 };
 

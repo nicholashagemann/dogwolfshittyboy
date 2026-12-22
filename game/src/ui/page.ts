@@ -1,4 +1,4 @@
-import type { PlaceId } from '../places/places.ts';
+import type { AreaPlace, PlaceId } from '../places/places.ts';
 import type { Creature } from '../rules/creature.ts';
 import type { Fighter, Side } from '../rules/fight.ts';
 import type { Action, Scene } from '../rules/game.ts';
@@ -12,7 +12,7 @@ import type { Icon } from './icons.ts';
 import { standAlone } from './camera.ts';
 import type { Doing } from './motion.ts';
 import { poseFor } from './motion.ts';
-import type { Kin, Pips, Press, Widget } from './widgets.ts';
+import type { Gene, Kin, Pips, Press, Widget } from './widgets.ts';
 
 // What every page is made of.
 
@@ -57,18 +57,26 @@ export type Showing = {
 export const act = (action: Action | undefined): Press | null => (action === undefined ? null : { kind: 'act', action });
 
 export type CardText = { readonly icon: Icon; readonly title: string; readonly note?: string; readonly pips?: Pips; readonly hint?: string;
-  readonly effects?: readonly Effect[]; readonly kills?: number; readonly move?: MoveId | null; // move: which one it is, for its colour
+  readonly effects?: readonly Effect[]; readonly kills?: Pips; readonly move?: MoveId | null; readonly place?: AreaPlace | null; // move: which one it is, for its colour
   readonly level?: number; readonly press: Press | null };
+const PLAIN = { note: '', pips: [0, 0], hint: '', effects: [], kills: [0, 0], move: null, place: null, level: 0 } as const satisfies Partial<CardText>;
+const readOut = ({ title, note, level, effects, kills: [made, all] }: Required<CardText>): string =>
+  [title, level > 0 ? `level ${level}` : '', note, ...effects.map(({ word }) => word), all > 0 ? `${all - made} more to level ${level + 1}` : ''].filter((words) => words !== '').join(', ');
 export const cards = (list: readonly CardText[]): Widget[] => {
   const pitch = list.length > 5 ? 41 : 46;
-  return list.map(({ icon, title, note = '', pips = [0, 0], hint = '', press, effects = [], kills = 0, move = null, level = 0 }, i) =>
-    ({ kind: 'card', box: [5, 22 + i * pitch, 93, pitch - 5], icon, title, note, level, effects, kills, move, pips, hint, press, on: false, label: [title, level > 0 ? `level ${level}` : '', note, ...effects.map(({ word }) => word), kills > 0 ? `${kills} more to level ${level + 1}` : ''].filter((words) => words !== '').join(', ') }));
+  return list.map((text, i) => {
+    const card = { ...PLAIN, ...text };
+    return { ...card, kind: 'card', box: [5, 22 + i * pitch, 93, pitch - 5], on: false, label: readOut(card) };
+  });
 };
 
 type ChipText = { readonly title: string; readonly icon?: Icon; readonly label?: string; // read aloud, when the title is only a sign
-  readonly note?: string; readonly on?: boolean; readonly meter?: number; readonly hint?: string; readonly press: Press | null; readonly kin?: Kin; readonly price?: string; readonly left?: Pips };
-export const chip = (box: readonly [number, number, number, number], { title, icon, note = '', price = '', label = [title, note, price].filter((words) => words !== '').join(', '), on = false, meter = -1, hint = '', press, kin = 'plain', left }: ChipText): Widget =>
-  ({ kind: 'chip', box, icon: icon ?? null, title, note, on, meter, hint, press, kin, price, label, left: left ?? null });
+  readonly note?: string; readonly on?: boolean; readonly meter?: number; readonly hint?: string; readonly press: Press | null; readonly kin?: Kin; readonly price?: string; readonly left?: Pips; readonly gene?: Gene };
+const PLAIN_CHIP = { icon: null, note: '', price: '', on: false, meter: -1, hint: '', kin: 'plain', left: null, gene: null } as const satisfies Partial<Omit<Extract<Widget, { kind: 'chip' }>, 'kind'>>;
+export const chip = (box: readonly [number, number, number, number], text: ChipText): Widget => {
+  const all = { ...PLAIN_CHIP, ...text };
+  return { ...all, kind: 'chip', box, label: text.label ?? [all.title, all.note, all.price].filter((words) => words !== '').join(', ') };
+};
 
 // Places have names, so every word gets a capital.
 export const anOf = (name: string): string => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;

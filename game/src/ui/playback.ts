@@ -44,6 +44,7 @@ export const advance = ({ game, events, t }: Playback): Frame => {
   const shown = landed === null ? game : showAfter(game, landed);
   const fell = isDown(event, 'you') || isDown(event, 'foe');
   const done = t + 1 >= length + (fell ? LAST_PAUSE : PAUSE);
+  if (done && rest.length === 0) return { landed, playback: null }; // one more frame with nothing to play would stand the dead up again
   return { landed, playback: done ? { game: shown, events: rest, t: 0 } : { game: shown, events, t: t + 1 } };
 };
 

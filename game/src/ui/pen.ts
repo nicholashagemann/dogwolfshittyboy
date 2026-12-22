@@ -14,6 +14,14 @@ const FACE = 'rubik, system-ui, sans-serif';
 // Everything starts with a capital, except the name of the game. `raw` is for letters drawn one by one.
 const TITLE = 'dogwolfshittyboy';
 export const spoken = (words: string): string => (words === TITLE ? words : words.replace(/^[^a-zA-Z0-9]*[a-z]/, (start) => start.toUpperCase()));
+// Breaks words into as many lines as they need, as even as they can be.
+export const linesIn = (words: string, room: number, width: (words: string) => number): string[] => {
+  const each = words.split(' ');
+  if (width(words) <= room || each.length === 1) return [words];
+  const breaks = each.slice(1).map((_, i) => [each.slice(0, i + 1).join(' '), each.slice(i + 1).join(' ')] as const);
+  const [best] = breaks.toSorted((a, b) => Math.max(...a.map(width)) - Math.max(...b.map(width)));
+  return best === undefined ? [words] : [...best];
+};
 const PATHS = new Map<Icon, Path2D>();
 const pathOf = (name: Icon): Path2D => {
   const path = PATHS.get(name) ?? new Path2D(SHAPES[name]);
@@ -70,19 +78,32 @@ export class Pen {
     context.stroke();
   }
 
-  // An X around a point, with an edge so it shows on any colour.
-  cross(x: number, y: number, size: number, colour: string, edge: string): void {
+  // The point under a flag.
+  tip(x: number, y: number, size: number, colour: string): void {
     const { context } = this;
-    const half = size / 2;
-    for (const [strokeStyle, lineWidth] of [[edge, 2.6], [colour, 1.4]] as const) {
-      Object.assign(context, { strokeStyle, lineWidth, lineCap: 'round' });
-      context.beginPath();
-      context.moveTo(x - half, y - half);
-      context.lineTo(x + half, y + half);
-      context.moveTo(x + half, y - half);
-      context.lineTo(x - half, y + half);
-      context.stroke();
-    }
+    context.fillStyle = colour;
+    context.beginPath();
+    context.moveTo(x - size, y);
+    context.lineTo(x + size, y);
+    context.lineTo(x, y + size);
+    context.fill();
+  }
+
+  // Nothing drawn by `does` shows outside this box with round corners.
+  inside([x, y, w, h]: readonly [number, number, number, number], round: number, does: () => void): void {
+    const { context } = this;
+    context.save();
+    context.beginPath();
+    context.roundRect(x, y, w, h, round);
+    context.clip();
+    does();
+    context.restore();
+  }
+
+  // Pixel art, kept sharp.
+  picture(image: HTMLCanvasElement, [x, y, w, h]: readonly [number, number, number, number]): void {
+    this.context.imageSmoothingEnabled = false;
+    this.context.drawImage(image, x, y, w, h);
   }
 
   icon(name: Icon, x: number, y: number, colour: string, size = 13): void {

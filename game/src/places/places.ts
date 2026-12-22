@@ -6,7 +6,8 @@ import type { Random } from './plot.ts';
 import { delta, farm, jungle, mountains, savanna, tundra, woods } from './wild.ts';
 
 // Every place in the game, and what drifts through its air.
-export type PlaceId = 'farm' | 'den' | 'laboratory' | `${'wild' | 'mutated'} ${AreaId}`;
+export type AreaPlace = `${'wild' | 'mutated'} ${AreaId}`;
+export type PlaceId = 'farm' | 'den' | 'laboratory' | AreaPlace;
 export type Air = { readonly colours: readonly string[]; readonly count: number; readonly fall: number; readonly drift: number; readonly size: number };
 type Place = { readonly paint: (plot: Plot, random: Random) => void; readonly air: Air | null };
 

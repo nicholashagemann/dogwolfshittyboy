@@ -146,18 +146,26 @@ const killed = (): { readonly before: Game; readonly after: Game } => {
   }
   throw new Error('would not die');
 };
-check('the loser goes down after the last blow, and stays down', () => {
-  const { before, after } = killed();
-  let playback: Playback = { game: before, events: after.events, t: 0 };
+// Every frame of a turn, right up to the page that follows it.
+const framesOf = (before: Game, after: Game, side: 'you' | 'foe'): string[] => {
   const doing: string[] = [];
-  for (let i = 0; i < 60; i++) {
-    doing.push(show(playback, i).doing?.you.kind ?? '');
-    const next = advance(playback).playback;
-    if (next === null || next.events.length === 0) break;
-    playback = next;
+  let playback: Playback | null = { game: before, events: after.events, t: 0 };
+  while (playback !== null) {
+    doing.push(show(playback, 0).doing?.[side].kind ?? '');
+    playback = advance(playback).playback;
   }
-  assert.ok(doing.includes('hurt') && doing.at(-1) === 'fallen', doing.join(' '));
-  assert.ok(doing.slice(doing.indexOf('fallen')).every((kind) => kind === 'fallen'));
+  return doing;
+};
+check('the loser goes down once, and is still down on the very last frame', () => {
+  const { before, after } = killed();
+  const fight = hunting(1, 'dog');
+  Object.assign(at(fight, 'fight').fight.foe, { hp: 0.0001, last: 0 });
+  const won = SEEDS.map((seed) => choose({ ...structuredClone(fight), seed }, (action) => action.do === 'turn' && action.plan.move === 'bite')).find(({ scene }) => scene.at === 'spoils');
+  assert.ok(won);
+  for (const doing of [framesOf(before, after, 'you'), framesOf(fight, won, 'foe')]) {
+    assert.ok(doing.includes('hurt') && doing.includes('fallen'), doing.join(' '));
+    assert.ok(doing.slice(doing.indexOf('fallen')).every((kind) => kind === 'fallen'), doing.join(' '));
+  }
 });
 check('death shows the killer as it was, and only death does', () => {
   const { before, after } = killed();

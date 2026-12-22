@@ -71,10 +71,12 @@ const plainly = (creature: Creature, id: MoveId, facts: readonly Fact[]): string
 export const levelShown = (creature: Creature, id: MoveId): number => ((moveOf(creature, id)?.power ?? 0) > 0 ? levelOf(creature, id) : 0);
 export const hintFor = (duel: Duel, id: MoveId): string => plainly(duel.you.creature, id, factsOf(duel, id));
 
-// Kills with this move until its next level.
-export const killsLeft = (creature: Creature, id: MoveId): number => {
-  const goal = RULES.kills[levelShown(creature, id) - 1];
-  return goal === undefined ? 0 : goal - creature.xp[id];
+// Kills with this move since its last level, and how many the next one takes. None at the top.
+export const killsFor = (creature: Creature, id: MoveId): readonly [made: number, all: number] => {
+  const level = levelShown(creature, id);
+  const goal = RULES.kills[level - 1];
+  const from = RULES.kills[level - 2] ?? 0;
+  return goal === undefined ? [0, 0] : [creature.xp[id] - from, goal - from];
 };
 
 // The number on a card: what this blow would take from the body of an average wild animal. Aim, armor, guards and lucky moments all change that.

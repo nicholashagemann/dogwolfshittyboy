@@ -18,6 +18,7 @@ import { act, anOf, asItIs, cards, chip, FIELD_BOX, FIELDWIDE, picking, resting,
 import type { At, CardText, Choice, Page, Showing } from './page.ts';
 import { points } from './points.ts';
 import type { Press, Widget } from './widgets.ts';
+import { spoken } from './pen.ts';
 import { winPage, wonAt } from './win.ts';
 
 // ---------- lab ----------
@@ -147,18 +148,18 @@ const mapPage = (game: Game, { run, self }: At<'map'>, showing: Showing): Page =
     place: 'hunt', step: 0, scene: showing.home ?? 'farm', ...resting(asItIs(self), SIDE, showing), alt: `${titleOf(self.creature)}, ${points(self.hp)} health, ${run.dna} dna`,
     widgets: [
       ...cards(AREA_IDS.map((id): CardText => ({
-        icon: game.grave?.area === id ? 'bone' : id, title: placeName(id, roundOf(run) > 0), pips: [run.beaten[id], 2],
+        icon: game.grave?.area === id ? 'bone' : id, title: placeName(id, roundOf(run) > 0), place: `${roundOf(run) > 0 ? 'mutated' : 'wild'} ${id}`,
         hint: game.grave?.area === id ? 'your last body lies here' : '', press: act(open.find((action) => action.do === 'hunt' && action.area === id)),
       }))),
       { kind: 'plate', x: 118, fighter: self, level: levelIn(run) },
       { kind: 'chart', x: 198, y: 150, creatures: [self.creature] },
       { kind: 'icon', x: 420, y: 26, icon: 'helix' },
       { kind: 'words', x: 448, y: 24, words: String(run.dna) },
-      { kind: 'words', x: 330, y: 205, words: showing.caption },
+      { kind: 'words', x: 330, y: 201, words: showing.caption },
       chip(HEAL, { kin: 'heal', title: 'heal', note: `${RULES.heal.cost} DNA`, press: act(open.find((action) => action.do === 'heal')) }),
-      ...(run.offer.length === 0 ? [] : [{ kind: 'words', x: 142, y: 205, words: 'mutations' } as const]),
-      ...run.offer.map((id, i) => chip([110 + i * 123, 223, 120, 42], {
-        kin: 'gene', title: mutation(id).name, note: `${mutation(id).part}: ${mutation(id).text}`, price: `${cost} DNA`, press: act(open.find((action) => action.do === 'mutate' && action.id === id)),
+      ...(run.offer.length === 0 ? [] : [{ kind: 'words', x: 142, y: 201, words: 'mutations' } as const]),
+      ...run.offer.map((id, i) => chip([110 + i * 123, 219, 120, 47], {
+        gene: { creature: self.creature, id }, title: `${mutation(id).part}: ${spoken(mutation(id).name)}`, note: mutation(id).text, price: `${run.dna < cost ? `${run.dna} of ` : ''}${cost} DNA`, press: act(open.find((action) => action.do === 'mutate' && action.id === id)),
       })),
     ],
   };

@@ -16,7 +16,7 @@ import { WORLD } from '../places/plot.ts';
 import { poseFor } from './motion.ts';
 import type { Doing } from './motion.ts';
 import { motionOf } from './motions.ts';
-import { effectsFor, hintFor, killsLeft, levelShown, powerOf } from './facts.ts';
+import { effectsFor, hintFor, killsFor, levelShown, powerOf } from './facts.ts';
 import type { Effect } from './facts.ts';
 import { points } from './points.ts';
 import { epitaphOf, moodAt } from './death.ts';
@@ -49,7 +49,7 @@ const moveCard = (allowed: readonly Action[], fight: Fight, choice: Choice, id: 
   const extra = plan.focus ? focused(you, id) - charge : 0; // what focus adds shows on the card before you spend it
   return {
     icon: id, title: move?.name ?? id, note: powerOf(you, id, plan.focus), pips: [charge, RULES.full, extra], press: act(action),
-    level: levelShown(you.creature, id), effects: id === 'guard' && you.status.rage > 0 ? [RAGING] : effectsFor(fight, id), kills: killsLeft(you.creature, id), move: id, hint: hintFor(fight, id),
+    level: levelShown(you.creature, id), effects: id === 'guard' && you.status.rage > 0 ? [RAGING] : effectsFor(fight, id), kills: killsFor(you.creature, id), move: id, hint: hintFor(fight, id),
   };
 };
 

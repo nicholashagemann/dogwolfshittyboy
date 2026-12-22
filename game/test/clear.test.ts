@@ -12,14 +12,18 @@ import type { MoveId } from '../src/rules/moves.ts';
 import { ACHIEVEMENT_IDS, achievement } from '../src/rules/achievements.ts';
 import { mutationCost, newGame } from '../src/rules/game.ts';
 import { fightPage } from '../src/ui/duel.ts';
-import { effectsFor, hintFor, killsLeft, levelShown, powerOf } from '../src/ui/facts.ts';
+import { effectsFor, hintFor, killsFor, levelShown, powerOf } from '../src/ui/facts.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
 import type { Choice, Showing } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
 import { spoken } from '../src/ui/pen.ts';
 import { changeEffects } from '../src/ui/playback.ts';
 import { tagsOf } from '../src/ui/tags.ts';
-import { AREAS, KINS, MOVES, SHUT, signOn } from '../src/ui/pill.ts';
+import { flagsOf } from '../src/ui/attack.ts';
+import { signOn } from '../src/ui/controls.ts';
+import { AREAS, GROWTHS, KINS, MOVES, SHUT } from '../src/ui/pill.ts';
+import { lookAt } from '../src/ui/portrait.ts';
+import { SCENES } from '../src/ui/scenery.ts';
 import type { Widget } from '../src/ui/widgets.ts';
 import { at, check, hunting, landed, onMap } from './arena.ts';
 
@@ -82,10 +86,11 @@ check('the number on a card is up to you alone: charge, focus, level and attack,
   assert.ok(Number(powerOf(fighter(born(purebred('dog'), RULES.kills[1]), 'player'), 'bite', false)) > calm);
   assert.deepEqual([powerOf(mouse.you, 'guard', false), powerOf(mouse.you, 'call', false)], ['', '']);
 });
-const after = (kills: number): number => killsLeft(born(purebred('dog'), kills), 'bite');
-check('a card counts the kills to the next level, and nothing at the top', () => {
-  assert.deepEqual([after(0), after(RULES.kills[0]), after(RULES.kills[1] - 1), after(RULES.kills[4])], [RULES.kills[0], RULES.kills[1] - RULES.kills[0], 1, 0]);
-  assert.equal(killsLeft(born(purebred('dog')), 'call'), 0);
+const after = (kills: number) => killsFor(born(purebred('dog'), kills), 'bite');
+check('a card has a skull for each kill the next level takes, filled as you make them, and none at the top', () => {
+  const [one, two] = RULES.kills;
+  assert.deepEqual([after(0), after(one), after(two - 1), after(two), after(RULES.kills[4])], [[0, one], [0, two - one], [two - one - 1, two - one], [0, RULES.kills[2] - two], [0, 0]]);
+  assert.deepEqual(killsFor(born(purebred('dog')), 'call'), [0, 0]);
 });
 check('nothing said about a move counts kills', () => {
   for (const id of movesOf(born(purebred('dog')))) assert.doesNotMatch(hintFor(facing(born(purebred('dog'))), id), /kill/);
@@ -170,10 +175,11 @@ check('each mutation says what it is called, where it grows, what it does and wh
   for (const id of MUTATION_IDS) {
     const game = onMap();
     const { run, self } = at(game, 'map');
-    run.offer = [id];
+    const cost = mutationCost(self);
+    Object.assign(run, { offer: [id], dna: id === 'venom' ? cost - 1 : cost });
     const { name, part, text } = mutation(id);
-    const chip = chipsIn(pageFor(game, UNDECIDED, STILL).widgets).find(({ title }) => title === name);
-    assert.deepEqual([chip?.note, chip?.price, chip?.kin], [`${part}: ${text}`, `${mutationCost(self)} DNA`, 'gene']);
+    const chip = chipsIn(pageFor(game, UNDECIDED, STILL).widgets).find(({ gene }) => gene?.id === id);
+    assert.deepEqual([chip?.title, chip?.note, chip?.price], [`${part}: ${spoken(name)}`, text, id === 'venom' ? `${cost - 1} of ${cost} DNA` : `${cost} DNA`]);
   }
 });
 check('healing is green and stands apart from the mutations', () => {
@@ -184,7 +190,7 @@ check('healing is green and stands apart from the mutations', () => {
     const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((from) => Number.parseInt(shade.slice(from, from + 2), 16));
     assert.ok(green > 1.2 * Math.max(red, blue), shade);
   }
-  const genes = chips.filter(({ kin }) => kin === 'gene');
+  const genes = chips.filter(({ gene }) => gene !== null);
   assert.equal(genes.length, 3);
   assert.ok(genes.every(({ box: [, y] }) => y > heal.box[1] + 100));
 });
@@ -201,16 +207,17 @@ const light = (shade: string): number => {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 };
 check('the words on every button can be read', () => {
-  for (const { face, ink } of [...Object.values(MOVES), ...Object.values(AREAS), ...Object.values(KINS), ...Object.values(SHUT)]) {
+  for (const { face, ink } of [...Object.values(MOVES), ...Object.values(AREAS), ...Object.values(GROWTHS), ...Object.values(KINS), ...Object.values(SHUT)]) {
     const [dark = 0, bright = 0] = [light(face), light(ink)].toSorted((a, b) => a - b);
     assert.ok((bright + 0.05) / (dark + 0.05) >= 4.5, `${ink} on ${face}`);
   }
 });
-check('only a call can do more than three things, and it never has kills to show: the second line is where those would be', () => {
+check('everything that takes hold does so at one charge, and only a call has two of them: it has no skulls where the second would stand', () => {
   for (const creature of ANIMALS.flatMap((id) => [born(purebred(id)), born(purebred(id), 0, ['dread', 'glow']), born(purebred(id), 0, ['venom', 'shock', 'stinger']), born(purebred(id), 0, ['saw', 'shock', 'club'])])) {
     for (const id of movesOf(creature)) {
       const { effects, kills } = cardOf((fight) => { Object.assign(fight.you, { creature }); }, id);
-      assert.ok(effects.length <= 4 && (effects.length <= 3 || kills === 0), `${creature.genome.head} ${id}`);
+      const flags = flagsOf(effects);
+      assert.ok(flags.length <= 1 && (flags.every(({ words }) => words.length === 1) || kills[1] === 0), `${creature.genome.head} ${id}`);
     }
   }
 });
@@ -221,4 +228,26 @@ check('the map shows where your last body lies, and the lab what is still locked
   const grave = { area: 'woods', creature: at(map, 'map').self.creature } as const;
   assert.deepEqual(signs(pageFor(Object.assign(map, { grave }), UNDECIDED, STILL).widgets), [['Woods', 'bone']]);
   assert.deepEqual([signs(lab(false, {})), signs(lab(true, {}))], [[['Unholy Union', 'lock']], []]);
+});
+const luminance = (shades: readonly string[]): number => Math.max(...shades.map(light));
+check('an area that is beaten is grey, one that is not has its own scenery, and none has tick marks', () => {
+  const map = onMap();
+  at(map, 'map').run.beaten.woods = 1;
+  const areas = cardsIn(pageFor(map, UNDECIDED, STILL).widgets);
+  assert.deepEqual(areas.map(({ place, press, pips: [, all] }) => [place, press === null, all]), AREA_IDS.map((id) => [`wild ${id}`, id === 'woods', 0]));
+  for (const [place, { draw, tones }] of Object.entries(SCENES)) {
+    const drawn: { readonly foot: number; readonly tone: keyof typeof tones }[] = [];
+    draw((_, y, __, h, tone) => { drawn.push({ foot: y + h, tone }); });
+    assert.ok(new Set(drawn.map(({ tone }) => tones[tone])).size >= 2, `${place} is nearly empty`);
+    assert.ok(drawn.some(({ foot }) => foot >= 34), `${place} floats`);
+    assert.ok(luminance([tones.sky, tones.dark]) < 0.25, `${place} is too pale for white letters`);
+  }
+});
+check('the picture on a mutation button shows what the mutation changes, on any animal', () => {
+  for (const id of ['cat', 'giraffe', 'elephant', 'hare'] as const) {
+    for (const grows of MUTATION_IDS) {
+      const { changed } = lookAt(born(purebred(id)), grows);
+      assert.ok(changed > 50, `${grows} on ${id}: ${changed} pixels`);
+    }
+  }
 });

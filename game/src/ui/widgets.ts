@@ -1,9 +1,10 @@
 import { titleOf, statOf } from '../rules/creature.ts';
+import type { AreaPlace } from '../places/places.ts';
 import type { Creature } from '../rules/creature.ts';
 import { standsOf } from '../rules/fight.ts';
 import type { Fighter } from '../rules/fight.ts';
 import type { Action } from '../rules/game.ts';
-import type { MoveId, Part } from '../rules/moves.ts';
+import type { MoveId, MutationId, Part } from '../rules/moves.ts';
 import { STATS } from '../rules/species.ts';
 import type { SpeciesId } from '../rules/species.ts';
 import { CREAM, GOLD, INK } from './brush.ts';
@@ -11,10 +12,10 @@ import type { Effect } from './facts.ts';
 import type { Icon } from './icons.ts';
 import type { Desk } from './page.ts';
 import type { Pen } from './pen.ts';
-import { paintCard, paintChip } from './pill.ts';
+import { paintCard, paintChip } from './controls.ts';
+import { MOODS } from './pill.ts';
 import type { Touch } from './pill.ts';
 import { tagsOf } from './tags.ts';
-import type { Mood } from './tags.ts';
 
 // What pressing something means: only a change to what you are about to choose, or something that really happens.
 export type Lean =
@@ -46,10 +47,11 @@ export const isLean = (what: Press): what is Lean => !DEEDS.includes(what.kind);
 export type Pips = readonly [full: number, all: number, extra?: number]; // extra: what focus would add
 type Box = readonly [number, number, number, number];
 type Pressable = { readonly box: Box; readonly label: string; readonly hint: string; readonly press: Press | null; readonly on: boolean };
-export type Kin = 'plain' | 'heal' | 'gene'; // what a chip is for, told by its colour
+export type Gene = { readonly creature: Creature; readonly id: MutationId }; // a mutation, and the animal that would grow it
+export type Kin = 'plain' | 'heal'; // what a chip is for, told by its colour
 export type Widget =
-  | (Pressable & { readonly kind: 'card'; readonly icon: Icon; readonly title: string; readonly note: string; readonly level: number; readonly move: MoveId | null; readonly effects: readonly Effect[]; readonly kills: number; readonly pips: Pips }) // move: which attack it is; kills: how many it still needs for its next level
-  | (Pressable & { readonly kind: 'chip'; readonly kin: Kin; readonly icon: Icon | null; readonly title: string; readonly note: string; readonly price: string; readonly meter: number; readonly left: Pips | null })
+  | (Pressable & { readonly kind: 'card'; readonly icon: Icon; readonly title: string; readonly note: string; readonly level: number; readonly move: MoveId | null; readonly place: AreaPlace | null; readonly effects: readonly Effect[]; readonly kills: Pips; readonly pips: Pips }) // move: which attack it is; kills: how many it still needs for its next level
+  | (Pressable & { readonly kind: 'chip'; readonly kin: Kin; readonly icon: Icon | null; readonly title: string; readonly note: string; readonly price: string; readonly meter: number; readonly left: Pips | null; readonly gene: Gene | null })
   | (Pressable & { readonly kind: 'spot' })
   | { readonly kind: 'plate'; readonly x: number; readonly fighter: Fighter; readonly level: number }
   | { readonly kind: 'chart'; readonly x: number; readonly y: number; readonly creatures: readonly Creature[] }
@@ -58,15 +60,12 @@ export type Widget =
   | { readonly kind: 'field'; readonly box: Box; readonly words: string; readonly blink: boolean };
 export type Of<Kind extends Widget['kind']> = Extract<Widget, { kind: Kind }>;
 
-// Every status has a colour of its own, on its label.
-const MOODS: Readonly<Record<Mood, string>> = { bleed: '#ff9db0', poison: '#a6e05a', stun: '#ffd84f', blind: '#c9bce8', fear: '#86cdf5', rage: '#ff4a3d', up: '#a5ecb4', down: '#ff9a8c' };
-
 const healthTint = (hp: number): readonly [string, string] => {
   if (hp > 0.5) return ['#3fa66a', '#8fdc8a'];
   return hp > 0.25 ? ['#d8932f', '#ffd268'] : ['#b52f45', '#f27a72'];
 };
 
-const paintTag = (pen: Pen, words: string, mood: Mood, [x, y, w, h]: Box): void => {
+const paintTag = (pen: Pen, words: string, mood: keyof typeof MOODS, [x, y, w, h]: Box): void => {
   pen.slab([x, y, w, h], INK, 3.5);
   pen.text(words, x + w / 2, y + (mood === 'rage' ? 1.25 : 2), MOODS[mood], { align: 'middle', room: w - 5, ...(mood === 'rage' ? { size: 1.15, face: 'angry' } : { size: 0.9 }) });
 };
@@ -82,10 +81,11 @@ const paintPlate = (pen: Pen, { x, fighter, level }: Of<'plate'>): void => {
   const [main, bright] = healthTint(hp);
   pen.slab([x, 24, 132, 24], INK, 5);
   pen.slab([x + 1, 25, 130, 22], CREAM, 4);
-  const room = 106 - paintHearts(pen, x + 117, last, standsOf(creature, rank)) * 9;
+  const grade = `Lv. ${level}`;
+  const room = 112 - paintHearts(pen, x + 117, last, standsOf(creature, rank)) * 9 - pen.width(grade);
   const name = titleOf(creature);
   pen.text(name, x + 6, 28, '#2b1d3f', { room });
-  pen.text(String(level), x + 10 + Math.min(room, pen.width(name)), 28, '#b0701c');
+  pen.text(grade, x + 10 + Math.min(room, pen.width(name)), 28, '#8f5710');
   pen.slab([x + 6, 38, 120, 5.5], INK, 2.75);
   if (hp > 0) {
     pen.slab([x + 6.75, 38.75, hp * 118.5, 4], main, 2);
