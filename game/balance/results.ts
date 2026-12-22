@@ -7,6 +7,7 @@ export type Measured = { readonly date: string; readonly commit: string; readonl
 type Fights = Measured & { readonly fights: number; readonly plusMinus: { readonly duel: Percent; readonly boss: Percent } };
 export type Rate = { readonly percent: Percent; readonly plusMinus: Percent; readonly lives: number | null };
 export type Build = Readonly<Record<'head' | 'body' | 'legs' | 'tail' | 'senses' | 'special', string>>;
+export type Played = Rate & { readonly build: Build };
 export type Results = {
   readonly updated: string;
   readonly caps: { readonly soft: number; readonly hard: number };
@@ -14,7 +15,9 @@ export type Results = {
   readonly starters: Measured & { readonly lives: number; readonly rows: readonly { readonly id: string; readonly none: Percent; readonly any: Percent; readonly best: Percent }[] };
   readonly stats: Fights & { readonly rows: readonly { readonly stat: string; readonly duel: Percent; readonly boss: Percent }[] };
   readonly mutations: Fights & { readonly rows: readonly { readonly id: string; readonly duel: Percent; readonly boss: Percent; readonly view: string; readonly change?: string | undefined }[] };
-  readonly specials: Measured & { readonly average: Rate; readonly rows: readonly (Rate & { readonly id: string; readonly build: Build })[] };
+  readonly animals?: (Measured & { readonly rows: readonly (Rate & { readonly id: string })[] }) | undefined;
+  readonly crosses24?: (Measured & { readonly rows: readonly { readonly id: string; readonly average: Rate; readonly best: Played }[] }) | undefined; // average: over all twelve builds
+  readonly specials?: (Measured & { readonly rows: readonly (Played & { readonly id: string })[] }) | undefined; // only the strongest builds: used until crosses24 is there
   readonly testing: readonly { readonly what: string; readonly since: string }[];
   readonly waiting: readonly { readonly question: string; readonly since: string }[];
 };

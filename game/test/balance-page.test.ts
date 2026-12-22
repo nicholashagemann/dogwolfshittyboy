@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import type { History } from '../balance/history.ts';
 import { pageOf } from '../balance/page.ts';
 import { results } from '../balance/results.ts';
-import type { Results } from '../balance/results.ts';
+import type { Build, Measured, Results } from '../balance/results.ts';
 import { RULES } from '../src/rules/balance.ts';
 import { born, builds, purebred, statOf } from '../src/rules/creature.ts';
 import { mutation, MUTATION_IDS, STATUSES } from '../src/rules/moves.ts';
@@ -14,10 +14,10 @@ import { check } from './arena.ts';
 
 const NOW: History = { changes: [{ commit: 'abc1234', when: '2026-12-22 14:14', title: 'A <b>batch</b>' }], unsaved: false, isOld: () => false };
 const page = pageOf(results, NOW);
-const plain = (html: string): string => html.replaceAll(/<[^>]+>/g, '|').replaceAll(/\|[\s|]*/g, '|').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>');
+const plain = (html: string): string => html.replaceAll(/<[^>]+>/g, '|').replaceAll(/\s*\|[\s|]*/g, '|').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>');
 // One row of a table, as its cells of text.
 const rowIn = (html: string, id: string): string => {
-  const [, found] = new RegExp(`<tr id="${id}"[^>]*>(.*?)</tr>`, 's').exec(html) ?? [];
+  const [, found] = new RegExp(`<tbody id="${id}"[^>]*>(.*?)</tbody>`, 's').exec(html) ?? [];
   assert.ok(found !== undefined, `no row for ${id}`);
   return plain(found);
 };
@@ -63,13 +63,20 @@ check('round two is on it as the game draws it', () => {
   has(rowIn(page, 'mutants'), `|${[...RULES.mutants, RULES.mutants[5] + 1].join('|')}|`);
   for (const id of AREA_IDS) has(rowIn(page, `boss-${id}`), species(area(id).boss).name, `|${bossesOf(id).flat().length}|`);
 });
+// Every table of measurements there is so far, by the part of the page it stands in.
+const measured = ({ winRates, starters, stats, mutations, animals, crosses24, specials }: Results): (readonly [string, Measured])[] =>
+  ([['wins', winRates], ['starters', starters], ['stats', stats], ['mutations', mutations], ['animals', animals], ['crosses', crosses24 ?? specials]] as const).flatMap(([id, table]) => (table === undefined ? [] : [[id, table] as const]));
+const isBuild = (build: Build): boolean => Object.values(build).every((from) => EVERYONE.some((each) => each === from));
+const played = ({ specials, crosses24 }: Results): { readonly id: string; readonly build: Build }[] => [...(specials?.rows ?? []), ...(crosses24?.rows ?? []).map(({ id, best: { build } }) => ({ id, build }))];
 check('everything measured belongs to something in the game', () => {
   assert.deepEqual(results.winRates.rows.map(({ kind }) => kind).toSorted(), ['crosses', 'extinct', 'specials', 'starters', 'wild']);
   assert.deepEqual(results.starters.rows.map(({ id }) => id).toSorted(), STARTERS.toSorted());
   assert.deepEqual(results.stats.rows.map(({ stat }) => stat).toSorted(), STATS.toSorted());
   assert.deepEqual(results.mutations.rows.map(({ id }) => id).toSorted(), MUTATION_IDS.toSorted());
-  for (const { id, build } of results.specials.rows) assert.ok(SECRET_IDS.some((each) => each === id) && Object.values(build).every((from) => EVERYONE.some((each) => each === from)), id);
-  const days = [results.updated, ...[results.winRates, results.starters, results.stats, results.mutations, results.specials].map(({ date }) => date), ...[...results.testing, ...results.waiting].map(({ since }) => since)];
+  if (results.animals !== undefined) assert.deepEqual(results.animals.rows.map(({ id }) => id).toSorted(), EVERYONE.toSorted());
+  if (results.crosses24 !== undefined) assert.deepEqual(results.crosses24.rows.map(({ id }) => id).toSorted(), SECRET_IDS.toSorted());
+  for (const { id, build } of played(results)) assert.ok(SECRET_IDS.some((each) => each === id) && isBuild(build), id);
+  const days = [results.updated, ...measured(results).map(([, { date }]) => date), ...[...results.testing, ...results.waiting].map(({ since }) => since)];
   for (const day of days) assert.match(day, /^\d{4}-\d\d-\d\d$/);
 });
 
@@ -86,16 +93,47 @@ check('a win rate is judged by its target and by the two limits', () => {
   ];
   for (const [row, words] of verdicts) has(row, `|${words}|`);
 });
-check('a table measured on older rules says so', () => {
+const BLANK = { date: '2026-12-22', commit: 'abc1234', note: '' };
+const rate = (percent: number | null) => ({ percent, plusMinus: percent === null ? null : 3, lives: percent === null ? null : 480 });
+// The page as it is once every animal and every special cross has been measured, with these numbers for the first two of each.
+const full = ([one, two]: readonly [number | null, number | null]): string => pageOf({
+  ...results, animals: { ...BLANK, rows: EVERYONE.map((id, i) => ({ id, ...rate(i < 2 ? [one, two][i] ?? null : 50) })) },
+  crosses24: { ...BLANK, rows: SECRET_IDS.map((id, i) => ({ id, average: rate(40), best: { ...rate(i < 2 ? [one, two][i] ?? null : 50), build: purebred(secret(id).pair[0]) } })) },
+}, NOW);
+const partOf = (html: string, id: string): string => plain(html.split('<details class="block"').find((each) => each.startsWith(` id="${id}"`)) ?? '');
+check('every animal and every special cross shows how often it wins, or that nobody has measured it', () => {
+  const [html, [animal, other], [cross, second]] = [full([91.2, null]), EVERYONE, SECRET_IDS];
+  assert.ok(animal !== undefined && other !== undefined && cross !== undefined && second !== undefined);
+  has(rowIn(html, `animal-${animal}`), '|Over 90%|91.2%|±3|');
+  has(rowIn(html, `animal-${other}`), '|not measured|');
+  has(rowIn(html, `cross-${cross}`), '|40%|±3|Over 90%|91.2%|±3|');
+  has(rowIn(html, `cross-${second}`), '|40%|±3|not measured|');
+  for (const id of EVERYONE.slice(2)) has(rowIn(html, `animal-${id}`), '|50%|±3|');
+  has(partOf(html, 'crosses'), '1 over 90%', '1 not measured', '480 games each');
+  has(partOf(html, 'animals'), `strongest ${species(animal).name} 91.2%`);
+});
+const look = (html: string): string => /<section class="look".*?<\/section>/s.exec(html)?.[0] ?? '';
+check('whatever is off stands at the top, with a link to its place', () => {
+  const html = look(full([91.2, 96]));
+  for (const id of [...EVERYONE.slice(0, 2).map((each) => `animal-${each}`), ...SECRET_IDS.slice(0, 2).map((each) => `cross-${each}`)]) assert.ok(html.includes(`href="#${id}"`), id);
+  assert.ok(!html.includes(`#animal-${EVERYONE[2] ?? ''}"`));
+  has(plain(html), 'over 90%', 'over 95%');
+  const asking = look(pageOf({ ...results, waiting: [{ question: 'Keep it?', since: '2026-12-22' }] }, NOW));
+  has(plain(asking), 'keep it?');
+});
+check('a table measured on older rules says so, on its closed heading and at the top', () => {
   assert.ok(!page.includes('Out of date'));
   const old = pageOf(results, { ...NOW, isOld: (commit) => commit === results.mutations.commit });
-  const tables = [results.winRates, results.starters, results.stats, results.mutations, results.specials].filter(({ commit }) => commit === results.mutations.commit).length;
-  assert.equal(old.split('Out of date').length - 1, tables);
-  has(plain(old), `${tables} table`);
+  for (const [id, { commit }] of measured(results)) assert.equal(partOf(old, id).split('Out of date').length - 1, Number(commit === results.mutations.commit), id);
+  has(plain(old), 'measured on older rules');
+});
+check('long tables start closed, and what they hold is still in the page', () => {
+  const open = [...page.matchAll(/<details class="block" id="([^"]+)" open>/g)].map(([, id]) => id);
+  assert.deepEqual(open, results.waiting.length === 0 ? ['wins'] : ['wins', 'waiting']);
 });
 check('the page is one safe file that loads nothing', () => {
   assert.match(page, /^<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Game balance<\/title><meta name="claude:search" content="[^"]+">/);
   assert.doesNotMatch(page, /https?:|<link|@import|url\(| src=/);
   assert.ok(page.includes('A &lt;b&gt;batch&lt;/b&gt;'));
-  for (const [, name] of page.matchAll(/href="#([^"]+)"/g)) assert.ok(page.includes(`<section id="${name}"`), name);
+  for (const [, name] of page.matchAll(/href="#([^"]+)"/g)) assert.ok(page.includes(` id="${name}"`), name);
 });

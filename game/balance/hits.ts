@@ -7,6 +7,7 @@ import type { MoveId } from '../src/rules/moves.ts';
 import { species } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { facts, sub, table } from './html.ts';
+import type { Block } from './html.ts';
 import { capital, MOVE_NAMES, round, share } from './words.ts';
 
 // How often a blow lands. The table and the examples come out of the game's own dice odds, not out of a formula written here.
@@ -41,8 +42,7 @@ const example = (you: SpeciesId, foe: SpeciesId): readonly [string, string] => {
   return [`${capital(species(you).name)} bites ${species(foe).name}`, `${steps}${spare}. It hits ${share(hit)} of the time, ${share(odds(fight, 'bite', RULES.full).hit)} at full charge, and ${share(critical)} of its hits are critical.`];
 };
 
-export const hitRules = (): string => [
-  sub('Chance to hit'),
+export const hitRules = (): Block => ({ id: 'hits', title: 'Chance to hit', gist: `a bite hits ${share(RULES.aim.bite)} when senses equal dodge, ${share(RULES.aimStep)} more or less for each point`, parts: [
   facts([
     ['Senses equal dodge', ATTACKS.map((move) => `${MOVE_NAMES[move]} ${share(RULES.aim[move])}`).join(', ')],
     ['Each point of senses over dodge', `+${share(RULES.aimStep)}, and −${share(RULES.aimStep)} for each point under`],
@@ -57,7 +57,8 @@ export const hitRules = (): string => [
     ['Chance', `${share(RULES.luck)} for everyone, plus whatever senses have left over above ${share(RULES.aimHigh)}`],
     ['Most', share(RULES.luckMost)],
   ]),
+  sub('Every gap between senses and dodge'),
   chances(),
   sub('Two examples'),
   facts([example('wolf', 'cougar'), example('skunk', 'rhino')]),
-].join('\n');
+] });

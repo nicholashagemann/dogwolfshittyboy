@@ -1,8 +1,8 @@
 import { AREA_IDS, area, species, STARTERS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import type { History } from './history.ts';
-import { counted, pill, said, sub, table, text } from './html.ts';
-import type { Tone } from './html.ts';
+import { counted, pill, said, table, text } from './html.ts';
+import type { Block, Cell, Tone } from './html.ts';
 import type { Measured, Rate, Results } from './results.ts';
 import { capital, dayOf, round } from './words.ts';
 
@@ -10,11 +10,24 @@ import { capital, dayOf, round } from './words.ts';
 export const EXTINCT: readonly SpeciesId[] = AREA_IDS.map((id) => area(id).boss);
 export const EVERYONE: readonly SpeciesId[] = [...STARTERS, ...AREA_IDS.map(area).flatMap(({ prey, boss }) => prey.concat(boss))];
 export const nameOf = (id: string): string => { const known = EVERYONE.find((each) => each === id); return known === undefined ? id : capital(species(known).name); };
-const KINDS: Readonly<Record<string, string>> = { starters: 'Farm animals', wild: 'Wild animals', extinct: 'Extinct animals', crosses: 'Good crosses', specials: 'Special crosses' };
+export const KINDS: Readonly<Record<string, string>> = { starters: 'Farm animals', wild: 'Wild animals', extinct: 'Extinct animals', crosses: 'Good crosses', specials: 'Special crosses' };
 
 const thousands = (count: number): string => count.toLocaleString('en-US');
+export const stale = (measured: Measured | undefined, history: History): string[] => (measured !== undefined && history.isOld(measured.commit) ? [pill('Out of date', 'warn')] : []);
 export const stamp = ({ date, commit, note }: Measured, size: string, history: History): string =>
-  `<p class="stamp">${history.isOld(commit) ? pill('Out of date: the rules have changed since', 'warn') : pill('Up to date', 'good')} <span>Measured ${text(dayOf(date))} on rules ${text(commit)}${size === '' ? '' : `, ${text(size)}`}.</span></p><details><summary>How it was measured</summary><p>${text(note)}</p></details>`;
+  `<p class="stamp">Measured ${text(dayOf(date))} on rules ${text(commit)}${size === '' ? '' : `, ${text(size)}`}. ${history.isOld(commit) ? 'The rules have changed since.' : 'These are still the rules.'}</p><details><summary>How it was measured</summary><p>${text(note)}</p></details>`;
+export const gamesEach = (rates: readonly Rate[]): string => {
+  const lives = rates.flatMap(({ lives: count }) => (count === null ? [] : [count]));
+  const [low, high] = [Math.min(...lives), Math.max(...lives)];
+  if (lives.length === 0) return '';
+  return `${low === high ? thousands(low) : `${thousands(low)} to ${thousands(high)}`} games each`;
+};
+// The two ends of a list, for a heading.
+export const ends = (rates: readonly { readonly name: string; readonly value: number | null; readonly words: string }[]): string => {
+  const known = rates.flatMap(({ name, value, words }) => (value === null ? [] : [{ value, words: `${name}${words}` }])).toSorted((a, b) => b.value - a.value);
+  const [best, worst] = [known[0], known.at(-1)];
+  return best === undefined || worst === undefined ? 'not measured yet' : `strongest ${best.words}, weakest ${worst.words}`;
+};
 
 type Caps = Results['caps'];
 type Verdict = readonly [words: string, tone: Tone];
@@ -23,8 +36,13 @@ export const capVerdict = (percent: number | null, caps: Caps): Verdict | null =
   if (percent > caps.hard) return [`Over ${caps.hard}%`, 'bad'];
   return percent > caps.soft ? [`Over ${caps.soft}%`, 'warn'] : null;
 };
+export const rateCell = (rate: Rate | undefined, caps: Caps): Cell => {
+  if (rate === undefined || rate.percent === null) return counted(null);
+  const flag = capVerdict(rate.percent, caps);
+  return { html: `${flag === null ? '' : `${pill(...flag)} `}${round(rate.percent)}%${rate.plusMinus === null ? '' : ` <small>±${round(rate.plusMinus)}</small>`}`, by: rate.percent };
+};
 // A miss smaller than the measurement can tell counts as on target.
-const verdict = ({ percent, plusMinus }: Rate, aim: readonly number[] | undefined, caps: Caps): Verdict => {
+export const verdict = ({ percent, plusMinus }: Rate, aim: readonly number[] | undefined, caps: Caps): Verdict => {
   const slack = plusMinus ?? 0;
   const capped = capVerdict(percent, caps);
   const [low, high] = aim ?? [];
@@ -47,25 +65,35 @@ const bar = (kind: string, rate: Rate, { aim, goal }: { aim?: readonly number[] 
 <div class="bar" aria-hidden="true">${band(aim)}<i class="fill" style="width:${percent ?? 0}%"></i><i class="cap warn" style="left:${caps.soft}%"></i><i class="cap bad" style="left:${caps.hard}%"></i></div>
 <small>${text([goal === undefined ? '' : capital(goal), wanted, games].filter((part) => part.trim() !== '').join(' · '))}</small></li>`;
 };
-export const winRates = ({ winRates: rates, starters, caps }: Results, history: History): string[] => [
-  `<ul class="bars">${rates.rows.map((row) => bar(row.kind, row, row, caps)).join('\n')}</ul>`,
-  `<p class="key">Bar: whole games won. Shaded: the target. Lines: ${caps.soft}%, the limit to stay under, and ${caps.hard}%, the limit nothing may pass. A miss smaller than the ± counts as on target.</p>`,
-  stamp(rates, '', history),
-  sub('Each farm animal'),
-  table('Each farm animal', [{ title: 'Animal' }, { title: 'No mutations', number: true }, { title: 'Any mutation offered', number: true }, { title: 'Best one offered', number: true }],
-    starters.rows.map(({ id, none, any, best }) => ({ id: `starter-${id}`, cells: [said(nameOf(id)), counted(none, '%'), counted(any, '%'), counted(best, '%')] })), true),
-  stamp(starters, `${thousands(starters.lives)} games each`, history),
-];
+export const winRates = ({ winRates: rates, caps }: Results, history: History): Block => {
+  const missed = rates.rows.filter((row) => ['warn', 'bad'].includes(verdict(row, row.aim, caps)[1])).length;
+  return {
+    id: 'wins', title: 'Win rates', gist: missed === 0 ? 'every kind with a target is on it' : `${missed} of ${rates.rows.length} off target`, flags: stale(rates, history), open: true, parts: [
+      `<ul class="bars">${rates.rows.map((row) => bar(row.kind, row, row, caps)).join('\n')}</ul>`,
+      `<p class="key">Bar: whole games won. Shaded: the target. Lines: ${caps.soft}%, the limit to stay under, and ${caps.hard}%, the limit nothing may pass. A miss smaller than the ± counts as on target.</p>`,
+      stamp(rates, '', history),
+    ],
+  };
+};
+export const farmRates = ({ starters }: Results, history: History): Block => ({
+  id: 'starters', title: 'What mutations do for farm animals', gist: `with the best one offered: ${ends(starters.rows.map(({ id, best }) => ({ name: nameOf(id), value: best, words: ` ${round(best ?? 0)}%` })))}`, flags: stale(starters, history), parts: [
+    '<p>Whole games won.</p>',
+    table('What mutations do for farm animals', [{ title: 'Animal' }, { title: 'No mutations', number: true }, { title: 'Any offered', number: true }, { title: 'Best offered', number: true }],
+      starters.rows.map(({ id, none, any, best }) => ({ id: `starter-${id}`, cells: [said(nameOf(id)), counted(none, '%'), counted(any, '%'), counted(best, '%')] })), true),
+    stamp(starters, `${thousands(starters.lives)} games each`, history),
+  ],
+});
 
 const worth = (value: number | null, most: number): { html: string; by: number } =>
   (value === null ? { html: '<span class="none">not measured</span>', by: -Infinity } : { html: `<span class="worth"><i style="width:${round(Math.max(0, value / most) * 100)}%"></i></span><b>${value < 0 ? '−' : '+'}${Math.abs(value).toFixed(1)}</b>`, by: value });
 export const strength = (duel: number | null, boss: number | null, most: number): { html: string; by: number }[] => [worth(duel, most), worth(boss, most)];
 export const mostOf = (rows: readonly { readonly duel: number | null; readonly boss: number | null }[]): number => Math.max(1, ...rows.flatMap(({ duel, boss }) => [duel ?? 0, boss ?? 0]));
 export const fights = ({ fights: count, plusMinus: { duel, boss } }: Pick<Results['stats'], 'fights' | 'plusMinus'>): string => `${thousands(count)} fights each; give or take ${duel === null ? '?' : round(duel)} in a duel, ${boss === null ? '?' : round(boss)} against a boss`;
-export const statsTable = ({ stats }: Results, history: History): string[] => [
-  sub('What one more point is worth'),
-  '<p>Extra wins out of 100 fights.</p>',
-  table('What one more point is worth', [{ title: 'Stat' }, { title: 'In a duel', number: true }, { title: 'Against a boss', number: true }],
-    stats.rows.map(({ stat, duel, boss }) => ({ cells: [said(capital(stat)), ...strength(duel, boss, mostOf(stats.rows))] })), true),
-  stamp(stats, fights(stats), history),
-];
+export const statsTable = ({ stats }: Results, history: History): Block => ({
+  id: 'stats', title: 'Stats', gist: `what one more point is worth: ${ends(stats.rows.map(({ stat, duel, boss }) => ({ name: stat, value: duel === null || boss === null ? null : duel + boss, words: '' })))}`, flags: stale(stats, history), parts: [
+    '<p>Extra wins out of 100 fights for one more point.</p>',
+    table('What one more point is worth', [{ title: 'Stat' }, { title: 'In a duel', number: true }, { title: 'Against a boss', number: true }],
+      stats.rows.map(({ stat, duel, boss }) => ({ cells: [said(capital(stat)), ...strength(duel, boss, mostOf(stats.rows))] })), true),
+    stamp(stats, fights(stats), history),
+  ],
+});
