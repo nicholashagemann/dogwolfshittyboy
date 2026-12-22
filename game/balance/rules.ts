@@ -33,7 +33,7 @@ const animalRow = (id: SpeciesId, { animals: measured, caps }: Results): Row => 
   const [kind, home] = [kindOf(id), homeOf(id)];
   return {
     id: `animal-${id}`, kind, group: home ?? 'Farm', tone: rate === undefined ? undefined : capVerdict(rate.percent, caps)?.[1],
-    cells: [named(nameOf(id), kind === 'Extinct' ? 'extinct' : '', home ?? 'Farm'), rateCell(rate, caps), ...STATS.map((stat) => counted(statOf(beast, stat))), counted(pointsOf(beast))],
+    cells: [named(nameOf(id), kind === 'Extinct' ? 'extinct' : '', home ?? 'Farm'), said(capital(name)), rateCell(rate, caps), ...STATS.map((stat) => counted(statOf(beast, stat))), counted(pointsOf(beast))],
     more: [detail(`${capital(name)}.`, sentence(details))],
   };
 };
@@ -43,8 +43,8 @@ export const animals = (results: Results, history: History): Block => {
   return {
     id: 'animals', title: 'Animals', gist: `${EVERYONE.length} · ${measured === undefined ? 'win rates not measured yet' : ends(rates.map(({ name, row }) => ({ name, value: row?.percent ?? null, words: ` ${round(row?.percent ?? 0)}%` })))}`, flags: stale(measured, history), parts: [
       `<p class="chips" role="group" aria-label="Show">${['All', 'Farm', 'Wild', 'Extinct'].map((kind, i) => `<button type="button" data-show="${kind}" aria-pressed="${i === 0}">${kind}</button>`).join('')}</p>`,
-      `<p class="key">Press a name for its ability. ${SORTS}</p>`,
-      table('Animals', [{ title: 'Animal' }, { title: 'Games won', number: true }, ...STATS.map((stat) => ({ title: capital(stat), number: true })), { title: 'Points', number: true }], EVERYONE.map((id) => animalRow(id, results)), true),
+      `<p class="key">Press a name for what its ability does. ${SORTS}</p>`,
+      table('Animals', [{ title: 'Animal' }, { title: 'Ability' }, { title: 'Games won', number: true }, ...STATS.map((stat) => ({ title: capital(stat), number: true })), { title: 'Points', number: true }], EVERYONE.map((id) => animalRow(id, results)), true),
       ...(measured === undefined ? [] : [stamp(measured, gamesEach(measured.rows), history)]),
     ],
   };
@@ -100,6 +100,11 @@ const proposed = ({ lines }: Results, id: SecretId): Line | null => {
   return wanted === undefined || inGame(linesInGame(id), wanted) ? null : wanted;
 };
 const spread = (lines: readonly Line[], of: (line: Line) => number): Cell => { const values = lines.map(of); return { html: between(values), by: Math.max(...values) }; };
+// It also has the ability of one parent: whichever gave it that part.
+const inherited = (id: SpeciesId): string => {
+  const { name, details } = abilityOf(species(id).special);
+  return detail(`With the ${nameOf(id).toLowerCase()}’s ability, ${name}:`, sentence(details));
+};
 const crossRow = (id: SecretId, results: Results): Row => {
   const { name, pair, perks, six = [] } = secret(id);
   const [rate, now, coming] = [crossRate(results, id), linesInGame(id), proposed(results, id)];
@@ -107,7 +112,7 @@ const crossRow = (id: SecretId, results: Results): Row => {
   return {
     id: `cross-${id}`, tone: rate === undefined ? undefined : capVerdict(rate.percent, results.caps)?.[1],
     cells: [named(capital(name)), rateCell(rate, results.caps), ...STATS.map((stat) => spread(shown, (line) => line[stat])), spread(shown, total)],
-    more: [detail('Made of:', text(pair.map(nameOf).join(' + '))), detail('Ability:', sentence([...perksWords(perks), ...named6(six)])),
+    more: [detail('Made of:', text(pair.map(nameOf).join(' + '))), detail('Ability:', sentence([...perksWords(perks), ...named6(six)])), ...pair.map(inherited),
       ...(coming === null ? [] : [detail('In the game now, depending on the build:', text(`${STATS.map((stat) => `${stat} ${between(now.map((each) => each[stat]))}`).join(', ')}; ${between(now.map(total))} points`))])],
   };
 };
@@ -125,7 +130,7 @@ export const crosses = (results: Results, history: History): Block => {
     flags: [...(over === 0 ? [] : [pill(`${over} over ${caps.soft}%`, 'warn')]), ...(waiting ? [pill('Proposed stats', 'quiet')] : []), ...stale(measured, history)], parts: [
       ...(waiting ? [`<p>${pill('Proposed, not in the game yet', 'warn')} One fixed line of stats for each special cross, whatever parts it is built from. In the game, the stats still depend on the build.</p>`] : []),
       `<p>Two of the four body parts come from each animal. One gives its senses, the other its ability. A special cross has ${RULES.floor} to ${RULES.cap.special} points; an ordinary one at most ${RULES.cap.cross}.</p>`,
-      `<p class="key">${lines === undefined ? 'Games won: by its best build. ' : ''}Press a name for its parents and its ability. ${SORTS}</p>`,
+      `<p class="key">${lines === undefined ? 'Games won: by its best build. ' : ''}Press a name for its ability, its parents and theirs. ${SORTS}</p>`,
       table('Special crosses', [{ title: 'Cross' }, { title: 'Games won', number: true }, ...STATS.map((stat) => ({ title: capital(stat), number: true })), { title: 'Points', number: true }], SECRET_IDS.map((id) => crossRow(id, results)).toSorted((a, b) => rank(b) - rank(a)), true),
       ...(measured === undefined ? [] : [stamp(measured, gamesEach(rates), history)]),
     ],

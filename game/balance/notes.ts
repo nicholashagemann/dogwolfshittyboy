@@ -44,19 +44,17 @@ export const watching = (form: HTMLFormElement, box: HTMLTextAreaElement): void 
 export const wordsIn = (fields: Fields, name: string): string => { const value = fields[name]; return typeof value === 'string' ? value : ''; };
 export const blankNote = (): HTMLLIElement => {
   const item = document.createElement('li');
-  for (const [tag, name] of [['p', 'said'], ['p', 'reply'], ['a', 'where'], ['small', 'when'], ['span', 'pill']] as const) item.append(Object.assign(document.createElement(tag), { className: name }));
+  for (const [tag, name] of [['p', 'said'], ['p', 'reply'], ['a', 'where'], ['small', 'when'], ['span', 'pill quiet']] as const) item.append(Object.assign(document.createElement(tag), { className: name }));
   return item;
 };
 export const fillNote = (item: Element, fields: Fields): void => {
   const put = (name: string, words: string): void => { const place = item.querySelector(`.${name}`); if (place !== null) Object.assign(place, { textContent: words, hidden: words === '' }); };
   const [part, reply, at] = [wordsIn(fields, 'part'), wordsIn(fields, 'reply'), new Date(wordsIn(fields, 'at'))];
-  const state = ['seen', 'done'].find((each) => each === fields['state']) ?? 'new';
   put('said', wordsIn(fields, 'text'));
   put('reply', reply === '' ? '' : `Reply: ${reply}`);
   put('where', wordsIn(fields, 'heading'));
   put('when', Number.isNaN(at.getTime()) ? '' : at.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
-  put('pill', state);
-  item.querySelector('.pill')?.setAttribute('class', `pill ${state === 'done' ? 'good' : 'quiet'}`);
+  put('pill', fields['state'] === 'seen' ? 'seen' : 'new'); // once it is done, it is deleted
   const link = item.querySelector('.where');
   if (/^[\w-]+$/.test(part) && document.getElementById(part) !== null) link?.setAttribute('href', `#${part}`);
   else link?.removeAttribute('href'); // that part is no longer on the page

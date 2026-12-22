@@ -12,11 +12,13 @@ import type { Perks } from '../src/rules/moves.ts';
 import { bossesOf } from '../src/rules/pack.ts';
 import { secret, SECRET_IDS } from '../src/rules/secrets.ts';
 import { area, AREA_IDS, species, STARTERS, STATS } from '../src/rules/species.ts';
+import type { SpeciesId } from '../src/rules/species.ts';
 import { check } from './arena.ts';
 
 const NOW: History = { changes: [{ commit: 'abc1234', when: '2026-12-22 14:14', title: 'A <b>batch</b>' }], unsaved: false, isOld: () => false };
 const page = pageOf(results, NOW);
 const plain = (html: string): string => html.replaceAll(/<[^>]+>/g, '|').replaceAll(/\s*\|[\s|]*/g, '|').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>');
+const nameOfAbility = (id: SpeciesId): string => { const { special } = species(id); return special.kind === 'move' ? special.move.name : special.name; };
 // One row of a table, as its cells of text.
 const rowIn = (html: string, id: string): string => {
   const [, found] = new RegExp(`<tbody id="${id}"[^>]*>(.*?)</tbody>`, 's').exec(html) ?? [];
@@ -32,7 +34,7 @@ check('every animal is on the balance page, with the stats it has in the game', 
   for (const id of EVERYONE) {
     const { name, special } = species(id);
     const stats = STATS.map((stat) => statOf(born(purebred(id)), stat));
-    has(rowIn(page, `animal-${id}`), `|${name}|`, `|${[...stats, stats.reduce((a, b) => a + b, 0)].map(tidy).join('|')}|`, special.kind === 'move' ? special.move.name : special.name);
+    has(rowIn(page, `animal-${id}`), `|${name}|`, `|${nameOfAbility(id)}|`, `|${[...stats, stats.reduce((a, b) => a + b, 0)].map(tidy).join('|')}|`);
     if (special.kind === 'move' && special.move.power > 0) has(rowIn(page, `animal-${id}`), `${tidy(special.move.power * 100)}% of a bite`);
   }
 });
@@ -59,7 +61,7 @@ check('every special cross is on it, with its parents and its points', () => {
     const { name, pair } = secret(id);
     const beasts = builds(...pair).map((genome) => born(genome));
     const row = rowIn(page, `cross-${id}`);
-    has(row, `|${name}|`, ...pair.map((each) => species(each).name));
+    has(row, `|${name}|`, ...pair.map((each) => species(each).name), ...pair.map((each) => `, ${nameOfAbility(each)}:`));
     for (const stat of STATS) has(row, ...[Math.min, Math.max].map((end) => tidy(end(...beasts.map((beast) => statOf(beast, stat))))));
     const points = beasts.map((beast) => STATS.reduce((sum, stat) => sum + statOf(beast, stat), 0));
     has(row, tidy(Math.min(...points)), tidy(Math.max(...points)));
