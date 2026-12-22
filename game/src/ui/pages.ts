@@ -1,7 +1,7 @@
 import { achievement, ACHIEVEMENT_IDS } from '../rules/achievements.ts';
 import type { AchievementId } from '../rules/achievements.ts';
 import { RULES } from '../rules/balance.ts';
-import { born, builds, nameOf, perk, purebred, titleOf } from '../rules/creature.ts';
+import { born, nameOf, perk, titleOf } from '../rules/creature.ts';
 import type { Creature, Genome } from '../rules/creature.ts';
 import type { Fighter } from '../rules/fight.ts';
 import { levelIn, mutationCost, options, roundOf } from '../rules/game.ts';
@@ -9,24 +9,23 @@ import type { Action, Game } from '../rules/game.ts';
 import { mutation, PARTS } from '../rules/moves.ts';
 import { secret, SECRET_IDS } from '../rules/secrets.ts';
 import { unique, UNIQUE_IDS } from '../rules/uniques.ts';
-import { area, AREA_IDS, species, STARTERS } from '../rules/species.ts';
+import { AREA_IDS, species, STARTERS } from '../rules/species.ts';
 import type { SpeciesId } from '../rules/species.ts';
 import { fightPage } from './duel.ts';
 import type { Beast } from './beast.ts';
 import { deskPage } from './desk.ts';
+import { homeOf, originOf, sameGenome, wanted } from './home.ts';
 import { howtoCard } from './howto.ts';
 import { CROSSING } from './news.ts';
 import { act, anOf, asItIs, cards, chip, FIELD_BOX, FIELDWIDE, picking, resting, SIDE, placeName, whereabouts } from './page.ts';
 import type { At, CardText, Choice, Page, Showing } from './page.ts';
 import { points } from './points.ts';
-import type { Origin, Press, Widget } from './widgets.ts';
+import type { Press, Widget } from './widgets.ts';
 import { spoken } from './pen.ts';
 import { chartAt } from './chart.ts';
 import { winPage, wonAt } from './win.ts';
 
 // ---------- lab ----------
-const wanted = ({ parents: [a, b], build }: Choice): Genome => builds(a, b)[a === b ? 0 : build] ?? purebred(a);
-const sameGenome = (a: Genome, b: Genome): boolean => [...PARTS, 'senses' as const, 'special' as const].every((gene) => a[gene] === b[gene]);
 const specialText = (id: SpeciesId): string => {
   const { special } = species(id);
   return `${special.kind === 'move' ? special.move.name : special.name} - ${special.text}`;
@@ -36,12 +35,6 @@ const specialText = (id: SpeciesId): string => {
 const rumor = ({ found }: Game, { secret: hidden }: Creature): string => {
   if (hidden === null) return '';
   return found.includes(hidden) ? ` - ${secret(hidden).name}: ${secret(hidden).text}` : ' - ???';
-};
-
-// Tame animals come from the farm; everyone else from the area they live in, or were the last of.
-const originOf = (id: SpeciesId): Origin => {
-  const home = AREA_IDS.find((each) => area(each).boss === id || area(each).prey.includes(id)) ?? 'farm';
-  return { home, extinct: home !== 'farm' && area(home).boss === id };
 };
 
 // A few animals at a time, opening where the chosen one is. The arrows on both sides go round and round.
@@ -87,20 +80,20 @@ const labCards = (game: Game, choice: Choice, genome: Genome): CardText[] => {
     { ...howtoCard, cover: 'howto' },
   ];
 };
-const labPage = (game: Game, { parents }: At<'lab'>, choice: Choice, showing: Showing): Page => {
+const labPage = (game: Game, lab: At<'lab'>, choice: Choice, showing: Showing): Page => {
   const genome = wanted(choice);
   const pure = choice.parents[0] === choice.parents[1];
-  const { home = 'farm' } = showing;
-  const place = pure ? home : 'lab'; // den and lab (P)
+  const home = homeOf(lab, choice);
+  const place = home === 'laboratory' ? 'lab' : home; // den and lab (P)
   const leaning = tried(choice, showing, game.mixing);
   const shown = wanted(leaning);
   const creature = born(shown);
   const words = game.mixing && pure && showing.over?.kind !== 'parent' ? 'begin, or add a second animal' : `${specialText(shown.special)}${rumor(game, creature)}`;
   return {
-    place, step: 0, scene: pure ? home : 'laboratory', ...onShow(creature, genome, showing), alt: `${place}, ${nameOf(shown)}, ${words}`,
+    place, step: 0, scene: home, ...onShow(creature, genome, showing), alt: `${place}, ${nameOf(shown)}, ${words}`,
     widgets: [
       ...cards(labCards(game, choice, genome)),
-      ...parentChips(parents, choice),
+      ...parentChips(lab.parents, choice),
       ...chartAt(198, 170, { creature }),
       { kind: 'words', x: 292, y: 68, words: `${[...new Set(leaning.parents)].map((id) => species(id).name).join(' + ')}${leaning === choice ? '' : '? Not picked yet'}` },
       { kind: 'words', x: 292, y: 228, words: showing.caption === '' ? words : showing.caption },

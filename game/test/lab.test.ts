@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
-import { purebred } from '../src/rules/creature.ts';
+import { born, builds, purebred } from '../src/rules/creature.ts';
+import type { Genome } from '../src/rules/creature.ts';
 import { newGame } from '../src/rules/game.ts';
 import type { Game } from '../src/rules/game.ts';
 import { area, AREA_IDS, STARTERS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { corners } from '../src/ui/header.ts';
+import { homeOf } from '../src/ui/home.ts';
 import { afresh, picking, UNDECIDED } from '../src/ui/page.ts';
 import type { Choice } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
-import { homeOf } from '../src/ui/records.ts';
-import { NOTHING, relive } from '../src/ui/save.ts';
 import { spread } from '../src/ui/touch.ts';
-import { at, check, finish, hunting } from './arena.ts';
+import { at, check, finish, hunting, onMap } from './arena.ts';
 
 const STILL = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' } as const;
 const MANY: readonly SpeciesId[] = [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey.slice(0, 3).concat(area(id).boss))];
@@ -108,15 +108,25 @@ const see = (id: SpeciesId | null) => {
 check('an animal you only point at is dimmed and says it is not picked', () => {
   assert.deepEqual([see(null), see('goat'), see('pig')], [{ dim: false, says: false }, { dim: false, says: false }, { dim: true, says: true }]);
 });
-const where = (parents: Choice['parents'], home: 'farm' | 'den' = 'farm') => pageFor(lab(STARTERS), { ...UNDECIDED, parents }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '', home });
-const named = (parents: Choice['parents'], home: 'farm' | 'den' = 'farm') => where(parents, home).place;
-check('home is a farm until a boss is beaten, and joining two animals happens in the laboratory', () => {
-  const { records } = relive({ seed: 1, before: NOTHING, picks: [] });
-  const best = { areas: 1, genome: purebred('dog'), mutations: [] };
-  const fresh = newGame(1);
-  assert.deepEqual([homeOf(records, fresh), homeOf({ ...records, best }, fresh), homeOf({ ...records, best: { ...best, areas: 0 } }, fresh), homeOf(records, { ...fresh, mixing: true })], ['farm', 'den', 'farm', 'den']);
-  assert.deepEqual([where(['dog', 'dog'], 'den').scene, where(['dog', 'cat'], 'den').scene], ['den', 'laboratory']);
-  assert.deepEqual([named(['dog', 'dog']), named(['dog', 'dog'], 'den'), named(['dog', 'cat'])], ['farm', 'den', 'lab']);
+check('home goes with your animal: starters on the farm, the wild ones in the den, anything made of two in the laboratory', () => {
+  const homes = ([['pig', 'pig'], ['wolf', 'wolf'], ['dog', 'wolf']] as const).map((parents) => {
+    const choice = { ...UNDECIDED, parents };
+    const { place, scene } = pageFor(lab(MANY), choice, STILL);
+    assert.equal(scene, homeOf(lab(MANY).scene, choice)); // the other screens ask homeOf
+    return [place, scene];
+  });
+  assert.deepEqual(homes, [['farm', 'farm'], ['den', 'den'], ['lab', 'laboratory']]);
+});
+check('a living animal takes its home along, whatever is picked for the next life', () => {
+  const picked = { ...UNDECIDED, parents: ['wolf', 'wolf'] } as const;
+  const [build] = builds('dog', 'wolf');
+  assert.ok(build !== undefined);
+  const living = (genome: Genome) => {
+    const { run, self } = at(onMap(1, 'dog'), 'map');
+    return homeOf({ at: 'map', run, self: { ...self, creature: born(genome) } }, picked);
+  };
+  assert.deepEqual([living(purebred('dog')), living(purebred('lynx')), living(build)], ['farm', 'den', 'laboratory']);
+  assert.equal(homeOf(hunting(1, 'dog').scene, picked), 'farm');
 });
 // How much room a finger gets on each animal, and on the arrow, in a window of 900x560.
 const SCALE = 1.875;

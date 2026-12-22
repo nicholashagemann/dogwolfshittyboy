@@ -26,7 +26,8 @@ import { Pen } from './pen.ts';
 import { tidy } from './players.ts';
 import { advance, show } from './playback.ts';
 import type { Playback } from './playback.ts';
-import { homeOf, tally } from './records.ts';
+import { homeOf } from './home.ts';
+import { tally } from './records.ts';
 import type { Records } from './records.ts';
 import { relive, restart } from './save.ts';
 import type { Saved } from './save.ts';
@@ -57,7 +58,7 @@ const type = (words: string): void => { app.typed = input.value = words; };
 // Whatever was going on makes room for this game.
 const open = (saved: Saved, name: string | null): void => {
   Object.assign(app, { name, saved, ...relive(saved), asking: name === null, playback: null, meal: null, ending: null, news: SILENT, effects: [], shake: 0, hint: '' });
-  app.ending = resumed(app.game, homeOf(app.records, app.game));
+  app.ending = resumed(app.game, homeOf(app.game.scene, app.choice));
 };
 const sitDown = (name: string): void => {
   if (name === '') return;
@@ -143,7 +144,7 @@ const isTyping = (): boolean => app.asking || app.choice.desk === 'rename';
 
 const look = (): Page => {
   const { playback, meal, ending, news, choice, tick, dots, game } = app;
-  const still: Showing = { tick, dots, calm: calm.matches, doing: null, flash: null, caption: app.hint, over: app.over, home: homeOf(app.records, game), player: app.name ?? '', quiet: speaker.quiet, typed: app.typed, names: names() };
+  const still: Showing = { tick, dots, calm: calm.matches, doing: null, flash: null, caption: app.hint, over: app.over, home: homeOf(game.scene, choice), player: app.name ?? '', quiet: speaker.quiet, typed: app.typed, names: names() };
   if (app.asking) return whoPage({ ...app, names: still.names ?? [] }, app);
   if (choice.desk === 'record') return recordPage(app.records, still);
   if (away()) return pageFor(game, choice, still);

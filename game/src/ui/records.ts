@@ -43,10 +43,6 @@ export const tally = (records: Records, { scene: was }: Pick<Game, 'scene'>, { s
   return records;
 };
 
-// Home is a farm until you have beaten a boss, in this life or an earlier one. After that it is a den.
-export const homeOf = ({ best }: Records, { mixing, scene }: Pick<Game, 'mixing' | 'scene'>): 'den' | 'farm' =>
-  (mixing || scene.at === 'won' || Math.max(best?.areas ?? 0, runOf(scene)?.areas ?? 0) > 0 ? 'den' : 'farm');
-
 // Giving up ends a life, but nothing killed it.
 export const givenUp = (records: Records, scene: Scene): Records => {
   const run = runOf(scene);
