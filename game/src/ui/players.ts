@@ -1,4 +1,5 @@
 import type { Game } from '../rules/game.ts';
+import type { Records } from './records.ts';
 import { read, write } from './save.ts';
 import type { Saved } from './save.ts';
 
@@ -23,5 +24,10 @@ export const enter = (players: Players, name: string, unclaimed: string): Player
   const known = players.find((player) => player.name === name);
   return [known ?? { name, save: players.length === 0 ? unclaimed : '' }, ...players.filter((player) => player.name !== name)];
 };
-export const keep = ([now, ...others]: Players, saved: Saved, game: Pick<Game, 'mixing' | 'found' | 'scene'>): Players => (now === undefined ? [] : [{ name: now.name, save: write(saved, game) }, ...others]);
+// A new name must be somebody new. The game stays with the player.
+const isFree = (players: Players, name: string): boolean => name !== '' && !players.some((player) => player.name === name);
+export const rename = (players: Players, from: string, to: string): Players =>
+  (isFree(players, to) ? players.map((player) => (player.name === from ? { ...player, name: to } : player)) : players);
+export const forget = (players: Players, name: string): Players => players.filter((player) => player.name !== name);
+export const keep = ([now, ...others]: Players, saved: Saved, game: Pick<Game, 'mixing' | 'found' | 'scene'>, records: Records): Players => (now === undefined ? [] : [{ name: now.name, save: write(saved, game, records) }, ...others]);
 export const savedOf = ([now]: Players): Saved | null => read(now?.save ?? '');

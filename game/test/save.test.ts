@@ -3,10 +3,11 @@ import { act, newGame, options } from '../src/rules/game.ts';
 import type { Game } from '../src/rules/game.ts';
 import { isOutdated, load, NOTHING, read, restart, write } from '../src/ui/save.ts';
 import type { Saved } from '../src/ui/save.ts';
+import { NO_RECORDS } from '../src/ui/records.ts';
 import { STARTERS } from '../src/rules/species.ts';
 import { at, check, finish, hunting } from './arena.ts';
 
-const EARNED: Saved['before'] = { mixing: true, found: ['stink', 'chair'], beaten: ['wolf', 'boar'] };
+const EARNED: Saved['before'] = { mixing: true, found: ['stink', 'chair'], beaten: ['wolf', 'boar'], records: NO_RECORDS };
 const earned: Game = { ...newGame(9), mixing: true, found: ['stink', 'chair'], scene: { at: 'lab', parents: [...STARTERS, 'wolf', 'boar'] } };
 const played = (before: Saved['before'], steps: number): { readonly saved: Saved; readonly game: Game } => {
   let game: Game = before === NOTHING ? newGame(9) : { ...earned, found: [...before.found] };
@@ -56,8 +57,8 @@ check('a save from before names is still played back, and rubbish is refused', (
 check('restarting ends the life but keeps what was earned and every animal beaten, through a reload', () => {
   const alive: Game = { ...finish(hunting(1, 'dog')), mixing: true, found: ['stink'] };
   const { trophies } = at(alive, 'spoils').run;
-  const again = restart(alive, 5);
+  const again = restart(alive, 5, NO_RECORDS);
   const game = load(again);
   assert.deepEqual([at(game, 'lab').parents, game.mixing, game.found, game.grave], [[...STARTERS, ...trophies], true, ['stink'], null]);
-  assert.deepEqual(back(write(again, game)), game);
+  assert.deepEqual(back(write(again, game, NO_RECORDS)), game);
 });

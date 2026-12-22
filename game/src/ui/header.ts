@@ -1,32 +1,29 @@
-import { paintPicture } from '../art/buttons.ts';
-import { GOLD, INK, STAGE } from './brush.ts';
+import { GOLD, INK, STAGE, TINTS } from './brush.ts';
 import type { Pen } from './pen.ts';
 import type { Widget } from './widgets.ts';
 
-// The strip along the top: the game, the sound, where you are, how far the hunt has come, and the settings.
-const SPEAKER = [84, 0, 17, 14] as const;
+// The strip along the top: the game, the sound, where you are, how far the hunt has come and the settings.
+const SPEAKER = [106, 0, 17, 14] as const;
 const GEAR = [458, 0, 18, 14] as const;
 const paintSpeaker = (pen: Pen, muted: boolean): void => {
   const [x, y] = SPEAKER;
-  pen.context.globalAlpha = muted ? 0.45 : 1;
-  paintPicture(pen.context, 'sound', x + 8.5, y + 7, 11);
-  pen.context.globalAlpha = 1;
+  pen.icon('call', x + 3, y + 1, muted ? '#5d4a72' : TINTS.call[2], 12);
   if (!muted) return;
-  Object.assign(pen.context, { strokeStyle: '#ff5a4a', lineWidth: 1.6, lineCap: 'round' });
+  Object.assign(pen.context, { strokeStyle: TINTS.leg[1], lineWidth: 1.6, lineCap: 'round' });
   pen.context.stroke(new Path2D(`M${x + 4} ${y + 2}l10 10`));
 };
 
 type Heading = { readonly place: string; readonly step: number; readonly muted: boolean; readonly settings: boolean };
 export const paintHeader = (pen: Pen, { place, step, muted, settings }: Heading): void => {
   pen.rect(0, 0, STAGE.w, 14, INK);
-  pen.text('dogwolfshittyboy', 8, 3.5, GOLD, { face: 'bold', room: 72 });
+  pen.text('dogwolfshittyboy', 6, 3.5, GOLD, { room: 96 });
   paintSpeaker(pen, muted);
-  pen.text(place, STAGE.w / 2, 3.5, '#cbbfe0', { align: 'middle' });
-  if (settings) paintPicture(pen.context, 'gear', GEAR[0] + 9, GEAR[1] + 7, 11);
+  pen.text(place, 292, 3.5, '#b9a6c9', { align: 'middle' });
+  if (settings) pen.icon('gear', GEAR[0] + 3, 1, TINTS.gear[2], 12);
   if (step === 0) return;
   for (let k = 0; k < 4; k++) {
     const size = k === 3 ? 5.5 : 4;
-    pen.slab([420 + k * 7, 7 - size / 2, size, size], k < step ? GOLD : '#5d4a72', 1.5);
+    pen.slab([426 + k * 7, 7 - size / 2, size, size], k < step ? GOLD : '#5d4a72', 1.5);
   }
 };
 

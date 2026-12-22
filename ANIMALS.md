@@ -8,7 +8,7 @@ VL very low, L low, M medium, H high, VH very high, MAX the most of any animal. 
 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Dog | M | L | L | M | L | M | claw | Good boy*: one extra focus every fight |
+| Dog | M | L | L | M | L | M | claw | Good boy*: refills its focus every fight |
 | Cat | VL | L | VL | M | H | H | claw | Sure-footed*: cannot be stunned |
 | Horse | M | L | L | VH | VL | L | kick | Bolt*: flees without a parting hit |
 | Longhorn | H | H | M | L | VL | VL | stomp | Hook 'em: hits, then flies into a rage |

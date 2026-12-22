@@ -11,7 +11,7 @@ Nick's rule for everything: "As concise as possible, as complex as necessary."
 | **game builder** | The playable game: screens, camera, backdrops, animation | `game/src/ui/`, `game/src/art/`, `game/src/places/`, `game/index.html`, `game/vite.config.ts`, and the tests for those |
 
 ## Rules
-- **No commits and no pushes** until Nick says so. Nothing here is committed yet, so never run `git stash`, `git checkout`, `git clean` or `git reset`.
+- **Only game manager commits, locally, and nobody pushes** until Nick says so ("we'll wait till it's done to send it to github"). First commit: 270220e on `redesign`, 2026-12-22. Sessions share one working tree, so never run `git stash`, `git checkout`, `git clean` or `git reset`.
 - Report every task to **game manager** (that exact name; the older "manager" session is another project). First line: `STARTED`, `DONE`, `BLOCKED` or `NEEDS NICK`, then the task. Routine reports get no reply.
 - Design questions go to **game designer** first. Anything that needs Nick goes through **game manager**.
 - **Sessions may run their own subagents in parallel** to go faster (Nick, 2026-12-22). One writer per file, no git worktrees (nothing is committed), and the session answers for what its agents produce.

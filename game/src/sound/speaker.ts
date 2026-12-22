@@ -38,7 +38,7 @@ export class Speaker {
       this.master.connect(this.context.destination);
       void this.fetchSounds(this.context);
     }
-    if (this.context.state === 'suspended') void this.context.resume();
+    if (this.context.state !== 'running') void this.context.resume();
     this.music(this.wanted);
   }
 

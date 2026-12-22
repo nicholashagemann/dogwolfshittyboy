@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { RULES } from '../src/rules/balance.ts';
 import { born, inflicts, moveOf, movesOf, purebred } from '../src/rules/creature.ts';
 import type { Fight } from '../src/rules/fight.ts';
+import { concentrate } from '../src/rules/focus.ts';
 import { area, AREA_IDS, STARTERS } from '../src/rules/species.ts';
+import { mutation, MUTATION_IDS } from '../src/rules/moves.ts';
 import type { MoveId } from '../src/rules/moves.ts';
 import { ACHIEVEMENT_IDS, achievement } from '../src/rules/achievements.ts';
-import { newGame } from '../src/rules/game.ts';
+import { mutationCost, newGame } from '../src/rules/game.ts';
 import { fightPage } from '../src/ui/duel.ts';
 import { effectOf, hintFor, levelShown } from '../src/ui/facts.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
@@ -14,8 +16,9 @@ import { pageFor } from '../src/ui/pages.ts';
 import { spoken } from '../src/ui/pen.ts';
 import { changeEffects } from '../src/ui/playback.ts';
 import { tagsOf } from '../src/ui/tags.ts';
+import { KINS } from '../src/ui/widgets.ts';
 import type { Widget } from '../src/ui/widgets.ts';
-import { at, check, hunting, landed } from './arena.ts';
+import { at, check, hunting, landed, onMap } from './arena.ts';
 
 // Can you tell what a move will do before you use it, and what it did after?
 const STILL: Showing = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' };
@@ -83,10 +86,10 @@ check('statuses and changed numbers stay under the health bar, each explained, a
 const lab = (mixing: boolean, choice: Partial<Choice>) => pageFor({ ...newGame(1), mixing, scene: { at: 'lab', parents: ['dog', 'cat'] } }, { ...UNDECIDED, ...choice }, STILL).widgets;
 const wordsIn = (widgets: readonly Widget[]): string[] => widgets.flatMap((widget) => (widget.kind === 'words' ? [widget.words] : []));
 check('the lab begins with begin, and hides what is not open yet', () => {
-  assert.deepEqual(cardsIn(lab(false, {})).map(({ icon, press }) => [icon, press !== null]), [['leg', true], ['lock', false], ['trophy', true]]);
-  assert.deepEqual(cardsIn(lab(true, {})).map(({ title }) => title), ['begin', 'Unholy Union', 'senses', 'brags']);
-  assert.ok(wordsIn(lab(true, {})).includes('pick a second animal'));
-  assert.ok(!wordsIn(lab(true, { parents: ['dog', 'cat'] })).includes('pick a second animal'));
+  assert.deepEqual(cardsIn(lab(false, {})).map(({ icon, press }) => [icon, press !== null]), [['paw', true], ['lock', false], ['trophy', true], ['bone', true]]);
+  assert.deepEqual(cardsIn(lab(true, {})).map(({ title }) => title), ['begin', 'Unholy Union', 'senses', 'brags', 'record']);
+  assert.ok(wordsIn(lab(true, {})).includes('begin, or add a second animal'));
+  assert.ok(!wordsIn(lab(true, { parents: ['dog', 'cat'] })).includes('begin, or add a second animal'));
 });
 check('achievements show every title and half of how', () => {
   const chips = [1, 2, 3].flatMap((page) => lab(false, { bragging: page })).filter((widget) => widget.kind === 'chip');
@@ -101,20 +104,61 @@ check('everything starts with a capital but the name of the game', () => {
   const page = pageFor({ ...hunting(1, 'dog') }, UNDECIDED, STILL);
   assert.match(page.place, /^[A-Z]/);
 });
-check('guard shows its charge, what focus adds, and whether it stops the coming blow', () => {
-  const facing = (guard: number, coming: number, focus = false) => {
-    const { pips: squares, effect: { word } } = cardOf((fight) => {
-      Object.assign(fight.intent, { shown: 'bite', move: 'bite' });
-      fight.you.charge.guard = guard;
-      fight.foe.charge.bite = coming;
-    }, 'guard', { focus });
-    return [word, ...squares];
-  };
-  assert.deepEqual([facing(3, 3), facing(2, 3), facing(2, 3, true)], [['blocks it', 3, 6, 0], ['halves it', 2, 6, 0], ['blocks it', 2, 6, 2]]);
-  assert.equal(cardOf((fight) => { Object.assign(fight.intent, { shown: 'call' }); }, 'guard').effect.word, '');
+const guarding = (coming: number, focus = false) => {
+  const { pips: squares, effect: { word } } = cardOf((fight) => {
+    Object.assign(fight.intent, { shown: 'bite', move: 'bite' });
+    fight.you.charge.guard = 2;
+    fight.foe.charge.bite = coming;
+  }, 'guard', { focus });
+  return [word, ...squares];
+};
+check('guard shows its charge and what focus adds, and gives nothing away about the coming blow', () => {
+  const { you } = structuredClone(at(hunting(1, 'dog'), 'fight').fight);
+  const had = you.charge.guard;
+  concentrate(you, 'guard');
+  const adds = you.charge.guard - had;
+  assert.ok(adds > 0);
+  assert.deepEqual([guarding(1), guarding(6), guarding(6, true)], [['', 2, 6, 0], ['', 2, 6, 0], ['', 2, 6, adds]]);
 });
-check('the coming blow and its charge stand under the enemy', () => {
-  const { foe } = at(hunting(1, 'dog'), 'fight').fight;
-  foe.charge.bite = 4;
-  assert.match(tagsOf(foe, 336, 'bite')[0]?.words ?? '', / 4$/);
+check('nothing under the enemy says what is coming', () => {
+  const { widgets } = pageFor(hunting(1, 'dog'), UNDECIDED, STILL);
+  assert.ok(!widgets.some((widget) => 'hint' in widget && widget.hint.includes('coming next')));
+});
+const settings = (desk: Choice['desk'], muted = false) => cardsIn(pageFor(hunting(1, 'dog'), { ...UNDECIDED, desk }, { ...STILL, player: 'Mo', muted }).widgets).map(({ title, note, press }) => [title, note, press]);
+check('the settings hold the sound, the player and starting over, and ask before anything is lost', () => {
+  assert.deepEqual(settings('open'), [['sound', 'on', { kind: 'sound' }], ['Mo', '', { kind: 'who' }], ['rename', '', { kind: 'desk', to: 'rename' }], ['delete', '', { kind: 'desk', to: 'forget' }], ['restart', '', { kind: 'desk', to: 'sure' }], ['back', '', { kind: 'desk', to: 'shut' }]]);
+  assert.equal(settings('open', true)[0]?.[1], 'off');
+  assert.deepEqual(settings('sure'), [['restart', '', { kind: 'restart' }], ['back', '', { kind: 'desk', to: 'open' }]]);
+  assert.deepEqual(settings('forget'), [['delete', '', { kind: 'forget' }], ['back', '', { kind: 'desk', to: 'open' }]]);
+});
+
+const chipsIn = (widgets: readonly Widget[]) => widgets.filter((widget) => widget.kind === 'chip');
+check('each mutation says what it is called, where it grows, what it does and what it costs', () => {
+  for (const id of MUTATION_IDS) {
+    const game = onMap();
+    const { run, self } = at(game, 'map');
+    run.offer = [id];
+    const { name, part, text } = mutation(id);
+    const chip = chipsIn(pageFor(game, UNDECIDED, STILL).widgets).find(({ title }) => title === name);
+    assert.deepEqual([chip?.note, chip?.price, chip?.kin], [`${part}: ${text}`, `${mutationCost(self)} DNA`, 'gene']);
+  }
+});
+check('healing is green and stands apart from the mutations', () => {
+  const chips = chipsIn(pageFor(onMap(), UNDECIDED, STILL).widgets);
+  const heal = chips.find(({ title }) => title === 'heal');
+  assert.equal(heal?.kin, 'heal');
+  for (const shade of KINS.heal) {
+    const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((from) => Number.parseInt(shade.slice(from, from + 2), 16));
+    assert.ok(green > 1.2 * Math.max(red, blue), shade);
+  }
+  const genes = chips.filter(({ kin }) => kin === 'gene');
+  assert.equal(genes.length, 3);
+  assert.ok(genes.every(({ box: [, y] }) => y > heal.box[1] + 100));
+});
+const renaming = (typed: string) => {
+  const { widgets } = pageFor(hunting(1, 'dog'), { ...UNDECIDED, desk: 'rename' }, { ...STILL, player: 'mo', typed, names: ['mo', 'will'] });
+  return [cardsIn(widgets)[0]?.press ?? null, widgets.some((widget) => widget.kind === 'words' && widget.words.includes('already plays here'))];
+};
+check('a new name is taken only if nobody has it yet', () => {
+  assert.deepEqual([renaming('max'), renaming('will'), renaming('mo'), renaming('')], [[{ kind: 'rename' }, false], [null, true], [null, false], [null, false]]);
 });

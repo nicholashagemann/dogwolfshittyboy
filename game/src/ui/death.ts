@@ -1,7 +1,10 @@
+import { titleOf } from '../rules/creature.ts';
 import type { Game } from '../rules/game.ts';
+import { AREA_IDS } from '../rules/species.ts';
 import { STAGE } from './brush.ts';
 import type { Brush } from './brush.ts';
 import type { Pen } from './pen.ts';
+import { anOf, whereabouts } from './page.ts';
 import type { At } from './page.ts';
 
 // Your animal is dead. The light goes, what killed it stands over it, and one word comes up out of the dark.
@@ -37,22 +40,38 @@ export const paintDusk = ({ context }: Brush, dark: number): void => {
   context.restore();
 };
 
+// Under the word: what got you and where, and how far you came.
+export const epitaphOf = (scene: At<'fight'>): { readonly words: string; readonly beaten: readonly boolean[] } => ({
+  words: `${anOf(titleOf(scene.fight.foe.creature))} got you in the ${whereabouts(scene).place}`,
+  beaten: [0, 1].flatMap((round) => AREA_IDS.map((id) => scene.run.beaten[id] > round)),
+});
+const paintStory = (pen: Pen, scene: At<'fight'>): void => {
+  const { words, beaten } = epitaphOf(scene);
+  pen.text(words, 292, 106, '#c98f86', { align: 'middle', room: 340 });
+  for (const [i, won] of beaten.entries()) pen.slab([292 - beaten.length * 5 + i * 10 + 2, 119, 6, 6], won ? '#d13a3f' : '#7d3540', 3);
+  const lies = 'your body is still there';
+  const half = (pen.width(lies, { size: 0.9 }) + 12) / 2;
+  pen.icon('bone', 292 - half, 129, '#a8746f', 9);
+  pen.text(lies, 292 - half + 12, 130, '#a8746f', { size: 0.9 });
+};
+
 const SIZE = 4.4;
 const NIGHT = '#140509';
 export const letterSpots = (widths: readonly number[], apart: number): number[] => {
   const gap = 2 + apart * 10;
   const total = widths.reduce((sum, w) => sum + w + gap, -gap);
-  return widths.map((_, i) => STAGE.w / 2 - total / 2 + widths.slice(0, i).reduce((sum, w) => sum + w + gap, 0));
+  return widths.map((_, i) => 292 - total / 2 + widths.slice(0, i).reduce((sum, w) => sum + w + gap, 0));
 };
-export const paintDeath = (pen: Pen, { dark, word, apart }: Mood): void => {
+export const paintDeath = (pen: Pen, scene: At<'fight'>, { dark, word, apart }: Mood): void => {
   const { context } = pen;
   context.save();
   context.globalAlpha = dark * 0.94;
-  pen.rect(0, 0, STAGE.w, 14, NIGHT);
-  pen.rect(0, STAGE.menu, STAGE.w, STAGE.h - STAGE.menu, NIGHT);
+  pen.rect(0, 0, STAGE.panel, STAGE.h, NIGHT);
+  pen.rect(STAGE.panel, 0, STAGE.w - STAGE.panel, 14, NIGHT);
   context.globalAlpha = word;
   const letters = EPITAPH.split('');
   const spots = letterSpots(letters.map((letter) => pen.width(letter, { size: SIZE, raw: true })), apart);
-  for (const [i, letter] of letters.entries()) pen.text(letter, spots[i] ?? 0, 76, '#d13a3f', { size: SIZE, raw: true });
+  for (const [i, letter] of letters.entries()) pen.text(letter, spots[i] ?? 0, 68, '#d13a3f', { size: SIZE, raw: true });
+  paintStory(pen, scene);
   context.restore();
 };

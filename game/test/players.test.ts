@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { newGame } from '../src/rules/game.ts';
 import { enter, keep, NAME_ROOM, readPlayers, savedOf, tidy, writePlayers } from '../src/ui/players.ts';
 import type { Players } from '../src/ui/players.ts';
+import { NO_RECORDS } from '../src/ui/records.ts';
 import { NOTHING } from '../src/ui/save.ts';
 import { check } from './arena.ts';
 
 const NICK = { seed: 11, before: NOTHING, picks: [0, 3, 2] };
 const WILL = { seed: 22, before: NOTHING, picks: [5] };
-const both: Players = keep(enter(keep(enter([], 'nick', ''), NICK, newGame(1)), 'will', ''), WILL, newGame(1));
+const both: Players = keep(enter(keep(enter([], 'nick', ''), NICK, newGame(1), NO_RECORDS), 'will', ''), WILL, newGame(1), NO_RECORDS);
 
 check('each name keeps its own game, through switching and a reload', () => {
   assert.deepEqual(savedOf(both), WILL);
@@ -36,4 +37,9 @@ check('a damaged save loses that line, not the other players', () => {
   assert.deepEqual(readPlayers(`:1 2\nBAD NAME:1\n${writePlayers(both)}\n\n`).map(({ name }) => name), ['will', 'nick']);
   assert.deepEqual(readPlayers(''), []);
   assert.equal(savedOf(readPlayers('nick:not a save')), null);
+});
+const savedWith = (lives: number): string => keep(enter([], 'nick', ''), NICK, newGame(1), { ...NO_RECORDS, lives })[0]?.save ?? '';
+check('a player keeps their own records', () => {
+  assert.notEqual(savedWith(7), savedWith(0));
+  assert.match(savedWith(7).split(' ')[3] ?? '', /\/7,0,0\//);
 });

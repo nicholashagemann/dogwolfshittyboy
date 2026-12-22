@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
+import { purebred } from '../src/rules/creature.ts';
 import { newGame } from '../src/rules/game.ts';
 import type { Game } from '../src/rules/game.ts';
 import { area, AREA_IDS, STARTERS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
-import { afresh, UNDECIDED } from '../src/ui/page.ts';
+import { corners } from '../src/ui/header.ts';
+import { afresh, picking, UNDECIDED } from '../src/ui/page.ts';
 import type { Choice } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
+import { homeOf } from '../src/ui/records.ts';
+import { NOTHING, relive } from '../src/ui/save.ts';
+import { spread } from '../src/ui/touch.ts';
 import { at, check, finish, hunting } from './arena.ts';
 
 const MANY: readonly SpeciesId[] = [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey.slice(0, 3).concat(area(id).boss))];
@@ -34,6 +39,13 @@ check('there is no arrow when everyone fits', () => {
   assert.notEqual(open(MANY.slice(0, 9), UNDECIDED).next, undefined);
 });
 
+const clicks = (mixing: boolean, ...ids: readonly SpeciesId[]) => ids.reduce((choice, id) => picking(choice, id, mixing), UNDECIDED).parents.join(' + ');
+check('a click adds an animal or drops it again, the last one stays, and a third takes the place of the second', () => {
+  const tries: readonly (readonly SpeciesId[])[] = [['cat'], ['cat', 'dog'], ['cat', 'cat'], ['dog'], ['cat', 'pig'], ['cat', 'dog', 'cat']];
+  const found = tries.map((ids) => clicks(true, ...ids));
+  assert.deepEqual(found, ['dog + cat', 'cat + cat', 'dog + dog', 'dog + dog', 'dog + pig', 'cat + cat']);
+  assert.deepEqual([clicks(false, 'cat'), clicks(false, 'cat', 'pig')], ['cat + cat', 'pig + pig']);
+});
 type Look = { readonly shown: unknown; readonly begins: unknown };
 const point = (mixing: boolean, parents: readonly [SpeciesId, SpeciesId], id: SpeciesId | null): Look => {
   const over = id === null ? null : { kind: 'parent', id } as const;
@@ -44,7 +56,7 @@ check('the lab shows the animal you point at, and still begins with the one you 
   const [goat, pig] = [point(false, ['goat', 'goat'], null), point(false, ['pig', 'pig'], null)];
   assert.notDeepEqual(goat.shown, pig.shown);
   assert.deepEqual(point(false, ['goat', 'goat'], 'pig'), { shown: pig.shown, begins: goat.begins });
-  const [now, next] = [point(true, ['dog', 'goat'], null), point(true, ['goat', 'pig'], null)];
+  const [now, next] = [point(true, ['dog', 'goat'], null), point(true, ['dog', 'pig'], null)];
   assert.deepEqual(point(true, ['dog', 'goat'], 'pig'), { shown: next.shown, begins: now.begins });
   assert.deepEqual(point(true, ['dog', 'goat'], 'goat'), now); // already in it: nothing to try
 });
@@ -63,4 +75,41 @@ check('after a death you can begin as an animal you beat, with Unholy Union stil
 check('a new life forgets an animal it can no longer choose', () => {
   assert.deepEqual(afresh({ ...UNDECIDED, parents: ['wolf', 'wolf'] }, { at: 'lab', parents: STARTERS }).parents, UNDECIDED.parents);
   assert.deepEqual(afresh({ ...UNDECIDED, parents: ['pig', 'pig'] }, { at: 'lab', parents: STARTERS }).parents, ['pig', 'pig']);
+});
+check('a new life starts as what you picked last, or as the first animal you beat if that was only the dog', () => {
+  const scene = { at: 'lab', parents: [...STARTERS, 'wolf', 'lynx'] } as const;
+  assert.deepEqual(afresh(UNDECIDED, scene).parents, ['wolf', 'wolf']);
+  assert.deepEqual(afresh({ ...UNDECIDED, parents: ['lynx', 'lynx'] }, scene).parents, ['lynx', 'lynx']);
+  assert.deepEqual(afresh({ ...UNDECIDED, parents: ['dog', 'cat'] }, scene).parents, ['dog', 'cat']);
+});
+const see = (id: SpeciesId | null) => {
+  const { beasts, widgets } = pageFor(lab(STARTERS), { ...UNDECIDED, parents: ['goat', 'goat'] }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '', over: id === null ? null : { kind: 'parent', id } });
+  return { dim: beasts[0]?.shade !== null, says: widgets.some((widget) => widget.kind === 'words' && widget.words.endsWith('Not picked yet')) };
+};
+check('an animal you only point at is dimmed and says it is not picked', () => {
+  assert.deepEqual([see(null), see('goat'), see('pig')], [{ dim: false, says: false }, { dim: false, says: false }, { dim: true, says: true }]);
+});
+const where = (parents: Choice['parents'], home: 'farm' | 'den' = 'farm') => pageFor(lab(STARTERS), { ...UNDECIDED, parents }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '', home });
+const named = (parents: Choice['parents'], home: 'farm' | 'den' = 'farm') => where(parents, home).place;
+check('home is a farm until a boss is beaten, and joining two animals happens in the laboratory', () => {
+  const { records } = relive({ seed: 1, before: NOTHING, picks: [] });
+  const best = { areas: 1, genome: purebred('dog'), mutations: [] };
+  const fresh = newGame(1);
+  assert.deepEqual([homeOf(records, fresh), homeOf({ ...records, best }, fresh), homeOf({ ...records, best: { ...best, areas: 0 } }, fresh), homeOf(records, { ...fresh, mixing: true })], ['farm', 'den', 'farm', 'den']);
+  assert.deepEqual([where(['dog', 'dog'], 'den').scene, where(['dog', 'cat'], 'den').scene], ['den', 'laboratory']);
+  assert.deepEqual([named(['dog', 'dog']), named(['dog', 'dog'], 'den'), named(['dog', 'cat'])], ['farm', 'den', 'lab']);
+});
+// How much room a finger gets on each animal, and on the arrow, in a window of 900x560.
+const SCALE = 1.875;
+const fingerRoom = (parents: readonly SpeciesId[]): number[] => {
+  const { widgets } = pageFor(lab(parents), { ...UNDECIDED, leaf: 0 }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' });
+  const buttons = [...widgets, ...corners(false, false)].flatMap((widget) => ('press' in widget ? [widget] : []));
+  const above = (560 / SCALE - 270) / 2;
+  const areas = spread(buttons.map(({ box }) => box), Math.ceil(44 / SCALE), [0, -above, 480, 270 + above * 2]);
+  return areas.filter((_, i) => ['parent', 'leaf'].includes(buttons[i]?.press?.kind ?? '')).map(([, , w, h]) => Math.min(w, h) * SCALE);
+};
+check('every animal on the starting screen is big enough for a finger in a small window', () => {
+  const [few, many] = [fingerRoom(STARTERS), fingerRoom(MANY)];
+  assert.deepEqual([few.length, many.length], [STARTERS.length, 9]);
+  assert.ok(Math.min(...few, ...many) >= 44, [...few, ...many].join());
 });

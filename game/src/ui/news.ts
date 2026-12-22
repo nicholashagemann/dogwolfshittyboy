@@ -1,6 +1,6 @@
 import { achievement } from '../rules/achievements.ts';
 import { RULES } from '../rules/balance.ts';
-import { levelOf, moveOf } from '../rules/creature.ts';
+import { levelOf, moveOf, perk } from '../rules/creature.ts';
 import type { Creature } from '../rules/creature.ts';
 import { levelIn } from '../rules/game.ts';
 import type { Game } from '../rules/game.ts';
@@ -33,13 +33,21 @@ const bodyNews = (before: Game, after: Game, was: Creature | null, is: Creature 
   return [given === undefined ? 'your last body: DNA' : `your last body: DNA, ${mutation(given).name}`];
 };
 
+// Focus has to last a whole area, so it says when it is full again. A minotaur has no use for it.
+const focusNews = (before: Game, after: Game, is: Creature | null): string[] => {
+  if (is === null || perk(is, 'blood focus') > 0) return [];
+  if (before.scene.at === 'map' && after.scene.at === 'fight') return [`${after.scene.fight.you.focus} focus for the whole area`];
+  const left = after.events.at(-1)?.after.you.focus;
+  return after.scene.at === 'spoils' && left !== undefined && after.scene.self.focus > left ? ['focus is full again'] : [];
+};
+
 export const newsOf = (before: Game, after: Game): News[] => {
   const [was, is] = [animalIn(before), animalIn(after)];
   const moves = was === null || is === null ? [] : MOVES.flatMap((id) => moveNews(was, is, id));
   const level = levelAt(after);
   const grown: News[] = was !== null && is !== null && level > levelAt(before) ? [{ kind: 'animal', creature: is, level }] : [];
   const words = [
-    ...bodyNews(before, after, was, is),
+    ...focusNews(before, after, is), ...bodyNews(before, after, was, is),
     ...after.found.slice(before.found.length).map((id) => `achievement: ${achievement(id).title}`),
     ...(after.mixing && !before.mixing ? [`unlocked: ${CROSSING}`] : []),
   ];

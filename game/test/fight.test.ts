@@ -193,11 +193,13 @@ check('breaking a part stops the move it was about to make, but only that turn',
   assert.equal(answer(0.01), 'broken');
   assert.notEqual(answer(0), 'broken');
 });
-check('an attack stopped that way also stuns, unless the animal cannot be stunned', () => {
-  assert.equal(interrupted('bison').theirs?.result, 'broken');
-  assert.equal(interrupted('bison').fight.foe.status.stun, 1);
-  assert.equal(interrupted('honeybadger').theirs?.result, 'broken');
-  assert.equal(interrupted('honeybadger').fight.foe.status.stun, 0);
+check('an attack stopped that way costs that one attack and does not stun', () => {
+  const { fight, theirs } = interrupted('bison');
+  assert.equal(theirs?.result, 'broken');
+  assert.equal(fight.foe.status.stun, 0);
+  fight.intent = { move: 'bite', shown: 'bite', aim: 'body', focus: false };
+  fight.foe.charge.bite = RULES.full;
+  assert.equal(theirResult(takeTurn({ seed: 1 }, fight, { move: 'call', aim: 'body', focus: false })), 'hit');
 });
 check('unsuspecting: the enemy loses the first turn and only the first', () => {
   const dice = { seed: 3 };

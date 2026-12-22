@@ -7,11 +7,11 @@ import type { Creature } from '../rules/creature.ts';
 import type { Fight, Side } from '../rules/fight.ts';
 
 // Where everyone stands, and how far back the camera must pull to fit them. Distances are in the world's own pixels.
-export const FIELD = { x: 0, w: 480, h: 270, middle: 240, floor: 208 } as const; // the window onto the world, on the 480x270 screen
-const FARTHEST = 1.48; // the backdrops are painted this much bigger than the window
+export const FIELD = { x: 104, w: 376, h: 270, middle: 292, floor: 214 } as const; // the window onto the world, on the 480x270 screen
+const FARTHEST = 1.66; // the backdrops are painted this much bigger than the window
 const GAP = { near: 44, far: 76 };
 const EDGE = 12;
-const TALLEST = 156; // room for a head under the name plates
+const TALLEST = 160; // room for a head under the name plates
 
 // Screen pixels for each step of the stage. Whole numbers keep the art even, but not if that wastes much of the window.
 export const dotsFor = (w: number, h: number): number => {

@@ -36,7 +36,7 @@ export type Move = {
   readonly self?: Status;
 };
 
-type Perk = 'focus' | 'bolt' | 'feast' | 'lick' | 'thorns' | 'ambush' | 'grit' | 'hump' | 'batter' | 'dazzle' | 'zigzag' | 'possum' | 'unseen' | 'sees through' | 'true aim' | 'quick study' | 'stinks' | 'blur' | 'undying' | 'phantom' | 'zen' | 'tireless' | 'ponderous' | 'ghost saber' | 'bone eater' | 'blood focus' | 'reaper' | 'evergreen' | 'unstoppable' | 'devil horns' | 'big ego' | 'headbanger' | 'high horse' | 'loudmouth' | 'nine tails' | 'thick hide' | 'hogzilla' | 'rude awakening' | 'stampede' | `slip ${MoveId}` | `no ${Status}` | `firm ${Part}`;
+type Perk = 'good boy' | 'bolt' | 'feast' | 'lick' | 'thorns' | 'ambush' | 'grit' | 'hump' | 'batter' | 'dazzle' | 'zigzag' | 'possum' | 'unseen' | 'sees through' | 'true aim' | 'quick study' | 'stinks' | 'blur' | 'undying' | 'phantom' | 'zen' | 'tireless' | 'ponderous' | 'ghost saber' | 'bone eater' | 'blood focus' | 'reaper' | 'evergreen' | 'unstoppable' | 'devil horns' | 'big ego' | 'headbanger' | 'high horse' | 'loudmouth' | 'nine tails' | 'thick hide' | 'hogzilla' | 'rude awakening' | 'stampede' | `slip ${MoveId}` | `no ${Status}` | `firm ${Part}`;
 export type Perks = Readonly<Partial<Record<Perk, number>>>;
 
 export type Special =

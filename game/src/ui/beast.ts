@@ -63,14 +63,16 @@ const sparkle = (brush: Brush, x: number, y: number): void => {
   brush.rect(x, y - 3, 1, 7, '#ffffff');
 };
 
+// Every animal goes through this one sheet. Kept off the graphics chip, or Safari mixes up one animal with the next.
 const sheet = makeCanvas(SHEET.w, SHEET.h);
+const onSheet = sheet.getContext('2d', { willReadFrequently: true });
 const stamp = ({ context }: Brush, { creature, broken, growth, stage, flash, down, shade }: Beast, at: number, facing: number, { shift, drop }: Sheet): Anchors => {
   const out: Anchors = {};
   const gene = geneOf(creature, broken);
   const pixels = draw({ ...gene, size: (gene.size ?? 1) * growth }, { ...(down ? { fallen: true } : stage), flip: facing < 0, shift, drop, out });
   const tint = flash ? FLASH : shade;
   if (tint !== null || stage.fade > 0) treat(pixels, tint, stage.fade);
-  sheet.getContext('2d')?.putImageData(new ImageData(pixels, SHEET.w, SHEET.h), 0, 0);
+  onSheet?.putImageData(new ImageData(pixels, SHEET.w, SHEET.h), 0, 0);
   const trim = growth === 1 ? 0 : SEAM;
   const [w, h] = [SHEET.w - trim * 2, SHEET.h - trim * 2];
   context.save();

@@ -6,71 +6,67 @@ import type { Brush } from './brush.ts';
 import { Buttons, place } from './buttons.ts';
 import { deathOf, moodAt, paintDeath, paintDusk } from './death.ts';
 import type { Death } from './death.ts';
+import { recordPage } from './record.ts';
 import { deathPage } from './duel.ts';
 import { paintEffect, paintNumber } from './effects.ts';
 import type { Effect } from './effects.ts';
+import { canvas, form, input, stage, turn, world } from './elements.ts';
 import { corners, paintHeader } from './header.ts';
+import { lean } from './lean.ts';
 import { chimeFor, paintNews, showOff, thumps } from './levelup.ts';
-import { chew, laps, paintMeal, startMeal } from './meal.ts';
+import { chew, noiseOf, paintMeal, startMeal } from './meal.ts';
 import type { Meal } from './meal.ts';
 import { paintMood } from './moods.ts';
 import { hurry, newsOf, SILENT, tell } from './news.ts';
 import type { Ticker } from './news.ts';
-import { afresh, aimAfter, picking, UNDECIDED } from './page.ts';
+import { afresh, aimAfter, FIELD_BOX, UNDECIDED } from './page.ts';
 import type { Choice, Page, Showing } from './page.ts';
-import { FIELD_BOX, mealPage, pageFor, whoPage } from './pages.ts';
+import { mealPage, pageFor, whoPage } from './pages.ts';
 import { FONTS, Pen } from './pen.ts';
-import { enter, keep, readPlayers, savedOf, tidy, writePlayers } from './players.ts';
-import type { Players } from './players.ts';
+import { tidy } from './players.ts';
 import { advance, changeEffects, effectsOf, fightIn, lastEffects, show } from './playback.ts';
 import type { Playback } from './playback.ts';
-import { isOutdated, load, NOTHING, restart } from './save.ts';
+import { homeOf, tally } from './records.ts';
+import type { Records } from './records.ts';
+import { relive, restart } from './save.ts';
 import type { Saved } from './save.ts';
+import { fresh, names, reseat, seat, store, unseat } from './seats.ts';
 import { recall, remember } from './store.ts';
 import { paintTurn } from './touch.ts';
 import { dotsFor } from './camera.ts';
 import { Window } from './view.ts';
-import { isLean, paint } from './widgets.ts';
-import type { Deed, Hand, Lean, Press, Widget } from './widgets.ts';
+import { isLean, isSeat, paint } from './widgets.ts';
+import type { Deed, Press, SeatDeed } from './widgets.ts';
 import { Speaker } from '../sound/speaker.ts';
 import { trackFor, tuneFor } from '../sound/tracks.ts';
-import { cuesFor, pitchOf } from '../sound/voices.ts';
+import { cuesFor } from '../sound/voices.ts';
 import type { VoiceName } from '../sound/voices.ts';
 
-type App = { name: string | null; asking: boolean; typed: string; game: Game; saved: Saved; choice: Choice; playback: Playback | null; meal: Meal | null; death: Death | null; news: Ticker; effects: Effect[]; shake: number; hint: string; over: Press | null; held: boolean; tick: number; dots: number; scale: number };
+type App = { name: string | null; asking: boolean; typed: string; game: Game; records: Records; saved: Saved; choice: Choice; playback: Playback | null; meal: Meal | null; death: Death | null; news: Ticker; effects: Effect[]; shake: number; hint: string; over: Press | null; tick: number; dots: number; scale: number };
 
-const KEY = 'dogwolfshittyboy-players';
 const MUTED = 'dogwolfshittyboy-muted';
-const NAMELESS = 'dogwolfshittyboy-game'; // where the game was kept before there were names
-const stage = document.querySelector<HTMLDivElement>('#stage');
-const canvas = document.querySelector<HTMLCanvasElement>('#game');
-const world = document.querySelector<HTMLCanvasElement>('#scene');
-const turn = document.querySelector<HTMLCanvasElement>('#turn');
-const form = document.querySelector<HTMLFormElement>('#who');
-const input = document.querySelector<HTMLInputElement>('#who input');
-if (stage === null || canvas === null || world === null || turn === null || form === null || input === null) throw new Error('the page is missing its stage');
 const pen = new Pen(canvas, STAGE.w, STAGE.h);
 const view = new Window(world);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const speaker = new Speaker(recall(MUTED) === 'yes', import.meta.env.BASE_URL);
 const say = (...voices: readonly VoiceName[]): void => { speaker.play(voices.map((voice) => ({ voice, pitch: 1 }))); };
 
-const fresh = (): Saved => ({ seed: Date.now() % 2147483647, before: NOTHING, picks: [] });
-const players = (): Players => readPlayers(recall(KEY) ?? '');
 const start = fresh();
-const app: App = { name: null, asking: true, typed: '', game: load(start), saved: start, choice: UNDECIDED, playback: null, meal: null, death: null, news: SILENT, effects: [], shake: 0, hint: '', over: null, held: false, tick: 0, dots: 1, scale: 1 };
+const app: App = { name: null, asking: true, typed: '', ...relive(start), saved: start, choice: UNDECIDED, playback: null, meal: null, death: null, news: SILENT, effects: [], shake: 0, hint: '', over: null, tick: 0, dots: 1, scale: 1 };
 
-// Always starts from what is stored, so two open tabs cannot wipe out each other's players.
-const store = (name: string): void => {
-  remember(KEY, writePlayers(keep(enter(players(), name, ''), app.saved, app.game)));
+const type = (words: string): void => { app.typed = input.value = words; };
+// Whatever was going on makes room for this game.
+const open = (saved: Saved, name: string | null): void => {
+  Object.assign(app, { name, saved, ...relive(saved), asking: name === null, playback: null, meal: null, death: null, news: SILENT, effects: [], shake: 0, hint: '' });
 };
 const sitDown = (name: string): void => {
-  const seated = enter(players(), name, recall(NAMELESS) ?? '');
-  const saved = savedOf(seated) ?? fresh();
-  const hint = isOutdated(seated[0]?.save ?? '') ? 'new rules, new run' : '';
-  Object.assign(app, { name, saved, asking: false, typed: '', game: load(saved), choice: { ...UNDECIDED, leaf: 0 }, playback: null, meal: null, death: null, news: SILENT, effects: [], shake: 0, hint });
-  input.value = '';
-  store(name);
+  if (name === '') return;
+  const { saved, outdated } = seat(name);
+  open(saved, name);
+  if (outdated) app.hint = 'new rules, new run';
+  type('');
+  app.choice = afresh(UNDECIDED, app.game.scene);
+  store(name, app);
 };
 
 // One real step of the game: play it, save it, and say so if it earned something.
@@ -78,68 +74,78 @@ const play = (action: Action): void => {
   const { game: before, choice } = app;
   const index = options(before).findIndex((each) => JSON.stringify(each) === JSON.stringify(action));
   app.game = act(before, action);
+  app.records = tally(app.records, before, app.game);
   app.saved = { ...app.saved, picks: [...app.saved.picks, index] };
   app.choice = afresh({ ...choice, aim: aimAfter(before.scene, app.game.scene, choice.aim), focus: false, compare: false }, app.game.scene);
   app.playback = app.game.events.length > 0 ? { game: before, events: app.game.events, t: 0 } : null;
   if ((action.do === 'feast' || action.do === 'lick') && before.scene.at === 'spoils') app.meal = startMeal(before.scene, action.do, app.dots);
-  if (app.name !== null) store(app.name);
+  if (action.do === 'mutate') say('mutate');
+  if (app.name !== null) store(app.name, app);
   app.death = deathOf(before, app.game);
   app.news = hurry(app.news, newsOf(before, app.game));
 };
 
-const lean = (what: Lean, choice: Choice): Choice => {
+// Starting over keeps every animal you beat and everything you earned.
+const startOver = (): void => {
+  open(restart(app.game, fresh().seed, app.records), app.name);
+  app.choice = afresh({ ...app.choice, desk: 'shut', bragging: 0 }, app.game.scene);
+  if (app.name !== null) store(app.name, app);
+};
+
+const takeName = (from: string | null, to: string): void => {
+  if (from === null || to === '' || names().includes(to)) return;
+  reseat(from, to);
+  Object.assign(app, { name: to, choice: { ...app.choice, desk: 'open' } });
+};
+// Who plays, and starting over.
+const manage = (what: SeatDeed): void => {
   switch (what.kind) {
-    case 'aim': return { ...choice, aim: what.part };
-    case 'focus': return { ...choice, focus: !choice.focus };
-    case 'compare': return { ...choice, compare: !choice.compare };
-    case 'brag': return { ...choice, bragging: what.page };
-    case 'parent': return picking(choice, what.id, app.game.mixing);
-    case 'build': return { ...choice, build: what.index };
-    case 'leaf': return { ...choice, leaf: what.page };
-    case 'desk': return { ...choice, desk: what.to };
+    case 'who': { app.asking = !app.asking; type(''); break; }
+    case 'restart': { startOver(); break; }
+    case 'enter': { sitDown(app.typed); break; }
+    case 'player': { sitDown(what.name); break; }
+    case 'forget': {
+      unseat(app.name ?? '');
+      open(fresh(), null);
+      app.choice = UNDECIDED;
+      break;
+    }
+    case 'rename': { takeName(app.name, app.typed); }
   }
 };
 
-// Starting over keeps every animal you beat and everything you earned.
-const startOver = (): void => {
-  const saved = restart(app.game, fresh().seed);
-  Object.assign(app, { saved, game: load(saved), choice: { ...UNDECIDED, leaf: 0 }, playback: null, meal: null, death: null, news: SILENT, effects: [], shake: 0, hint: '' });
-  if (app.name !== null) store(app.name);
-};
-
-const happen = (what: Deed): void => {
+const happen = (what: Exclude<Deed, SeatDeed>): void => {
   switch (what.kind) {
     case 'act': { play(what.action); break; }
     case 'skip': { Object.assign(app, { meal: null, death: null }); break; }
     case 'sound': {
       speaker.mute(!speaker.muted);
       remember(MUTED, speaker.muted ? 'yes' : 'no');
-      break;
     }
-    case 'who': { app.asking = !app.asking; break; }
-    case 'restart': { startOver(); break; }
-    case 'enter': { if (app.typed !== '') sitDown(app.typed); break; }
-    case 'player': { sitDown(what.name); }
   }
 };
 
 const press = (what: Press): void => {
   Object.assign(app, { hint: '', over: null });
-  if (isLean(what)) app.choice = lean(what, app.choice);
+  if (isLean(what)) app.choice = lean(what, app.choice, app.game.mixing);
+  else if (isSeat(what)) manage(what);
   else happen(what);
+  if (what.kind === 'desk' && what.to === 'rename') type(app.name ?? '');
   render();
 };
 
 const buttons = new Buttons(stage, { press, over: (button) => { Object.assign(app, { hint: button?.hint ?? '', over: button?.press ?? null }); } });
 
-// Settings, or somebody else's turn: the game waits.
+// Settings, the record, or somebody else's turn: the game waits.
 const away = (): boolean => app.asking || app.choice.desk !== 'shut';
+const isTyping = (): boolean => app.asking || app.choice.desk === 'rename';
 const jolt = (shake: number): [number, number] => (shake === 0 ? [0, 0] : [shake % 2 === 1 ? 2 : -2, shake % 3 === 0 ? -1 : 1]);
 
 const look = (): Page => {
   const { playback, meal, death, news, choice, tick, dots, game } = app;
-  const still: Showing = { tick, dots, calm: calm.matches, doing: null, flash: null, caption: app.hint, over: app.over, player: app.name ?? '', muted: speaker.muted };
-  if (app.asking) return whoPage({ ...app, names: players().map(({ name }) => name) }, app);
+  const still: Showing = { tick, dots, calm: calm.matches, doing: null, flash: null, caption: app.hint, over: app.over, home: homeOf(app.records, game), player: app.name ?? '', muted: speaker.muted, typed: app.typed, names: names() };
+  if (app.asking) return whoPage({ ...app, names: still.names ?? [] }, app);
+  if (choice.desk === 'record') return recordPage(app.records, still);
   if (away()) return pageFor(game, choice, still);
   if (playback !== null) return pageFor(playback.game, choice, { ...still, ...show(playback, tick) });
   if (death !== null) return deathPage(death, still);
@@ -163,14 +169,8 @@ const paintOver = (zoom: number): void => {
   if (away()) return;
   for (const effect of app.effects) paintNumber(pen, effect, zoom);
   if (app.playback !== null) return;
-  if (app.death !== null) paintDeath(pen, moodAt(app.death.frame, calm.matches));
+  if (app.death !== null) paintDeath(pen, app.death.scene, moodAt(app.death.frame, calm.matches));
   else if (app.meal === null) paintNews(pen, app.news, { x: 424, y: 82 });
-};
-
-// Which button the pointer or the keyboard is on.
-const handOn = (widget: Widget): Hand => {
-  const over = app.over !== null && 'press' in widget && widget.press !== null && JSON.stringify(widget.press) === JSON.stringify(app.over);
-  return { over, down: over && app.held };
 };
 
 const render = (): void => {
@@ -178,15 +178,16 @@ const render = (): void => {
   const quake = !calm.matches && page.beasts.some(({ stage: { quake: force } }) => force >= 0.5) ? 1 + (app.tick % 6) : 0;
   view.paint({ place: page.scene, zoom: page.zoom, tick: app.tick, jolt: jolt(Math.max(app.shake, quake)), calm: calm.matches || isDead() }, (inside) => { paintInside(inside, page); });
   pen.clear();
-  pen.rect(0, STAGE.menu, STAGE.w, STAGE.h - STAGE.menu, INK);
+  pen.rect(0, 14, STAGE.panel, STAGE.h - 14, '#241a3a');
+  pen.rect(STAGE.panel - 1, 14, 1, STAGE.h - 14, INK);
   paintHeader(pen, { place: page.place, step: page.step, muted: speaker.muted, settings: !app.asking });
-  for (const widget of page.widgets) paint(pen, widget, handOn(widget));
+  for (const widget of page.widgets) paint(pen, widget);
   paintOver(page.zoom);
   canvas.setAttribute('aria-label', page.alt);
   buttons.show([...page.widgets, ...(isDead() ? [] : corners(app.asking ? null : away(), speaker.muted))].filter((widget) => 'press' in widget), app.scale);
-  if (form.hidden === app.asking) {
-    form.hidden = !app.asking;
-    if (app.asking) input.focus();
+  if (form.hidden === isTyping()) {
+    form.hidden = !isTyping();
+    if (isTyping()) input.focus();
   }
 };
 
@@ -217,7 +218,7 @@ const stepNews = (): void => {
 
 const stepMeal = (meal: Meal): void => {
   app.meal = chew(meal);
-  if (laps(app.meal)) speaker.play([{ voice: 'lick', pitch: pitchOf(meal.scene.self.creature) }]);
+  speaker.play(noiseOf(app.meal));
 };
 
 const stepShow = (): void => {
@@ -242,11 +243,10 @@ const step = (): void => {
 const resize = (): void => {
   const sharp = devicePixelRatio;
   app.dots = dotsFor(innerWidth * sharp, innerHeight * sharp);
-  const scale = app.dots / sharp;
-  app.scale = scale;
-  stage.style.width = `${STAGE.w * scale}px`;
-  stage.style.height = `${STAGE.h * scale}px`;
-  pen.fit(scale * sharp);
+  app.scale = app.dots / sharp;
+  stage.style.width = `${STAGE.w * app.scale}px`;
+  stage.style.height = `${STAGE.h * app.scale}px`;
+  pen.fit(app.dots);
 };
 
 paintTurn(turn);
@@ -254,21 +254,20 @@ place(input, FIELD_BOX);
 input.addEventListener('input', () => { app.typed = tidy(input.value); });
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  press({ kind: 'enter' });
+  press({ kind: app.asking ? 'enter' : 'rename' });
 });
-const [last] = players();
-if (last !== undefined) sitDown(last.name);
+const [last] = names();
+if (last !== undefined) sitDown(last);
 addEventListener('resize', resize);
-for (const name of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(name, () => { app.held = name === 'pointerdown'; });
-for (const name of ['pointerdown', 'keydown']) addEventListener(name, () => { speaker.wake(); }); // browsers allow no sound before this
+for (const name of ['pointerdown', 'pointerup', 'keydown']) addEventListener(name, () => { speaker.wake(); }); // browsers allow no sound before this
 addEventListener('keydown', (event) => {
-  if (event.target === input || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return; // a 1 in a name is not the first card
+  if ((event.target === input && event.key !== 'Escape') || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return; // a 1 in a name is not the first card
   if (isDead()) {
     event.preventDefault();
     press({ kind: 'skip' });
     return;
   }
-  const does = buttons.cardAt(Number(event.key) - 1);
+  const does = buttons.forKey(event.key);
   if (does !== null) press(does);
 });
 resize();

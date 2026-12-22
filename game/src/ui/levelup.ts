@@ -1,9 +1,8 @@
 import { motionOf, lengthOf } from './motions.ts';
 import type { Doing } from './motion.ts';
-import { moveIcon } from './menu.ts';
 import { BEATS } from './news.ts';
 import type { News, Ticker } from './news.ts';
-import { CREAM, GOLD, INK, STAGE, TINTS } from './brush.ts';
+import { CREAM, GOLD, INK, TINTS } from './brush.ts';
 import type { Pen } from './pen.ts';
 import { paint } from './widgets.ts';
 import type { VoiceName } from '../sound/voices.ts';
@@ -11,7 +10,7 @@ import type { VoiceName } from '../sound/voices.ts';
 // Showing what was just learned: a card that fills up and turns over, or a number that lands with a thump.
 type MoveNews = Extract<News, { kind: 'move' }>;
 export type Spot = { readonly x: number; readonly y: number };
-const CARD = { w: 97, h: 23 };
+const CARD = { w: 93, h: 41 };
 
 // Seen edge-on halfway through: 1 is flat towards you, 0 is a line.
 const flatness = (t: number): number => {
@@ -43,15 +42,15 @@ const paintMove = (pen: Pen, news: MoveNews, t: number, { x, y }: Spot): void =>
   context.globalAlpha = 1 - late * 0.3;
   context.translate(x, y + slide);
   context.scale(news.up ? flatness(t) : 1, 1);
-  paint(pen, { kind: 'card', box: [-(CARD.w >> 1), -(CARD.h >> 1), CARD.w, CARD.h], icon: moveIcon(news.creature, news.id), marks: null, title, note: '', effect: { word: '', status: null, needs: 0 }, level: news.up && t >= BEATS.turned ? news.level : 0, pips, label: title, hint: '', press: { kind: 'skip' }, dim: false, on: false });
+  paint(pen, { kind: 'card', box: [-(CARD.w >> 1), -(CARD.h >> 1), CARD.w, CARD.h], icon: news.id, title, note: '', effect: { word: '', status: null, needs: 0 }, level: news.up && t >= BEATS.turned ? news.level : 0, pips, label: title, hint: '', press: { kind: 'skip' }, on: news.up && t >= BEATS.turned });
   context.restore();
 };
 
 const paintAnimal = (pen: Pen, level: number, t: number, { y }: Spot): void => {
   const age = t - BEATS.stamp;
   if (age < -2) return;
-  burst(pen, { x: STAGE.w / 2, y }, age, [GOLD, CREAM, '#ff8f86']);
-  pen.text(`level ${level}`, STAGE.w / 2, y - 12, GOLD, { size: age < 0 ? 4 : 2.4, align: 'middle', edge: INK, face: 'bold' });
+  burst(pen, { x: 292, y }, age, [GOLD, CREAM, '#ff8f86']);
+  pen.text(`level ${level}`, 292, y - 12, GOLD, { size: age < 0 ? 4 : 2.4, align: 'middle', edge: INK, face: 'bold' });
 };
 
 export const paintNews = (pen: Pen, { list: [news], t }: Ticker, spot: Spot): void => {

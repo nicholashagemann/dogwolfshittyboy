@@ -7,7 +7,7 @@ import { paintBurst } from './moods.ts';
 import type { Status } from '../rules/moves.ts';
 
 type Spot = { readonly x: number; readonly y: number; readonly d: number }; // where, and which way it faces
-export type Effect = Spot & { readonly kind: Gesture | 'spark' | 'dust'; readonly life: number } | { readonly kind: 'mood'; readonly status: Status; readonly x: number; readonly y: number; readonly life: number } | { readonly kind: 'change'; readonly words: string; readonly up: boolean; readonly x: number; readonly y: number; readonly life: number } | { readonly kind: 'number'; readonly x: number; readonly y: number; readonly life: number; readonly words: string };
+export type Effect = Spot & { readonly kind: Gesture | 'spark' | 'dust'; readonly life: number } | { readonly kind: 'mood'; readonly status: Status; readonly x: number; readonly y: number; readonly life: number } | { readonly kind: 'change'; readonly words: string; readonly up: boolean; readonly x: number; readonly y: number; readonly life: number } | { readonly kind: 'number' | 'stand'; readonly x: number; readonly y: number; readonly life: number; readonly words: string };
 export const LIFE: Readonly<Record<Gesture, number>> = { bite: 6, claw: 7, slam: 8, howl: 11, guard: 10 };
 const FANGS = [[-15, 15, 5], [-7, 6, 3], [-1, 6, 3], [5, 6, 3], [13, 15, 5]] as const;
 
@@ -89,17 +89,25 @@ const dust = (brush: Brush, { x, y }: Spot, life: number): void => {
 const PAINTERS = { bite, claw, slam, howl, guard, spark, dust } as const;
 
 export const paintEffect = (brush: Brush, effect: Effect): void => {
-  if (effect.kind === 'number' || effect.kind === 'change') return; // letters belong to the sharp layer on top
+  if ('words' in effect) return; // letters belong to the sharp layer on top
   if (effect.kind === 'mood') paintBurst(brush, effect.status, effect.x, effect.y, effect.life);
   else PAINTERS[effect.kind](brush, effect, effect.life);
 };
 export const CHANGE = 24; // two seconds to read it
+export const STAND = 26;
 const RISEN = '#a5ecb4';
 const FALLEN = '#ff9a8c';
+type Letters = Extract<Effect, { words: string }>;
+const styleOf = (effect: Letters): readonly [size: number, colour: string, age: number] => {
+  if (effect.kind === 'number') return [1.8, '#fff6d8', 13 - effect.life];
+  if (effect.kind === 'change') return [1.25, effect.up ? RISEN : FALLEN, CHANGE - effect.life];
+  const age = STAND - effect.life;
+  return [2.3 + Math.max(0, 3 - age) * 0.5, '#ffd35c', age]; // it lands big, and settles
+};
 export const paintNumber = (pen: Pen, effect: Effect, zoom: number): void => {
-  if (effect.kind !== 'number' && effect.kind !== 'change') return;
-  const { words, life } = effect;
-  const [size, colour, age] = effect.kind === 'number' ? [1.8, '#fff6d8', 13 - life] : [1.25, effect.up ? RISEN : FALLEN, CHANGE - life];
+  if (!('words' in effect)) return;
+  const { words } = effect;
+  const [size, colour, age] = styleOf(effect);
   const [x, y] = toScreen([effect.x, effect.y - Math.min(4, age) * 3], zoom);
   const half = pen.width(words, { size, face: 'bold' }) / 2 + 4;
   pen.text(words, Math.max(FIELD.x + half, Math.min(FIELD.x + FIELD.w - half, x)), y, colour, { size, align: 'middle', edge: INK, face: 'bold' });

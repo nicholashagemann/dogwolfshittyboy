@@ -23,7 +23,7 @@ const trait = (name: string, text: string, perks: Perks): Special => ({ kind: 't
 
 // Digits are health, attack, defense, speed, dodge, senses. Starters are weakest. Among the wild, the fragile have the best tricks and the extinct have the best numbers: one point more than the wild, and a 6.
 const SPECIES = {
-  dog: animal('dog', '322323', 2, ['claw', 'growl'], trait('good boy', 'one extra focus every fight', { focus: 1 })),
+  dog: animal('dog', '322323', 2, ['claw', 'growl'], trait('good boy', 'refills its focus every fight', { 'good boy': 1 })),
   cat: animal('cat', '121344', 1, ['claw', 'glare'], trait('sure-footed', 'cannot be stunned', { 'no stun': 1 })),
   horse: animal('horse', '322512', 4, ['kick', 'glare'], trait('bolt', 'flees without a parting hit', { bolt: 1 })),
   bull: animal('longhorn', '443211', 4, ['stomp', 'growl'], move("hook 'em", 'hits, then flies into a rage', { power: 0.9, part: 'body', self: 'rage' })),

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { Part } from '../src/rules/moves.ts';
-import { chew, laps, startMeal } from '../src/ui/meal.ts';
+import { chew, noiseOf, startMeal } from '../src/ui/meal.ts';
 import type { Meal } from '../src/ui/meal.ts';
 import { at, check, finish, hunting } from './arena.ts';
 
@@ -30,6 +30,7 @@ const picture = (...lost: readonly Part[]): Uint8ClampedArray => {
   if (first === undefined) throw new Error('nothing was drawn');
   return first;
 };
+const heard = (meal: Meal): string[] => watch(meal).flatMap(noiseOf).map(({ voice }) => voice);
 const watch = (meal: Meal): Meal[] => {
   const seen = [meal];
   for (let now = chew(meal); now !== null && seen.length < 500; now = chew(now)) seen.push(now);
@@ -39,7 +40,7 @@ const watch = (meal: Meal): Meal[] => {
 check('licking wounds is over in five seconds, and every lick is heard once', () => {
   const seen = watch(licking());
   assert.ok(seen.length > 24 && seen.length <= 60, `${seen.length} frames`);
-  assert.equal(seen.filter(laps).length, 4);
+  assert.deepEqual(heard(licking()), ['lick', 'lick', 'lick', 'lick']);
   assert.match(licking().alt, /licking its wounds$/);
 });
 check('it licks the wounds it has, not a whole animal', () => {
@@ -47,9 +48,9 @@ check('it licks the wounds it has, not a whole animal', () => {
   const changed = hurt.reduce((sum, value, i) => sum + Number(value !== whole[i]), 0);
   assert.ok(changed > 400, `only ${changed} differences`);
 });
-check('eating makes no licking sound, and shows the one that eats', () => {
+check('every bite of the feast is heard, and it shows the one that eats', () => {
   const meal = startMeal(licking().scene, 'feast', 3);
   assert.ok(meal !== null);
-  assert.equal(watch(meal).filter(laps).length, 0);
+  assert.deepEqual(heard(meal), ['chew', 'chew', 'chew', 'chew', 'chew']);
   assert.match(meal.alt, /eating$/);
 });

@@ -13,13 +13,12 @@ export const RULES = {
   aimed: 0.6, // damage to health when not hitting the body
   part: 2, // how fast a part breaks compared with health
   broken: 0.5, // strength left in a broken part
-  guard: 1, // a guard's charge at the start of a fight; it builds and resets like any move, and stops any blow charged no higher
-  focusGuard: true, // (P) whether focus may charge a guard
+  focusGuard: 1, // charge that focus adds to a guard; every other move gets focusCharge
   through: 0.5, // share of a stronger blow that breaks through it
   fortress: 5, // the lowest a fortress's guard falls to when used
   counter: 1, // charge every move gains from blocking a real hit
   tired: 0.5, // chance to stay hidden kept each time it is repeated
-  focus: 3,
+  focus: 3, // for a whole area, boss included; the dog gets it back every fight
   focusCharge: 2,
   lastsFor: { bleed: 3, poison: 3, stun: 1, blind: 2, fear: 3, rage: 3 },
   bleed: 0.045,

@@ -4,7 +4,7 @@ import type { Part } from '../rules/moves.ts';
 import { WORLD } from '../places/plot.ts';
 import { standFor } from './camera.ts';
 import type { Standing } from './camera.ts';
-import { CHANGE, DUST, LIFE } from './effects.ts';
+import { CHANGE, DUST, LIFE, STAND } from './effects.ts';
 import type { Effect } from './effects.ts';
 import type { Doing } from './motion.ts';
 import { lengthOf, motion, motionOf } from './motions.ts';
@@ -23,11 +23,13 @@ const NOTE = 9; // frames spent on anything that is not an attack
 const PAUSE = 5;
 const LAST_PAUSE = 14; // long enough to see it fall
 const FALL = 3; // frames between the last blow and lying flat
+const STANDING = { length: 18, hit: 1 }; // time to read it
 const LEAVING = { length: 16, hit: 1 };
 type Moved = Extract<FightEvent, { kind: 'move' }>;
 const motionIn = ({ after, by, id }: Moved): MotionName => motionOf(after[by].creature, id);
 const beats = (event: FightEvent): { length: number; hit: number } => {
   if (event.kind === 'left') return LEAVING;
+  if (event.kind === 'last') return STANDING;
   return event.kind === 'move' && event.result !== 'stunned' && event.result !== 'broken' ? { length: lengthOf(motionIn(event)), hit: motion(motionIn(event)).hit } : { length: NOTE, hit: 1 };
 };
 
@@ -107,8 +109,14 @@ const blowEffects = (event: FightEvent, before: Fight): Effect[] => {
 
 // Statuses burst when they do something, and whoever falls raises the dust.
 const burstOn = (after: Fight, { on, status }: Burst): Effect => ({ kind: 'mood', status, life: BURST, ...spotOn(standFor(after)[on], FACING[on], anchorOf(status)) });
+// Said over whoever should have died, above anything else said there.
+const standEffect = (event: FightEvent): Effect[] => {
+  if (event.kind !== 'last') return [];
+  const { x, y } = spotOn(standFor(event.after)[event.on], FACING[event.on], 'head');
+  return [{ kind: 'stand', words: 'Last Stand', x, y: Math.max(WORLD.floor - 150, y - 56), life: STAND }];
+};
 export const effectsOf = (event: FightEvent, before: Fight): Effect[] => [
-  ...blowEffects(event, before), ...burstsFor(event).map((burst) => burstOn(event.after, burst)),
+  ...blowEffects(event, before), ...standEffect(event), ...burstsFor(event).map((burst) => burstOn(event.after, burst)),
   ...(['you', 'foe'] as const).filter((side) => isDown(event, side)).map((side): Effect => ({ kind: 'dust', x: spotOn(standFor(event.after)[side], FACING[side], 'body').x, y: WORLD.floor, d: 1, life: DUST + FALL })),
 ];
 // Numbers that were pushed say so over the animal they belong to.

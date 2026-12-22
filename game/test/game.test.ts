@@ -181,6 +181,8 @@ check('round two opens after all six areas, with mutants, and then you have won'
     game = clear(game);
   }
   assert.equal(game.scene.at, 'won');
+  const next = at(choose(game, ({ do: verb }) => verb === 'again'), 'lab');
+  assert.ok(next.parents.length > STARTERS.length); // everything it beat on the way
   assert.deepEqual(counts, [[1, 2], [2, 3], [2, 3], [3, 4], [3, 4], [4, 5]]);
   assert.ok(secrets.slice(0, 5).flat().every((id) => id === null));
   const last = secrets.at(-1) ?? [];

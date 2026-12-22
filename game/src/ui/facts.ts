@@ -69,7 +69,6 @@ export const hintFor = (creature: Creature, id: MoveId): string => {
 
 // The card has room for damage and one effect. A call has no damage, so the number it changes stands there instead.
 export type Effect = { readonly word: string; readonly status: Status | null; readonly needs: number }; // needs: the charge at which it takes hold
-export const say = (word: string): Effect => ({ word, status: null, needs: 0 });
 export const effectOf = (creature: Creature, id: MoveId): Effect => {
   const facts = factsOf(creature, id);
   const [first] = facts;

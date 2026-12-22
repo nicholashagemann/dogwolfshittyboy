@@ -11,7 +11,7 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. Everything else is N
 4. Each area: 3 random fights from its six animals, then the boss.
 5. When the animal dies, all areas reset. Your next animal is any one you beat, extinct ones included, or a cross of two once Unholy Union is open.
    Only base forms unlock an animal; mutants do not.
-   Choose from animals beaten in that run's normal areas, plus the six starters. **Beaten animals are always offered as single animals after a death, whether or not Unholy Union is open** (Nick), and an update to the game's rules never loses them. Mutated areas unlock nothing.
+   Choose from animals beaten in that run's normal areas, plus the six starters. **Beaten animals are always offered as single animals after a death, whether or not Unholy Union is open** (Nick), and an update to the game's rules never loses them. (P) Winning the game offers them too. Mutated areas unlock nothing.
    **Crossing two animals is called Unholy Union, and it is locked at first.** You play single animals until you beat a mutant boss (any round 2 boss) once; then it stays open for good. Mutations are available from the start. A careful bot manages it in about one life in three, but almost never with the dog and never with the cat.
 6. Go back to where it died and find the body. Its killer is waiting there; beat it to get the body. **One body per run.**
    The body gives DNA ((P) 3, the same as a feast), on top of the usual choice after a win, and a mutation your old animal had, if it had one. No move levels. (P) If it had several, you pick one.
@@ -44,16 +44,17 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. Everything else is N
   Head, body, legs, tail, senses and reflexes can each mutate once, so six at most. Mutations show on the sprite. A normal run ends with two to four; all six takes feasting after most fights.
 - **Enemies keep pace with you:** one attack at the area's level, the rest about half as high. In round two they carry 1, 2, 2, 3, 3, 4 mutations by area, and bosses one more.
 - Eighteen mutations, three each, all approved by Nick in idea; listed in `ANIMALS.md`. None may be overpowered.
+- **Difficulty stays** (Nick): a strong player winning about one later life in three is "definitely not too easy".
 
 ## The fight
 - Both sides act every turn. The enemy's stance shows its move. You choose. **Speed decides who goes first.**
   Guard always goes first, or slow animals could never use it.
-- **Guard charges like a move:** it starts at 1, gains 1 each turn it is not used (up to 6), and goes back to 1 when used. (P) Focus adds 2 to it, as to any move. It stops any attack charged no higher than itself. A higher one breaks through at **half damage**, and its effects land. Only a full block gives back focus and charge. Calls (howl, growl, glare, roar) pass through. This replaces the tired guard. A venom bite that is blocked does not poison.
+- **Guard charges like a move:** it starts each fight at the same charge as the attacks, gains 1 each turn it is not used (up to 6), and goes back to 1 when used. Focus adds 1 to it, not 2 (Nick). It stops any attack charged no higher than itself. A higher one breaks through at **half damage**, and its effects land. Only a full block gives back focus and charge. Calls (howl, growl, glare, roar) pass through. This replaces the tired guard. A venom bite that is blocked does not poison.
   (P) Fortress: its guard falls to 5 instead of 1, and it still goes last (3 made it no better than an ordinary animal; fallback 4 if its fights, about 16 turns, feel slow). Reaper: full charge smashes even a full guard. Zen: heals only on a full block. Headbanger: its first full block loads the stun. Roll up needs 3 charge and blocks like a guard of its own charge. Wombat slams still ignore guard. The capybara is unaffected.
-- Break a part before it is used and that attack is cancelled **and the animal is stunned next turn**, so going first matters.
+- Break a part before it is used and that one attack is cancelled, so going first matters. It does not stun (Nick: "chopping off a body part shouldn't stun").
 - **Six moves at most, Guard included:** bite, leg attack, body attack, status, special (some animals), Guard.
 - **Charge 1-6** for both sides: unused moves build, used ones reset. More charge = more damage.
-- **Focus:** +2 charge to one move, 3 per fight; guarding a real hit gives one back **and charges every move by 1**: without it, reading stances did not pay. **Control is gone.**
+- **Focus:** +2 charge to one move (+1 to guard), 3 per **area**, boss included, filled when you enter it (Nick). The dog refills every fight. Fully blocking a real hit gives one back, up to 3, **and charges every move by 1**: without it, reading stances did not pay. **Control is gone.**
 - **Aiming** at head, legs or tail always does less damage to health than hitting the body. The aim stays on the last attack's target, and goes back to the body when that part breaks.
   Head: weakens bite and status. Legs: weakens the leg attack and speed. Tail: removes dodge and lowers speed.
 - **Bosses can feint**, but there is always a tell: a glint **in the eye**, not on the head.
@@ -71,7 +72,8 @@ tail if you dodge well, head if a big attack is charged, body when you are weak.
 **Status effects (six):** bleed (hurts when it attacks, guarding slows it), poison (grows each turn), stun (loses a turn, then
 briefly immune), blind (misses, cannot aim), fear (drains charge), rage (hits harder, cannot guard).
 
-**After a fight, pick one:** Lick wounds (heal, partly mend a part), Feast (DNA), Stalk (start the next fight charged). Lick wounds and Feast each play a short animation that any press skips.
+**After a fight, pick one:** Lick wounds (heal, partly mend a part), Feast (DNA), Stalk (start the next fight charged) or Leave (Nick). Lick wounds and Feast each play a short animation that any press skips.
+**Leave** goes home with health and DNA as they are: no parting hit, and nothing gained from the choice. **Leaving an area, for any reason, resets it** (Nick). Fleeing in the middle of a fight still costs a parting hit.
 Money, shop and items are gone. DNA is the only currency.
 
 ## Levels
@@ -102,13 +104,14 @@ Money, shop and items are gone. DNA is the only currency.
 **The capybara never fights.** Guard from the first turn, three turns running, and it is unlocked. Attack it and it runs away, unless you
 kill it in one hit. That counts as a normal win, feast included, but does not unlock it: only befriending does. Its ability, unsuspecting: the first hit of every fight is free.
 
-Starters: dog, cat, horse, longhorn, goat, pig. Total 48. Ranges and extinct species still need a fact-check against sources.
+Starters: dog, cat, horse, longhorn, goat, pig. Total 48. Ranges and extinct species were checked against sources (22 December 2026): no animal is made up or misnamed; the snow leopard lives in high mountains, not on the tundra, and stays because the roster is locked.
 Stats and specials: `ANIMALS.md`.
 
 ## Art
-- **Animals, effects and backdrops are pixel art on a 480x270 grid**, as in `prototype/`. **The first test's look is the style.** **Letters and button edges are smooth**, at the screen's own resolution: a light weight and small titles, because Nick found them too thick and too big. Normal capitals everywhere except the title. (P) Typeface Sofia Sans Semi Condensed, free.
-- **Buttons (Nick):** each has the colour of its icon, is textured with that icon, and carries a rich, gory icon of our own. One style for the whole game, "more like pokemon". (P) Slanted slabs in one menu along the bottom, two rows, no panel on the left; big choices left, small ones right. Drawn by `prototype5/buttons.js` and `icons.js`; every state is shown in `prototype5/look/buttons.html`.
-- **The 13 backdrops are approved.**
+- **Animals, effects and backdrops are pixel art on a 480x270 grid**, as in `prototype/`. **The first test's look is the style.** **Letters and button edges are smooth**, at the screen's own resolution: a light weight and small titles, because Nick found them too thick and too big. Normal capitals everywhere except the title. Typeface Rubik.
+- **Buttons: the plain ones, attacks in a panel on the left.** Nick tried the textured redesign with its bottom menu and new typeface and took it all out ("revert all the design changes for now, I don't like any of them"). It is kept in commit 270220e, `prototype5/buttons.js`, `icons.js` and `look/buttons.html`. His last wish before that: attack buttons without icons, "like pokemon attack buttons". Wait for him before trying again.
+- **Aim by clicking the part on the animal itself.** Any new layout must keep this.
+- **The 13 backdrops are approved.** Two more (Nick): the farm becomes a den once a boss is beaten, and Unholy Union has a laboratory.
 - **Open: pixel size.** Nick asked to see animals halfway between today's pixels and test two's. Both are in the creature book, tab Pixel size. Changing it is one number in the engine (`FINE` in `prototype5/beast.js`), plus eyes, some effects and the feast by hand, and the engine must first get faster: a mammoth takes about 84 ms today and 175 ms at the new size, and a frame has 83.
   Tests two (pixels too small, too realistic) and three (too chunky) were rejected. `prototype4/` is test one with only faces,
   feet, claws and effects changed. Change little at a time and compare side by side.
@@ -117,20 +120,23 @@ Stats and specials: `ANIMALS.md`.
 - Wind up, hold, strike, freeze, recover. The title is one colour.
 
 ## Pages
-Lab (build), Den (your animal and the record), Hunt (areas). Slim header, at least 60% less text and fewer buttons.
+Home (pick an animal; the header says Farm, Den, or Lab while crossing two), Hunt (areas), Record. Slim header, at least 60% less text and fewer buttons.
 - **Profiles:** type your name and the game remembers you. (P) This browser only, no password, one save per name, the last one used opens by itself.
-- **Record** (P), in the Den, one per profile: best run (its animal drawn, and areas beaten out of 12); lives, fights won and times the game was beaten; and the animal that has killed you most, drawn. A life counts when it ends, by death or by winning. Never affects play.
+- **Settings** (Nick), a gear top right: sound, switch player, Restart. Restart asks twice, keeps beaten animals and achievements, and leaves no body.
+- **Hunt:** Heal is green and sits beside the health bar. The mutations stand apart under their own heading, each with its name, where it grows, what it does and its cost (Nick).
+- **Record** (P), its own page, one per profile: best run (its animal drawn, and areas beaten out of 12); lives, fights won and times the game was beaten; and the animal that has killed you most, drawn. A life counts when it ends, by death or by winning. Never affects play.
 
 ## Clearer without more text (P), from the playtest of ten lives
-- **Move cards** (Nick: "some way for me to tell what my moves do"): damage, one effect in one or two words, dim until it has the charge it needs. The level is a small number on the icon. The enemy's coming attack and its charge show under its health plate, to compare with your guard. Hover says the rest ("bleeds at 5 charge, cannot be dodged"). (P) The pip where a status takes hold is outlined, and all six turn gold when full. A status never depends on luck: once charged, it takes hold if the blow lands.
+- **Move cards** (Nick: "some way for me to tell what my moves do"): damage, one effect in one or two words, dim until it has the charge it needs. The level is a small number on the icon. Nothing says what the enemy will do next, nor whether guard would stop it: "it's the player's responsibility to keep track of that" (Nick). Its stance does. Hover says the rest ("bleeds at 5 charge, cannot be dodged"). (P) The pip where a status takes hold is outlined, and all six turn gold when full. A status never depends on luck: once charged, it takes hold if the blow lands.
 - **Statuses:** hovering one says what it does. Rage is red, slanted and angry; (P) the others have a colour each. When a call lands, show which stat changed and how.
-- **Health plate:** the level is a number; Last Stand is a small heart that empties when used. A small hexagon between the plates compares stats.
-- **Lab:** begin comes first. Unholy Union has a padlock until it opens; senses appears with it. Once open, it asks you to pick a second animal until you have.
+- **Health plate:** the level is a number; Last Stand is a small heart that empties when used. A small hexagon between the plates compares stats, each name in the colour of its shape, yours green.
+- **Lab:** begin comes first. Unholy Union has a padlock until it opens; senses appears with it. Once open, it asks you to pick a second animal until you have. (P) Clicking an animal adds it, clicking a picked one drops it. The last one left cannot be dropped; with two picked, a new one replaces the newer.
 - **Achievements:** every title shows from the start. Hover gives half the answer ("dog + ???"), and all of it once earned.
 - **Icons:** the paw means only "begin". Each area has its own, and its whole card has a clear theme (Nick); stalk is an eye, back and skip are arrows, your body is a bone.
 
 ## Moments (in version 1.0)
 - **Death screen,** in the spirit of Dark Souls. (P) The fight freezes, colour drains to dark red and black, the killer stands over the body, and one word fades in: **extinct**. Under it: what killed you, twelve marks for the areas beaten, and where your body waits. Any press skips it.
+- **Win screen,** the death screen turned round. (P) Everything stops on the last blow and the place goes dark, except your animal. Twelve drum beats, quickening: each lights one area's icon in gold while that area's boss flashes up behind your animal as a dark shape, six normal, then six mutated. A moment of silence. Your animal calls, daylight bursts back, and one gold word slams down: **Apex**. Under it: "Your longhorn beat everything", its mutations by name, and the twelve gold icons. It keeps the wounds it ended with. About six seconds; any press skips to the final picture, which stays until you press Again.
 - **Level-ups** should be something you want to see. (P) A move: its card flips to the new name and the animal performs the new attack once. The animal: it calls, and the new number stamps down. Neither blocks input.
 - **Beaten animals** fall into the lying pose from the feast, not onto their backs.
 - **Statuses** show around the animal as well as by the health bar, and act at the right point in the turn. (P) Bleed drops, poison bubbles, stun stars, blind specks around the head, fear sweat and trembling, rage steam. Never over the eyes or the part that shows the coming attack.

@@ -26,21 +26,23 @@ check('rolling up blocks like a guard of its own charge', () => {
   assert.deepEqual([3, 4].map((bite) => against(bite, 1, 'special').theirs?.result), ['guarded', 'hit']);
   close(against(4, RULES.full, 'special').theirs?.damage ?? 0, open(4) * RULES.through);
 });
-check('focus charges a guard like any move, and a minotaur that pays for one gets no harder blow from it', () => {
+check('focus adds one charge to a guard and two to anything else, and a minotaur that pays for one gets no harder blow from it', () => {
   const game = hunting();
   const { fight } = at(game, 'fight');
   fight.foe.status.stun = 1;
   assert.ok(options(game).some((action) => action.do === 'turn' && action.plan.move === 'guard' && action.plan.focus));
   const me = fighter(born(purebred('cat')), 'player');
   concentrate(me, 'guard');
-  assert.deepEqual([me.charge.guard, me.focus], [1 + RULES.focusCharge, RULES.focus - 1]);
+  assert.deepEqual([me.charge.guard, me.focus], [RULES.start + 1, RULES.focus - 1]);
+  concentrate(me, 'bite');
+  assert.deepEqual([me.charge.guard, me.charge.bite], [RULES.start + 1, RULES.start + 2]);
   const bull = fighter({ ...born(purebred('dog')), secret: 'minotaur' }, 'player');
   concentrate(bull, 'guard');
   assert.deepEqual([bull.charge.guard, bull.sneak], [RULES.full, 1]);
 });
-check('a guard starts low, builds while unused and starts over when used', () => {
-  assert.equal(fighter(born(purebred('dog')), 'player').charge.guard, 1);
-  assert.equal(turn({ you: 'dog', move: 'call' }).fight.you.charge.guard, 2);
+check('a guard starts like any other move, builds while unused and starts over when used', () => {
+  assert.equal(fighter(born(purebred('dog')), 'player').charge.guard, RULES.start);
+  assert.equal(turn({ you: 'dog', move: 'call' }).fight.you.charge.guard, RULES.start + 1);
   assert.equal(turn({ you: 'dog', move: 'guard', prepare: ({ you }) => { you.charge.guard = 5; } }).fight.you.charge.guard, 1);
 });
 check('a guard that is broken through pays nothing back', () => {

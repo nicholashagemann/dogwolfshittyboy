@@ -1,19 +1,25 @@
+import { SHAPES } from './icons.ts';
+import type { Icon } from './icons.ts';
+
 // Draws the controls: smooth letters, icons and boxes, as sharp as the screen can show them. Places are still given on the 480x270 stage.
-// Plain for nearly everything, bold for numbers that land.
-const FAMILY = '"Sofia Sans Semi Condensed"';
-const FACES = { plain: '500', bold: '700' } as const;
+// Plain for nearly everything, bold for numbers that land, angry for rage.
+const FACES = { plain: '400', bold: '600', angry: 'italic 800' } as const;
 type Face = keyof typeof FACES;
-export const FONTS = ['500', '600', '700', 'italic 700'].map((face) => `${face} 10px ${FAMILY}`);
+export const FONTS = Object.values(FACES).map((face) => `${face} 10px rubik`);
 type TextStyle = { readonly size?: number; readonly align?: 'left' | 'middle' | 'right'; readonly edge?: string; readonly room?: number; readonly face?: Face; readonly raw?: boolean }; // room: it shrinks to fit this
 const ALIGN = { left: 'left', middle: 'center', right: 'right' } as const;
-const LETTER = 8.4; // at size 1 a capital is nearly 6 high, and `y` is half a step above it
+const LETTER = 8.2; // at size 1 a capital is nearly 6 high, and `y` is half a step above it
 const HALF = LETTER * 0.35; // half a capital
-const FACE = `${FAMILY}, system-ui, sans-serif`;
+const FACE = 'rubik, system-ui, sans-serif';
 // Everything starts with a capital, except the name of the game. `raw` is for letters drawn one by one.
 const TITLE = 'dogwolfshittyboy';
 export const spoken = (words: string): string => (words === TITLE ? words : words.replace(/^[^a-zA-Z0-9]*[a-z]/, (start) => start.toUpperCase()));
-// Names of moves, animals and places: a capital for every word.
-export const titled = (words: string): string => words.replaceAll(/(^|[\s-])[a-z]/g, (start) => start.toUpperCase());
+const PATHS = new Map<Icon, Path2D>();
+const pathOf = (name: Icon): Path2D => {
+  const path = PATHS.get(name) ?? new Path2D(SHAPES[name]);
+  PATHS.set(name, path);
+  return path;
+};
 
 export class Pen {
   readonly context: CanvasRenderingContext2D;
@@ -53,6 +59,16 @@ export class Pen {
     context.beginPath();
     context.roundRect(x, y, Math.max(0, w), h, Math.min(round, Math.max(0, w) / 2, h / 2));
     context.fill();
+  }
+
+  icon(name: Icon, x: number, y: number, colour: string, size = 13): void {
+    const { context } = this;
+    context.save();
+    context.translate(x, y);
+    context.scale(size / 256, size / 256);
+    context.fillStyle = colour;
+    context.fill(pathOf(name));
+    context.restore();
   }
 
   width(words: string, { size = 1, face = 'plain', raw = false }: TextStyle = {}): number {

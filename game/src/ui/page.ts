@@ -3,21 +3,21 @@ import type { Creature } from '../rules/creature.ts';
 import type { Fighter, Side } from '../rules/fight.ts';
 import type { Action, Scene } from '../rules/game.ts';
 import type { Part } from '../rules/moves.ts';
-import { area } from '../rules/species.ts';
+import { area, STARTERS } from '../rules/species.ts';
 import type { AreaId, SpeciesId } from '../rules/species.ts';
 import { woundsOf } from '../art/animal.ts';
 import type { Beast } from './beast.ts';
-import type { IconId } from '../art/buttons.ts';
+import type { Effect } from './facts.ts';
+import type { Icon } from './icons.ts';
 import { standAlone } from './camera.ts';
 import type { Doing } from './motion.ts';
 import { poseFor } from './motion.ts';
-import { titled } from './pen.ts';
-import type { Press, Widget } from './widgets.ts';
+import type { Kin, Pips, Press, Widget } from './widgets.ts';
 
 // What every page is made of.
 
 // What you are leaning toward before you commit. None of it changes the game.
-export type Desk = 'shut' | 'open' | 'sure'; // the settings, and whether you really mean to start over
+export type Desk = 'shut' | 'open' | 'sure' | 'rename' | 'forget' | 'record'; // the settings, their questions, and your records
 export type Choice = { readonly aim: Part; readonly focus: boolean; readonly compare: boolean; readonly bragging: number; readonly parents: readonly [SpeciesId, SpeciesId]; readonly build: number; readonly leaf: number | null; readonly desk: Desk };
 export const UNDECIDED: Choice = { aim: 'body', focus: false, compare: false, bragging: 0, parents: ['dog', 'dog'], build: 0, leaf: null, desk: 'shut' };
 
@@ -25,13 +25,20 @@ export const UNDECIDED: Choice = { aim: 'body', focus: false, compare: false, br
 export const aimAfter = (before: Scene, after: Scene, aim: Part): Part =>
   (before.at === 'fight' && after.at === 'fight' && after.fight.foe.parts[aim] > 0 ? aim : 'body');
 
-// Picking an animal: on its own, or as the newest of two parents.
-export const picking = (choice: Choice, id: SpeciesId, mixing: boolean): Choice => ({ ...choice, parents: [mixing ? choice.parents[1] : id, id] });
+// Picking an animal. Once two can be joined, a click adds one or drops it again: the last one stays, and a third takes the place of the second.
+export const picking = (choice: Choice, id: SpeciesId, mixing: boolean): Choice => {
+  const [first, second] = choice.parents;
+  const left = id === first ? second : first;
+  return { ...choice, parents: [mixing ? left : id, mixing && choice.parents.includes(id) ? left : id] };
+};
 
-// A new life may not have the animals of the last one to choose from.
+// A new life starts as whatever you picked last. If that was only the dog, or it is gone, it starts as the first animal you beat.
 export const afresh = (choice: Choice, scene: Scene): Choice => {
   if (scene.at !== 'lab') return { ...choice, leaf: null };
-  return { ...choice, leaf: 0, ...(choice.parents.every((id) => scene.parents.includes(id)) ? {} : { parents: UNDECIDED.parents, build: 0 }) };
+  const [first, second] = choice.parents;
+  if (choice.parents.every((id) => scene.parents.includes(id)) && (first !== 'dog' || second !== 'dog')) return { ...choice, leaf: 0 };
+  const id = scene.parents.find((each) => !STARTERS.includes(each)) ?? 'dog';
+  return { ...choice, leaf: 0, parents: [id, id], build: 0 };
 };
 
 // The controls, and under them the world: where it is, who is in it and how far back the camera stands.
@@ -41,19 +48,31 @@ export type At<Place extends Scene['at']> = Extract<Scene, { at: Place }>;
 export type Showing = {
   readonly tick: number; readonly dots: number; // screen pixels for each pixel of the picture
   readonly doing: Readonly<Record<Side, Doing>> | null; readonly flash: Side | null; readonly caption: string; readonly calm: boolean;
-  readonly player?: string; readonly muted?: boolean;
+  readonly typed?: string; readonly names?: readonly string[]; // what is being written, and who plays here
+  readonly home?: PlaceId; // where you are between fights
   readonly over?: Press | null; // what the pointer or the keyboard is on
+  readonly player?: string; readonly muted?: boolean;
 };
 
 export const act = (action: Action | undefined): Press | null => (action === undefined ? null : { kind: 'act', action });
 
-type ChipText = { readonly title: string; readonly icon?: IconId; readonly label?: string; // read aloud, when the title is only a sign
-  readonly note?: string; readonly on?: boolean; readonly meter?: number; readonly hint?: string; readonly press: Press | null; readonly dim?: boolean };
-export const chip = (box: readonly [number, number, number, number], { title, icon, note = '', label = [title, note].filter((words) => words !== '').join(', '), on = false, meter = -1, hint = '', press, dim = press === null }: ChipText): Widget =>
-  ({ kind: 'chip', box, icon: icon ?? null, title, note, on, meter, hint, press, dim, label });
+export type CardText = { readonly icon: Icon; readonly title: string; readonly note?: string; readonly pips?: Pips; readonly hint?: string;
+  readonly effect?: Effect; readonly level?: number; readonly press: Press | null };
+const NOTHING_MORE: Effect = { word: '', status: null, needs: 0 };
+export const cards = (list: readonly CardText[]): Widget[] => {
+  const pitch = list.length > 5 ? 41 : 46;
+  return list.map(({ icon, title, note = '', pips = [0, 0], hint = '', press, effect = NOTHING_MORE, level = 0 }, i) =>
+    ({ kind: 'card', box: [5, 22 + i * pitch, 93, pitch - 5], icon, title, note, level, effect, pips, hint, press, on: false, label: [title, level > 0 ? `level ${level}` : '', note, effect.word].filter((words) => words !== '').join(', ') }));
+};
+
+type ChipText = { readonly title: string; readonly icon?: Icon; readonly label?: string; // read aloud, when the title is only a sign
+  readonly note?: string; readonly on?: boolean; readonly meter?: number; readonly hint?: string; readonly press: Press | null; readonly kin?: Kin; readonly price?: string; readonly left?: Pips };
+export const chip = (box: readonly [number, number, number, number], { title, icon, note = '', price = '', label = [title, note, price].filter((words) => words !== '').join(', '), on = false, meter = -1, hint = '', press, kin = 'plain', left }: ChipText): Widget =>
+  ({ kind: 'chip', box, icon: icon ?? null, title, note, on, meter, hint, press, kin, price, label, left: left ?? null });
 
 // Places have names, so every word gets a capital.
-export const placeName = (id: AreaId, mutated: boolean): string => titled(mutated ? area(id).mutated : area(id).name);
+export const anOf = (name: string): string => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
+export const placeName = (id: AreaId, mutated: boolean): string => (mutated ? area(id).mutated : area(id).name).replaceAll(/\b[a-z]/g, (letter) => letter.toUpperCase());
 // The second time round, every place has gone wrong and has a new name. An area you have just beaten stays as it was until you leave it.
 const isMutated = ({ at, run, hunt }: At<'fight'> | At<'spoils'>): boolean => run.beaten[hunt.area] - Number(at === 'spoils' && hunt.step === hunt.foes.length - 1) > 0;
 export const whereabouts = (scene: At<'fight'> | At<'spoils'>): Pick<Page, 'place' | 'scene' | 'step'> => {
@@ -69,5 +88,6 @@ export const resting = ({ creature, hp = 1, broken = [] }: Resting, room: readon
   return { zoom, beasts: [{ x, growth, creature, broken, flip: false, lunge: 0, stage: poseFor(doing?.you ?? { kind: 'waiting' }, hp, tick, 3), flash: false, mark: null, glint: false, down: false, moods: [], shade: null }] };
 };
 export const asItIs = (self: Fighter): Resting => ({ creature: self.creature, hp: self.hp, broken: woundsOf(self) });
-export const SIDE = [200, 474] as const;
-export const FIELDWIDE = [6, 474] as const;
+export const FIELD_BOX = [192, 52, 200, 28] as const;
+export const SIDE = [292, 478] as const;
+export const FIELDWIDE = [106, 478] as const;

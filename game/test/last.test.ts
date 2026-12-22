@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { begin, fighter, takeTurn } from '../src/rules/fight.ts';
 import type { Fight, FightEvent } from '../src/rules/fight.ts';
 import { born, purebred } from '../src/rules/creature.ts';
+import { WORLD } from '../src/places/plot.ts';
+import { effectsOf } from '../src/ui/playback.ts';
 import { check, SEEDS } from './arena.ts';
 
 // The event just before a Last Stand, the stand itself, and how many events tell of one.
@@ -24,6 +26,11 @@ check('a last stand is told straight after the blow that caused it, and only the
   const { cause, stand, times } = saved(() => {}, 'foe');
   assert.ok(cause?.kind === 'move' && cause.by === 'you' && cause.damage > 0);
   assert.deepEqual([lives(cause, 'foe'), lives(stand, 'foe'), times], [1, 0, 1]);
+});
+const said = (event: FightEvent | undefined) => (event === undefined ? [] : effectsOf(event, event.after).flatMap((effect) => (effect.kind === 'stand' ? [[effect.words, effect.x < WORLD.middle]] : [])));
+check('Last Stand is said over the animal it saved, and over nobody else', () => {
+  const [yours, theirs] = [saved(({ you }) => { you.status.bleed = 3; }, 'you'), saved(() => {}, 'foe')];
+  assert.deepEqual([said(yours.stand), said(theirs.stand), said(yours.cause), said(theirs.cause)], [[['Last Stand', true]], [['Last Stand', false]], [], []]);
 });
 check('the same for bleeding and for poison', () => {
   for (const status of ['bleed', 'poison'] as const) {

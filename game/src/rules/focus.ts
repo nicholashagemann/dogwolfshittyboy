@@ -12,5 +12,6 @@ export const concentrate = (me: Fighter, move: MoveId): void => {
     me.hp -= RULES.blood;
     if (move !== 'guard') me.sneak = Math.max(me.sneak, RULES.fury);
   } else me.focus -= 1;
-  me.charge[move] = bleeds(me) ? RULES.full : Math.min(RULES.full, me.charge[move] + RULES.focusCharge);
+  const added = move === 'guard' ? RULES.focusGuard : RULES.focusCharge;
+  me.charge[move] = bleeds(me) ? RULES.full : Math.min(RULES.full, me.charge[move] + added);
 };

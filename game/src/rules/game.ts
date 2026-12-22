@@ -24,7 +24,7 @@ export type Scene =
   | { readonly at: 'map'; readonly run: Run; readonly self: Fighter }
   | { readonly at: 'fight'; readonly run: Run; readonly hunt: Hunt; readonly fight: Fight }
   | { readonly at: 'spoils'; readonly run: Run; readonly hunt: Hunt; readonly self: Fighter; readonly gifts: readonly MutationId[] } // gifts: what your old body offers, one to pick
-  | { readonly at: 'won'; readonly self: Fighter };
+  | { readonly at: 'won'; readonly self: Fighter; readonly parents: readonly SpeciesId[] };
 type At<Place extends Scene['at']> = Extract<Scene, { at: Place }>;
 
 export type Action =
@@ -73,7 +73,7 @@ export const fightPlans = ({ you }: Fight): Plan[] => {
     ((moveOf(you.creature, move)?.power ?? 0) === 0 ? (['body'] as const) : aims).flatMap((aim) => [
       { move, aim, focus: false },
       { move, aim, focus: true },
-    ])).filter(({ move, focus }) => !focus || (canFocus(you) && (move !== 'guard' || RULES.focusGuard)));
+    ])).filter(({ focus }) => !focus || canFocus(you));
 };
 const fightOptions = (fight: Fight): Action[] => [...fightPlans(fight).map((plan): Action => ({ do: 'turn', plan })), { do: 'flee' }];
 
@@ -91,6 +91,8 @@ export const options = (game: Game): readonly Action[] => {
 };
 
 // ---------- what happens ----------
+// What the next life can start as, whether this one ended in death or (P) in winning everything.
+const parentsAfter = (run: Run): readonly SpeciesId[] => [...STARTERS, ...run.trophies];
 const areasBeaten = (run: Run): number => wins(run).reduce((a, b) => a + b, 0);
 const isFinale = (run: Run): boolean => areasBeaten(run) === 2 * AREA_IDS.length - 1;
 // Round two adds a mutation every other area, to keep pace with what a player usually carries by then.
@@ -108,7 +110,7 @@ const startHunt = (game: Game, { run, self }: At<'map'>, id: AreaId): Scene => {
   const { prey, boss } = area(id);
   const pack = [...sample(game, prey, 3), boss];
   if (game.grave?.area === id) pack[game.grave.step] = game.grave.killer;
-  return stalkOn(game, run, { area: id, step: 0, foes: pack.map((each, i) => makeFoe(game, each, run, i === 3)) }, self);
+  return stalkOn(game, run, { area: id, step: 0, foes: pack.map((each, i) => makeFoe(game, each, run, i === 3)) }, { ...self, focus: RULES.focus });
 };
 
 const stalkOn = (game: Game, run: Run, hunt: Hunt, self: Fighter): Scene => {
@@ -116,12 +118,12 @@ const stalkOn = (game: Game, run: Run, hunt: Hunt, self: Fighter): Scene => {
   return foe === undefined ? { at: 'map', run, self } : { at: 'fight', run, hunt, fight: begin(game, self, foe) };
 };
 
-// Wounds and Last Stand stay with you; charge, focus and moods do not.
-const settle = ({ creature, hp, parts, last }: Fighter): Fighter => ({ ...fighter(creature, 'player'), hp, parts, last });
+// Wounds, Last Stand and what is left of your focus stay with you; charge and moods do not. A good boy never runs low for long.
+const settle = ({ creature, hp, parts, last, focus }: Fighter): Fighter => ({ ...fighter(creature, 'player'), hp, parts, last, focus: perk(creature, 'good boy') > 0 ? RULES.focus : focus });
 
 const die = (game: Game, { run, hunt, fight }: At<'fight'>): Scene => {
   game.grave = { area: hunt.area, step: hunt.step, killer: fight.foe.creature.genome.body, mutations: [...fight.you.creature.mutations] };
-  return { at: 'lab', parents: [...STARTERS, ...run.trophies] };
+  return { at: 'lab', parents: parentsAfter(run) };
 };
 
 const unlock = (run: Run, beast: SpeciesId): void => {
@@ -153,7 +155,7 @@ const win = (game: Game, { run, hunt, fight }: At<'fight'>): Scene => {
   run.beaten[hunt.area] += 1;
   run.dna += RULES.bossDna;
   self.last = standsOf(self.creature, 'player');
-  return roundOf(run) === 2 ? { at: 'won', self } : { at: 'spoils', run, hunt, self, gifts };
+  return roundOf(run) === 2 ? { at: 'won', self, parents: parentsAfter(run) } : { at: 'spoils', run, hunt, self, gifts };
 };
 
 const mend = (self: Fighter, amount: number): void => {
@@ -249,7 +251,7 @@ const follow = (game: Game, action: Action): Scene => {
     case 'map': return onMap(game, scene, action);
     case 'fight': return inFight(game, scene, action);
     case 'spoils': return afterKill(game, scene, action);
-    case 'won': return action.do === 'again' ? { at: 'lab', parents: STARTERS } : refuse(action);
+    case 'won': return action.do === 'again' ? { at: 'lab', parents: scene.parents } : refuse(action);
   }
 };
 
