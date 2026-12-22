@@ -4,6 +4,7 @@ import type { PictureId } from './dots.ts';
 import type { Effect } from './facts.ts';
 import type { Pen } from './pen.ts';
 import { spoken } from './pen.ts';
+import { legKindOf } from './marks.ts';
 import { edgeOf, MOODS } from './pill.ts';
 import type { Box, Skin } from './pill.ts';
 import type { Of } from './widgets.ts';
@@ -42,10 +43,14 @@ const paintOdds = (pen: Pen, { odds, press }: Card, edge: string, [x, y]: Box): 
   say(pen, `${Math.round(odds.hit * 100)}%`, [x + RIGHT, y + 15.4], tint, { size: SMALL, align: 'right', edge });
 };
 
-// Its picture, with its level under it. Leg attacks keep their plain sign until Nick has chosen.
+// Its picture, with its level under it. Claws, punches and stomps keep their plain sign until Nick has chosen.
 const CALLS: ReadonlyMap<string, PictureId> = new Map([['howl', 'sign howl'], ['growl', 'sign growl'], ['glare', 'sign glare'], ['roar', 'sign roar']]);
 const BLOWS: ReadonlyMap<string, PictureId> = new Map([['bite', 'sign bite'], ['body', 'sign shove'], ['chest beat', 'sign beat'], ['special', 'sign special'], ['guard', 'sign guard']]);
-export const pictureFor = ({ icon, title }: Pick<Card, 'icon' | 'title'>): PictureId | null => (icon === 'call' ? CALLS.get(title) : BLOWS.get(title) ?? BLOWS.get(icon)) ?? null;
+const LEGS: ReadonlyMap<string, PictureId> = new Map([['kick', 'sign kick']]);
+export const pictureFor = ({ icon, title }: Pick<Card, 'icon' | 'title'>): PictureId | null => {
+  if (icon === 'call') return CALLS.get(title) ?? null;
+  return (icon === 'leg' ? LEGS.get(legKindOf(title) ?? '') : BLOWS.get(title) ?? BLOWS.get(icon)) ?? null;
+};
 const TOP = 3;
 const paintSign = (pen: Pen, card: Card, { face, ledge, ink }: Skin, [x, y]: Box): void => {
   const levelled = card.level > 0;

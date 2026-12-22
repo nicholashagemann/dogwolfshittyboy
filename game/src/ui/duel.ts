@@ -49,7 +49,7 @@ const moveCard = (allowed: readonly Action[], fight: Fight, choice: Choice, id: 
   const charge = you.charge[id];
   const extra = plan.focus ? focused(you, id) - charge : 0; // what focus adds shows on the card before you spend it
   return {
-    icon: id, cover: id === 'guard' ? 'guard' : null, title: move?.name ?? id, note: powerOf(you, id, plan.focus), pips: [charge, RULES.full, extra], press: act(action),
+    icon: id, title: move?.name ?? id, note: powerOf(you, id, plan.focus), pips: [charge, RULES.full, extra], press: act(action),
     level: levelShown(you.creature, id), effects: id === 'guard' && you.status.rage > 0 ? [RAGING] : effectsFor(fight, id), kills: killsFor(you.creature, id), move: id, hint: oddsIn(fight, plan) + hintFor(fight, id), odds: oddsOf(fight, 'you', plan),
   };
 };

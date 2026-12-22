@@ -53,7 +53,8 @@ check('a note leaves out what does not fit, and never cuts a word', () => {
   assert.equal(noteIn(words, 3, width).said, '');
 });
 check('every picture has all its dots', () => {
-  for (const [name, { w, h, dots }] of Object.entries(data.pictures)) {
+  for (const [name, { w, h, colours, dots }] of Object.entries(data.pictures)) {
+    assert.ok(colours.length > 0, `${name} is empty`);
     const all = [...dots.matchAll(/\D(\d*)/g)].reduce((sum, [, times]) => sum + (times === undefined || times === '' ? 1 : Number(times)), 0);
     assert.equal(all, w * h, `${name} has ${all} dots for ${w} by ${h}`);
   }
@@ -61,6 +62,7 @@ check('every picture has all its dots', () => {
 check('each call has a sign of its own, and so do the special, the shove and the guard', () => {
   for (const title of LADDERS.bite) assert.equal(pictureFor({ icon: 'bite', title }), 'sign bite');
   for (const title of LADDERS.body) assert.equal(pictureFor({ icon: 'body', title }), 'sign shove');
+  for (const title of LADDERS.kick) assert.equal(pictureFor({ icon: 'leg', title }), 'sign kick');
   const calls = ['howl', 'growl', 'glare', 'roar'].map((title) => pictureFor({ icon: 'call', title }));
   assert.ok(!calls.includes(null) && new Set(calls).size === 4);
   assert.deepEqual([pictureFor({ icon: 'special', title: 'chest beat' }), pictureFor({ icon: 'special', title: 'grab' }), pictureFor({ icon: 'guard', title: 'guard' })], ['sign beat', 'sign special', 'sign guard']);

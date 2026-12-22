@@ -5,6 +5,7 @@ import { coloursOf, coverOf, startOf } from './covers.ts';
 import { DOT, dull, pictureOf } from './dots.ts';
 import { homeSkin, homeStrip, stoneRim } from './homes.ts';
 import type { Icon } from './icons.ts';
+import { markFor, markOn } from './marks.ts';
 import { linesIn } from './pen.ts';
 import type { Pen } from './pen.ts';
 import { AREAS, edgeOf, EMPTY, growthOf, GROWTHS, KINS, MOVES, paintPill, PICKED, SHUT, skin } from './pill.ts';
@@ -68,6 +69,7 @@ export const paintCard = (pen: Pen, card: Of<'card'>, touch: Touch): void => {
     const scenery = place === null ? null : sceneryOf(place, shut, Math.round(box[3] / DOT));
     if (scenery !== null) pen.dots(scenery, box[0], box[1]);
     if (cover !== null) layCover(pen, cover, box, shut);
+    if (card.move !== null) pen.dots(markOn(markFor(card.move, card.title), look, Math.round(box[3] / DOT)), box[0], box[1]);
   });
   if (card.move === null) paintName(pen, card, face, look);
   else paintAttack(pen, card, face, look);
@@ -78,11 +80,14 @@ const paintMeter = (pen: Pen, full: number, [x, y, w, h]: Box, on: boolean): voi
   pen.slab([x, y, w, h], EMPTY, h / 2);
   pen.slab([x, y, w * full, h], full < 0.35 ? low : fine, h / 2);
 };
-// A name, and a dot for each one left.
+// A name, and an eye in the dark for each one left (Nick's choice, 19d). On gold the eyes keep some dark around them.
+const EYE = { w: 10, h: 7 };
 const paintLeft = (pen: Pen, { title, on }: Of<'chip'>, [full, all]: Of<'card'>['pips'], [x, y, w, h]: Box, ink: string): void => {
-  const dot = on ? ink : GOLD;
-  pen.text(title, x + 8, y + h / 2 - 3.5, ink, { room: w - 16 - all * 7 });
-  for (let k = 0; k < all; k++) pen.slab([x + w - 7 - (all - k) * 7, y + h / 2 - 2.5, 5, 5], k < full ? dot : EMPTY, 2.5);
+  const from = x + w - 3 - all * EYE.w;
+  const lid = on ? '#6b569c' : '#2a2048';
+  pen.text(title, x + 6, y + h / 2 - 3.2, ink, { size: 0.9, room: from - x - 8 });
+  if (on) pen.slab([from - 1.5, y + (h - EYE.h) / 2 - 1, all * EYE.w + 3, EYE.h + 2], INK, 4.5);
+  for (let k = 0; k < all; k++) pen.dots(k < full ? pictureOf('eye open') : pictureOf('eye shut', undefined, () => lid, lid), from + k * EYE.w, y + (h - EYE.h) / 2);
 };
 // Name, and what goes with it on a line of its own.
 const paintLines = (pen: Pen, { title, note, meter }: Of<'chip'>, [x, y, w, h]: Box, ink: string): void => {

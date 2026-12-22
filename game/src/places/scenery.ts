@@ -115,6 +115,13 @@ export const ribs = (plot: Plot, [x, y]: Point, size: number, [dark, light]: rea
   }
 };
 
+export const skull = (plot: Plot, [x, y]: Point, size: number): void => {
+  const [dark, light] = ['#a3937c', '#e6dcc2'];
+  plot.clump([[x, y - size * 0.6, size * 0.6], [x + size * 0.55, y - size * 0.35, size * 0.36]], [dark, '#c4b69a', light, '#f6eed8'], { rough: 0.1 });
+  plot.clump([[x + size * 0.12, y - size * 0.62, size * 0.17]], ['#1c1218', '#1c1218'], { rough: 0 });
+  for (let i = 0; i < 3; i++) plot.rect(x + size * (0.45 + i * 0.16), y - size * 0.12, Math.max(1, size * 0.08), size * 0.2, light);
+};
+
 export const mushroom = (plot: Plot, [x, y]: Point, size: number, [stem, cap, spot]: readonly [string, string, string]): void => {
   plot.rect(x - size * 0.15, y - size * 0.7, Math.max(1, size * 0.3), size * 0.7, stem);
   for (let k = 0; k < size * 0.5; k++) {
@@ -179,4 +186,8 @@ export const aurora = (plot: Plot, base: number, colours: Tones): void => {
     const tall = 46 + Math.sin(x * 0.09) * 12 + hash(x >> 1) * 14;
     for (let k = 0; k < tall; k++) if (bayer(x, Math.floor(low - k)) < 0.85 * (1 - k / tall)) plot.dot(x, low - k, colours[Math.floor((k / tall) * colours.length)]);
   }
+};
+
+export const stencil = (plot: Plot, [x, y]: Point, rows: readonly string[], colours: Readonly<Record<string, string>>): void => {
+  for (const [j, row] of rows.entries()) for (let i = 0; i < row.length; i++) plot.dot(x + i, y + j, colours[row.charAt(i)]);
 };

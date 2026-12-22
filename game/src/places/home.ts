@@ -1,22 +1,16 @@
 import { bayer, hash, WORLD } from './plot.ts';
 import type { Plot, Random } from './plot.ts';
-import { clearing, orb, ribs, rock } from './scenery.ts';
+import { clearing, orb, ribs, rock, skull, stencil } from './scenery.ts';
 
 // Where a life begins once the farm is behind you: a den full of what you beat, and the laboratory where two become one.
 const { left, right, w, h, floor } = WORLD;
 
-const skull = (plot: Plot, [x, y]: readonly [number, number], size: number): void => {
-  const [dark, light] = ['#a3937c', '#e6dcc2'];
-  plot.clump([[x, y - size * 0.6, size * 0.6], [x + size * 0.55, y - size * 0.35, size * 0.36]], [dark, '#c4b69a', light, '#f6eed8'], { rough: 0.1 });
-  plot.clump([[x + size * 0.12, y - size * 0.62, size * 0.17]], ['#1c1218', '#1c1218'], { rough: 0 });
-  for (let i = 0; i < 3; i++) plot.rect(x + size * (0.45 + i * 0.16), y - size * 0.12, Math.max(1, size * 0.08), size * 0.2, light);
-};
-
 // Rock all round, and an arch of evening light. How far out of the arch a point is: below 1 is outside, in the open.
 const ARCH = { x: 334, foot: 316, wide: 124, tall: 128 };
 const reach = (x: number, y: number): number => {
-  const rough = (hash(Math.floor(x / 9), 3) - 0.5) * 0.07 + (hash(Math.floor(y / 11), 5) - 0.5) * 0.07;
-  return (Math.abs((x - ARCH.x) / ARCH.wide) ** 2.6 + (Math.max(0, ARCH.foot - y) / ARCH.tall) ** 2.2) ** 0.42 + rough;
+  const turn = Math.atan2(ARCH.foot - y, x - ARCH.x);
+  const worn = Math.sin(turn * 3 + 0.4) * 0.022 + Math.sin(turn * 7 + 1) * 0.008; // rounded by everybody who came through
+  return (Math.abs((x - ARCH.x) / ARCH.wide) ** 2.6 + (Math.max(0, ARCH.foot - y) / ARCH.tall) ** 2.2) ** 0.42 + worn;
 };
 const STONE = ['#120c17', '#1c1320', '#291b29', '#392632', '#4d343b', '#694841', '#8e6248'];
 const SKY = ['#c9685a', '#e08a5c', '#f0ae6c', '#f8cf90', '#fbe6b4'];
@@ -28,7 +22,8 @@ const stoneNear = (x: number, y: number): Stone => {
   let [first, second, id, up] = [Infinity, Infinity, 0, 0];
   for (let k = 0; k < 9; k++) {
     const [c, r] = [column + (k % 3) - 1, row + Math.floor(k / 3) - 1];
-    const [dx, dy] = [x - (c + 0.15 + hash(c, r) * 0.7) * CELL.w, (y - (r + 0.15 + hash(c, r + 50) * 0.7) * CELL.h) * 1.45];
+    const [cx, cy] = [(c + 0.15 + hash(c, r) * 0.7) * CELL.w, (r + 0.15 + hash(c, r + 50) * 0.7) * CELL.h];
+    const [dx, dy] = [x - cx, (y - cy) * 1.45];
     const away = Math.hypot(dx, dy);
     if (away < first) [first, second, id, up] = [away, first, hash(c, r + 90), (-dy - dx * 0.5) / CELL.h];
     else second = Math.min(second, away);
@@ -38,15 +33,15 @@ const stoneNear = (x: number, y: number): Stone => {
 const stoneAt = (x: number, y: number, far: number): string | undefined => {
   const { id, gap, up } = stoneNear(x + Math.sin(y * 0.11) * 3, y);
   const crack = Math.max(0, 1 - gap / 5) * 2.2;
-  const shade = 4.9 - (far - 1) * 2.7 + (id - 0.5) * 1.1 + up * 1.1 - crack + (hash(x >> 1, y >> 1) - 0.5) * 0.5;
+  const shade = 4.9 - (far - 1) * 2.7 + (id - 0.5) * 1.1 + up * 1.1 - crack * Math.min(1, (far - 1) * 9) + (far < 1.045 ? 1.3 : 0) + (hash(x >> 1, y >> 1) - 0.5) * 0.5;
   return STONE[Math.max(0, Math.min(STONE.length - 1, Math.floor(shade + bayer(x, y))))];
 };
 const cave = (plot: Plot): void => {
   for (let y = 0; y < 320; y++)
     for (let x = left; x < right; x++) {
-      const far = reach(x, y);
       const sky = SKY[Math.max(0, Math.min(SKY.length - 1, Math.floor((y - 176) / 26 + bayer(x, y))))];
       const open = y > 292 + Math.sin(x * 0.035) * 6 ? '#7a5a58' : sky;
+      const far = reach(x, y);
       plot.dot(x, y, far < 1 ? open : stoneAt(x, y, far));
     }
 };
@@ -126,12 +121,52 @@ const lamp = (plot: Plot, x: number, bulb: number): void => {
     for (let i = -half; i < half; i++) if (bayer(x + i, y) < 0.24 - (y - bulb) / 1500) plot.dot(x + i, y, '#6c8088');
   }
 };
-const lightBox = (plot: Plot): void => { // with the picture of a skull and a spine
-  plot.rect(296, 196, 72, 50, '#141b24');
-  plot.rect(299, 199, 66, 44, '#a8d4dc');
-  plot.clump([[322, 220, 11], [331, 226, 7]], ['#5f97a8', '#e6fafa', '#ffffff'], { rough: 0.1 });
-  plot.clump([[324, 219, 3]], ['#2d5562', '#2d5562'], { rough: 0 });
-  for (let i = 0; i < 7; i++) plot.rect(342 + i * 3, 214 + i * 3, 5, 2, '#ffffff');
+// The butcher's chart: a longhorn, and where to cut.
+const CHART = [
+  '.........................................................w',
+  '......................ww................................ww',
+  '.......................ww...............................ww',
+  '.......................ww..............................ww',
+  '........................www.www--hh..................www',
+  '........................wwwwbbbb--hhhh......hhwwwwwwwwww',
+  '.........................wwwbbbbb--hhhhh..hhhhwwwwwwww',
+  '.....................wwwwwwwbbbbbb--hhhhhhhhhhwwwwwww',
+  '................bbbbbbbbbbbbbbbbbbb--hhhhhhhhh',
+  '.........bbbbbbbbbbbbbbbbbbbbbbbbbbb--hhhhhhh',
+  '.......bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb--hhhhhhh',
+  '......bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-hhhhhhhh',
+  '.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-hhhhhhhhhh',
+  '....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-hhhhhhhhhhh',
+  '....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-hhhhhhhhhhhh',
+  '....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-hhhhhhhhhhhh',
+  '...--bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-hhhhhhhhhhhh',
+  '...t-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-hhhhhhhhhhhh',
+  '..tt-------------bbbbbbbbbbbbbbbbbbbbb-hhhhhhhhhhh',
+  '..tt.lllllllllll-bbbbbbbbbbbbbbbbbbbbb-hhhhhhh',
+  '..tt..llllllllll-------------------bbb-hh',
+  '.tt....llllllllllllllllllllllllllll',
+  '.tt.....llllllllllllllllllllllllll',
+  '.tt.....llllllllllllllllllllllllll',
+  '.tt......lllllllllll.....lllllllll',
+  'ttt....llllllllllll......lllllllll',
+  'ttt...llllllllllll.......llllllllll',
+  'ttt..llllllllllll........llllllllll',
+  'tt..-lllllllllll..........lllllllll',
+  '....-lllll.lll............llll.lllll',
+  '....-ll....lll............llll..llll',
+  '....-lll...lll.............llll.lllll',
+  '....-lll....lll............llll..llll',
+  '.....lllll..llll............llll.llll',
+  '.....lllll..lllll...........llll..llll',
+  '......lllll..lllll..........lllll.lllll',
+];
+const chart = (plot: Plot, [x, y]: readonly [number, number]): void => {
+  plot.rect(x + 2, y + 2, 76, 54, '#141b24');
+  plot.rect(x, y, 76, 54, '#d8c8a0');
+  plot.rect(x, y, 76, 2, '#efe4c4');
+  for (const [px, py] of [[2, 2], [71, 2]] as const) plot.rect(x + px, y + py, 3, 3, '#a8323a');
+  stencil(plot, [x + 9, y + 8], CHART, { h: '#c2473a', b: '#d08a2c', l: '#4a7fae', t: '#5f9450', w: '#6a5a4c', '-': '#f6edd2' });
+  for (const [px, py, long] of [[8, 47, 20], [32, 47, 14], [50, 47, 18]] as const) plot.rect(x + px, y + py, long, 2, '#a08e6c'); // small print
 };
 const labFloor = (plot: Plot): void => {
   plot.fade(['#46525c', '#525f68', '#606c72', '#6a757a'], 318, h);
@@ -154,6 +189,6 @@ export const laboratory = (plot: Plot, random: Random): void => {
   tank(plot, 196, ['#7fe6dc', '#27707a'], 'hanging');
   tank(plot, 566, ['#c8f07a', '#5c7d2c'], 'hanging');
   bench(plot, 418);
-  lightBox(plot);
+  chart(plot, [294, 188]);
   labFloor(plot);
 };

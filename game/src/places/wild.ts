@@ -1,4 +1,4 @@
-import { WORLD } from './plot.ts';
+import { bayer, hash, WORLD } from './plot.ts';
 import type { Plot, Random } from './plot.ts';
 import { acacia, clearing, cloud, conifer, glints, grass, hills, leafy, mist, mushroom, orb, peak, ray, rock, trunk, vine } from './scenery.ts';
 
@@ -55,11 +55,26 @@ export const mountains = (plot: Plot, random: Random): void => {
   grass(plot, random, { count: 90, tall: 6, colours: ['#54664f', '#a9b67c'] });
 };
 
+// A cliff, and the river that comes over it.
+const falls = (plot: Plot, random: Random): void => {
+  for (let x = 306; x < 460; x++) {
+    const edge = Math.max(0, 326 - x, x - 440) ** 1.5 * 0.5;
+    const top = 196 + edge + Math.floor(hash(x >> 3, 2) * 7);
+    const lit = hash(Math.floor((x + Math.sin(x) * 2) / 7), 5);
+    for (let y = top; y < 318; y++) plot.dot(x, y, y < top + 3 ? '#b4cfa0' : ['#5c8878', '#6d9a84', '#83ad90'][Math.floor(lit * 2 + bayer(x, Math.floor(y)) + (hash(x >> 3, Math.floor(y / 13)) - 0.5) * 0.6)]);
+  }
+  for (const [x, size] of [[322, 17], [348, 13], [420, 15], [444, 18]] as const) leafy(plot, [x, 205], size, ['#4a8a6c', '#5f9f74', '#7ab47e', '#a2cc8c']);
+  for (let y = 196; y < 318; y++) { // it bends over the edge, falls, and spreads
+    const half = 13 + Math.max(0, 200 - y) * 1.6 + Math.max(0, y - 296) * 0.5;
+    for (let x = Math.floor(383 - half); x < 383 + half; x++) plot.dot(x, y, ['#a5d8d0', '#d6efe4', '#ffffff', '#c2e6da'][Math.floor(hash(x >> 1, (y - ((x * 37) % 19)) >> 5) * 4)]);
+  }
+  for (const [x, y, size] of [[366, 238, 6], [401, 262, 7], [368, 306, 9], [398, 310, 10]] as const) rock(plot, [x, y], size, ['#4a7468', '#6d9a84', '#94b89a']);
+  for (let i = 0; i < 26; i++) plot.rect(358 + random() * 50, 300 + random() * 18, 2, 2, '#ffffff');
+};
 export const jungle = (plot: Plot, random: Random): void => {
   plot.fade(['#2f7a62', '#58a077', '#93c48c', '#d3e2a2', '#f2efb8'], 0, horizon);
   for (let i = 0; i < 17; i++) leafy(plot, [WORLD.left + i * 46 + random() * 20, 316], 42 + random() * 26, ['#5f9f7a', '#70ae80', '#86bd88', '#a2cc92'], '#6a9a7c');
-  plot.rect(376, 176, 26, 142, '#d6efe4'); // a waterfall
-  for (let x = 376; x < 402; x += 3) plot.rect(x, 176 + random() * 20, 1, 130, x % 2 === 0 ? '#ffffff' : '#a5d8d0');
+  falls(plot, random);
   mist(plot, 286, 320, '#eaf7e6', 0.75);
   for (const [x, size] of [[348, 40], [430, 44], [250, 34], [500, 36], [140, 40]] as const) leafy(plot, [x, 322], size, ['#245a48', '#317355', '#46905c', '#6fb266']);
   plot.fade(['#38593a', '#4c6d3f', '#668346', '#7f9350'], horizon - 1, h);

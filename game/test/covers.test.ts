@@ -3,12 +3,14 @@ import { born, purebred } from '../src/rules/creature.ts';
 import { fighter } from '../src/rules/fight.ts';
 import { newGame } from '../src/rules/game.ts';
 import { COVER_IDS } from '../src/ui/covers.ts';
-import { drawPicture, sizeOf } from '../src/ui/dots.ts';
+import { drawPicture, mix, sizeOf } from '../src/ui/dots.ts';
 import type { PictureId } from '../src/ui/dots.ts';
 import { depthAt, homeSkin } from '../src/ui/homes.ts';
+import { markFor } from '../src/ui/marks.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
 import type { Showing } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
+import { MOVES } from '../src/ui/pill.ts';
 import type { Widget } from '../src/ui/widgets.ts';
 import { PLACES } from '../src/ui/scenery.ts';
 import { check, hunting } from './arena.ts';
@@ -31,14 +33,25 @@ check('every picture fills its button and shows something', () => {
   for (const id of [...COVER_IDS, ...PLACES]) {
     const pixels = paintedBy(id);
     assert.ok(pixels.every((colour) => colour !== ''), `${id} leaves holes`);
-    if (id !== 'guard') assert.ok(new Set(pixels).size >= 3, `${id} is nearly empty`);
-    if (id !== 'heal') assert.deepEqual(sizeOf(id), [186, id === 'guard' ? 84 : 68], `${id} is another size than its button`); // the guard's button is taller when there are five
+    assert.ok(new Set(pixels).size >= 3, `${id} is nearly empty`);
+    if (id !== 'heal') assert.deepEqual(sizeOf(id), [186, 68], `${id} is another size than its button`);
   }
 });
-check('the guard stays calm: a few shades of blue that are close together', () => {
-  const lights = [...new Set(paintedBy('guard'))].map(lightOf);
-  assert.ok(lights.length >= 2 && lights.length <= 3);
-  assert.ok(Math.max(...lights) - Math.min(...lights) < 30, lights.join(' and '));
+check('every attack leaves a mark of its own at the right of its card, and none behind its name', () => {
+  const marks = [...['swipe', 'buck', 'hook'].map((title) => markFor('leg', title)), ...(['bite', 'body', 'call', 'special', 'guard'] as const).map((move) => markFor(move, move))];
+  assert.equal(new Set(marks).size, 8);
+  for (const id of new Set(marks)) {
+    const pixels = paintedBy(id);
+    const [w] = sizeOf(id);
+    const at = (from: number, to: number): number => pixels.filter((colour, i) => colour !== '' && i % w >= from && i % w < to).length;
+    assert.deepEqual(sizeOf(id), [186, 78], `${id} would leave streaks on a tall card`);
+    assert.equal(at(0, 58), 0, `${id} runs under the sign and the name`);
+    assert.ok(at(118, 186) > 600, `${id} hardly shows`);
+  }
+  assert.deepEqual(['swipe', 'buck', 'quake', 'hook'].map((title) => markFor('leg', title)), ['mark claw', 'mark kick', 'mark body', 'mark punch']);
+});
+check('the mark stays quiet enough to read white words on', () => {
+  for (const { face, ledge } of Object.values(MOVES)) assert.ok(lightOf(mix(face, ledge, 0.75)) < lightOf(face), `${face} gets lighter`);
 });
 check('the stone goes around the edge of the button and never behind its name', () => {
   assert.ok(depthAt(0, 0, [80, 19]) < -1, 'stone outside the round corner');
