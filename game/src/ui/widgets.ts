@@ -1,7 +1,7 @@
 import { titleOf } from '../rules/creature.ts';
 import type { AreaPlace } from '../places/places.ts';
 import type { Creature } from '../rules/creature.ts';
-import { standsOf } from '../rules/fight.ts';
+import { standsOf } from '../rules/lives.ts';
 import type { Fighter } from '../rules/fight.ts';
 import type { Action } from '../rules/game.ts';
 import type { MoveId, MutationId, Part } from '../rules/moves.ts';
@@ -13,6 +13,7 @@ import { pictureOf, rgbOf } from './dots.ts';
 import type { Icon } from './icons.ts';
 import { paintChart } from './chart.ts';
 import type { Rated } from './chart.ts';
+import { paintLives } from './lives.ts';
 import type { Desk } from './page.ts';
 import type { Pen } from './pen.ts';
 import { paintCard, paintChip } from './controls.ts';
@@ -97,7 +98,7 @@ const paintPlate = (pen: Pen, { x, fighter, level }: Of<'plate'>): void => {
   pen.slab([x, 24, 132, 24], INK, 5);
   pen.slab([x + 1, 25, 130, 22], CREAM, 4);
   const grade = `Lv. ${level}`;
-  const room = 119 - paintStands(pen, x + 118, last, standsOf(creature, rank)) * HEART - pen.width(grade);
+  const room = 119 - paintStands(pen, x + 118, last, standsOf(creature, rank)) * HEART - paintLives(pen, x, fighter) - pen.width(grade);
   const name = titleOf(creature);
   pen.text(name, x + 6, 28, '#2b1d3f', { room });
   pen.text(grade, x + 10 + Math.min(room, pen.width(name)), 28, '#8f5710');

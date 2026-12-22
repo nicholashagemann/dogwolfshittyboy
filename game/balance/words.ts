@@ -25,7 +25,7 @@ const DOES: Readonly<Record<Status, string>> = { bleed: 'causes bleeding', poiso
 type Plain = Exclude<keyof Perks, `slip ${string}` | `no ${string}` | `firm ${string}`>;
 const PERKS: Readonly<Record<Plain, (n: number) => string>> = {
   'good boy': (n) => `focus adds ${round(RULES.focusCharge + n)} charge instead of ${RULES.focusCharge}, and is full again every fight`,
-  'nine lives': () => `its last stand leaves it ${share(RULES.nine)} health; licking wounds brings the stand back`,
+  'nine lives': () => `${RULES.lives} lives for the whole run: dying costs one and sends it home with full health and all parts healed; it has no last stand`,
   bolt: (n) => `${share(RULES.bolt * n)} more damage when it goes first; no parting hit when it flees`,
   feast: (n) => `${round(RULES.feast + n)} DNA from a feast instead of ${RULES.feast}`,
   lick: (n) => `licking wounds heals ${share(RULES.lick + n)} instead of ${share(RULES.lick)}`,
@@ -99,10 +99,11 @@ const moveWords = (given: Move): string[] => {
     [move.healthy, `up to ${share(move.healthy)} more damage while healthy`],
     [move.finish, `up to ${share(move.finish)} more damage on a weak enemy`],
     [move.surge, `${share(move.surge)} more damage at full charge`],
+    [move.once, 'works once per fight'],
     [move.drain, `takes ${move.drain} charge from every enemy move`],
   ];
   return [
-    move.power > 0 ? `${share(move.power)} of a bite’s damage` : 'does no damage', HASTE[move.haste] ?? '', STANCE[move.stance],
+    move.power > 0 ? `${share(move.power)} of a bite’s damage` : 'does no damage', HASTE[move.haste] ?? '', move.once > 0 && move.stance === 'hidden' ? 'then cannot be hit that turn' : STANCE[move.stance],
     ...knobs.flatMap(([n, words]) => (n === 0 ? [] : [words])),
     move.splash === undefined ? '' : `also hurts the ${move.splash}`,
     ...shiftWords(move.sap).map((words) => `enemy ${words}`), ...shiftWords(move.lift),

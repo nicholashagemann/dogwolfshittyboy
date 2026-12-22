@@ -1,11 +1,13 @@
 import type { Fight, FightEvent, Side } from '../rules/fight.ts';
 import type { Game } from '../rules/game.ts';
+import { livesOf } from '../rules/lives.ts';
 import type { Part } from '../rules/moves.ts';
 import { WORLD } from '../places/plot.ts';
 import { standFor } from './camera.ts';
 import type { Standing } from './camera.ts';
 import { DUST, LIFE } from './effects.ts';
 import type { Effect } from './effects.ts';
+import { livesLeft } from './lives.ts';
 import type { Doing } from './motion.ts';
 import { lengthOf, motion, motionOf } from './motions.ts';
 import type { MotionName } from './motions.ts';
@@ -29,7 +31,7 @@ type Moved = Extract<FightEvent, { kind: 'move' }>;
 const motionIn = ({ after, by, id }: Moved): MotionName => motionOf(after[by].creature, id);
 const beats = (event: FightEvent): { length: number; hit: number } => {
   if (event.kind === 'left') return LEAVING;
-  if (event.kind === 'ruse') return RUSE;
+  if (event.kind === 'ruse' || event.kind === 'life') return RUSE;
   if (event.kind === 'last') return STANDING;
   return event.kind === 'move' && event.result !== 'stunned' && event.result !== 'broken' ? { length: lengthOf(motionIn(event)), hit: motion(motionIn(event)).hit } : { length: NOTE, hit: 1 };
 };
@@ -57,6 +59,7 @@ const captionFor = (event: FightEvent): string => {
     case 'harm': return event.from;
     case 'last': return 'last stand';
     case 'ruse': return 'played dead';
+    case 'life': return livesLeft(livesOf(event.after.you));
     case 'left': return event.friend ? 'a new friend' : 'it ran away';
   }
 };
@@ -79,7 +82,7 @@ const showEvent = (event: FightEvent, t: number, tick: number): Shown & Pair => 
   const caption = captionFor(event);
   if (event.kind === 'move') return { tick, caption, ...showMove(event, t) };
   if (event.kind === 'left') return { tick, caption, flash: null, doing: { you: WAITING, foe: { kind: 'leaving', t } } };
-  if (event.kind === 'ruse') {
+  if (event.kind === 'ruse' || event.kind === 'life') {
     const lying = t < RUSE.hit; // and nothing gives it away yet
     return { tick, caption: lying ? '' : caption, flash: null, doing: pair(event.on, lying ? FALLEN : { kind: 'leaving', t: t - RUSE.hit, turned: true }, WAITING) };
   }

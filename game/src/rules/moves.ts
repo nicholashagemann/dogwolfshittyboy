@@ -31,6 +31,7 @@ export type Move = {
   readonly surge?: number; // extra at full charge
   readonly drain?: number; // enemy charge lost
   readonly far?: number; // it never touches the enemy
+  readonly once?: number; // works once per fight
   readonly sap?: Shift; // changes the enemy's stats
   readonly lift?: Shift; // changes your own
   readonly inflict?: Status;
@@ -46,7 +47,7 @@ export type Special =
 
 // Every knob at rest, so the fight never asks whether one is missing.
 const PLAIN = {
-  haste: 0, stance: 'open', sure: 0, breach: 0, raw: 0, maim: 0, opening: 0, healthy: 0, finish: 0, surge: 0, drain: 0, far: 0, sap: {}, lift: {},
+  haste: 0, stance: 'open', sure: 0, breach: 0, raw: 0, maim: 0, opening: 0, healthy: 0, finish: 0, surge: 0, drain: 0, far: 0, once: 0, sap: {}, lift: {},
 } satisfies Omit<Move, 'name' | 'power' | 'part'>;
 export type FullMove = Move & Required<Pick<Move, keyof typeof PLAIN>>;
 export const complete = (move: Move): FullMove => ({ ...PLAIN, ...move });

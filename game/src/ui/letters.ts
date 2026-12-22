@@ -4,7 +4,9 @@ import type { Game } from '../rules/game.ts';
 import { PARTS, STATUSES } from '../rules/moves.ts';
 import type { Status } from '../rules/moves.ts';
 import { RULES } from '../rules/balance.ts';
+import { livesOf } from '../rules/lives.ts';
 import { addCharge } from '../rules/wounds.ts';
+import { livesLeft } from './lives.ts';
 import { partsOf } from './moods.ts';
 import { points } from './points.ts';
 import { changesOf } from './tags.ts';
@@ -68,20 +70,19 @@ const stolenLetters = ({ by, result, move, after }: Of<'move'>): Letter[] => {
     ...(gained > 0 ? [{ on: by, tone: 'charge', words: `+${gained} Charge` } as const] : []),
   ];
 };
-// A last stand is recorded right after what caused it, but the health it leaves is there at once: a cat even has more than before the blow.
+// A last stand is recorded right after what caused it, but the health it leaves is there at once.
 const saved = ({ after }: FightEvent, next: Fight | null, on: Side): boolean => next !== null && next[on].last < after[on].last;
 const harmed = (event: Of<'harm'>, was: Fight, next: Fight | null): number =>
   points(was[event.on].hp) - (saved(event, next, event.on) ? 0 : points(event.after[event.on].hp));
-const standLetters = ({ on, after }: Of<'last'>): Letter[] =>
-  [{ on, tone: 'stand', words: 'Last Stand' }, ...(perk(after[on].creature, 'nine lives') > 0 ? healed(0, after[on].hp, on) : [])];
 // `was` is the fight just before this event, `next` is whatever was recorded after it: numbers that were pushed only show there.
 export const lettersFor = (event: FightEvent, was: Fight, next: Fight | null): Letter[] => {
   switch (event.kind) {
     case 'move': return [...luckLetters(event), ...moveLetters(event, was), ...SIDES.flatMap((on) => (saved(event, next, on) ? [] : healed(was[on].hp, event.after[on].hp, on))), ...stolenLetters(event), ...(next === null ? [] : changesOf(event, next))];
     case 'status': return [{ on: event.on, tone: 'status', words: TAKES_HOLD[event.status] }];
     case 'harm': return [{ on: event.on, tone: 'status', words: `${NAMES[event.from]}: -${harmed(event, was, next)}` }];
-    case 'last': return standLetters(event);
+    case 'last': return [{ on: event.on, tone: 'stand', words: 'Last Stand' }];
     case 'ruse': return [{ on: event.on, tone: 'stand', words: 'played dead' }];
+    case 'life': return [{ on: event.on, tone: 'stand', words: livesLeft(livesOf(event.after.you)) }];
     case 'left': return [];
   }
 };

@@ -29,7 +29,7 @@ export const lose = (table: Table, side: Side, amount: number): boolean => {
   me.hp = Math.max(0, me.hp - amount);
   if (me.hp > 0 && me.hp <= 0.5) wake(me);
   if (me.hp > 0 || me.last === 0) return false;
-  me.hp = perk(me.creature, 'nine lives') > 0 ? RULES.nine : 0.01;
+  me.hp = 0.01;
   return true;
 };
 

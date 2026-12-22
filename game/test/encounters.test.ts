@@ -16,10 +16,12 @@ const recover = (worn: readonly MutationId[], wearing: readonly MutationId[] = [
   Object.assign(fight.you, { hp: 0.0001, last: 0 });
   fight.you.creature.mutations.push(...worn);
   fight.you.creature.xp.leg = 3;
+  Object.assign(fight.you.parts, { tail: 0 });
+  const { genome, secret } = fight.you.creature;
   const killer = fight.foe.creature.genome.body;
   let dead = doomed;
   while (dead.scene.at === 'fight') dead = choose(dead, (action) => action.do === 'turn' && action.plan.move === 'call');
-  assert.deepEqual(dead.grave, { area: 'woods', step: 0, killer, mutations: worn });
+  assert.deepEqual(dead.grave, { area: 'woods', step: 0, killer, genome, secret, mutations: worn, broken: ['tail'] });
   const back = choose(choose(dead, ({ do: verb }) => verb === 'born'), (action) => action.do === 'hunt' && action.area === 'woods');
   assert.equal(at(back, 'fight').fight.foe.creature.genome.body, killer);
   at(back, 'fight').fight.you.creature.mutations.push(...wearing);

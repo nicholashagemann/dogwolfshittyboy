@@ -5,7 +5,7 @@ import { forecast } from '../src/rules/force.ts';
 import { born, purebred } from '../src/rules/creature.ts';
 import { begin, fighter } from '../src/rules/fight.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
-import { at, check, choose, finish, hunting, landed, turn } from './arena.ts';
+import { at, check, choose, finish, hunting, landed } from './arena.ts';
 
 const focused = (id: SpeciesId): number => {
   const me = fighter(born(purebred(id)), 'player');
@@ -16,18 +16,10 @@ check('a good boy focuses harder: one focus gives it a full move', () => {
   assert.deepEqual([focused('dog'), focused('goat')], [RULES.full, RULES.full - 1]);
 });
 
-const licked = (id: SpeciesId, last: number): number => {
-  const game = finish(hunting(1, id));
-  at(game, 'spoils').self.last = last;
-  return at(choose(game, (action) => action.do === 'lick'), 'fight').fight.you.last;
-};
-check('a cat licks its last stand back, but never holds two', () => {
-  assert.deepEqual([licked('cat', 0), licked('cat', 1), licked('dog', 0)], [1, 1, 0]);
-});
-
-check('a cat comes back from its last stand with some health, another animal with next to nothing', () => {
-  const [cat = 0, goat = 0] = (['cat', 'goat'] as const).map((id) => turn({ you: id, move: 'call', prepare: ({ you }) => { you.hp = 0.02; you.status.bleed = 2; } }).fight.you.hp);
-  assert.ok(Math.abs(cat - RULES.nine) < 0.01 && goat <= 0.01, `${cat} ${goat}`);
+check('licking wounds does not bring a last stand back', () => {
+  const game = finish(hunting(1, 'dog'));
+  at(game, 'spoils').self.last = 0;
+  assert.equal(at(choose(game, (action) => action.do === 'lick'), 'fight').fight.you.last, 0);
 });
 
 // The speed of the horse's enemy decides who goes first; nothing else changes.

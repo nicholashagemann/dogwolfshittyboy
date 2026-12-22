@@ -218,7 +218,7 @@ check('in a mutated area, what killed you is the body of the cross waiting where
   for (let i = 0; i < 6; i++) game = clear(game);
   for (const step of [0, 1, 2]) {
     for (let seed = 1; seed <= 20; seed++) {
-      const met = act({ ...game, seed, grave: { area: 'tundra', step, killer: 'hare', mutations: [] } }, { do: 'hunt', area: 'tundra' });
+      const met = act({ ...game, seed, grave: { area: 'tundra', step, killer: 'hare', genome: purebred('dog'), secret: null, mutations: [], broken: [] } }, { do: 'hunt', area: 'tundra' });
       const { foes } = at(met, 'fight').hunt;
       assert.equal(foes[step]?.creature.genome.body, 'hare');
       assert.equal(new Set(genomesOf(foes)).size, 6);

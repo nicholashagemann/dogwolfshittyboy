@@ -1,6 +1,7 @@
 import { woundsOf } from '../art/animal.ts';
 import { moveOf, movesOf, perk, statOf, titleOf } from '../rules/creature.ts';
-import { isCalm, standsOf } from '../rules/fight.ts';
+import { isCalm } from '../rules/fight.ts';
+import { standsOf } from '../rules/lives.ts';
 import type { Fight, Fighter, Plan, Side } from '../rules/fight.ts';
 import { canFocus, concentrate } from '../rules/focus.ts';
 import { levelIn, options } from '../rules/game.ts';
@@ -12,6 +13,7 @@ import type { Beast } from './beast.ts';
 import { FIELD, pivot, standFor, toScreen, zoomFor } from './camera.ts';
 import type { Stand } from './camera.ts';
 import { tagsOf } from './tags.ts';
+import { livesSpots } from './lives.ts';
 import { WORLD } from '../places/plot.ts';
 import { poseFor } from './motion.ts';
 import type { Doing } from './motion.ts';
@@ -41,8 +43,15 @@ const focused = (you: Fighter, id: MoveId): number => {
 };
 
 const RAGING: Effect = { word: 'raging', status: null, needs: 0 };
+// What works once per fight and has had its turn: its charge comes back like any other, but would only promise something.
+const isUsed = ({ creature, spent }: Fighter, id: MoveId): boolean => id === 'special' && spent && moveOf(creature, id)?.once === 1;
+const usedCard = (you: Fighter, id: MoveId): CardText => ({
+  icon: id, title: moveOf(you.creature, id)?.name ?? id, note: '', pips: [0, RULES.full, 0], press: null, move: id,
+  level: levelShown(you.creature, id), effects: [{ word: 'used', status: null, needs: 0 }], kills: killsFor(you.creature, id), hint: 'works once per fight, and you have used it',
+});
 const moveCard = (allowed: readonly Action[], fight: Fight, choice: Choice, id: MoveId): CardText => {
   const { you } = fight;
+  if (isUsed(you, id)) return usedCard(you, id);
   const move = moveOf(you.creature, id);
   const plan = planFor(id, choice, fight);
   const action = allowed.find((each) => each.do === 'turn' && each.plan.move === id && each.plan.aim === plan.aim && each.plan.focus === plan.focus);
@@ -97,7 +106,7 @@ const controls = (game: Game, { you, foe }: Fight, choice: Choice, boxes: Return
 // Pointing at the heart on a plate, or at a label under it, says what it is.
 const signs = (x: number, fighter: Fighter): Widget[] => [
   ...(standsOf(fighter.creature, fighter.rank) === 0 ? [] : [{ box: [x + 114, 25, 15, 12], hint: 'last stand: survives one killing blow' } as const]), ...tagsOf(fighter, x),
-].map(({ box, hint }) => ({ kind: 'spot', box, label: '', hint, press: null, on: false }));
+].map(({ box, hint }): Widget => ({ kind: 'spot', box, label: '', hint, press: null, on: false })).concat(livesSpots(fighter, x));
 
 type Cast = { readonly stand: Stand; readonly doing: Readonly<Record<Side, Doing>>; readonly marks: Readonly<Record<Side, Part | null>>; readonly glint: boolean; readonly dark?: number };
 const STILL: ReadonlySet<Doing['kind']> = new Set(['waiting', 'threatening']);

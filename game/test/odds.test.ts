@@ -10,7 +10,7 @@ import { UNDECIDED } from '../src/ui/page.ts';
 import type { Choice } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
 import { effectsFor, hintFor, oddsIn } from '../src/ui/facts.ts';
-import { at, check, finish, hunting } from './arena.ts';
+import { at, check, hunting } from './arena.ts';
 
 const STILL = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' };
 const ready = (prepare: (fight: Fight) => void = () => {}): Fight => {
@@ -88,13 +88,4 @@ check('the hover of focus counts what it adds, and a dog gets more', () => {
   assert.ok(focusHint('cat').startsWith(`${RULES.focusCharge} more charge, ${RULES.focusGuard} on guard;`), focusHint('cat'));
   assert.ok(focusHint('dog').startsWith(`${RULES.focusCharge + 1} more charge, ${RULES.focusGuard} on guard;`), focusHint('dog'));
   assert.ok(focusHint('dog').length <= 90);
-});
-const lickSays = (id: 'dog' | 'cat', last: number): string => {
-  const game = finish(hunting(1, id));
-  at(game, 'spoils').self.last = last;
-  return pageFor(game, UNDECIDED, STILL).widgets.flatMap((widget) => (widget.kind === 'card' && widget.title === 'lick wounds' ? [widget.hint] : [])).join('');
-};
-check('licking wounds says when it brings back the last stand of a cat', () => {
-  assert.match(lickSays('cat', 0), /last stand/);
-  for (const plain of [lickSays('cat', 1), lickSays('dog', 0)]) assert.equal(plain, 'heals you and your injuries');
 });

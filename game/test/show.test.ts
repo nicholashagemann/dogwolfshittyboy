@@ -63,7 +63,7 @@ check('the animal stops growing at level six', () => {
 const told = (mutations: readonly MutationId[]): string[] => {
   const before = hunting(1, 'dog');
   const { hunt } = at(before, 'fight');
-  before.grave = { area: hunt.area, step: hunt.step, killer: 'wolf', mutations };
+  before.grave = { area: hunt.area, step: hunt.step, killer: 'wolf', genome: purebred('dog'), secret: null, mutations, broken: [] };
   return newsOf(before, finish(before)).flatMap((news) => (news.kind === 'words' ? [news.words] : []));
 };
 check('getting your last body back is news, with the mutation it gave you', () => {

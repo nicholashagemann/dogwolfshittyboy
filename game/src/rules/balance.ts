@@ -39,7 +39,7 @@ export const RULES = {
   fed: 5, // and no further than this in any stat
   cap: { cross: 20, special: 22 }, // points a cross can hold in all, before mutations; what is over is lost, in stats that depend on its size
   bolt: 0.2, // extra damage from a horse that goes first
-  nine: 0.3, // health a cat has after its last stand; others keep next to nothing
+  lives: 9, // a pure cat's lives, for the whole run: all but the last send it home with full health
   hump: 0.08,
   tough: { player: 1, prey: 0.5, boss: 0.8 }, // how much punishment each can take
   mutants: [1, 1, 2, 2, 3, 3], // mutations carried in each area of round two, boss included; the very last boss has one more

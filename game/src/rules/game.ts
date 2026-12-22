@@ -2,10 +2,11 @@ import type { AchievementId } from './achievements.ts';
 import { RULES } from './balance.ts';
 import { born, builds, drawMutations, moveOf, perk, purebred } from './creature.ts';
 import type { Genome } from './creature.ts';
-import { begin, fighter, freshCharge, isCalm, parley, partingHit, rusesOf, standsOf, takeTurn, usable } from './fight.ts';
+import { begin, fighter, freshCharge, isCalm, parley, partingHit, takeTurn, usable } from './fight.ts';
 import type { Fight, FightEvent, Fighter, Plan } from './fight.ts';
 import { canFocus } from './focus.ts';
-import { canFeast, clear, isTrick } from './larder.ts';
+import { canFeast, clear, isTrick, remainsOf } from './larder.ts';
+import { getAway, rally } from './lives.ts';
 import { MOVES, mutation, PARTS } from './moves.ts';
 import type { MutationId, Part } from './moves.ts';
 import { packOf } from './pack.ts';
@@ -16,7 +17,7 @@ import { uniqueFor } from './uniques.ts';
 
 export type Run = { dna: number; readonly beaten: Record<AreaId, number>; readonly trophies: SpeciesId[]; readonly bosses: Genome[]; offer: MutationId[]; readonly eaten: Partial<Record<AreaId, number[]>> }; // bosses: each one beaten, in order; eaten: the fights in an unfinished area you have feasted on
 export type Hunt = { readonly area: AreaId; step: number; readonly foes: readonly Fighter[] }; // three animals, then the boss
-type Grave = { readonly area: AreaId; readonly step: number; readonly killer: SpeciesId; readonly mutations: readonly MutationId[] }; // only ever your latest body
+type Grave = ReturnType<typeof remainsOf> & { readonly area: AreaId; readonly step: number; readonly killer: SpeciesId }; // only ever your latest body
 
 // Where you are. Each place holds only what exists there; during a fight your animal lives inside the fight.
 export type Scene =
@@ -119,14 +120,14 @@ const stalkOn = (game: Game, run: Run, hunt: Hunt, self: Fighter): Scene => {
 const settle = ({ creature, hp, parts, last, ruse, focus }: Fighter): Fighter => ({ ...fighter(creature, 'player'), hp, parts, last, ruse, focus: perk(creature, 'good boy') > 0 ? RULES.focus : focus });
 
 const die = (game: Game, { run, hunt, fight }: At<'fight'>): Scene => {
-  game.grave = { area: hunt.area, step: hunt.step, killer: fight.foe.creature.genome.body, mutations: [...fight.you.creature.mutations] };
+  game.grave = { area: hunt.area, step: hunt.step, killer: fight.foe.creature.genome.body, ...remainsOf(fight.you) };
   return { at: 'lab', parents: parentsAfter(run) };
 };
 
 // It was not dead at all: home it goes, as if it had fled, and the area starts over. It works once before the areas mutate and once after.
 const playDead = (game: Game, { run, fight }: At<'fight'>): Scene => {
-  Object.assign(fight.you, { hp: RULES.playDead, ruse: 0 });
-  game.events = [...game.events, { kind: 'ruse', on: 'you', after: structuredClone(fight) }];
+  const kind = getAway(fight.you);
+  game.events = [...game.events, { kind, on: 'you', after: structuredClone(fight) }];
   return { at: 'map', run, self: settle(fight.you) };
 };
 
@@ -160,8 +161,7 @@ const win = (game: Game, { run, hunt, fight }: At<'fight'>): Scene => {
   run.bosses.push(fight.foe.creature.genome);
   delete run.eaten[hunt.area];
   run.dna += RULES.bossDna;
-  self.last = standsOf(self.creature, 'player');
-  if (areasBeaten(run) === AREA_IDS.length) self.ruse = rusesOf(self.creature, 'player'); // round two begins
+  rally(self, areasBeaten(run) === AREA_IDS.length);
   return roundOf(run) === 2 ? { at: 'won', self, parents: parentsAfter(run), bosses: run.bosses } : { at: 'spoils', run, hunt, self, gifts, tricked: false };
 };
 
@@ -245,7 +245,7 @@ const isTricked = (game: Game, scene: At<'spoils'>, action: Action): boolean => 
 
 // What each choice after a win gives you.
 const SPOILS = {
-  lick: ({ self }: At<'spoils'>): void => { recuperate(self, RULES.lick + perk(self.creature, 'lick')); self.last = Math.max(self.last, perk(self.creature, 'nine lives')); },
+  lick: ({ self }: At<'spoils'>): void => { recuperate(self, RULES.lick + perk(self.creature, 'lick')); },
   feast: (scene: At<'spoils'>): void => {
     const { run, hunt, self: { creature } } = scene;
     if (!canFeast(scene)) refuse({ do: 'feast' });

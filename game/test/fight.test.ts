@@ -40,7 +40,7 @@ const aimsAt = (id: SpeciesId) => new Set(SEEDS.map((seed) => {
   return fight.intent.aim;
 }));
 const answer = (head: number) => landed({ you: 'cougar', move: 'special', aim: 'head', foeMove: 'bite', prepare: ({ foe }) => { foe.parts.head = head; } }).theirs?.result;
-const caught = (stale: number) => SEEDS.filter((seed) => turn({ you: 'lynx', foe: 'bison', move: 'special', foeMove: 'bite', prepare: ({ you }) => { you.stale = stale; } }, seed).theirs?.result === 'hit').length;
+const caught = (stale: number) => SEEDS.filter((seed) => turn({ you: 'arcticfox', foe: 'bison', move: 'special', foeMove: 'bite', prepare: ({ you }) => { you.stale = stale; } }, seed).theirs?.result === 'hit').length;
 const pounce = (now: number) => landed({ you: 'tiger', move: 'bite', prepare: (fight) => { fight.turn = now; } }).yours.damage;
 const missed = (foe: SpeciesId) => SEEDS.filter((seed) => turn({ you: 'wolf', foe, move: 'bite' }, seed).yours?.result === 'dodged').length;
 const after = (result: string) => SEEDS.map((seed) => turn({ you: 'hare', foe: 'bison', move: 'guard', foeMove: 'bite', prepare: ({ you }) => { you.charge.guard = RULES.full; } }, seed)).find(({ theirs }) => theirs?.result === result)?.fight.you.charge.bite;
@@ -221,13 +221,25 @@ check('the armored rump lends its owner slams that ignore guard', () => { assert
 
 // ---------- nothing can be repeated forever ----------
 check('a special needs three charge', () => {
-  for (const id of ['lynx', 'arcticfox', 'armadillo', 'elephant', 'skunk'] as const) {
+  for (const id of ['arcticfox', 'armadillo', 'elephant', 'skunk'] as const) {
     const { fight } = turn({ you: id, move: 'special' });
     assert.ok(fight.you.charge.special < RULES.specialCharge, id);
     assert.ok(!usable(fight.you).includes('special'), id);
     fight.you.charge.special = RULES.specialCharge;
     assert.ok(usable(fight.you).includes('special'), id);
   }
+});
+const again = (id: SpeciesId): boolean => {
+  const { fight } = turn({ you: id, move: 'special' });
+  fight.you.charge.special = RULES.full;
+  return usable(fight.you).includes('special');
+};
+check('a lynx vanishes once per fight, with the strength of a bite; an Arctic fox may dive again', () => {
+  assert.deepEqual([again('lynx'), again('arcticfox')], [false, true]);
+  const { fight } = turn({ you: 'lynx', move: 'special', prepare: ({ you }) => { you.status.stun = 1; } });
+  fight.you.charge.special = RULES.full;
+  assert.ok(usable(fight.you).includes('special'), 'a stunned lynx has not vanished yet');
+  assert.equal(moveOf(born(purebred('lynx')), 'special')?.power, moveOf(born(purebred('lynx')), 'bite')?.power);
 });
 check('a fresh guard does not stop a call, or the status that comes with it', () => {
   const { fight } = turn({ you: 'dog', move: 'call', foeMove: 'guard', prepare: ({ you }) => { you.creature.mutations.push('dread'); you.charge.call = RULES.full; } });

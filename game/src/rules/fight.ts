@@ -4,6 +4,7 @@ import type { Creature } from './creature.ts';
 import { chanceOf, hits, isCritical } from './aim.ts';
 import { concentrate } from './focus.ts';
 import { goesFirst, stat, strength, weight } from './force.ts';
+import { rusesOf, standsOf } from './lives.ts';
 import { PARTS, STATUSES } from './moves.ts';
 import type { FullMove, MoveId, Part, Stance, Status } from './moves.ts';
 import { pick, roll } from './rng.ts';
@@ -24,6 +25,7 @@ export type Fighter = {
   readonly mods: Record<Stat, number>;
   focus: number; // has to last a whole area
   stale: number; // turns spent guarding or hiding in a row
+  spent: boolean; // it has used the move that works once per fight
   ruse: number; // how often it can still play dead and get away
   last: number; // Last Stands still to come
   sneak: number; // how much harder the next blow lands, and it cannot miss; 1 is an ordinary blow
@@ -43,6 +45,7 @@ export type FightEvent = { readonly after: Fight } & (
   | { readonly kind: 'status'; readonly on: Side; readonly status: Status }
   | { readonly kind: 'harm'; readonly on: Side; readonly from: 'bleed' | 'poison' | 'thorns' }
   | { readonly kind: 'ruse'; readonly on: 'you' } // it only played dead, and gets away
+  | { readonly kind: 'life'; readonly on: 'you' } // a cat loses one of its lives, and goes home whole
   | { readonly kind: 'last'; readonly on: Side }
   | { readonly kind: 'left'; readonly on: 'foe'; readonly friend: boolean }
 );
@@ -51,11 +54,9 @@ export type Table = { readonly dice: Dice; readonly fight: Fight; readonly event
 
 export const freshCharge = (): Record<MoveId, number> => ({ bite: RULES.start, leg: RULES.start, body: RULES.start, call: RULES.start, special: RULES.start, guard: RULES.start });
 
-export const rusesOf = (creature: Creature, rank: Rank): number => Number(rank === 'player' && perk(creature, 'possum') > 0);
-export const standsOf = (creature: Creature, rank: Rank): number => Number(rank !== 'prey') + perk(creature, 'undying'); // of the enemies, only bosses have one
 
 export const fighter = (creature: Creature, rank: Rank): Fighter => ({
-  creature, rank, hp: 1, stale: 0, stance: 'open', last: standsOf(creature, rank), ruse: rusesOf(creature, rank), sneak: 1, ringing: 'not yet', awake: false, streak: 0, wall: 0, charge: freshCharge(),
+  creature, rank, hp: 1, stale: 0, spent: false, stance: 'open', last: standsOf(creature, rank), ruse: rusesOf(creature, rank), sneak: 1, ringing: 'not yet', awake: false, streak: 0, wall: 0, charge: freshCharge(),
   parts: { head: 1, body: 1, legs: 1, tail: 1, senses: 1 },
   status: { bleed: 0, poison: 0, stun: 0, blind: 0, fear: 0, rage: 0 },
   mods: { health: 0, attack: 0, defense: 0, speed: 0, dodge: 0, senses: 0 },
@@ -63,7 +64,7 @@ export const fighter = (creature: Creature, rank: Rank): Fighter => ({
 });
 
 export const usable = (me: Fighter): MoveId[] => movesOf(me.creature).filter((id) => {
-  if (id === 'special') return me.charge.special >= RULES.specialCharge;
+  if (id === 'special') return me.charge.special >= RULES.specialCharge && !(me.spent && moveOf(me.creature, id)?.once === 1);
   return id !== 'guard' || me.status.rage === 0;
 });
 
@@ -118,6 +119,7 @@ const attempt = (table: Table, blow: Blow, whole: Fighter['parts']): Struck => {
   if (me.status.stun > 0) return stopped('stunned');
   if (me.parts[move.part] === 0 && whole[move.part] > 0 && perk(me.creature, 'unstoppable') === 0) return stopped('broken');
   takeStance(me, blow);
+  me.spent ||= move.once > 0;
   if (move.power === 0) {
     me.streak = 0;
     return stopped('done');
