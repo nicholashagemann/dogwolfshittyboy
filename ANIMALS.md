@@ -8,56 +8,56 @@ VL very low, L low, M medium, H high, VH very high, MAX the most of any animal. 
 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Dog | M | L | L | M | L | M | claw | Good boy*: refills its focus every fight |
-| Cat | VL | L | VL | M | H | H | claw | Sure-footed*: cannot be stunned |
-| Horse | M | L | L | VH | VL | L | kick | Bolt*: flees without a parting hit |
-| Longhorn | H | H | M | L | VL | VL | stomp | Hook 'em: hits, then flies into a rage |
-| Goat | L | M | M | M | L | L | kick | Eats anything*: more DNA from every feast |
-| Pig | H | L | M | L | VL | M | kick | Tough gut*: licking wounds heals more |
+| Dog | M | L | L | M | L | H | claw | Good boy*: refills its focus every fight, and focus adds 3 charge |
+| Cat | VL | L | VL | M | VH | H | claw | Nine lives*: its last stand also heals it; licking wounds brings the stand back |
+| Horse | M | L | L | VH | L | L | kick | Bolt*: flees without a parting hit, and hits harder when it goes first |
+| Longhorn | VH | H | M | L | VL | VL | stomp | Hook 'em: hits, then flies into a rage |
+| Goat | L | M | M | M | M | L | kick | Eats anything*: more DNA from every feast |
+| Pig | H | L | M | L | VL | H | kick | Tough gut*: licking wounds heals more |
 
 ## Woods (Ancient Woods when mutated)
 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Wolf | M | M | L | H | L | H | claw | Hamstring: cripples a part and slows |
-| Moose | VH | H | M | M | VL | L | kick | Antler charge: huge, but goes last |
-| Skunk | L | L | M | L | H | VH | claw | Spray: blinds, never misses |
-| Porcupine | M | L | VH | L | L | H | claw | Quills*: thorny to touch |
-| Boar | H | M | H | M | VL | M | kick | Tusk rip: far worse on a hurt part |
-| Opossum | M | L | M | M | L | VH | claw | Play dead*: drops at death, then strikes from nowhere |
-| **Irish elk** (boss) | M | M | MAX | M | L | L | kick | Great antlers: also hurts the legs |
+| Wolf | M | M | L | H | L | H | claw | Hamstring: breaks parts fast, lowers speed |
+| Moose | VH | H | M | M | VL | L | kick | Antler charge: a very heavy blow, but goes last |
+| Skunk | L | L | M | L | H | VH | claw | Spray: blinds, ignores dodge |
+| Porcupine | M | L | VH | L | L | H | claw | Quills*: biting it or using a leg attack on it hurts |
+| Boar | H | M | H | M | VL | M | kick | Tusk rip: hits harder on a hurt part |
+| Opossum | M | L | M | M | L | VH | claw | Play dead*: plays dead and gets away, once; again when the areas mutate |
+| **Irish elk** (boss) | VH | H | M | M | VL | M | kick | Great antlers: also hurts the legs |
 
 ## Mountains (Broken Peaks when mutated)
 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Grizzly | VH | H | M | L | VL | M | claw | Maul: one heavy, tearing blow |
+| Grizzly | VH | H | M | L | VL | M | claw | Maul: a heavy blow that breaks parts |
 | Cougar | M | H | L | H | M | L | claw | Leap: always goes first |
 | Bighorn ram | M | M | H | M | M | L | kick | Skull ram: stuns |
 | Lynx | L | M | VL | H | H | H | claw | Vanish: strikes and cannot be hit this turn |
 | Bison | VH | H | H | M | VL | VL | stomp | Stampede: stronger while healthy |
-| Wombat | H | L | VH | L | VL | H | claw | Armored rump*: tail never breaks, slams ignore guard |
-| **Sabertooth** (boss) | L | MAX | L | H | M | L | claw | Saber stab: bleeds |
+| Wombat | H | L | VH | L | VL | H | claw | Armored rump*: tail never breaks, body attacks ignore guard |
+| **Sabertooth** (boss) | M | MAX | L | H | L | M | claw | Saber stab: bleeds |
 
 ## Jungle (Fever Jungle when mutated)
 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Tiger | H | H | L | H | L | L | claw | Ambush*: half again harder on the first turn |
+| Tiger | H | H | L | H | L | L | claw | Ambush*: hits half again as hard on the first turn |
 | Gorilla | VH | H | L | M | VL | M | punch | Chest beat: more attack and defense |
-| Anteater | M | H | L | L | L | VH | claw | Hooked hug: never misses, tears parts |
+| Anteater | M | H | L | L | L | VH | claw | Hooked hug: ignores dodge, breaks parts |
 | Armadillo | M | VL | VH | L | M | H | claw | Roll up: strikes while guarding |
-| Spider monkey | VL | M | L | H | H | H | claw | Tail grab: slows and holds |
-| Capybara | H | VL | M | M | M | H | kick | Unsuspecting*: the first hit is always free |
-| **Giant ape** (boss) | MAX | H | M | L | L | L | punch | Grab: cannot be dodged |
+| Spider monkey | VL | M | L | H | H | H | claw | Tail grab: lowers speed and dodge |
+| Capybara | H | VL | M | M | M | H | kick | Unsuspecting*: the enemy misses its first turn |
+| **Giant ape** (boss) | VH | VH | H | L | VL | L | punch | Grab: ignores dodge |
 
 ## Savanna (Blood Savanna when mutated)
 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Lion | H | H | M | M | L | L | claw | Mighty roar: terrifies: charge stops building |
+| Lion | H | H | M | M | L | L | claw | Mighty roar: scares: charge drains every turn |
 | Hyena | H | H | L | M | VL | H | claw | Bonecrusher: breaks parts fast |
-| Giraffe | H | M | L | M | VL | VH | kick | Neck swing: never misses, slows |
+| Giraffe | H | M | L | M | VL | VH | kick | Neck swing: ignores dodge, slows |
 | Cheetah | VL | H | VL | VH | H | M | claw | Sprint: fast and hard, then slower |
 | Camel | VH | L | M | M | VL | H | kick | Hump*: heals a little after every fight |
 | Elephant | VH | M | M | L | VL | H | stomp | Trunk throw: they lose their charge |
@@ -73,19 +73,19 @@ VL very low, L low, M medium, H high, VH very high, MAX the most of any animal. 
 | Arctic hare | VL | L | VL | VH | VH | H | kick | Zigzag*: harder to hit, and every dodge charges its moves |
 | Arctic fox | L | L | L | M | H | VH | claw | Snow dive: strikes and cannot be hit this turn |
 | Snow leopard | L | H | VL | H | H | M | claw | Cliff pounce: ignores defense |
-| **Woolly mammoth** (boss) | MAX | H | M | L | VL | M | stomp | Tusk sweep: also hurts the legs |
+| **Woolly mammoth** (boss) | MAX | H | VH | VL | VL | L | stomp | Tusk sweep: also hurts the legs |
 
 ## Delta (Drowned Delta when mutated)
 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Hippo | VH | VH | H | L | VL | VL | stomp | River jaws: monstrous at full charge |
-| Rhino | H | VH | VH | L | VL | VL | stomp | Horn charge: devastating, but goes last |
+| Hippo | VH | VH | H | L | VL | VL | stomp | River jaws: hits far harder at full charge |
+| Rhino | H | H | VH | M | VL | VL | stomp | Horn charge: the heaviest blow, but goes last |
 | Cape buffalo | VH | M | H | M | VL | L | stomp | Surefooted giant*: its legs never break |
 | Honey badger | L | M | VH | L | L | H | claw | Fearless*: no fear, stun or poison |
 | Sable antelope | M | H | L | H | L | M | kick | Scimitar horns: also hurts the legs |
 | Zebra | M | M | L | VH | M | L | kick | Dazzle*: harder to hit |
-| **Giant sloth** (boss) | VH | M | MAX | VL | VL | M | claw | Giant claws: a very heavy blow |
+| **Giant sloth** (boss) | VH | VH | H | VL | VL | M | claw | Giant claws: a very heavy blow |
 
 ## Mutations
 
@@ -95,22 +95,22 @@ One for each part, plus the senses and the reflexes.
 | --- | --- | --- |
 | Head | Venom fangs | bite poisons |
 | Head | Saw teeth | bite bleeds |
-| Head | Dread throat | call frightens |
-| Body | Spines | thorny to touch |
-| Body | Plates | more defense |
-| Body | Flash organs | call blinds |
+| Head | Dread throat | call scares: charge drains |
+| Body | Spines | biting it or using a leg attack on it hurts |
+| Body | Plates | more defense, less speed |
+| Body | Flash organs | call blinds, a little more dodge |
 | Legs | Shock pads | leg attack stuns, less speed |
 | Legs | Spring tendons | more speed |
-| Legs | Adrenal glands | strong when hurt |
-| Tail | Stinger | slam poisons |
-| Tail | Club tail | slam stuns, less speed |
-| Tail | Whip tail | more dodge |
-| Senses | Third eye | no boss can feint |
-| Senses | Echolocation | cannot be blinded |
-| Senses | Bloodhound | rarely misses |
-| Reflexes | Loose skin | slips out of bites |
-| Reflexes | Hair trigger | hops over leg attacks |
-| Reflexes | Ragdoll | rolls with slams |
+| Legs | Adrenal glands | hits harder when hurt |
+| Tail | Stinger | body attack poisons, drains only at full charge |
+| Tail | Club tail | body attack stuns, less speed |
+| Tail | Whip tail | more dodge, less speed |
+| Senses | Third eye | sees through boss feints, more critical hits |
+| Senses | Echolocation | cannot be blinded, finds the hidden |
+| Senses | Bloodhound | more senses, the bleeding cannot dodge |
+| Reflexes | Loose skin | bites often miss it, a little more dodge |
+| Reflexes | Hair trigger | leg attacks often miss it, a little more dodge |
+| Reflexes | Ragdoll | body attacks often miss it, a little more dodge |
 
 ## Secrets
 
@@ -118,21 +118,21 @@ Born with every hybrid of the pair, on top of its ability. The lab shows ??? unt
 
 | Pair | Secret | Effect |
 | --- | --- | --- |
-| Dog + Wolf | Dogwolf | every move starts at level 3 and levels up twice as fast |
-| Skunk + Porcupine | Stink bomb | biting or clawing it blinds |
+| Dog + Wolf | Dogwolf | every move starts at level 4 and levels up twice as fast |
+| Skunk + Porcupine | Stink bomb | touching it blinds |
 | Arctic hare + Cheetah | Blur | every third turn it moves twice |
 | Opossum + Wolverine | Undying | two last stands |
 | Zebra + Tiger | Phantom stripes | harder to hit, and after a dodge the next blow cannot miss and hits harder |
 | Capybara + Camel | Zen | guarding a real hit heals it |
 | Armadillo + Woolly mammoth | Fortress | its guard never runs low, but it always goes last |
-| Snow leopard + Sabertooth | Ghost saber | every bite bleeds, and the wounds run deep |
+| Snow leopard + Sabertooth | Ghost saber | every bite bleeds, and the bleeding hurts twice as much |
 | Hyena + Hell pig | Bone eater | heals when it breaks a part |
 | Lynx + Cougar | Dead eye | aimed blows lose nothing |
-| Longhorn + Giant ape | Minotaur | pays health, not focus, for a full charge that hits harder and never misses |
+| Longhorn + Giant ape | Minotaur | pays health, not focus, for a full charge that hits harder |
 | Anteater + Giant sloth | Reaper | full charge smashes guards and hits harder |
-| Irish elk + Moose | Evergreen | every third turn, broken parts grow back and it heals a little |
-| Elephant + Rhino | Juggernaut | broken parts never stop or weaken it, and nothing stuns it |
-| Goat + Sable antelope | Devil horns | the enemy starts every fight scared |
+| Irish elk + Moose | Evergreen | every third turn, broken parts grow back halfway and it heals a little |
+| Elephant + Rhino | Juggernaut | broken parts never stop it and weaken it half as much; nothing stuns it |
+| Goat + Sable antelope | Devil horns | the enemy starts every fight scared, losing charge |
 | Cat + Lion | Big ego | hits harder until it is badly hurt |
 | Bighorn ram + Musk ox | Headbanger | the first hit it guards each fight loads a blow that stuns |
 | Horse + Giraffe | High horse | too tall: kicks land harder, and until its legs break, head attacks often miss and its head is safe |
@@ -145,7 +145,7 @@ Born with every hybrid of the pair, on top of its ability. The lab shows ??? unt
 
 ## Achievements
 
-Kept in `game/src/rules/achievements.ts`: one for each special mutation, one for each unique mutation, and two silly deeds: 44 in all. Nick approved the titles.
+Kept in `game/src/rules/achievements.ts`: one for each special mutation, one for each unique mutation, and three silly deeds: 45 in all. Nick approved the titles.
 
 | Achievement | How |
 | --- | --- |
@@ -183,6 +183,7 @@ Kept in `game/src/rules/achievements.ts`: one for each special mutation, one for
 | needs ironing | turtleneck: loose skin with a giraffe head |
 | I licked it, it's mine | kiss of death: venom on an anteater head |
 | nature's chair | befriend a capybara |
+| tricked ya! | it was only resting |
 | tusk, tusk | break an elephant's jaw |
 
 ## Unique mutations

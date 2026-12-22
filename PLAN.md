@@ -5,7 +5,7 @@ Easy to learn, hard to master, 1-on-1, pixel art with charm, real music. **LESS 
 **The aim** (Nick): "this game should be challenging and fun. easy to learn but hard to beat - but possible to beat if you play well. it should also be possible to win with a farm animal, but not very likely." "A strong player should be able to win more often than not once they've unlocked mutations and they know what they're doing."
 **Every stat counts** (Nick): "remember, like pokemon, every stat counts." "accuracy and dodging are very important... a dodge or a miss are game changing events." No base accuracy is 100%. Speed only decides who goes first.
 **PvP comes later** (Nick), for animals that have beaten the game. New rules should work without an enemy that shows its next move.
-Marked (P) = proposed by Claude, not yet confirmed by Nick. Everything else is Nick's decision.
+Marked (P) = proposed by Claude, not yet confirmed by Nick. **Marked (M) = decided by the game manager on Nick's instruction ("you will decide", 22 December 2026), in the game, awaiting Nick's approval:** rebalance steps 2 and 3, commits 1791fac and a1a7a6b. Everything else is Nick's decision.
 
 ## The flow (Nick)
 "starter -> stronger animal (probably extinct) -> crossed animal -> win." Stronger crosses mean a better chance of winning: 90% is the soft cap, 95% the hard cap.
@@ -26,16 +26,16 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. Everything else is N
 - **Two parts from each parent**, any split of head, legs, tail, body. One parent then gives senses, the other the special.
   That is 6 splits x 2 = 12 builds per pair.
 - **Each part owns a stat**, which makes the hexagon readable: head = attack, body = health and defense, legs = speed,
-  tail = dodge plus a little speed, senses = accuracy and critical hits (critical hits are not in the game yet; with balance). Breaking a part lowers its stat.
+  tail = dodge plus a little speed, senses = accuracy and critical hits. Breaking a part lowers its stat.
 - **Size:** average of body and legs, body weighted more. Head and tail scale to match.
 - **A hybrid is one overall colour,** with slight shifts in tone for the parts of each parent, and no hard change at the neck. (P) The body sets the colour, mixed 30% with the other parent; borrowed parts go most of the way to it. Stripes and spots stay, but fade at the neck. Special hybrids keep their own colours.
 - **Weak animals have strong abilities, strong animals plain ones.** Extinct animals have the best stats and simple abilities.
   A weak animal can be an easy fight, as long as it is worth splicing. The hare is both. No animal is obviously bad.
-- **Special mutations:** 24 exact pairs are born with one, so every animal has a partner (`game/src/rules/secrets.ts`). The lab shows "???" until one is made. Each should be clearly good.
+- **Special mutations:** 24 exact pairs are born with one, so every animal has a partner (`game/src/rules/secrets.ts`). The lab shows "???" until one is made. Each should be clearly good, (M) and the best build should win about 80% of whole lives at most. Lowered: Minotaur pays 12% of its health for a full charge (was 4%), Evergreen's parts grow back only halfway, Juggernaut is weakened half as much by broken parts, Devil Horns scares for one turn, Big Ego hits 40% harder (was 60%), Phantom Stripes is easier to hit. Raised: Dogwolf's moves start at level 4, touching Stink Bomb at all blinds, Zen heals 5% (was 3%). Zebra and Arctic hare are a little easier to hit.
 - **Achievements:** 45: one for each special mutation, one for each of the 18 unique mutations, and three silly ones (befriending a capybara, breaking an elephant's jaw, an opossum that got away). Listed in `ANIMALS.md`, shown from the lab.
 - **Unique mutations:** for each mutation, one animal wears it in its own over-the-top way. Looks only. All 18 are drawn; listed in `ANIMALS.md`. The boar keeps its chainsaws and is called **Tusksaw Massacre**. (P) Its achievement: "this little piggy went brrr".
-- **Stat points** (Nick): extinct 19, wild animals about 18, starters 16. Points and abilities must suit the animal, so some wild animals are simply weaker than others. No ordinary cross goes above 20; 22 is the hard cap, only for glass cannons like the Blur, and unique crosses should be strong. A mutation that raises a stat gives +2, apart from odd ones like the third eye; those that slow you cost 0.5 speed. Not every extinct animal needs a 6; health 6 belongs to the mammoth alone. The hexagon ends at 5, and a 6 pokes out of it. Born with a 6: Fortress defense, Blur speed and dodge, Phantom Stripes dodge, Dead Eye senses.
-- **Opossum, play dead** (Nick: "you get to flee after dying"): a blow that would kill it, after any Last Stand, sends it home instead. (P) Once, and again after each area beaten; home with a quarter of its health; that area starts over; against bosses too. The details are accepted (Nick). An enemy opossum has no Last Stand; you win, but there is nothing to feast on: Feast looks as usual, and only once pressed turns grey with "It got away" (Nick). The first time earns the achievement "tricked ya!", with the line "it was only resting" (Nick). Undying stays two last stands.
+- **Stat points** (Nick): extinct 19, wild animals about 18, starters 16. (M) Three starters got better abilities, because they almost never won: the dog's focus adds 3 charge, the cat's **nine lives** (was sure-footed) heals it to 30% at its last stand and licking wounds brings the stand back, the horse hits 20% harder when it goes first. Points and abilities must suit the animal, so some wild animals are simply weaker than others. No ordinary cross goes above 20; 22 is the hard cap, only for glass cannons like the Blur, and unique crosses should be strong. (P) A cross over its cap loses points by size: a big body mostly speed and dodge, a small one mostly health, attack and defense; never senses. (M) A special cross below 20 grows to 20, most where it is weakest, and never past a 5 that way. A mutation that raises a stat gives +2, apart from odd ones like the third eye; those that slow you cost 0.5 speed. Not every extinct animal needs a 6; health 6 belongs to the mammoth alone. The hexagon ends at 5, and a 6 pokes out of it. Born with a 6: Fortress defense, Blur speed and dodge, Phantom Stripes dodge, Dead Eye senses.
+- **Opossum, play dead** (Nick: "you get to flee after dying"): a blow that would kill it, after any Last Stand, sends it home instead. Home with a quarter of its health; that area starts over; against bosses too (accepted by Nick). (M) Once, and once more when the areas mutate; before, it came back after every area beaten, and the strongest crosses in the game all used it. An enemy opossum has no Last Stand; you win, but there is nothing to feast on: Feast looks as usual, and only once pressed turns grey with "It got away" (Nick). The first time earns the achievement "tricked ya!", with the line "it was only resting" (Nick). Undying stays two last stands.
 - **Win-rate cap** (Nick): 90% soft, 95% hard, for a splice at half health against the wild.
 - **Big animals look big.** Small ones keep their size; giants are drawn up to about 45% larger (sizes in `prototype5`). Not realistic, just obvious. **When two giants meet, the camera pulls back.** Hogzilla grows each time it feasts and stays on the left, until mostly legs are left on screen.
 - **Resizing keeps hybrids fair, with no cap.** Every part is resized to the hybrid's final size. Shrinking a part costs
@@ -45,16 +45,19 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. Everything else is N
 
 ## DNA and mutations
 - **Feast** (replaces Scavenge): eat the animal you just beat for DNA. DNA resets to 0 every run.
-- **Fixing an injury costs 2 DNA** (Nick). (P) Bought on its own, one part at a time; Heal stays 1 DNA and then gives health only. Today Heal does both. With balance.
+- **Fixing an injury costs 2 DNA** (Nick). (P) Bought on its own, one part at a time; Heal stays 1 DNA and gives health only.
 - Between areas, spend DNA to heal or to mutate. No free healing between areas: you must choose.
 - Bosses always give DNA, **always more than a full heal costs**, on top of the normal choice after the fight. Plant-eaters can feast too.
 - **Buying a mutation:** pick one of three. Buying brings a new batch of three, and each one costs more than the last.
   Head, body, legs, tail, senses and reflexes can each mutate once, so six at most. Mutations show on the sprite. A normal run ends with two to four; all six takes feasting after most fights.
 - **Enemies keep pace with you:** one attack at the area's level, the rest about half as high. In round two they carry 1, 2, 2, 3, 3, 4 mutations by area, and bosses one more.
-- Eighteen mutations, three each, all approved by Nick in idea; listed in `ANIMALS.md`. None may be overpowered.
-- **Difficulty stays** (Nick): a strong player winning about one later life in three is "definitely not too easy".
+- Eighteen mutations, three each, all approved by Nick in idea; listed in `ANIMALS.md`. None may be overpowered. (M) The weak ones were lifted and Stinger was held back: saw teeth, dread throat and flash organs take hold sooner; loose skin, hair trigger, ragdoll and flash organs add a little dodge; plates and whip tail cost a little speed; third eye adds critical hits, echolocation finds the hidden, bloodhound's bleeding prey cannot dodge; Stinger's body attack drains charge only when full.
+- **Difficulty:** the aim at the top is the newest word. Earlier, Nick called a strong player winning about one later life in three "definitely not too easy".
 
 ## The fight
+- **Hit or miss** (Nick wants misses to matter; the numbers are (M)). When senses equal dodge, a bite or special hits 75% of the time, a leg attack 80%, a body attack 85%. Each point of senses above the enemy's dodge adds 15%, each point below takes 15% off. Never above 95% or below 30%, then halved if blind. Calls always land. "Never misses" is now **"ignores dodge"** and hits 95%. A full charge cannot be dodged (Nick), except by an animal in hiding.
+- **Critical hits** (M): double damage. 5% for everyone, plus whatever senses have left over above 95%, plus 6% for a third eye, and never above 25%. None while blind, and none through a full block.
+- (M) One stat point counts for slightly less than before, now that senses and dodge decide more.
 - Both sides act every turn. The enemy's stance shows its move. You choose. **Speed decides who goes first.**
   Guard always goes first, or slow animals could never use it.
 - **Guard charges like a move:** it starts each fight at the same charge as the attacks, gains 1 each turn it is not used (up to 6), and goes back to 1 when used. Focus adds 1 to it, not 2 (Nick). It stops any attack charged no higher than itself. A higher one breaks through at **half damage**, and its effects land. Only a full block gives back focus and charge. Calls (howl, growl, glare, roar) pass through. This replaces the tired guard. A venom bite that is blocked does not poison.
@@ -62,7 +65,7 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. Everything else is N
 - Break a part before it is used and that one attack is cancelled, so going first matters. It does not stun (Nick: "chopping off a body part shouldn't stun").
 - **Six moves at most, Guard included:** bite, leg attack, body attack, status, special (some animals), Guard.
 - **Charge 1-6** for both sides: unused moves build, used ones reset. More charge = more damage.
-- **Focus:** +2 charge to one move (+1 to guard), 3 per **area**, boss included, filled when you enter it (Nick). The dog refills every fight. Fully blocking a real hit gives one back, up to 3, **and charges every move by 1**: without it, reading stances did not pay. **Control is gone.**
+- **Focus:** +2 charge to one move (+1 to guard), 3 per **area**, boss included, filled when you enter it (Nick). The dog refills every fight, (M) and its focus adds 3. Fully blocking a real hit gives one back, up to 3, **and charges every move by 1**: without it, reading stances did not pay. **Control is gone.**
 - **Aiming** at head, legs or tail always does less damage to health than hitting the body. The aim stays on the last attack's target, and goes back to the body when that part breaks.
   Head: weakens bite and status. Legs: weakens the leg attack and speed. Tail: removes dodge and lowers speed.
 - **Bosses can feint**, but there is always a tell: a glint **in the eye**, not on the head.
@@ -77,7 +80,7 @@ theirs, glare lowers dodge, roar lowers defense. Full charge means the move cann
 **Enemy aim:** ordinary animals mostly hit the body. **Bosses and mutants have a basic strategy:** legs if you are faster,
 tail if you dodge well, head if a big attack is charged, body when you are weak. You can see where they look.
 
-**Status effects (six):** bleed (a larger amount of health at the end of each turn, for 3 turns) and poison (a small amount every turn, never wears off), both Nick; (P) poison does not stack and ends with the fight. Stun (loses a turn; (P) keeps the charge of the move it was about to use), blind (misses, cannot aim), fear (drains charge), rage (hits harder, cannot guard).
+**Status effects (six):** bleed (3% of health at the end of each turn, for 3 turns) and poison (1.5% every turn, never wears off), both Nick, the percentages from balance; (P) poison does not stack and ends with the fight. Stun (loses a turn; (M) keeps the charge of the move it was about to use), blind (misses, cannot aim), fear (drains charge, (M) for 4 turns), rage (hits harder, cannot guard).
 
 **After a fight, pick one:** Lick wounds (heal, partly mend a part), Feast (DNA), Stalk (start the next fight charged) or Retreat (Nick). Lick wounds and Feast each play a short animation that any press skips; injuries still show while it feasts (Nick).
 **Retreat** goes home with health and DNA as they are: no parting hit, and nothing gained from the choice. **Leaving an area, for any reason, resets it** (Nick). Fleeing in the middle of a fight still costs a parting hit.
@@ -132,6 +135,7 @@ Stats and specials: `ANIMALS.md`.
 - Wind up, hold, strike, freeze, recover. The title is one colour.
 
 ## Pages
+**How to play** (Nick), one sheet of nine small pictures: opens once for each new player, then from the home page and Settings. Its numbers come from the rules (`game/src/ui/howto.ts`). If a rule changes, check its sentence.
 Home (pick an animal; the header says Farm, Den, or Lab while crossing two), Hunt (areas), Record. Slim header, at least 60% less text and fewer buttons.
 - **Profiles:** type your name and the game remembers you. (P) This browser only, no password, one save per name, the last one used opens by itself.
 - **Settings** (Nick), a gear top right: sound, switch player, Restart. Restart asks twice, keeps beaten animals and achievements, and leaves no body.

@@ -43,7 +43,7 @@ const changeFor = (doing       )         => {
     case 'waiting': case 'fallen': return {};
     case 'threatening': return keyPose(doing.motion, 0);
     case 'acting': return doing.t < lengthOf(doing.motion) ? keyPose(doing.motion, doing.t) : {};
-    case 'leaving': return { off: -14 * doing.t, dy: -2 * (doing.t % 2) };
+    case 'leaving': return { off: -14 * doing.t, dy: -2 * (doing.t % 2), turn: Number(doing.turned === true) };
     case 'hurt': return HURT;
   }
 };

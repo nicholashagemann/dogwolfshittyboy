@@ -5,7 +5,7 @@ import { BASICS, CALLS, complete, GUARD, LADDERS, MOVES, mutation, MUTATION_IDS,
 import { pick, sample } from './rng.js';
 import { secret, secretBetween } from './secrets.js';
 
-import { species } from './species.js';
+import { species, STATS } from './species.js';
 
 
 // An animal is which species each piece came from. A purebred is one species six times.
@@ -75,11 +75,45 @@ export const perk = ({ genome, mutations, secret: hidden }          , name      
   return mutations.reduce((sum, id) => sum + (mutation(id).perks?.[name] ?? 0), inborn + paired);
 };
 
+const BEST = 6;
+const LEAST = 0.5;
+const bestOf = (hidden                 )                  => (hidden === null ? [] : secret(hidden).six ?? []);
+const isPure = (genome        )          => new Set(PARTS.map((part) => genome[part])).size === 1;
+
+// A body can only carry so many points, senses aside. All the rest give up what is over: a big body mostly speed and dodge, a small one mostly strength.
+const tilt = (stat      , size        )         => {
+  if (stat === 'senses') return 0;
+  const big = (size - 3) / 4;
+  return stat === 'speed' || stat === 'dodge' ? 1 + big : 1 - big;
+};
+// Adds points where there is most room below a 5.
+const fill = (stats                      , points        )                                 => {
+  const room = (stat      )         => Math.max(0, RULES.fed - stats[stat]);
+  const share = points / STATS.reduce((sum, stat) => sum + room(stat), 0);
+  for (const stat of STATS) stats[stat] += share * room(stat);
+  return stats;
+};
+const carried = (genome        , hidden                 )                                 => {
+  const best = bestOf(hidden);
+  const at = (stat      )         => (best.includes(stat) ? BEST : inherited(genome, stat));
+  const stats = { health: at('health'), attack: at('attack'), defense: at('defense'), speed: at('speed'), dodge: at('dodge'), senses: at('senses') };
+  const total = STATS.reduce((sum, stat) => sum + stats[stat], 0);
+  if (isPure(genome)) return stats;
+  if (hidden !== null && total < RULES.floor) return fill(stats, RULES.floor - total);
+  const over = total - RULES.cap[hidden === null ? 'cross' : 'special'];
+  if (over <= 0) return stats;
+  const room = (stat      )         => (best.includes(stat) ? 0 : (stats[stat] - LEAST) * tilt(stat, sizeOf(genome)));
+  const share = over / STATS.reduce((sum, stat) => sum + room(stat), 0);
+  const lost = STATS.map((stat) => [stat, room(stat) * share]         );
+  for (const [stat, points] of lost) stats[stat] -= points;
+  return stats;
+};
 export const statOf = (creature          , stat      )         => {
-  const { genome, mutations, meals } = creature;
+  const { genome, mutations, meals, secret: hidden } = creature;
   const fed = stat === 'health' || stat === 'attack' ? RULES.hog * meals * perk(creature, 'hogzilla') : 0;
   const grown = mutations.reduce((sum, id) => sum + (mutation(id).stats?.[stat] ?? 0), 0);
-  return inherited(genome, stat) + grown + fed;
+  const inborn = carried(genome, hidden)[stat];
+  return inborn + grown + fed;
 };
 
 export const levelOf = ({ xp }          , id        )         => 1 + RULES.kills.filter((kills) => kills <= xp[id]).length;
@@ -104,6 +138,12 @@ export const movesOf = (creature          )           => MOVES.filter((id) => mo
 
 export const inflicts = (creature          , id        )           =>
   [moveOf(creature, id)?.inflict, ...creature.mutations.map((each) => mutation(each).inflict?.[id])].filter((status) => status !== undefined);
+
+// The charge a status needs on this move: some mutations are quicker about it.
+export const ripeOf = (creature          , id        , status        )         => {
+  const early = creature.mutations.map((each) => mutation(each)).filter(({ inflict }) => inflict?.[id] === status).map(({ ripe }) => ripe ?? RULES.ripe[status]);
+  return Math.min(...(moveOf(creature, id)?.inflict === status ? [RULES.ripe[status], ...early] : early));
+};
 
 // One mutation each for some of the parts that have not mutated yet.
 export const drawMutations = (dice      , { mutations }          , count        )               => {
