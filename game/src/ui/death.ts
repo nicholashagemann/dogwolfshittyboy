@@ -9,11 +9,11 @@ import type { At } from './page.ts';
 const DRAIN = 24; // frames until it is dark
 const RISE = { from: 16, length: 22 }; // when the word starts to show, and how long it takes
 
-export type Death = { readonly scene: At<'fight'>; readonly frame: number };
+export type Death = { readonly scene: At<'fight'>; readonly grave: Game['grave']; readonly frame: number }; // grave: the body from the life before, if this was its killer again
 export const deathOf = (before: Game, after: Game): Death | null => {
   const last = after.events.at(-1);
   if (before.scene.at !== 'fight' || after.scene.at !== 'lab' || last === undefined) return null;
-  return { frame: 0, scene: { ...before.scene, fight: last.after } }; // as it was at the very end, killer and all
+  return { frame: 0, grave: before.grave, scene: { ...before.scene, fight: last.after } }; // as it was at the very end, killer and all
 };
 
 // run: how long the word has been bleeding.

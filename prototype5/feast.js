@@ -31,6 +31,8 @@ const eaten = ({ px, from, to, top, low, S }, bites) => {
   }
   return out;
 };
+// What is left when nothing more can be got off it: one sheet, like draw() makes.
+export const remains = foe => eaten(lay(foe), BITES);
 const sheet = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
 
 export const feast = (eater, foe) => {

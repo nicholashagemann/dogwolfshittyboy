@@ -27,6 +27,7 @@ import { tidy } from './players.ts';
 import { advance, show } from './playback.ts';
 import type { Playback } from './playback.ts';
 import { homeOf } from './home.ts';
+import { paintRemains } from './remains.ts';
 import { tally } from './records.ts';
 import type { Records } from './records.ts';
 import { relive, restart } from './save.ts';
@@ -156,6 +157,7 @@ const look = (): Page => {
 
 // Everything that lives in the place itself: animals, what hangs around them, blows and dinner.
 const paintInside = (inside: Brush, page: Page): void => {
+  paintRemains(inside, page.remains, app.tick, calm.matches);
   if (app.ending !== null && app.playback === null && !away()) paintBehind(inside, app.ending, calm.matches);
   for (const beast of page.beasts) {
     const around = paintBeast(inside, beast, page.zoom);

@@ -22,6 +22,7 @@ import { oddsOf } from '../rules/aim.ts';
 import { effectsFor, hintFor, killsFor, levelShown, oddsIn, powerOf } from './facts.ts';
 import type { Effect } from './facts.ts';
 import { points } from './points.ts';
+import { remainsIn } from './remains.ts';
 import { moodAt } from './death.ts';
 import type { Death } from './death.ts';
 import { shownMoods } from './moods.ts';
@@ -142,7 +143,7 @@ export const fightPage = (game: Game, scene: At<'fight'>, choice: Choice, showin
   const list = MOVE_ICONS.filter((id) => movesOf(you.creature).includes(id)).map((id) => moveCard(idle ? options(game) : [], fight, choice, id));
   const boxes = aimBoxes(stand, zoom, poseFor(manner.doing, 1, 0, 0).turned);
   return {
-    ...whereabouts(scene), zoom, beasts: beastsIn(fight, cast, showing),
+    ...whereabouts(scene), zoom, beasts: beastsIn(fight, cast, showing), remains: remainsIn(game.grave, scene.hunt, stand),
     alt: `${titleOf(foe.creature)}, ${manner.words}. You have ${points(you.hp)} health, it has ${points(foe.hp)}. ${caption}`,
     widgets: [
       ...cards(list),
@@ -158,13 +159,13 @@ export const fightPage = (game: Game, scene: At<'fight'>, choice: Choice, showin
 };
 
 // ---------- the end ----------
-export const deathPage = ({ scene, frame }: Death, showing: Showing): Page => {
+export const deathPage = ({ scene, grave, frame }: Death, showing: Showing): Page => {
   const { fight } = scene;
   const stand = standFor(fight);
   const cast: Cast = { stand, doing: { you: { kind: 'fallen' }, foe: { kind: 'waiting' } }, marks: { you: null, foe: null }, glint: false, dark: moodAt(frame, showing.calm).dark };
   return {
     ...whereabouts(scene), zoom: zoomFor(stand, showing.dots), alt: 'extinct',
-    beasts: beastsIn(fight, cast, showing),
+    beasts: beastsIn(fight, cast, showing), remains: remainsIn(grave, scene.hunt, stand),
     widgets: [{ kind: 'spot', box: [0, 0, 480, 270], label: 'go on', hint: '', press: { kind: 'skip' }, on: false }],
   };
 };

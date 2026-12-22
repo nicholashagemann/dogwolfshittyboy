@@ -11,7 +11,7 @@ import type { Part } from '../rules/moves.ts';
 
 // From the rules' idea of an animal to the picture of it: its parts, its special look, its mutations, then its wounds.
 export const SHEET = { w: W, h: H, x: GX, y: GY } as const;
-type Looks = Pick<Creature, 'genome' | 'mutations' | 'secret'>;
+type Looks = Pick<Creature, 'genome' | 'secret'> & { readonly mutations: Readonly<Creature['mutations']> };
 
 const GENES = new Map<string, Gene>();
 export const geneOf = ({ genome, mutations, secret }: Looks, broken: readonly Part[] = []): Gene => {
@@ -54,5 +54,5 @@ export const reachOf = (gene: Gene): Reach => {
 export const isDrawn = (id: string): boolean => BEASTS[id] !== undefined;
 export type { Anchors, Gene } from '../../../prototype5/beast.js';
 export { draw } from '../../../prototype5/beast.js';
-export { feast, FEAST } from '../../../prototype5/feast.js';
+export { feast, FEAST, remains } from '../../../prototype5/feast.js';
 export { lick, LICK } from '../../../prototype5/lick.js';

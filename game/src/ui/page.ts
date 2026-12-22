@@ -13,6 +13,7 @@ import type { Icon } from './icons.ts';
 import { standAlone } from './camera.ts';
 import type { Doing } from './motion.ts';
 import { poseFor } from './motion.ts';
+import type { Remains } from './remains.ts';
 import type { Cover, Gene, Kin, Odds, Origin, Pips, Press, Widget, Wound } from './widgets.ts';
 
 // What every page is made of.
@@ -43,7 +44,7 @@ export const afresh = (choice: Choice, scene: Scene): Choice => {
 };
 
 // The controls, and under them the world: where it is, who is in it and how far back the camera stands.
-type World = { readonly scene: PlaceId; readonly zoom: number; readonly beasts: readonly Beast[] };
+type World = { readonly scene: PlaceId; readonly zoom: number; readonly beasts: readonly Beast[]; readonly remains?: Remains | null }; // remains: your last body
 export type Page = World & { readonly place: string; readonly step: number; readonly alt: string; readonly widgets: readonly Widget[] };
 export type At<Place extends Scene['at']> = Extract<Scene, { at: Place }>;
 export type Showing = {
