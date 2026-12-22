@@ -1,8 +1,9 @@
 // Round five draws in dots: one dot is half an old pixel. Nothing here is enlarged from an older drawing.
-import { font, words, write } from '../sizes/dots.js';
+import { words, write } from '../sizes/dots.js';
 import { bayer, canvas, hash, mix, recolour, rgb } from '../r4/px.js';
 export { bayer, canvas, hash, mix, recolour, rgb, words, write };
-export const FONT = await font(62, 'glyphs50'), S = 50, R = Math.round;
+const { sizes } = await (await fetch(new URL('../font/font.json', import.meta.url))).json(); // font 62 with its small letters drawn by hand, see font/make.mjs
+export const FONT = { roles: Object.fromEntries(Object.keys(sizes).map((k) => [`50 ${k}`, k])), dots: Object.fromEntries(Object.entries(sizes).map(([k, { glyphs }]) => [k, glyphs])) }, S = 50, R = Math.round;
 export const u = (n) => R(n * 2); // an old pixel is two dots
 
 // A pen in dots. path and stroke take SVG path text and fill every dot whose middle lies inside: no soft edges.

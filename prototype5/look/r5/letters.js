@@ -1,0 +1,3 @@
+import { draw, FONT, write } from './ink.js';
+const T = { tiny: ['ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz', "0123456789 .,:!?'-+/%", 'Lv. 3  Lv. 10  Blinds Bleeds Poisons Stuns Scares'], small: ['ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz', "0123456789 .,:;!?'\"-+()/%&", 'Body attack poisons, drains only at full charge'], name: ['ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz', "0123456789 .,:!?'-+()/%&", 'Hamstring Ancient Woods Glyptodon'], title: ['0123456789 Victory'] };
+export const make = (k) => draw(330, T[k].length * (k === 'title' ? 34 : 20), (p) => { p(0, 0, p.w, p.h, '#6e3c14'); T[k].forEach((t, i) => write(p.g, FONT, 50, k, t, 4, 10 + i * 20 + (k === 'title' ? 6 : 0), { edge: '#2b1408' })); });

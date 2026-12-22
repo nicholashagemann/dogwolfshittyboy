@@ -12,12 +12,13 @@ What the next session needs. Pages are on http://127.0.0.1:8940/prototype5/look/
 
 ## Pixel size (sizes.html)
 - Decided: fonts and buttons 50% smaller (one dot is half an old pixel). One dot size across a whole button: sign, words, numbers, skulls, picture, edge. Animals still open.
-- Fonts left: 61, 62, 63, 68 (fonts3.html); Nick leans to 62.
-- Room for long names (all 2280 two-animal names, 71 attacks): letters of one dot size cannot shrink to fit as `pen.text` does now. On the name plate 430 / 248 / 766 / 318 names are too long in 61 / 62 / 63 / 68; in the small letters 8 / 22 / 20 / 6. Attack names too long: 10 / 4 / 22 / 5. Areas and mutation names all fit. So the game needs: small letters for a long name, and two lines or a cut for the last few.
+- Font: 62 (Fredoka), chosen 2026-12-22. In look/font/: `small.txt` holds the letters drawn by hand (all of `small` and `tiny`, mended ones for `name`), `node make.mjs` writes `font.json`. Sizes, height of a capital in dots: tiny 7 (Lv., flags), small 9, name 11, head 16, title 20, big 32. No upright is thinner than two dots. Its licence is in game/public/licences.txt.
+- Long names: letters of one dot size cannot shrink to fit as `pen.text` does now, so a name too wide for its room is written in `small`. That covers all 71 attacks and all but 2 of 2280 two-animal names (Woolly Mammoth with Sable Antelope, half an old pixel too wide: give the plate that room).
+- Attack card (Nick, 2026-12-22): a flag stands on the charge mark its effect needs, in `tiny`; Lv. sits below the sign, so signs on cards with a level are at most 24 dots tall; claws never touch; a pupil is whole and touches neither edge of its eye. Layout: `attack` in r5/page.js.
 - N% smaller: a thing keeps its size on screen, its dots shrink. Dots per old pixel: 1 / (1 - N).
 - Animals: `FINE` in beast.js. Canvas width must be a multiple of 4 and whole. Effects in looks.js, mutations.js and gore.js that count in raw pixels (glints, drips) must be scaled too: the dogwolf's glints drift off its body otherwise. game/src/art/animal.ts has 400x312 written out.
 - At 1440 wide on a Retina screen only 50% gives whole screen pixels per dot at full size. The game's own `dotsFor` would show 10% and 30% at 93% and 95% of full size, and leave 20%, 40% and 60% uneven.
-- Fonts: sizes/glyphs.py makes the letters from sizes/fonts.json; the picked font still needs its odd letters fixed by hand, and its licence in game/public/licences.txt.
+- Fonts: sizes/glyphs.py made the letters for the font pages from sizes/fonts.json.
 
 ## Size of a cross, decided 2026-12-22
 - Nick: "C is what it should be for big bodies that get shrunk, but B is what it should be for small bodies that grow. the bigger thing for small bodies and big legs is that the legs should shrink - the body itself should be relatively proportioinal and look good, like obviously we should be able to tell when the body is too big and the legs too small. like B looks very good for the wolf on longhorn legs. also the fortress should be as big as the mammoth, these rules don't apply to special crosses"
