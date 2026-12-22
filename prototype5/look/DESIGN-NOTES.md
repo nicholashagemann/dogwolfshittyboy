@@ -21,7 +21,8 @@ What the next session needs. Pages are on http://127.0.0.1:8940/prototype5/look/
 
 ## Size of a cross, decided 2026-12-22
 - Nick: "C is what it should be for big bodies that get shrunk, but B is what it should be for small bodies that grow. the bigger thing for small bodies and big legs is that the legs should shrink - the body itself should be relatively proportioinal and look good, like obviously we should be able to tell when the body is too big and the legs too small. like B looks very good for the wolf on longhorn legs. also the fortress should be as big as the mammoth, these rules don't apply to special crosses"
-- `fit` in prototype5/hybrid.js. The stats' own size rule (`sizeOf` in creature.ts) is separate and unchanged.
+- In `hybrid` (prototype5/hybrid.js), live since 22 Dec: `stand` is the legs' animal's bulk over the body's. Body shrinks by `stand ** (1 / 3)`, grows by `stand ** (1 / 6)`; legs under a smaller body are resized by .75 of the way in place of .55. `mixed` 0 means a special cross, so callers must keep passing 0 for those. Checked: all 24 specials pixel for pixel as before, a quarter of the ordinary crosses inside the picture. crosses/make.mjs only runs against the older hybrid.js.
+- The stats' own size rule (`sizeOf` in creature.ts) is separate and unchanged.
 
 ## Decided 2026-12-22, to write into PLAN.md and the creature book when balance lands it
 - Second-round bosses are random each time, "random but good": strong, not overpowered. The six names on bosses.html are dropped; the last boss stays the special cross.

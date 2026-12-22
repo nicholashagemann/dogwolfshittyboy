@@ -50,9 +50,11 @@ export function hybrid({ head, body, legs, tail }, mixed = 0) {
   if (head === body && legs === body && tail === body) return own;
   const gb = mixed ? steep(own, BEASTS[[head, legs, tail].find(id => id !== body)].coat, mixed) : own;
   const Bb = BODY[gb.body], Bl = { ...LEGS, ...BODY[gl.body] }, Bh = BODY[gh.body];
-  let size = gb.size || 1;
-  const grow = (from, g) => (bulk(Bb) * size / (bulk(from) * (g.size || 1))) ** .55 * (g.size || 1) / size; // resized a little more than half of the way
-  const kl = body === legs ? 1 : grow(Bl, gl), kh = body === head ? 1 : grow(Bh, gh) ** .8;
+  // Nick's sizes for an ordinary cross: a body on smaller legs shrinks towards them; a body on bigger legs grows half as much, and the legs come down to it. Special crosses keep their body's own size.
+  const stand = bulk(Bl) * (gl.size || 1) / (bulk(Bb) * (gb.size || 1)), ordinary = mixed > 0 && legs !== body;
+  let size = (gb.size || 1) * (ordinary ? stand ** (stand < 1 ? 1 / 3 : 1 / 6) : 1);
+  const grow = (from, g, how = .55) => (bulk(Bb) * size / (bulk(from) * (g.size || 1))) ** how * (g.size || 1) / size; // resized a little more than half of the way
+  const kl = body === legs ? 1 : grow(Bl, gl, ordinary && stand > 1 ? .75 : .55), kh = body === head ? 1 : grow(Bh, gh) ** .8;
   const lift = clearance(Bl) * kl - clearance(Bb), up = ([x, y, r]) => [x, y - lift, r]; // the body rides as high as its legs
   const tall = (-Bb.hip[1] + lift) / -Bl.hip[1];
   const B = { ...Bb, hip: up(Bb.hip), mid: up(Bb.mid), chest: up(Bb.chest), leg: Bl.leg * kl, paw: Bl.paw, shin: Bl.shin, hock: at(Bl.hock, tall), seg: at(Bl.seg, tall),
