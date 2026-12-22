@@ -276,6 +276,301 @@
       }
     ]
   },
+  "animals": {
+    "date": "2026-12-22",
+    "commit": "3783af2",
+    "note": "Whole games won by each animal on its own, uncrossed, taking mutations as they are offered. Played by the same scripted player. Farm animals: 1,600 games each. The others: 120 so far, more to come.",
+    "rows": [
+      {
+        "id": "mammoth",
+        "percent": 60.8,
+        "plusMinus": 8.7,
+        "lives": 120
+      },
+      {
+        "id": "smilodon",
+        "percent": 59.2,
+        "plusMinus": 8.8,
+        "lives": 120
+      },
+      {
+        "id": "gigantopithecus",
+        "percent": 58.3,
+        "plusMinus": 8.8,
+        "lives": 120
+      },
+      {
+        "id": "irishelk",
+        "percent": 54.2,
+        "plusMinus": 8.9,
+        "lives": 120
+      },
+      {
+        "id": "megatherium",
+        "percent": 48.3,
+        "plusMinus": 8.9,
+        "lives": 120
+      },
+      {
+        "id": "armadillo",
+        "percent": 45.8,
+        "plusMinus": 8.9,
+        "lives": 120
+      },
+      {
+        "id": "bison",
+        "percent": 43.3,
+        "plusMinus": 8.9,
+        "lives": 120
+      },
+      {
+        "id": "bighorn",
+        "percent": 38.3,
+        "plusMinus": 8.7,
+        "lives": 120
+      },
+      {
+        "id": "porcupine",
+        "percent": 37.5,
+        "plusMinus": 8.7,
+        "lives": 120
+      },
+      {
+        "id": "buffalo",
+        "percent": 36.7,
+        "plusMinus": 8.6,
+        "lives": 120
+      },
+      {
+        "id": "wombat",
+        "percent": 35.0,
+        "plusMinus": 8.5,
+        "lives": 120
+      },
+      {
+        "id": "moose",
+        "percent": 34.2,
+        "plusMinus": 8.5,
+        "lives": 120
+      },
+      {
+        "id": "muskox",
+        "percent": 34.2,
+        "plusMinus": 8.5,
+        "lives": 120
+      },
+      {
+        "id": "wolverine",
+        "percent": 33.3,
+        "plusMinus": 8.4,
+        "lives": 120
+      },
+      {
+        "id": "grizzly",
+        "percent": 32.5,
+        "plusMinus": 8.4,
+        "lives": 120
+      },
+      {
+        "id": "hippo",
+        "percent": 31.7,
+        "plusMinus": 8.3,
+        "lives": 120
+      },
+      {
+        "id": "polarbear",
+        "percent": 30.0,
+        "plusMinus": 8.2,
+        "lives": 120
+      },
+      {
+        "id": "elephant",
+        "percent": 28.3,
+        "plusMinus": 8.1,
+        "lives": 120
+      },
+      {
+        "id": "sable",
+        "percent": 27.5,
+        "plusMinus": 8.0,
+        "lives": 120
+      },
+      {
+        "id": "boar",
+        "percent": 26.7,
+        "plusMinus": 7.9,
+        "lives": 120
+      },
+      {
+        "id": "capybara",
+        "percent": 25.8,
+        "plusMinus": 7.8,
+        "lives": 120
+      },
+      {
+        "id": "giraffe",
+        "percent": 24.2,
+        "plusMinus": 7.7,
+        "lives": 120
+      },
+      {
+        "id": "rhino",
+        "percent": 22.5,
+        "plusMinus": 7.5,
+        "lives": 120
+      },
+      {
+        "id": "daeodon",
+        "percent": 16.7,
+        "plusMinus": 6.7,
+        "lives": 120
+      },
+      {
+        "id": "wolf",
+        "percent": 15.0,
+        "plusMinus": 6.4,
+        "lives": 120
+      },
+      {
+        "id": "gorilla",
+        "percent": 15.0,
+        "plusMinus": 6.4,
+        "lives": 120
+      },
+      {
+        "id": "lion",
+        "percent": 15.0,
+        "plusMinus": 6.4,
+        "lives": 120
+      },
+      {
+        "id": "cougar",
+        "percent": 13.3,
+        "plusMinus": 6.1,
+        "lives": 120
+      },
+      {
+        "id": "arcticfox",
+        "percent": 13.3,
+        "plusMinus": 6.1,
+        "lives": 120
+      },
+      {
+        "id": "zebra",
+        "percent": 12.5,
+        "plusMinus": 5.9,
+        "lives": 120
+      },
+      {
+        "id": "opossum",
+        "percent": 11.7,
+        "plusMinus": 5.7,
+        "lives": 120
+      },
+      {
+        "id": "hyena",
+        "percent": 11.7,
+        "plusMinus": 5.7,
+        "lives": 120
+      },
+      {
+        "id": "camel",
+        "percent": 11.7,
+        "plusMinus": 5.7,
+        "lives": 120
+      },
+      {
+        "id": "lynx",
+        "percent": 10.8,
+        "plusMinus": 5.6,
+        "lives": 120
+      },
+      {
+        "id": "tiger",
+        "percent": 10.8,
+        "plusMinus": 5.6,
+        "lives": 120
+      },
+      {
+        "id": "honeybadger",
+        "percent": 6.7,
+        "plusMinus": 4.5,
+        "lives": 120
+      },
+      {
+        "id": "snowleopard",
+        "percent": 5.8,
+        "plusMinus": 4.2,
+        "lives": 120
+      },
+      {
+        "id": "bull",
+        "percent": 5.6,
+        "plusMinus": 1.1,
+        "lives": 1600
+      },
+      {
+        "id": "pig",
+        "percent": 5.3,
+        "plusMinus": 1.1,
+        "lives": 1600
+      },
+      {
+        "id": "skunk",
+        "percent": 3.3,
+        "plusMinus": 3.2,
+        "lives": 120
+      },
+      {
+        "id": "anteater",
+        "percent": 3.3,
+        "plusMinus": 3.2,
+        "lives": 120
+      },
+      {
+        "id": "hare",
+        "percent": 3.3,
+        "plusMinus": 3.2,
+        "lives": 120
+      },
+      {
+        "id": "horse",
+        "percent": 2.9,
+        "plusMinus": 0.8,
+        "lives": 1600
+      },
+      {
+        "id": "spidermonkey",
+        "percent": 2.5,
+        "plusMinus": 2.8,
+        "lives": 120
+      },
+      {
+        "id": "goat",
+        "percent": 1.9,
+        "plusMinus": 0.7,
+        "lives": 1600
+      },
+      {
+        "id": "cheetah",
+        "percent": 0.8,
+        "plusMinus": 1.6,
+        "lives": 120
+      },
+      {
+        "id": "dog",
+        "percent": 0.8,
+        "plusMinus": 0.4,
+        "lives": 1600
+      },
+      {
+        "id": "cat",
+        "percent": 0.0,
+        "plusMinus": 0.0,
+        "lives": 1600
+      }
+    ]
+  },
   "lines": {
     "date": "2026-12-22",
     "note": "Win rates are measured with the other changes decided for the next update: hit chance from 0 to 100% and reflexes that halve. Each is the average of the twelve ways to build that cross. Lines and abilities may still change.",
@@ -396,15 +691,15 @@
         "id": "bone",
         "stats": {
           "health": 4,
-          "attack": 5,
+          "attack": 6,
           "defense": 3,
           "speed": 3,
           "dodge": 1,
-          "senses": 4
+          "senses": 3
         },
-        "percent": 90.1,
-        "plusMinus": 4.2,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "eyes",
@@ -430,9 +725,9 @@
           "dodge": 1,
           "senses": 2
         },
-        "percent": 89.6,
-        "plusMinus": 4.3,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "reaper",
@@ -549,16 +844,16 @@
       {
         "id": "ninetails",
         "stats": {
-          "health": 2,
-          "attack": 3,
+          "health": 3,
+          "attack": 4,
           "defense": 2,
           "speed": 4,
           "dodge": 4,
           "senses": 5
         },
-        "percent": 46.9,
-        "plusMinus": 7.1,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "unbreakable",
@@ -677,6 +972,14 @@
     },
     {
       "what": "Phantom Stripes: every dodge gives it a focus and makes its next attack a critical hit",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Minotaur: focus costs 10% health, fully charges the attack and enrages it",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Bone Eater: heals 10% for every part it breaks, with 6 attack",
       "since": "2026-12-22"
     }
   ],
