@@ -290,9 +290,9 @@
           "dodge": 3,
           "senses": 4
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 76.6,
+        "plusMinus": 6.0,
+        "lives": 192
       },
       {
         "id": "stink",
@@ -304,9 +304,9 @@
           "dodge": 3,
           "senses": 4
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 75.0,
+        "plusMinus": 6.1,
+        "lives": 192
       },
       {
         "id": "blur",
@@ -318,9 +318,9 @@
           "dodge": 6,
           "senses": 4
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 72.4,
+        "plusMinus": 6.3,
+        "lives": 192
       },
       {
         "id": "undying",
@@ -332,9 +332,9 @@
           "dodge": 2,
           "senses": 4
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 84.4,
+        "plusMinus": 5.1,
+        "lives": 192
       },
       {
         "id": "phantom",
@@ -346,9 +346,9 @@
           "dodge": 6,
           "senses": 2
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 69.3,
+        "plusMinus": 6.5,
+        "lives": 192
       },
       {
         "id": "zen",
@@ -360,9 +360,9 @@
           "dodge": 2,
           "senses": 4
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 78.1,
+        "plusMinus": 5.8,
+        "lives": 192
       },
       {
         "id": "fortress",
@@ -374,9 +374,9 @@
           "dodge": 1,
           "senses": 4
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 76.6,
+        "plusMinus": 6.0,
+        "lives": 192
       },
       {
         "id": "ghost",
@@ -388,9 +388,9 @@
           "dodge": 3,
           "senses": 3
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 73.4,
+        "plusMinus": 6.2,
+        "lives": 192
       },
       {
         "id": "bone",
@@ -402,9 +402,9 @@
           "dodge": 1,
           "senses": 4
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 90.1,
+        "plusMinus": 4.2,
+        "lives": 192
       },
       {
         "id": "eyes",
@@ -416,9 +416,9 @@
           "dodge": 3,
           "senses": 6
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 84.4,
+        "plusMinus": 5.1,
+        "lives": 192
       },
       {
         "id": "minotaur",
@@ -430,9 +430,9 @@
           "dodge": 1,
           "senses": 2
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 89.6,
+        "plusMinus": 4.3,
+        "lives": 192
       },
       {
         "id": "reaper",
@@ -444,9 +444,9 @@
           "dodge": 1,
           "senses": 4
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 87.5,
+        "plusMinus": 4.7,
+        "lives": 192
       },
       {
         "id": "evergreen",
@@ -458,9 +458,9 @@
           "dodge": 2,
           "senses": 3
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 87.5,
+        "plusMinus": 4.7,
+        "lives": 192
       },
       {
         "id": "juggernaut",
@@ -472,9 +472,9 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 89.1,
+        "plusMinus": 4.4,
+        "lives": 192
       },
       {
         "id": "devil",
@@ -486,9 +486,9 @@
           "dodge": 3,
           "senses": 3
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 71.9,
+        "plusMinus": 6.4,
+        "lives": 192
       },
       {
         "id": "ego",
@@ -500,9 +500,9 @@
           "dodge": 4,
           "senses": 3
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 76.6,
+        "plusMinus": 6.0,
+        "lives": 192
       },
       {
         "id": "headbanger",
@@ -514,9 +514,9 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 83.9,
+        "plusMinus": 5.2,
+        "lives": 192
       },
       {
         "id": "highhorse",
@@ -528,9 +528,9 @@
           "dodge": 2,
           "senses": 4
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 87.5,
+        "plusMinus": 4.7,
+        "lives": 192
       },
       {
         "id": "loudmouth",
@@ -542,9 +542,9 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 82.8,
+        "plusMinus": 5.3,
+        "lives": 192
       },
       {
         "id": "ninetails",
@@ -556,9 +556,9 @@
           "dodge": 4,
           "senses": 5
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 46.9,
+        "plusMinus": 7.1,
+        "lives": 192
       },
       {
         "id": "unbreakable",
@@ -570,9 +570,9 @@
           "dodge": 2,
           "senses": 5
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 59.4,
+        "plusMinus": 6.9,
+        "lives": 192
       },
       {
         "id": "hogzilla",
@@ -584,9 +584,9 @@
           "dodge": 2,
           "senses": 4
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 87.5,
+        "plusMinus": 4.7,
+        "lives": 192
       },
       {
         "id": "awakening",
@@ -598,9 +598,9 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 82.8,
+        "plusMinus": 5.3,
+        "lives": 192
       },
       {
         "id": "stampede",
@@ -612,9 +612,9 @@
           "dodge": 2,
           "senses": 3
         },
-        "percent": null,
-        "plusMinus": null,
-        "lives": null
+        "percent": 79.7,
+        "plusMinus": 5.7,
+        "lives": 192
       }
     ]
   },
