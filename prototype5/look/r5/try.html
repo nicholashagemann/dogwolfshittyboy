@@ -1,0 +1,5 @@
+<!DOCTYPE html><meta charset="utf-8"><title>try</title><body style="background:#221a38;margin:0"><script type="module">
+const q = new URLSearchParams(location.search), z = +(q.get('z') || 8), mod = q.get('m'), list = q.get('l').split(','), face = (q.get('c') || '#8052c4,#472a7a').split(',');
+const { sign } = await import('./signs.js'); const show = (c, z) => { const e = document.createElement('canvas'); e.width = c.width * z; e.height = c.height * z; e.style.margin = '8px'; const g = e.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = mod ? '#221a38' : face[0]; g.fillRect(0, 0, e.width, e.height); g.drawImage(c, 0, 0, e.width, e.height); document.body.append(e); };
+if (mod) { const M = await import(`./${mod}.js`); for (const l of list) for (const c of [].concat(await M.make(l))) show(c, z); } else for (const l of list) { show(sign(l, face), z); show(sign(l, face), 2); }
+document.body.dataset.ready = 1;</script>
