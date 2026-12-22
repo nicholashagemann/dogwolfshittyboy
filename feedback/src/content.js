@@ -1,6 +1,6 @@
 // What is only on this page: how each secret look should read, and the latest test results.
 export const LOOK_TEXT = {
-  dogwolf: 'Moon-silver, with a crescent on its flank. One blue eye, one gold: press “Face left”.', stink: 'Green-tipped quills in a cloud of stink.', blur: 'Fading copies of itself and speed streaks.',
+  dogwolf: 'Moon-silver, with a crescent on its flank. One blue eye, one gold: press “Face left”.', stink: 'A porcupine with a skunk’s white stripe, its quills dipped in green stink.', blur: 'Fading copies of itself and speed streaks.',
   undying: 'Dressed for the Day of the Dead: a painted skull, painted bones and marigolds.', phantom: 'Purple, with a few moving stripes of light.', zen: 'Half-closed eyes. An orange on its head.', fortress: 'Armour plates from head to foot, two tusks and a trunk.',
   ghost: 'Long ice-blue fangs. Its legs fade into smoke.', bone: 'A jaw plated in bone, and red eyes.', minotaur: 'Huge horns and a nose ring.', reaper: 'All black, with claws like scythes.',
   evergreen: 'Its antlers are living trees, and bushes grow down its back.', juggernaut: 'Cracked stone with fire inside, two tusks and a great horn.', devil: 'Black coat, red eyes, smoking horns.', ego: 'A blazing mane. And a crown.',

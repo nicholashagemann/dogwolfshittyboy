@@ -1,5 +1,5 @@
 // The secret looks. Each one is drawn over a hybrid of its pair, whichever way the parts were split, and hidden until that hybrid is made.
-import { GX, GY, HEAD, OX, OY, RAMP, TALLEST, W } from './beast.js';
+import { BODY, GX, GY, HEAD, OX, OY, RAMP, TALLEST, W } from './beast.js';
 import { blend, hybrid, resizeHead } from './hybrid.js';
 
 Object.assign(RAMP, {
@@ -14,7 +14,8 @@ Object.assign(RAMP, {
   void: ['#120c2c', '#2a1f5c', '#443790', '#6a5cc0', '#9d92e6', '#d6d0ff'],
   orange: ['#6a2408', '#b04a10', '#e87a1c', '#ff9c2e', '#ffc058', '#ffe6a0'],
   leaf: ['#12301c', '#235a2c', '#3f8a3a', '#68b54a', '#9ad868', '#d2f59a'],
-  reekquill: ['#141a12', '#2b2f22', '#4f5a38', '#7f9a3a', '#9acb36', '#d6f56a'],
+  reekquill: ['#17111a', '#35272b', '#5f4c49', '#a08e7e', '#e2d6be', '#b4e63c'], // a porcupine's bands, dipped in green
+  stinkfur: ['#17111a', '#33262b', '#503d3c', '#70574e', '#e9e4d8', '#fffdf2'], // a porcupine's brown under a skunk's white
   night: ['#0d0914', '#1d1628', '#31253f', '#493a58', '#695877', '#968399'],
   calavera: ['#1a1420', '#5a4c5c', '#a39692', '#d8ccba', '#f3ead6', '#fffdf4'],
   marigold: ['#6e2408', '#b8480e', '#ea7c16', '#ffa526', '#ffc94e', '#ffe89a'],
@@ -113,10 +114,9 @@ export const LOOKS = {
       body: ({ out, poly, blank, b, B }) => { const [x, y, r] = [B.mid[0] + 4, B.mid[1] - 1, B.mid[2]], n = Math.min(8, r * .62), P = []; loop(13, i => { const a = -1.9 + i / 12 * 3.8; P.push(b(x - 4 + Math.cos(a + Math.PI) * n, y - 1 + Math.sin(a + Math.PI) * n)); }); loop(13, i => { const a = 1.9 - i / 12 * 3.8; P.push(b(x - 4 + n * .55 + Math.cos(a + Math.PI) * n * .82, y - 1 + Math.sin(a + Math.PI) * n * .82)); }); out.stamp(poly(blank(), P, 5), 'moon', { line: false }); },
       paint: ({ back, put, hex, tick }) => loop(5, i => { const t = (tick * .05 + i * .2) % 1, [x, y] = back(.1 + chance(i + Math.floor(tick * .05 + i * .2) * 7) * .85), c = hex('#ffffff'); if (t > .35) return; const s = t > .1 && t < .25 ? 2 : 1; loop(s * 2 + 1, k => { put(x + k - s, y + 5, c); put(x, y + 5 + k - s, c); }); }),
     } }),
-  // Quills tipped with green, in a cloud nobody wants to stand in.
-  stink: g => ({ ...recoat(g, 'skunk'), ...(g.bodyData?.quills && { bodyData: { ...g.bodyData, quills: 'reekquill' } }), look: {
-    behind: ({ out, poly, blank, back }) => loop(15, i => { const [x, y] = back(.02 + i * .058), n = 15 + 7 * Math.sin((i + 2) / 17 * Math.PI) + (i % 3) * 3, l = 10 + (i % 2) * 4; reek(out, poly, blank, [[x - 2, y + 6], [x - l, y - n], [x + 2, y + 5]], 4); }),
-    over: ({ out, poly, blank, back }) => loop(13, i => { const [x, y, r] = back(.05 + i * .07), n = 9 + (i % 3) * 3; reek(out, poly, blank, [[x - 1, y + r * .55], [x - 10, y - n + r * .4], [x + 2, y + r * .5]], 4 + i % 2); }),
+  // A porcupine wearing a skunk's stripe: brown fur, a full coat of quills tipped with green, short ones over the brow, in a cloud nobody wants to stand in.
+  stink: g => ({ ...recoat(g, 'stinkfur'), bodyData: { ...(g.bodyData || BODY[g.body]), quills: 'reekquill' }, headData: { ...g.headData, bristles: HEAD.porcupine.bristles.map(([x, y, dx, dy, w]) => [x * sizeOf(g), y * sizeOf(g) - (g.head === 'skunk' ? 1 : 0), dx * sizeOf(g), dy * sizeOf(g), w]) }, look: {
+    over: ({ out, poly, blank, back }) => loop(7, i => { const [x, y, r] = back(.08 + i * .12), n = 8 + (i % 3) * 3; reek(out, poly, blank, [[x - 1, y + r * .55], [x - 10, y - n + r * .4], [x + 2, y + r * .5]], 4 + i % 2); }),
     paint: k => { gas(k, 9, ['#c8ec5e', '#9acb36', '#699a22']); drift(k, 40, ['#efffaa', '#c8ec5e', '#9acb36', '#699a22'], { rise: 46, from: 0, span: .9, wide: 10, big: 2 }); },
   } }),
   // It has already left: two fading copies and the wind behind it.
