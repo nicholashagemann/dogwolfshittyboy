@@ -48,7 +48,7 @@ const moveCard = (allowed: readonly Action[], fight: Fight, choice: Choice, id: 
   const charge = you.charge[id];
   const extra = plan.focus ? focused(you, id) - charge : 0; // what focus adds shows on the card before you spend it
   return {
-    icon: id, title: move?.name ?? id, note: powerOf(you, id, plan.focus), pips: [charge, RULES.full, extra], press: act(action),
+    icon: id, cover: id === 'guard' ? 'guard' : null, title: move?.name ?? id, note: powerOf(you, id, plan.focus), pips: [charge, RULES.full, extra], press: act(action),
     level: levelShown(you.creature, id), effects: id === 'guard' && you.status.rage > 0 ? [RAGING] : effectsFor(fight, id), kills: killsFor(you.creature, id), move: id, hint: hintFor(fight, id),
   };
 };
@@ -80,8 +80,8 @@ const focusLeft = ({ creature, focus }: Fighter): Pick<Parameters<typeof chip>[1
 };
 
 const controls = (game: Game, { you, foe }: Fight, choice: Choice, boxes: ReturnType<typeof aimBoxes>): Widget[] => [
-  chip([110, 250, 62, 16], { title: 'focus', on: choice.focus && canFocus(you), press: canFocus(you) ? { kind: 'focus' } : null, ...focusLeft(you) }),
-  chip([175, 250, 34, 16], { title: 'flee', hint: perk(you.creature, 'bolt') > 0 ? 'no parting hit for this one' : 'it gets one free hit', press: act(options(game).find((action) => action.do === 'flee')) }),
+  chip([110, 246, 62, 20], { title: 'focus', on: choice.focus && canFocus(you), press: canFocus(you) ? { kind: 'focus' } : null, ...focusLeft(you) }),
+  chip([175, 246, 58, 20], { title: 'flee', cover: { leaving: you }, hint: perk(you.creature, 'bolt') > 0 ? 'no parting hit for this one' : 'it gets one free hit', press: act(options(game).find((action) => action.do === 'flee')) }),
   ...PARTS.map((part, i) => chip([298 + i * 44, 250, 42, 16], { title: part, on: choice.aim === part, meter: part === 'body' ? foe.hp : foe.parts[part], press: { kind: 'aim', part } })),
   ...PARTS.map((part): Widget => ({ kind: 'spot', box: boxes[part], label: `aim at its ${part}`, hint: '', press: { kind: 'aim', part }, on: choice.aim === part })),
 ];

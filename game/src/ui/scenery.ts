@@ -100,12 +100,40 @@ const aurora: Draw = (put) => {
   bergs(put, 'dark');
 };
 
+const palm = (put: Put, [x, high, side]: readonly [number, number, number], tone: Tone): void => {
+  for (let k = 0; k < high; k++) put(x + Math.sin((k / high) * 1.4) * 3 * side, VIEW.h - k, 2, 1, tone);
+  for (const [dx, dy] of [[-9, 3], [-7, -3], [-1, -5], [6, -4], [9, 2], [6, 6], [-6, 7]] as const) {
+    for (let i = 0; i <= 9; i++) put(x + 3 * side + (dx * i) / 9, VIEW.h - high + (dy * i) / 9 + (i * i) / 27, 2, i < 6 ? 2 : 1, tone);
+  }
+};
+const palms: Draw = (put) => {
+  disc(put, [72, 9, 5], 'spark');
+  for (let x = 0; x < VIEW.w; x++) put(x, VIEW.h - 6 - Math.sin(x / 7) * 2, 1, 12, 'light');
+  for (const [x, high] of [[30, 17], [55, 15]] as const) palm(put, [x, high, 0.8], 'light');
+  for (const each of [[8, 22, 1], [45, 18, -1], [80, 23, -1]] as const) palm(put, each, 'dark');
+  for (let x = 0; x < VIEW.w; x++) put(x, VIEW.h - 3 - hash(x) * 2, 1, 6, 'dark');
+};
+const reed = (put: Put, i: number): void => {
+  const [x, high, lean] = [i < 13 ? i * 2.4 - 2 : 63 + (i - 13) * 2.5, 10 + hash(i) * 13, (hash(i, 1) - 0.5) * 6];
+  for (let k = 0; k <= high; k++) put(x + (lean * k) / high, VIEW.h - k, 1, 1, 'dark');
+  if (hash(i, 2) > 0.55) put(x + lean - 0.5, VIEW.h - high - 1, 2, 5, 'deep');
+};
+const reeds: Draw = (put) => { // the sun goes down behind the water
+  disc(put, [46, VIEW.h - 9, 9], 'spark');
+  put(0, VIEW.h - 9, VIEW.w, 10, 'light');
+  for (let k = 0; k < 4; k++) put(39 + k, VIEW.h - 8 + k * 2, 14 - k * 2, 1, 'spark');
+  for (let i = 0; i < 6; i++) put(hash(i, 21) * VIEW.w, VIEW.h - 8 + hash(i, 22) * 7, 3 + hash(i, 23) * 7, 1, 'dark');
+  for (let i = 0; i < 26; i++) reed(put, i);
+};
+
 type Scene = { readonly draw: Draw; readonly tones: Readonly<Record<Tone | 'sky', string>> };
 const scene = (draw: Draw, [sky, light, dark, spark, deep = dark]: readonly [string, string, string, string, string?]): Scene => ({ draw, tones: { sky, light, dark, spark, deep } });
-// Delta, jungle and three mutated areas are plain until Nick has picked their new ones.
+// Three mutated areas are plain until Nick has picked their new ones.
 export const SCENES: Readonly<Partial<Record<AreaPlace, Scene>>> = {
   'wild woods': scene(woods, ['#2b6e4b', '#3c8a60', '#1d5237', '#5aa87a']),
   'wild mountains': scene(mountains, ['#566a8a', '#7488a8', '#3f506d', '#dfe8f5']),
+  'wild jungle': scene(palms, ['#4a7a26', '#63983a', '#2f5517', '#d9e88a']),
+  'wild delta': scene(reeds, ['#1c7583', '#33929f', '#0f4f5b', '#ffe0a0', '#6b4522']),
   'wild savanna': scene(savanna, ['#a8600f', '#c47c24', '#7e4508', '#ffd98a']),
   'wild tundra': scene(tundra, ['#3579ab', '#5596c6', '#235b86', '#e8f6ff']),
   'mutated woods': scene(deadWoods, ['#1c4a4c', '#2c6a69', '#113335', '#5fe0d0']),

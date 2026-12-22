@@ -7,7 +7,7 @@ const SPEAKER = [106, 0, 17, 14] as const;
 const GEAR = [458, 0, 18, 14] as const;
 const paintSpeaker = (pen: Pen, muted: boolean): void => {
   const [x, y] = SPEAKER;
-  pen.icon('call', x + 3, y + 1, muted ? '#5d4a72' : TINTS.call[2], 12);
+  pen.icon('sound', x + 3, y + 1, muted ? '#5d4a72' : TINTS.sound[2], 12);
   if (!muted) return;
   Object.assign(pen.context, { strokeStyle: TINTS.leg[1], lineWidth: 1.6, lineCap: 'round' });
   pen.context.stroke(new Path2D(`M${x + 4} ${y + 2}l10 10`));

@@ -14,7 +14,7 @@ const LEDGE = 1.6;
 const RIM = 1.2;
 const LIT = 'rgba(255,255,255,.3)';
 const WHITE = '#ffffff';
-const skin = (face: string, ledge: string): Skin => ({ face, ledge, ink: WHITE, rim: LIT });
+export const skin = (face: string, ledge: string): Skin => ({ face, ledge, ink: WHITE, rim: LIT });
 
 export const MOVES: Readonly<Record<MoveId, Skin>> = {
   bite: skin('#c04e1e', '#6e2712'), leg: skin('#c22f4a', '#6d1730'), body: skin('#96690f', '#573b08'),

@@ -74,12 +74,12 @@ const labCards = (game: Game, choice: Choice, genome: Genome): CardText[] => {
   const ready = options(game).find((action) => action.do === 'born' && sameGenome(action.genome, genome));
   const turnTo = (index: number): Press | null => (pure ? null : { kind: 'build', index });
   return [
-    { icon: 'paw', title: 'begin', press: act(ready), hint: 'one life' },
+    { icon: 'paw', cover: 'begin', title: 'begin', press: act(ready), hint: 'one life' },
     game.mixing
-      ? { icon: 'helix', title: CROSSING, press: turnTo((choice.build + 2) % 12), pips: [pure ? 0 : (choice.build >> 1) + 1, 6], hint: 'which two parts from each' }
-      : { icon: 'lock', title: CROSSING, press: null, hint: 'beat a mutant boss first' },
+      ? { icon: 'helix', cover: 'union', title: CROSSING, press: turnTo((choice.build + 2) % 12), pips: [pure ? 0 : (choice.build >> 1) + 1, 6], hint: 'which two parts from each' }
+      : { icon: 'lock', cover: 'union', title: CROSSING, press: null, hint: 'beat a mutant boss first' },
     ...(game.mixing ? [{ icon: 'eye', title: 'senses', press: turnTo(choice.build % 2 === 0 ? choice.build + 1 : choice.build - 1), hint: `senses ${species(genome.senses).name} - special ${species(genome.special).name}` } as const] : []),
-    { icon: 'trophy', title: 'brags', note: String(game.found.length), hint: `${game.found.length} of ${ACHIEVEMENT_IDS.length} achievements`, press: { kind: 'brag', page: 1 } },
+    { icon: 'trophy', cover: 'brags', title: 'brags', note: String(game.found.length), hint: `${game.found.length} of ${ACHIEVEMENT_IDS.length} achievements`, press: { kind: 'brag', page: 1 } },
     { icon: 'bone', title: 'record', hint: 'your best run, and what kills you', press: { kind: 'desk', to: 'record' } },
   ];
 };
@@ -180,10 +180,10 @@ const spoilsPage = (game: Game, scene: At<'spoils'>, showing: Showing): Page => 
   const { run, self } = scene;
   const list = options(game).flatMap((action): CardText[] => {
     const press = act(action);
-    if (action.do === 'lick') return [{ icon: 'heart', title: 'lick wounds', press, hint: 'heals you and your injuries' }];
-    if (action.do === 'feast') return [{ icon: 'helix', title: 'feast', press, hint: 'more DNA' }];
-    if (action.do === 'stalk') return [{ icon: 'eye', title: 'stalk', press, hint: 'start the next fight charged' }];
-    if (action.do === 'leave') return [{ icon: 'back', title: 'retreat', press, hint: 'go home, this area starts over' }];
+    if (action.do === 'lick') return [{ icon: 'stand', cover: 'lick', title: 'lick wounds', press, hint: 'heals you and your injuries' }];
+    if (action.do === 'feast') return [{ icon: 'helix', cover: 'feast', title: 'feast', press, hint: 'more DNA' }];
+    if (action.do === 'stalk') return [{ icon: 'eye', cover: 'stalk', title: 'stalk', press, hint: 'start the next fight charged' }];
+    if (action.do === 'leave') return [{ icon: 'back', cover: { leaving: self }, title: 'retreat', press, hint: 'go home, this area starts over' }];
     return action.do === 'inherit' ? [{ icon: 'bone', title: mutation(action.id).name, press, hint: 'from your last body' }] : [];
   });
   return {

@@ -21,7 +21,6 @@ import { changesOf, tagsOf } from '../src/ui/tags.ts';
 import { flagsOf } from '../src/ui/attack.ts';
 import { signOn } from '../src/ui/controls.ts';
 import { AREAS, GROWTHS, KINS, MOVES, SHUT } from '../src/ui/pill.ts';
-import { lookAt } from '../src/ui/portrait.ts';
 import { SCENES } from '../src/ui/scenery.ts';
 import type { Widget } from '../src/ui/widgets.ts';
 import { at, check, hunting, landed, onMap } from './arena.ts';
@@ -240,13 +239,5 @@ check('an area that is beaten is grey, one that is not has its own scenery, and 
     assert.ok(new Set(drawn.map(({ tone }) => tones[tone])).size >= 2, `${place} is nearly empty`);
     assert.ok(drawn.some(({ foot }) => foot >= 34), `${place} floats`);
     assert.ok(luminance([tones.sky, tones.dark]) < 0.25, `${place} is too pale for white letters`);
-  }
-});
-check('the picture on a mutation button shows what the mutation changes, on any animal', () => {
-  for (const id of ['cat', 'giraffe', 'elephant', 'hare'] as const) {
-    for (const grows of MUTATION_IDS) {
-      const { changed } = lookAt(born(purebred(id)), grows);
-      assert.ok(changed > 50, `${grows} on ${id}: ${changed} pixels`);
-    }
   }
 });

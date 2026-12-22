@@ -8,7 +8,7 @@ type Question = { readonly alt: string; readonly words: string; readonly list: r
 const back = (to: Desk, hint = ''): CardText => ({ icon: 'back', title: 'back', press: { kind: 'desk', to }, hint });
 
 const settings = ({ muted = false, player = '' }: Showing): Question => ({ alt: 'settings', words: '', list: [
-  { icon: 'call', title: 'sound', note: muted ? 'off' : 'on', press: { kind: 'sound' } },
+  { icon: 'sound', title: 'sound', note: muted ? 'off' : 'on', press: { kind: 'sound' } },
   { icon: 'paw', title: player, press: { kind: 'who' }, hint: 'switch player' },
   { icon: 'pencil', title: 'rename', press: { kind: 'desk', to: 'rename' }, hint: 'a new name, the same game' },
   { icon: 'bin', title: 'delete', press: { kind: 'desk', to: 'forget' }, hint: 'delete this player' },

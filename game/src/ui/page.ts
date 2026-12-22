@@ -12,7 +12,7 @@ import type { Icon } from './icons.ts';
 import { standAlone } from './camera.ts';
 import type { Doing } from './motion.ts';
 import { poseFor } from './motion.ts';
-import type { Gene, Kin, Origin, Pips, Press, Widget } from './widgets.ts';
+import type { Cover, Gene, Kin, Origin, Pips, Press, Widget, Wound } from './widgets.ts';
 
 // What every page is made of.
 
@@ -57,9 +57,9 @@ export type Showing = {
 export const act = (action: Action | undefined): Press | null => (action === undefined ? null : { kind: 'act', action });
 
 export type CardText = { readonly icon: Icon; readonly title: string; readonly note?: string; readonly pips?: Pips; readonly hint?: string;
-  readonly effects?: readonly Effect[]; readonly kills?: Pips; readonly move?: MoveId | null; readonly place?: AreaPlace | null; // move: which one it is, for its colour
+  readonly effects?: readonly Effect[]; readonly kills?: Pips; readonly move?: MoveId | null; readonly place?: AreaPlace | null; readonly cover?: Cover | null; // move: which one it is, for its colour
   readonly level?: number; readonly press: Press | null };
-const PLAIN = { note: '', pips: [0, 0], hint: '', effects: [], kills: [0, 0], move: null, place: null, level: 0 } as const satisfies Partial<CardText>;
+const PLAIN = { note: '', pips: [0, 0], hint: '', effects: [], kills: [0, 0], move: null, place: null, cover: null, level: 0 } as const satisfies Partial<CardText>;
 const readOut = ({ title, note, level, effects, kills: [made, all] }: Required<CardText>): string =>
   [title, level > 0 ? `level ${level}` : '', note, ...effects.map(({ word }) => word), all > 0 ? `${all - made} more to level ${level + 1}` : ''].filter((words) => words !== '').join(', ');
 export const cards = (list: readonly CardText[]): Widget[] => {
@@ -71,8 +71,8 @@ export const cards = (list: readonly CardText[]): Widget[] => {
 };
 
 type ChipText = { readonly title: string; readonly icon?: Icon; readonly label?: string; // read aloud, when the title is only a sign
-  readonly note?: string; readonly on?: boolean; readonly meter?: number; readonly hint?: string; readonly press: Press | null; readonly kin?: Kin; readonly price?: string; readonly left?: Pips; readonly gene?: Gene; readonly origin?: Origin };
-const PLAIN_CHIP = { icon: null, note: '', price: '', on: false, meter: -1, hint: '', kin: 'plain', left: null, gene: null, origin: null } as const satisfies Partial<Omit<Extract<Widget, { kind: 'chip' }>, 'kind'>>;
+  readonly note?: string; readonly on?: boolean; readonly meter?: number; readonly hint?: string; readonly press: Press | null; readonly kin?: Kin; readonly price?: string; readonly left?: Pips; readonly gene?: Gene; readonly cover?: Cover; readonly origin?: Origin; readonly wound?: Wound };
+const PLAIN_CHIP = { icon: null, note: '', price: '', on: false, meter: -1, hint: '', kin: 'plain', left: null, gene: null, cover: null, origin: null, wound: null } as const satisfies Partial<Omit<Extract<Widget, { kind: 'chip' }>, 'kind'>>;
 export const chip = (box: readonly [number, number, number, number], text: ChipText): Widget => {
   const all = { ...PLAIN_CHIP, ...text };
   return { ...all, kind: 'chip', box, label: text.label ?? [all.title, all.note, all.price].filter((words) => words !== '').join(', ') };

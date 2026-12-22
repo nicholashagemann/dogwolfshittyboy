@@ -8,6 +8,7 @@ import type { MoveId, MutationId, Part } from '../rules/moves.ts';
 import type { AreaId, SpeciesId } from '../rules/species.ts';
 import { CREAM, GOLD, INK } from './brush.ts';
 import type { Effect } from './facts.ts';
+import type { CoverId } from './covers.ts';
 import type { Icon } from './icons.ts';
 import { paintChart } from './chart.ts';
 import type { Rated } from './chart.ts';
@@ -49,11 +50,13 @@ export type Pips = readonly [full: number, all: number, extra?: number]; // extr
 type Box = readonly [number, number, number, number];
 type Pressable = { readonly box: Box; readonly label: string; readonly hint: string; readonly press: Press | null; readonly on: boolean };
 export type Gene = { readonly creature: Creature; readonly id: MutationId }; // a mutation, and the animal that would grow it
+export type Wound = { readonly self: Fighter; readonly part: Part }; // an injured part, and the animal it is on
 export type Origin = { readonly home: AreaId | 'farm'; readonly extinct: boolean }; // where an animal comes from
+export type Cover = CoverId | { readonly leaving: Fighter }; // the picture on a button; leaving: this animal, walking away
 export type Kin = 'plain' | 'heal'; // what a chip is for, told by its colour
 export type Widget =
-  | (Pressable & { readonly kind: 'card'; readonly icon: Icon; readonly title: string; readonly note: string; readonly level: number; readonly move: MoveId | null; readonly place: AreaPlace | null; readonly effects: readonly Effect[]; readonly kills: Pips; readonly pips: Pips }) // move: which attack it is; kills: how many it still needs for its next level
-  | (Pressable & { readonly kind: 'chip'; readonly kin: Kin; readonly icon: Icon | null; readonly title: string; readonly note: string; readonly price: string; readonly meter: number; readonly left: Pips | null; readonly gene: Gene | null; readonly origin: Origin | null })
+  | (Pressable & { readonly kind: 'card'; readonly icon: Icon; readonly title: string; readonly note: string; readonly level: number; readonly move: MoveId | null; readonly place: AreaPlace | null; readonly cover: Cover | null; readonly effects: readonly Effect[]; readonly kills: Pips; readonly pips: Pips }) // move: which attack it is; kills: how many it still needs for its next level
+  | (Pressable & { readonly kind: 'chip'; readonly kin: Kin; readonly icon: Icon | null; readonly title: string; readonly note: string; readonly price: string; readonly meter: number; readonly left: Pips | null; readonly gene: Gene | null; readonly cover: Cover | null; readonly origin: Origin | null; readonly wound: Wound | null })
   | (Pressable & { readonly kind: 'spot' })
   | { readonly kind: 'plate'; readonly x: number; readonly fighter: Fighter; readonly level: number }
   | { readonly kind: 'chart'; readonly x: number; readonly y: number; readonly animals: readonly Rated[] }
@@ -71,12 +74,12 @@ const paintTag = (pen: Pen, words: string, mood: keyof typeof MOODS, [x, y, w, h
   pen.slab([x, y, w, h], INK, 3.5);
   pen.text(words, x + w / 2, y + (mood === 'rage' ? 1.25 : 2), MOODS[mood], { align: 'middle', room: w - 5, ...(mood === 'rage' ? { size: 1.15, face: 'angry' } : { size: 0.9 }) });
 };
-const HEART = { full: '#c22f4a', spent: '#d9c4a4' };
+const STANDS = { full: '#2f6f98', spent: '#d3c1a2' };
 // Lives left, and lives used up.
-const paintHearts = (pen: Pen, x: number, last: number, most: number): number => {
-  const hearts = Math.max(last, most);
-  for (let k = 0; k < hearts; k++) pen.icon('heart', x - k * 9, 27.5, k < last ? HEART.full : HEART.spent, 9);
-  return hearts;
+const paintStands = (pen: Pen, x: number, last: number, most: number): number => {
+  const stands = Math.max(last, most);
+  for (let k = 0; k < stands; k++) pen.icon('stand', x - k * 9.4, 27, k < last ? STANDS.full : STANDS.spent, 9.6);
+  return stands;
 };
 const paintPlate = (pen: Pen, { x, fighter, level }: Of<'plate'>): void => {
   const { creature, hp, last, rank } = fighter;
@@ -84,7 +87,7 @@ const paintPlate = (pen: Pen, { x, fighter, level }: Of<'plate'>): void => {
   pen.slab([x, 24, 132, 24], INK, 5);
   pen.slab([x + 1, 25, 130, 22], CREAM, 4);
   const grade = `Lv. ${level}`;
-  const room = 112 - paintHearts(pen, x + 117, last, standsOf(creature, rank)) * 9 - pen.width(grade);
+  const room = 112 - paintStands(pen, x + 117, last, standsOf(creature, rank)) * 9 - pen.width(grade);
   const name = titleOf(creature);
   pen.text(name, x + 6, 28, '#2b1d3f', { room });
   pen.text(grade, x + 10 + Math.min(room, pen.width(name)), 28, '#8f5710');

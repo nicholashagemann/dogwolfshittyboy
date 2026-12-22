@@ -23,7 +23,7 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. Everything else is N
 - **Two parts from each parent**, any split of head, legs, tail, body. One parent then gives senses, the other the special.
   That is 6 splits x 2 = 12 builds per pair.
 - **Each part owns a stat**, which makes the hexagon readable: head = attack, body = health and defense, legs = speed,
-  tail = dodge plus a little speed, senses = accuracy and critical hits. Breaking a part lowers its stat.
+  tail = dodge plus a little speed, senses = accuracy and critical hits (critical hits are not in the game yet; with balance). Breaking a part lowers its stat.
 - **Size:** average of body and legs, body weighted more. Head and tail scale to match.
 - **A hybrid is one overall colour,** with slight shifts in tone for the parts of each parent, and no hard change at the neck. (P) The body sets the colour, mixed 30% with the other parent; borrowed parts go most of the way to it. Stripes and spots stay, but fade at the neck. Special hybrids keep their own colours.
 - **Weak animals have strong abilities, strong animals plain ones.** Extinct animals have the best stats and simple abilities.
@@ -74,8 +74,7 @@ theirs, glare lowers dodge, roar lowers defense. Full charge means the move cann
 **Enemy aim:** ordinary animals mostly hit the body. **Bosses and mutants have a basic strategy:** legs if you are faster,
 tail if you dodge well, head if a big attack is charged, body when you are weak. You can see where they look.
 
-**Status effects (six):** bleed (hurts when it attacks, guarding slows it), poison (grows each turn), stun (loses a turn, then
-briefly immune), blind (misses, cannot aim), fear (drains charge), rage (hits harder, cannot guard).
+**Status effects (six):** bleed (a larger amount of health at the end of each turn, for 3 turns) and poison (a small amount every turn, never wears off), both Nick; (P) poison does not stack and ends with the fight. Stun (loses a turn; (P) keeps the charge of the move it was about to use), blind (misses, cannot aim), fear (drains charge), rage (hits harder, cannot guard).
 
 **After a fight, pick one:** Lick wounds (heal, partly mend a part), Feast (DNA), Stalk (start the next fight charged) or Retreat (Nick). Lick wounds and Feast each play a short animation that any press skips; injuries still show while it feasts (Nick).
 **Retreat** goes home with health and DNA as they are: no parting hit, and nothing gained from the choice. **Leaving an area, for any reason, resets it** (Nick). Fleeing in the middle of a fight still costs a parting hit.
@@ -137,7 +136,6 @@ Home (pick an animal; the header says Farm, Den, or Lab while crossing two), Hun
 
 ## Clearer without more text (P), from the playtest of ten lives
 - **Move cards** (Nick: "some way for me to tell what my moves do"): damage, one effect in one or two words, dim until it has the charge it needs. The level is a small number on the icon. Nothing says what the enemy will do next, nor whether guard would stop it: "it's the player's responsibility to keep track of that" (Nick). Its stance does. Hover says the rest ("bleeds at 5 charge, cannot be dodged"). (P) The pip where a status takes hold is outlined, and all six turn gold when full. A status never depends on luck: once charged, it takes hold if the blow lands.
-- **Poison** takes a little health every turn and does not go away; **bleeding** takes more, but stops after 3 turns (Nick).
 - **Statuses:** hovering one says what it does. Rage is red, slanted and angry; (P) the others have a colour each. When a call lands, show which stat changed and how.
 - **Health plate:** the level is a number; Last Stand is a small heart that empties when used. A small hexagon between the plates compares stats, each name in the colour of its shape, yours green.
 - **Lab:** begin comes first. Unholy Union has a padlock until it opens; senses appears with it. Once open, it asks you to pick a second animal until you have. (P) Clicking an animal adds it, clicking a picked one drops it. The last one left cannot be dropped; with two picked, a new one replaces the newer.

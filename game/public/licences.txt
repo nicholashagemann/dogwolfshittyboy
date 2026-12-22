@@ -119,3 +119,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+== Four icons from game-icons.net ==
+
+Fangs (bites), by Skoll
+Impact (shoves), howling wolf (calls) and cracked shield (Last Stand), by Lorc
+
+https://game-icons.net
+Licensed under CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+Changed: made smaller, and drawn in one colour.
