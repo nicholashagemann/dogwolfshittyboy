@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>How to play</title>
+<style>
+@font-face { font-family: dots; src: url(fonts2/54.ttf); }
+:root { --u: 3px; } * { box-sizing: border-box; margin: 0; } body { background: #0c0818; min-height: 100vh; display: grid; place-items: center; font-family: dots; line-height: 1; } canvas { image-rendering: pixelated; display: block; }
+main { position: relative; width: calc(480 * var(--u)); height: calc(270 * var(--u)); background: #1a1430; color: #f3e6cb; }
+h1 { position: absolute; left: calc(10 * var(--u)); top: calc(7 * var(--u)); font-size: calc(11 * var(--u)); font-weight: 400; color: #ffd268; }
+section { position: absolute; width: calc(149 * var(--u)); height: calc(72 * var(--u)); } section canvas { width: 100%; height: 100%; }
+h2, p { position: absolute; font-weight: 400; } h2 { left: calc(6 * var(--u)); top: calc(5 * var(--u)); font-size: calc(9 * var(--u)); color: #ffd268; } p { left: calc(6 * var(--u)); right: calc(5 * var(--u)); bottom: calc(4.5 * var(--u)); font-size: calc(7.2 * var(--u)); line-height: 1.12; }
+.in { position: absolute; font-size: calc(6.4 * var(--u)); white-space: nowrap; transform: translateX(-50%); color: #fff; } footer { position: absolute; left: calc(10 * var(--u)); right: calc(10 * var(--u)); bottom: calc(5 * var(--u)); height: calc(18 * var(--u)); } footer canvas { width: 100%; height: 100%; } footer .in { font-size: calc(8.2 * var(--u)); transform: none; }
+</style></head><body><main><h1>How to play</h1></main>
+<script type="module" src="r4/howto.js"></script></body></html>
