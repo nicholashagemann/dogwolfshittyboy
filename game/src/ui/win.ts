@@ -3,7 +3,8 @@ import type { Creature } from '../rules/creature.ts';
 import type { Game } from '../rules/game.ts';
 import { mutation } from '../rules/moves.ts';
 import type { MutationId } from '../rules/moves.ts';
-import { AREA_IDS } from '../rules/species.ts';
+import { area, AREA_IDS } from '../rules/species.ts';
+import type { AreaId } from '../rules/species.ts';
 import type { TrackId } from '../sound/tracks.ts';
 import { voiceOf } from '../sound/voices.ts';
 import type { Cue } from '../sound/voices.ts';
@@ -65,6 +66,8 @@ export const bossAt = (index: number, { bosses }: Win['scene']): Creature | null
   const genome = bosses[index];
   return genome === undefined ? null : born(genome, 0, index < AREA_IDS.length ? [] : [...GROWN]);
 };
+// Where each boss was beaten: every boss has the body of its area's extinct animal.
+export const placesOf = ({ bosses }: Win['scene']): AreaId[] => bosses.flatMap(({ body }) => AREA_IDS.filter((id) => area(id).boss === body));
 const SHADOW = { colour: [6, 6, 14], amount: 1 } as const;
 const shapeOf = (index: number, scene: Win['scene'], tick: number): Beast[] => {
   const creature = bossAt(index, scene);
@@ -108,13 +111,12 @@ const SIZE = 4.4; // as big as Extinct, and in the same place
 const NIGHT = '#0a0c1c';
 const VIOLET = '#e3a6f0';
 const PITCH = 24;
-const paintIcons = (pen: Pen, lit: number): void => {
-  for (let i = 0; i < 12; i++) {
+const paintIcons = (pen: Pen, lit: number, places: readonly AreaId[]): void => {
+  for (const [i, id] of places.entries()) {
     const x = 292 + (i - 5.5) * PITCH;
     pen.slab([x - 9, 241, 18, 18], i < lit ? GOLD : '#3a3f60', 9);
     pen.slab([x - 8, 242, 16, 16], INK, 8);
-    const id = AREA_IDS[i % 6];
-    if (id !== undefined) pen.icon(id, x - 5.5, 244.5, i < lit ? GOLD : '#3a3f60', 11);
+    pen.icon(id, x - 5.5, 244.5, i < lit ? GOLD : '#3a3f60', 11);
   }
 };
 const paintWord = (pen: Pen, word: number): void => {
@@ -133,7 +135,7 @@ export const paintWin = (pen: Pen, win: Win): void => {
   pen.rect(0, 0, STAGE.panel, STAGE.h, NIGHT);
   pen.rect(STAGE.panel, 0, STAGE.w - STAGE.panel, 14, NIGHT);
   context.globalAlpha = word >= 0 ? 1 : dark;
-  paintIcons(pen, lit);
+  paintIcons(pen, lit, placesOf(win.scene));
   context.globalAlpha = 1;
   paintWord(pen, word);
   if (word >= 0) {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { born, purebred } from '../src/rules/creature.ts';
 import type { Game } from '../src/rules/game.ts';
+import { bossesOf, lastBossOf } from '../src/rules/pack.ts';
 import { area, AREA_IDS } from '../src/rules/species.ts';
 import { endingOf, isShowing, noiseOfEnding, older, resumed, skipped, slams, tuneAfter } from '../src/ui/ending.ts';
 import type { Ending } from '../src/ui/ending.ts';
@@ -8,7 +9,7 @@ import { newsOf } from '../src/ui/news.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
 import type { Page, Showing } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
-import { bossAt, momentOf, winPage } from '../src/ui/win.ts';
+import { bossAt, momentOf, placesOf, winPage } from '../src/ui/win.ts';
 import type { Win } from '../src/ui/win.ts';
 import { at, check, choose, finish, hunting } from './arena.ts';
 
@@ -19,6 +20,7 @@ const lastFight = (): Game => {
   for (const id of AREA_IDS) scene.run.beaten[id] = id === scene.hunt.area ? 1 : 2;
   scene.run.bosses.push(...AREA_IDS.map((id) => purebred(area(id).boss)), ...AREA_IDS.slice(1).map((id) => Object.assign(purebred(area(id).boss), { legs: 'dog' })));
   scene.hunt.step = 3;
+  Object.assign(scene.fight.foe, { creature: born(lastBossOf(scene.hunt.area)) });
   Object.assign(scene.fight.you, { creature: born(purebred('bull'), 0, ['saw', 'whip']) });
   return ready;
 };
@@ -99,4 +101,10 @@ check('the twelve shadows are the bosses you really beat, the very last one incl
   assert.equal(beaten.length, 12);
   assert.deepEqual(beaten.map((_, i) => bossAt(i, scene)?.genome), beaten);
   assert.equal(bossAt(12, scene), null);
+});
+check('the sign that lights up is where that boss was beaten, whatever order you went in', () => {
+  const { scene } = winIn(started());
+  assert.equal(placesOf(scene).length, 12);
+  assert.equal(placesOf(scene).at(-1), at(before, 'fight').hunt.area);
+  for (const id of AREA_IDS) for (const genome of [purebred(area(id).boss), lastBossOf(id), ...bossesOf(id).flat()]) assert.deepEqual(placesOf({ ...scene, bosses: [genome] }), [id]);
 });
