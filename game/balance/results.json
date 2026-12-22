@@ -278,21 +278,21 @@
   },
   "lines": {
     "date": "2026-12-22",
-    "note": "Win rates are measured with the other changes decided for the next update: hit chance from 0 to 100%, reflexes that halve, and the new Fortress guard. Each is the average of the twelve ways to build that cross.",
+    "note": "Win rates are measured with the other changes decided for the next update: hit chance from 0 to 100% and reflexes that halve. Each is the average of the twelve ways to build that cross. Lines and abilities may still change.",
     "rows": [
       {
         "id": "dogwolf",
         "stats": {
           "health": 3,
           "attack": 4,
-          "defense": 3,
+          "defense": 4,
           "speed": 4,
           "dodge": 3,
           "senses": 4
         },
-        "percent": 76.6,
-        "plusMinus": 6.0,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "stink",
@@ -339,16 +339,16 @@
       {
         "id": "phantom",
         "stats": {
-          "health": 3,
+          "health": 4,
           "attack": 4,
           "defense": 2,
           "speed": 4,
           "dodge": 6,
           "senses": 2
         },
-        "percent": 69.3,
-        "plusMinus": 6.5,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "zen",
@@ -367,16 +367,16 @@
       {
         "id": "fortress",
         "stats": {
-          "health": 5,
-          "attack": 3,
+          "health": 6,
+          "attack": 4,
           "defense": 6,
-          "speed": 1,
+          "speed": 0,
           "dodge": 1,
-          "senses": 4
+          "senses": 3
         },
-        "percent": 76.6,
-        "plusMinus": 6.0,
-        "lives": 192
+        "percent": null,
+        "plusMinus": null,
+        "lives": null
       },
       {
         "id": "ghost",
@@ -672,7 +672,11 @@
       "since": "2026-12-22"
     },
     {
-      "what": "Fortress: its guard loses 2 charge each time it guards",
+      "what": "Fortress: 0 speed instead of always going last, and its guard loses only 2 charge",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Phantom Stripes: every dodge gives it a focus and makes its next attack a critical hit",
       "since": "2026-12-22"
     }
   ],
