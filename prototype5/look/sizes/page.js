@@ -1,0 +1,31 @@
+import { button, font, load, picture, sheet, show, SIZES, write } from './dots.js';
+import { BEGIN, CHOSEN, GLARE, HEAL, RETREAT, SNAP } from './buttons.js';
+const NAMES = { 61: ['Rubik', "Today's letters"], 62: ['Fredoka', 'Round and friendly'], 63: ['Grandstander', 'Cartoon'], 64: ['Baloo', 'Round and bouncy'], 65: ['Lilita One', 'Fat'], 66: ['Galindo', 'Wide cartoon'], 67: ['Londrina Solid', 'Narrow, like cut from paper'], 68: ['Averia', 'Soft, like an old storybook'], 69: ['Kalam', 'Handwritten'], 70: ['Chelsea Market', 'Wobbly'] };
+const ANIMALS = [['wolf', 'Wolf'], ['skunk', 'Skunk'], ['dogwolf', 'Dogwolf'], ['longhorn', 'Longhorn'], ['mutant', 'Tiger and boar with spines and a stinger']];
+const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); e.className = cls; e.append(...kids); return e; }, id = (k) => document.getElementById(k);
+
+// picks, kept between visits
+const picks = new Set(JSON.parse(localStorage.getItem('sizes') ?? '[]')), sorted = () => [...picks].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+const tell = () => { id('picks').textContent = picks.size ? sorted().join(', ') : 'Nothing picked yet'; localStorage.setItem('sizes', JSON.stringify(sorted())); for (const b of document.querySelectorAll('[data-pick]')) b.setAttribute('aria-pressed', picks.has(b.dataset.pick)); };
+id('copy').onclick = async ({ target }) => { await navigator.clipboard.writeText(sorted().join(', ')); target.textContent = 'Copied'; setTimeout(() => { target.textContent = 'Copy'; }, 1200); };
+const pick = (key, text) => { const b = el('button', 'pick', text); b.dataset.pick = key; b.setAttribute('aria-pressed', picks.has(key)); b.setAttribute('aria-label', key); b.onclick = () => { picks.has(key) ? picks.delete(key) : picks.add(key); tell(); }; return b; };
+const every = (what, note) => el('div', 'every', el('span', '', `One size for ${what}:`), ...SIZES.map((s) => pick(`${what} ${s}%`, `${s}%`)), el('small', '', note));
+const cell = (size, ...kids) => { const c = el('div', 'cell', ...kids); c.dataset.size = size; return c; };
+
+const smalls = (size, list) => el('div', 'smalls', ...list.map(([key, w, h, draw]) => show(picture(size, key, w, h, draw), size, key)));
+const TABS = {
+  async buttons(to) { const f = await font(61); to.append(every('all buttons', 'Or press a size at a single button. Words and pictures on a button have the same dots. The pictures are rough: they get redrawn in the size you pick.'));
+    for (const [key, list, note] of CHOSEN) { const row = el('div', `row${list.length > 1 ? ' many' : ''}`); for (const size of SIZES) { const set = el('div', 'set'); for (const b of list) set.append(b.small ? smalls(size, b.small) : show(await button(size, f, b), size, b.name)); row.append(cell(size, pick(`${key} ${size}%`, `${size}%`), set)); } to.append(el('section', '', el('h2', '', el('b', '', key), list.length > 1 ? 'Attack backgrounds' : list[0].name, el('small', '', note ?? '')), row)); } },
+  async fonts(to) { to.append(el('p', '', 'Press a label for that font at that size. At 10% and 20% the smallest words had to grow, or nobody could read them. The font you choose gets its odd letters fixed by hand. Some look bolder at one size than at the next: a line in a letter is always a whole number of dots.'));
+    for (const [key, [name, about]] of Object.entries(NAMES)) { const f = await font(key), row = el('div', 'lines'); for (const size of SIZES) { const s = 1 / (1 - size / 100), c = sheet(size, 142, 40), g = c.getContext('2d'); write(g, f, size, 'title', 'dogwolfshittyboy', 0, 9 * s, { colour: '#ffd268' }); write(g, f, size, 'name', 'Unholy Union, Lv. 6, 85%', 0, 23 * s); write(g, f, size, 'small', 'Leg attack stuns, less speed', 0, 34 * s, { colour: '#d9cbe8' }); const set = [show(c, size, `${name} at ${size}%`)]; for (const b of [SNAP, RETREAT, HEAL]) set.push(show(await button(size, f, b), size, b.name)); row.append(cell(size, pick(`${key} at ${size}%`, `${key} at ${size}%`), el('div', 'set', ...set))); } to.append(el('section', '', el('h2', '', el('b', '', key), name, el('small', '', about)), row)); } },
+  async animals(to) { to.append(every('animals', 'At their size in a fight. Eyes and fur get a touch-up in the size you pick.')); const pics = async (name, label) => { const row = el('div', 'row field'); for (const size of SIZES) { const i = await load(name, size), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); row.append(cell(size, pick(`${label} ${size}%`, `${size}%`), show(c, size, label))); } return row; };
+    for (const [name, label] of ANIMALS) to.append(el('section', '', el('h2', '', label), await pics(name, label)));
+    const f = await font(61), row = el('div', 'row field two'); for (const size of SIZES) { const s = 1 / (1 - size / 100), c = sheet(size, 200, 136), g = c.getContext('2d'), R = Math.round, [a, b] = [await load('wolf', size), await load('skunk', size)], floor = R(93 * s); g.drawImage(a, R(-34 * s), floor - a.height); g.save(); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(b, 0, floor - b.height); g.restore(); g.drawImage(await button(size, f, SNAP), 0, R(96 * s)); g.drawImage(await button(size, f, GLARE), R(101 * s), R(96 * s)); row.append(cell(size, pick(`everything ${size}%`, `${size}%`), show(c, size, 'Wolf against skunk'))); }
+    to.append(el('section', '', el('h2', '', 'Everything in one size', el('small', '', 'Animals, buttons and letters together')), row)); },
+};
+
+const made = {}, choose = async (tab) => { for (const k of Object.keys(TABS)) { id(k).hidden = k !== tab; id(`tab-${k}`).setAttribute('aria-selected', k === tab); } history.replaceState(null, '', `#${tab}`); await (made[tab] ??= TABS[tab](id(tab))); tell(); document.body.dataset.ready = tab; };
+for (const k of Object.keys(TABS)) id(`tab-${k}`).onclick = () => { scrollTo(0, 0); choose(k); };
+const only = (s) => { document.body.dataset.only = s; for (const b of id('only').children) b.setAttribute('aria-pressed', b.dataset.s === s); };
+for (const s of ['all', ...SIZES.map(String)]) { const b = el('button', '', s === 'all' ? 'All sizes' : `${s}%`); b.dataset.s = s; b.onclick = () => only(s); id('only').append(b); } only('all');
+choose(TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'buttons');
