@@ -94,6 +94,7 @@ check('it is silent until it is over, then the place plays its own tune softly',
 check('after a reload the last picture is there, at home, and Again works', () => {
   const page = pageFor(after, UNDECIDED, { ...STILL, home: 'den' });
   assert.deepEqual([page.scene, pressable(page)], ['den', ['again']]);
+  assert.ok(page.widgets.some((widget) => widget.kind === 'card' && widget.title === 'again' && widget.cover === 'restart')); // the egg
   assert.match(page.alt, /^Apex\. your longhorn beat everything\. saw teeth - whip tail$/);
   assert.ok(!isShowing(resumed(after, 'den')));
   assert.equal(resumed(before, 'den'), null);

@@ -88,7 +88,7 @@ export const winPage = (win: Win, showing: Showing): Page => {
     ...where, zoom, beasts: [...(shape === null ? [] : shapeOf(shape, win.scene, showing.tick)), ...beasts],
     alt: word < 0 ? 'the last one is down' : [WORD, said(self), grownOn(self)].filter((words) => words !== '').join('. '),
     widgets: over
-      ? [...cards([{ icon: 'again', title: 'again', press: frame < endOf(win) + PAUSE ? null : act({ do: 'again' }) }]), { kind: 'words', x: 292, y: 24, words: showing.caption }]
+      ? [...cards([{ icon: 'again', cover: 'restart', title: 'again', press: frame < endOf(win) + PAUSE ? null : act({ do: 'again' }) }]), { kind: 'words', x: 292, y: 24, words: showing.caption }]
       : [{ kind: 'spot', box: [0, 0, STAGE.w, STAGE.h], label: 'go on', hint: '', press: { kind: 'skip' }, on: false }],
   };
 };

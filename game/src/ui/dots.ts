@@ -2,7 +2,7 @@ import { makeCanvas } from './brush.ts';
 import data from './dots.json' with { type: 'json' };
 
 // Every picture on a button and every letter in the game, as rows of dots: half a step of the stage each, one size everywhere (Nick's choice).
-// dots.json is made by prototype5/look/r5/bake.html from the drawings Nick picked. Change a drawing there, never here.
+// dots.json is made by prototype5/look/r5/bake.html from the drawings Nick picked, and by r6/bake.html: whatever starts with `plain`, the sleeping frog and bird, and the scales. Change a drawing there, never here.
 export const DOT = 0.5;
 type Picture = { readonly w: number; readonly h: number; readonly colours: readonly string[]; readonly dots: string };
 export type PictureId = keyof typeof data.pictures;
@@ -38,7 +38,7 @@ export const mix = (from: string, to: string, much: number): string => {
 export const dull = (colour: string): string => {
   const [r, g, b] = rgbOf(colour);
   const light = (r * 0.3 + g * 0.59 + b * 0.11) / 255;
-  return `#${[42, 34, 62].map((low) => Math.round(low + light * 62).toString(16).padStart(2, '0')).join('')}`;
+  return `#${[40, 45, 56].map((low) => Math.round(low + light * 62).toString(16).padStart(2, '0')).join('')}`;
 };
 
 const MADE = new Map<string, HTMLCanvasElement>();

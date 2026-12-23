@@ -165,6 +165,13 @@ export class Pen {
     return wideIn(roleFor(size), raw ? words : spoken(words)) * DOT;
   }
 
+  // A player's name can be too long even in the smallest letters: the end goes.
+  short(words: string, room: number): string {
+    let kept = words;
+    while (kept.length > 1 && this.width(kept, { size: 0.5 }) > room) kept = kept.slice(0, -1);
+    return kept.trimEnd();
+  }
+
   text(words: string, x: number, y: number, colour: string, { size = 1, align = 'left', edge, room = Infinity, raw = false }: TextStyle = {}): void {
     const said = raw ? words : spoken(words);
     const role = fitting(roleFor(size), said, room / DOT);

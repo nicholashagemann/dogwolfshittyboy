@@ -22,7 +22,8 @@ import { CAPTION, linesIn, spoken } from '../src/ui/pen.ts';
 import { changesOf, tagsOf } from '../src/ui/tags.ts';
 import { flagsOf } from '../src/ui/attack.ts';
 import { signOn } from '../src/ui/controls.ts';
-import { AREAS, GROWTHS, KINS, MOVES, SHUT } from '../src/ui/pill.ts';
+import { AREAS, GROWTHS, KINS, MOVES, SHUT, STONE } from '../src/ui/pill.ts';
+import { LOOKS } from '../src/ui/plain.ts';
 import type { Widget } from '../src/ui/widgets.ts';
 import { at, check, hunting, landed, onMap } from './arena.ts';
 
@@ -216,7 +217,7 @@ const light = (shade: string): number => {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 };
 check('the words on every button can be read', () => {
-  for (const { face, ink } of [...Object.values(MOVES), ...Object.values(AREAS), ...Object.values(GROWTHS), ...Object.values(KINS), ...Object.values(SHUT)]) {
+  for (const { face, ink } of [...Object.values(MOVES), ...Object.values(AREAS), ...Object.values(GROWTHS), ...Object.values(KINS), ...Object.values(SHUT), STONE, ...Object.values(LOOKS).map((look) => look.skin)]) {
     const [dark = 0, bright = 0] = [light(face), light(ink)].toSorted((a, b) => a - b);
     assert.ok((bright + 0.05) / (dark + 0.05) >= 4.5, `${ink} on ${face}`);
   }

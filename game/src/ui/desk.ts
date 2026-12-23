@@ -9,20 +9,20 @@ type Question = { readonly alt: string; readonly words: string; readonly list: r
 const back = (to: Desk, hint = ''): CardText => ({ icon: 'back', title: 'back', press: { kind: 'desk', to }, hint });
 
 const settings = ({ quiet = { sound: false, music: false }, player = '' }: Showing): Question => ({ alt: 'settings', words: '', list: [
-  { icon: 'sound', title: 'sound', note: quiet.sound ? 'off' : 'on', press: { kind: 'sound' } },
-  { icon: 'music', title: 'music', note: quiet.music ? 'off' : 'on', press: { kind: 'music' } },
-  { icon: 'paw', title: player, press: { kind: 'who' }, hint: 'switch player' },
-  { icon: 'pencil', title: 'rename', press: { kind: 'desk', to: 'rename' }, hint: 'a new name, the same game' },
-  { icon: 'bin', title: 'delete', press: { kind: 'desk', to: 'forget' }, hint: 'delete this player' },
-  { icon: 'again', title: 'restart', press: { kind: 'desk', to: 'sure' }, hint: 'start a new life' },
-  howtoCard,
-  { icon: 'trophy', title: 'credits', press: { kind: 'credits' }, hint: 'who made what' },
+  { icon: 'sound', cover: quiet.sound ? 'sound off' : 'sound', title: 'sound', note: quiet.sound ? 'off' : 'on', press: { kind: 'sound' } },
+  { icon: 'music', cover: quiet.music ? 'music off' : 'music', title: 'music', note: quiet.music ? 'off' : 'on', press: { kind: 'music' } },
+  { icon: 'paw', cover: 'player', title: player, press: { kind: 'who' }, hint: 'switch player' },
+  { icon: 'pencil', cover: 'rename', title: 'rename', press: { kind: 'desk', to: 'rename' }, hint: 'a new name, the same game' },
+  { icon: 'bin', cover: 'delete', title: 'delete', press: { kind: 'desk', to: 'forget' }, hint: 'delete this player' },
+  { icon: 'again', cover: 'restart', title: 'restart', press: { kind: 'desk', to: 'sure' }, hint: 'start a new life' },
+  { ...howtoCard, cover: 'howto' },
+  { icon: 'trophy', cover: 'credits', title: 'credits', press: { kind: 'credits' }, hint: 'who made what' },
   back('shut'),
 ] });
 const renaming = ({ player = '', typed = '', names = [] }: Showing): Question => {
   const taken = names.includes(typed);
   return { alt: 'type a new name', words: taken && typed !== player ? `${typed} already plays here` : '', list: [
-    { icon: 'pencil', title: 'rename', press: typed === '' || taken ? null : { kind: 'rename' } }, back('open'),
+    { icon: 'pencil', cover: 'rename', title: 'rename', press: typed === '' || taken ? null : { kind: 'rename' } }, back('open'),
   ] };
 };
 const ask = (desk: Exclude<Asked, 'howto'>, showing: Showing): Question => {
@@ -31,10 +31,10 @@ const ask = (desk: Exclude<Asked, 'howto'>, showing: Showing): Question => {
     case 'open': return settings(showing);
     case 'rename': return renaming(showing);
     case 'sure': return { alt: 'start over? this life ends', words: 'this life ends, but you keep every animal you beat and every achievement', list: [
-      { icon: 'again', title: 'restart', press: { kind: 'restart' }, hint: 'this life ends' }, back('open', 'keep playing'),
+      { icon: 'again', cover: 'restart', title: 'restart', press: { kind: 'restart' }, hint: 'this life ends' }, back('open', 'keep playing'),
     ] };
     case 'forget': return { alt: `delete ${player}?`, words: `delete ${player}? Every animal, achievement and record goes too`, list: [
-      { icon: 'bin', title: 'delete', press: { kind: 'forget' }, hint: 'there is no way back' }, back('open', 'keep playing'),
+      { icon: 'bin', cover: 'delete', title: 'delete', press: { kind: 'forget' }, hint: 'there is no way back' }, back('open', 'keep playing'),
     ] };
   }
 };

@@ -76,11 +76,11 @@ const SHUT = { kind: 'desk', to: 'shut' } as const;
 // A click anywhere goes on to the next sheet, and the last one closes. The arrow keys turn the sheets, Escape closes them.
 const turning = (at: number): Widget[] => {
   const last = at === SHEETS - 1;
-  const arrow = (x: number, title: '<' | '>', to: number): Widget => chip([x, 248, 62, 19], { title, label: `${to < at ? 'previous' : 'next'} page`, press: { kind: 'sheet', at: to } });
+  const arrow = (x: number, title: '<' | '>', to: number): Widget => chip([x, 248, 62, 19], { title, kin: to < at ? 'leaf back' : 'leaf on', label: `${to < at ? 'previous' : 'next'} page`, press: { kind: 'sheet', at: to } });
   return [
     { kind: 'spot', box: [0, 0, 480, 270], label: last ? 'done' : 'go on', hint: '', press: last ? SHUT : { kind: 'sheet', at: at + 1 }, on: false },
     ...(at === 0 ? [] : [arrow(10, '<', at - 1)]),
-    last ? chip([408, 248, 62, 19], { title: 'done', press: SHUT }) : arrow(408, '>', at + 1),
+    last ? chip([408, 248, 62, 19], { title: 'done', kin: 'done', press: SHUT }) : arrow(408, '>', at + 1),
     chip([446, 3, 24, 16], { title: 'x', label: 'close', press: SHUT }),
   ];
 };

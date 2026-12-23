@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { born, purebred } from '../src/rules/creature.ts';
 import { fighter } from '../src/rules/fight.ts';
 import { newGame } from '../src/rules/game.ts';
-import { COVER_IDS } from '../src/ui/covers.ts';
+import { artOf, COVER_IDS } from '../src/ui/covers.ts';
+import type { CoverId } from '../src/ui/covers.ts';
 import { drawPicture, mix, sizeOf } from '../src/ui/dots.ts';
 import type { PictureId } from '../src/ui/dots.ts';
 import { depthAt, homeSkin } from '../src/ui/homes.ts';
@@ -29,13 +30,27 @@ const paintedBy = (id: PictureId): string[] => {
 };
 const lightOf = (colour: string): number => [0.3, 0.59, 0.11].reduce((sum, part, i) => sum + part * Number.parseInt(colour.slice(1 + i * 2, 3 + i * 2), 16), 0);
 
+// A button in the list of the settings, and one on a page with few of them, in dots.
+const [LIST, CARD] = [40, 78];
+const SETTINGS = ['sound', 'sound off', 'music', 'music off', 'player', 'credits', 'rename', 'delete', 'restart'] as const;
+const bothOf = (id: CoverId): PictureId[] => [artOf(id, LIST), artOf(id, CARD)];
+const highOf = (id: PictureId): number => {
+  if (!id.startsWith('plain')) return 68;
+  return id.endsWith('tall') || id === 'plain more' ? CARD : LIST;
+};
 check('every picture fills its button and shows something', () => {
-  for (const id of [...COVER_IDS, ...PLACES]) {
+  for (const id of [...COVER_IDS.flatMap(bothOf), ...PLACES]) {
     const pixels = paintedBy(id);
     assert.ok(pixels.every((colour) => colour !== ''), `${id} leaves holes`);
     assert.ok(new Set(pixels).size >= 3, `${id} is nearly empty`);
-    if (id !== 'heal') assert.deepEqual(sizeOf(id), [186, 68], `${id} is another size than its button`);
+    if (id !== 'heal') assert.deepEqual(sizeOf(id), [186, highOf(id)], `${id} is another size than its button`);
   }
+});
+check('every cover has drawings of its own, and a low button never gets half of a tall one', () => {
+  const all = COVER_IDS.flatMap((id) => bothOf(id).filter((art, i, both) => both.indexOf(art) === i));
+  assert.equal(new Set(all).size, all.length);
+  for (const id of ['howto', 'back', ...SETTINGS] as const) assert.deepEqual(sizeOf(artOf(id, LIST)), [186, LIST], `${id} is cut off in a long list`);
+  for (const id of ['rename', 'delete', 'restart'] as const) assert.deepEqual(sizeOf(artOf(id, CARD)), [186, CARD], `${id} is stretched on a large button`);
 });
 check('every attack leaves a mark of its own at the right of its card, and none behind its name', () => {
   const marks = [...['swipe', 'buck', 'hook'].map((title) => markFor('leg', title)), ...(['bite', 'body', 'call', 'special', 'guard'] as const).map((move) => markFor(move, move))];

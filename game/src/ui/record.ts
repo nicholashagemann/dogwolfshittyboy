@@ -36,9 +36,9 @@ const castOf = (best: Best | null, nemesis: Killer | null, showing: Showing): Pi
 
 // Hovering over the best run tells what it wore, if it wore anything.
 const bestChip = (best: Best): Widget =>
-  chip([112, 20, 174, 24], { title: titleOf(wearerOf(best)), note: `best run, ${best.areas} of ${EVERY_AREA} areas`, hint: best.mutations.map((id) => mutation(id).name).join(', '), press: null });
+  chip([112, 20, 174, 24], { title: titleOf(wearerOf(best)), note: `best run, ${best.areas} of ${EVERY_AREA} areas`, hint: best.mutations.map((id) => mutation(id).name).join(', '), kin: 'label', press: null });
 const nemesisChip = ({ id, times }: Killer): Widget =>
-  chip([298, 20, 174, 24], { title: species(id).name, note: `nemesis, killed you ${timesOf(times)}`, press: null });
+  chip([298, 20, 174, 24], { title: species(id).name, note: `nemesis, killed you ${timesOf(times)}`, kin: 'label', press: null });
 
 export const recordPage = (records: Records, showing: Showing): Page => {
   const { lives, fights, wins, best } = records;
@@ -51,7 +51,7 @@ export const recordPage = (records: Records, showing: Showing): Page => {
       ...cards([{ icon: 'back', title: 'back', press: { kind: 'desk', to: 'shut' } }]),
       ...(best === null ? [] : [bestChip(best)]), ...(nemesis === null ? [] : [nemesisChip(nemesis)]),
       { kind: 'words', x: 292, y: best === null ? 120 : 224, words: best === null ? 'nobody has died here yet' : showing.caption },
-      ...numbers.map(([title, number], i) => chip([112 + i * 122, 244, 116, 24], { title, note: String(number), press: null })),
+      ...numbers.map(([title, number], i) => chip([112 + i * 122, 244, 116, 24], { title, note: String(number), kin: 'label', press: null })),
     ],
   };
 };

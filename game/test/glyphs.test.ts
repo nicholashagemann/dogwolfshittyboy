@@ -15,8 +15,9 @@ import { homeSkin } from '../src/ui/homes.ts';
 import { placeName } from '../src/ui/page.ts';
 import { spoken } from '../src/ui/pen.ts';
 import { INK } from '../src/ui/brush.ts';
-import { AREAS, edgeOf, GROWTHS, KINS, LINE, MOVES, PICKED, rimOf, SHUT, skin } from '../src/ui/pill.ts';
+import { AREAS, edgeOf, GROWTHS, KINS, LINE, MOVES, PICKED, rimOf, SHUT, skin, STONE } from '../src/ui/pill.ts';
 import { coloursFrom, LEAVING } from '../src/ui/rear.ts';
+import { LOOKS } from '../src/ui/plain.ts';
 import { check } from './arena.ts';
 
 // The game's own letters and pictures: is everything there, does it fit, and can it be read?
@@ -85,19 +86,20 @@ const luminance = (colour: string): number => {
   const [r, g, b] = rgbOf(colour);
   return part(r) * 0.2126 + part(g) * 0.7152 + part(b) * 0.0722;
 };
+const OWN = Object.values(LOOKS).map((look) => look.skin);
 check('the line around white letters is dark enough on every button', () => {
   const ledges = [...[MOVES, AREAS, GROWTHS, KINS].flatMap((skins) => Object.values(skins)), homeSkin({ home: 'farm', extinct: false }), ...AREA_IDS.map((home) => homeSkin({ home, extinct: false }))].map(({ ledge }) => ledge);
-  for (const ledge of [...ledges, LEAVING[1], ...COVER_IDS.map((id) => coloursOf(id)[1])]) {
+  for (const ledge of [...ledges, ...OWN.map((look) => look.ledge), LEAVING[1], ...COVER_IDS.map((id) => coloursOf(id)[1])]) {
     const contrast = 1.05 / (luminance(edgeOf({ ledge, ink: '#ffffff' })) + 0.05);
     assert.ok(contrast >= 7, `white on the edge of ${ledge} is only ${contrast.toFixed(1)}`);
   }
-  for (const { ledge, ink } of Object.values(SHUT)) assert.ok((luminance(ink) + 0.05) / (luminance(edgeOf({ ledge, ink })) + 0.05) >= 4.5, `${ink} on ${ledge}`);
+  for (const { ledge, ink } of [...Object.values(SHUT), STONE]) assert.ok((luminance(ink) + 0.05) / (luminance(edgeOf({ ledge, ink })) + 0.05) >= 4.5, `${ink} on ${ledge}`);
 });
 // The buttons stand on the place itself: snow, sand or night. A bright rim right beside a dark line shows on all of them.
 check('every button has an edge that can be seen on any ground', () => {
   const covers = [...COVER_IDS.map(coloursOf), LEAVING].map(([face, ledge]) => skin(face, ledge));
   assert.ok(LINE >= 1);
-  const looks = [...[MOVES, AREAS, GROWTHS, KINS, SHUT].flatMap((skins) => Object.values(skins)), PICKED, homeSkin({ home: 'farm', extinct: false }), ...covers];
+  const looks = [...[MOVES, AREAS, GROWTHS, KINS, SHUT].flatMap((skins) => Object.values(skins)), PICKED, STONE, ...OWN, homeSkin({ home: 'farm', extinct: false }), ...covers];
   for (const look of looks) for (const rim of rimOf(look)) {
     const contrast = (luminance(rim) + 0.05) / (luminance(INK) + 0.05);
     assert.ok(contrast >= 3, `the rim of ${look.face} is only ${contrast.toFixed(2)} against its line`);

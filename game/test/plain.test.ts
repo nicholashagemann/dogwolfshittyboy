@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import { newGame } from '../src/rules/game.ts';
+import type { Game } from '../src/rules/game.ts';
+import { AREA_IDS, area, STARTERS } from '../src/rules/species.ts';
+import { CREAM, INK } from '../src/ui/brush.ts';
+import { rgbOf, sizeOf } from '../src/ui/dots.ts';
+import { UNDECIDED } from '../src/ui/page.ts';
+import type { Choice, Showing } from '../src/ui/page.ts';
+import { pageFor } from '../src/ui/pages.ts';
+import { SHUT, STONE } from '../src/ui/pill.ts';
+import { LOOKS } from '../src/ui/plain.ts';
+import { recordPage } from '../src/ui/record.ts';
+import { NO_RECORDS } from '../src/ui/records.ts';
+import { paint } from '../src/ui/widgets.ts';
+import type { Of, Widget } from '../src/ui/widgets.ts';
+import { at, check, hunting } from './arena.ts';
+import { recorder } from './recorder.ts';
+import type { Recorder } from './recorder.ts';
+
+// The small buttons that have a look of their own, the labels that are no buttons, and the grey of whatever cannot be pressed.
+const STILL: Showing = { tick: 0, dots: 3, doing: null, flash: null, caption: '', calm: true };
+type Button = Of<'card'> | Of<'chip'>;
+const buttonsOn = (game: Game, choice: Partial<Choice> = {}): Button[] => pageFor(game, { ...UNDECIDED, ...choice }, STILL).widgets.filter((widget): widget is Button => widget.kind === 'card' || widget.kind === 'chip');
+const chipsOf = (buttons: readonly Widget[], kin: Of<'chip'>['kin']): Of<'chip'>[] => buttons.flatMap((widget) => (widget.kind === 'chip' && widget.kin === kin ? [widget] : []));
+const painted = (widget: Widget): Recorder => {
+  const pen = recorder();
+  paint(pen, widget);
+  return pen;
+};
+const lab = (mixing: boolean, found: Game['found'] = []): Game => ({ ...newGame(1), mixing, found, scene: { at: 'lab', parents: [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey)] } });
+// Its head is broken and yours cannot aim, and no focus is left.
+const blinded = (blind: number): Game => {
+  const game = hunting(1, 'dog');
+  const { you, foe } = at(game, 'fight').fight;
+  Object.assign(foe.parts, { head: 0 });
+  Object.assign(you.status, { blind });
+  Object.assign(you, { focus: 0 });
+  return game;
+};
+
+check('the picture of a small button is as wide and as high as the button, so nothing repeats or is cut off', () => {
+  const sheet = buttonsOn(newGame(1), { desk: 'howto', sheet: 1 });
+  const all = [...buttonsOn(lab(true)), ...sheet, ...buttonsOn(newGame(1), { desk: 'howto', sheet: 4 }), ...buttonsOn(hunting(1, 'dog'))];
+  for (const [kin, { art }] of Object.entries(LOOKS)) {
+    const found = all.filter((widget) => widget.kind === 'chip' && widget.kin === kin);
+    assert.ok(found.length > 0, `nothing on any page is ${kin}`);
+    for (const { box: [, , w, h] } of found) assert.deepEqual(sizeOf(art), [w * 2, (h - 2) * 2], kin);
+  }
+});
+check('an arrow is a picture and writes no words, and every other button says what it does', () => {
+  const arrows = [...buttonsOn(lab(true)), ...buttonsOn(newGame(1), { desk: 'howto', sheet: 1 })].filter(({ title }) => title === '<' || title === '>');
+  assert.deepEqual(arrows.map((widget) => widget.kind === 'chip' && widget.kin), ['way back', 'way on', 'leaf back', 'leaf on']);
+  for (const arrow of arrows) assert.deepEqual([painted(arrow).said, painted(arrow).laid.length], [[], 1], arrow.label);
+  const [done] = chipsOf(buttonsOn(newGame(1), { desk: 'howto', sheet: 4 }), 'done');
+  const [focus] = chipsOf(buttonsOn(hunting(1, 'dog')), 'focus');
+  assert.ok(done && focus);
+  assert.deepEqual([done, focus].map((widget) => painted(widget).said.map(({ words }) => words)), [['done'], ['focus']]);
+});
+const luminance = (colour: string): number => {
+  const [r = 0, g = 0, b = 0] = rgbOf(colour).map((value) => (value <= 10 ? value / 3294.6 : ((value / 255 + 0.055) / 1.055) ** 2.4));
+  return r * 0.2126 + g * 0.7152 + b * 0.0722;
+};
+check('a label cannot be pressed, looks like the health plate and not like a button, and can be read', () => {
+  const { widgets } = recordPage({ ...NO_RECORDS, lives: 7 }, STILL);
+  const labels = [...chipsOf(buttonsOn(lab(true)), 'label'), ...chipsOf(widgets, 'label')];
+  assert.equal(labels.length, 4 + 3);
+  for (const label of labels) {
+    const { boxes, said } = painted(label);
+    assert.deepEqual([label.press, boxes, said.map(({ words }) => words)], [null, [INK, CREAM], [label.title, label.note]]);
+    for (const { colour } of said) assert.ok((luminance(CREAM) + 0.05) / (luminance(colour) + 0.05) >= 4.5, `${colour} on cream`);
+  }
+});
+const isAim = (widget: Widget): boolean => widget.kind === 'chip' && ['head', 'body', 'legs', 'tail'].includes(widget.title) && widget.kin === 'plain';
+check('whatever cannot be pressed is grey, and nothing that can be pressed is', () => {
+  const buttons = [...buttonsOn(lab(false)), ...buttonsOn(lab(true)), ...buttonsOn(blinded(2)), ...buttonsOn(newGame(1), { desk: 'rename' })].filter((widget) => !isAim(widget) && !(widget.kind === 'chip' && widget.kin === 'label'));
+  assert.ok(buttons.filter(({ press }) => press === null).length >= 4);
+  for (const widget of buttons) assert.equal(painted(widget).boxes.includes(STONE.face), widget.press === null, widget.title);
+});
+const head = (blind: number): Button | undefined => buttonsOn(blinded(blind)).find((widget) => isAim(widget) && widget.title === 'head');
+check('a broken part is not that grey: it can still be aimed at', () => {
+  const [broken, away] = [head(0), head(2)];
+  assert.ok(broken && away);
+  assert.deepEqual(broken.press, { kind: 'aim', part: 'head' });
+  assert.equal(away.press, null);
+  for (const widget of [broken, away]) assert.ok(!painted(widget).boxes.includes(STONE.face));
+  assert.ok(painted(away).boxes.includes(SHUT.plain.face));
+});

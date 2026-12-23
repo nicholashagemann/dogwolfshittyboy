@@ -67,9 +67,8 @@ const readOut = ({ title, note, level, effects, kills: [made, all] }: Required<C
   [title, level > 0 ? `level ${level}` : '', note.replace('\n', ', '), ...effects.map(({ word }) => word), all > 0 ? `${all - made} more to level ${level + 1}` : ''].filter((words) => words !== '').join(', ');
 export const cards = (list: readonly CardText[]): Widget[] => {
   const pitch = Math.min(46, Math.floor(248 / list.length));
-  const wayBack = pitch > 34 ? 'back' : null; // a lower button would cut the signpost in half
   return list.map((text, i) => {
-    const card = { ...PLAIN, ...text, cover: text.cover ?? (text.icon === 'back' ? wayBack : null) } as const; // every way back looks the same
+    const card = { ...PLAIN, ...text, cover: text.cover ?? (text.icon === 'back' ? 'back' : null) } as const; // every way back looks the same
     return { ...card, kind: 'card', box: [5, 22 + i * pitch, 93, pitch - 5], on: false, label: readOut(card) };
   });
 };

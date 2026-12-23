@@ -5,7 +5,6 @@ import { mutation } from '../rules/moves.ts';
 import type { AreaPlace } from '../places/places.ts';
 import type { Pen } from './pen.ts';
 import type { Mood } from './tags.ts';
-import type { Kin } from './widgets.ts';
 
 // Every button in the game: one solid colour, very round, on a small ledge that it sinks onto when pressed (Nick's choice, style B).
 export type Touch = 'none' | 'over' | 'down';
@@ -40,11 +39,12 @@ export const GROWTHS: Readonly<Record<ReturnType<typeof mutation>['part'], Skin>
 };
 export const growthOf = (id: MutationId): Skin => GROWTHS[mutation(id).part];
 // Healing is green.
-export const KINS: Readonly<Record<Kin, Skin>> = { plain: skin('#54418a', '#33265c'), heal: skin('#23804a', '#14502d') };
-// Out of reach, each keeps a dark shade of its own.
+export const KINS: Readonly<Record<'plain' | 'heal', Skin>> = { plain: skin('#54418a', '#33265c'), heal: skin('#23804a', '#14502d') };
 export const PICKED: Skin = { face: GOLD, ledge: '#a87a1c', ink: DARK, rim: 0.4 };
-const shut = (face: string, ledge: string): Skin => ({ face, ledge, ink: '#b3a6c9', rim: LIT });
-export const SHUT: Readonly<Record<Kin, Skin>> = { plain: shut('#3d3355', '#2a2240'), heal: shut('#1b4233', '#102b20') };
+// Out of reach, a button turns to stone. Of healing, the edge stays green.
+const shut = (face: string, ledge: string, ink = '#b4bcc9'): Skin => ({ face, ledge, ink, rim: LIT });
+export const STONE = shut('#3a414e', '#252a34'); // no button can be pressed that looks like this
+export const SHUT: Readonly<Record<'plain' | 'heal', Skin>> = { plain: shut('#3d3355', '#2a2240', '#b3a6c9'), heal: shut('#1b4233', '#102b20') }; // plain: where you aim, and what you have not achieved, until they get a look of their own
 
 const veil = (touch: Touch): string => ({ none: 'rgba(0,0,0,0)', over: 'rgba(255,255,255,.07)', down: 'rgba(16,8,34,.22)' })[touch];
 // A colour of its own, so a dark picture on the button cannot darken it.

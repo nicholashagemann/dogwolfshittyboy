@@ -40,7 +40,7 @@ const parentChips = (unlocked: readonly SpeciesId[], { parents, leaf }: Choice):
   const page = leaf ?? Math.max(0, Math.floor(ids.indexOf(parents[1]) / LEAF));
   const pages = Math.ceil(ids.length / LEAF);
   const turn = (x: number, title: '<' | '>', by: number): Widget =>
-    chip([x, 18, 16, 44], { title, label: `${by < 0 ? 'previous' : 'next'} animals`, press: { kind: 'leaf', page: (page + by + pages) % pages } });
+    chip([x, 18, 16, 44], { title, kin: by < 0 ? 'way back' : 'way on', label: `${by < 0 ? 'previous' : 'next'} animals`, press: { kind: 'leaf', page: (page + by + pages) % pages } });
   const [from, pitch] = pages > 1 ? [127, 82] : [110, 91]; // the arrows need room
   return [
     ...(pages > 1 ? [turn(108, '<', -1)] : []),
@@ -67,7 +67,7 @@ const missing = (id: SpeciesId): string => {
   return special.kind === 'move' ? `needs ${name} ${special.move.part}` : '';
 };
 const sensesCard = ({ senses, special }: Genome, swapped: Crossing['swapped'], turnTo: (index: number) => Press | null): CardText => ({
-  icon: 'eye', title: 'senses', ...(typeof swapped === 'number'
+  icon: 'eye', cover: 'senses', title: 'senses', ...(typeof swapped === 'number'
     ? { press: turnTo(swapped), hint: `senses ${species(senses).name} - ability ${species(special).name}` }
     : { press: null, hint: missing(swapped.lacks) }),
 });
@@ -104,7 +104,7 @@ const labPage = (game: Game, lab: At<'lab'>, choice: Choice, showing: Showing): 
       ...chartAt(198, 170, { creature }),
       { kind: 'words', x: 292, y: 68, words: `${calledIn(game, leaning.parents, creature)}${leaning === choice ? '' : '? Not picked yet'}` },
       { kind: 'words', x: 292, y: 228, words: showing.caption === '' ? words : showing.caption },
-      ...PARTS.map((part, i) => chip([110 + i * 91, 246, 89, 22], { title: part, note: species(shown[part]).name, press: null })),
+      ...PARTS.map((part, i) => chip([110 + i * 91, 246, 89, 22], { title: part, kin: 'label', note: species(shown[part]).name, press: null })),
     ],
   };
 };
@@ -127,7 +127,7 @@ const bragPage = ({ found }: Game, page: number, showing: Showing): Page => {
     widgets: [
       ...cards([
         { icon: 'back', title: 'back', press: { kind: 'brag', page: 0 } },
-        { icon: 'trophy', title: 'more', pips: [page, pages], press: { kind: 'brag', page: page % pages + 1 } },
+        { icon: 'trophy', cover: 'more', title: 'more', pips: [page, pages], press: { kind: 'brag', page: page % pages + 1 } },
       ]),
       ...ACHIEVEMENT_IDS.slice((page - 1) * BRAG_ROWS, page * BRAG_ROWS).map((id, i): Widget => {
         const { title, how } = achievement(id);

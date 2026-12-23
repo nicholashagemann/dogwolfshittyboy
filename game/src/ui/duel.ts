@@ -108,7 +108,7 @@ const controls = (game: Game, fight: Fight, choice: Choice, boxes: ReturnType<ty
   const { you, foe } = fight;
   const aimed = aimedAt(fight, choice);
   return [
-    chip([110, 246, 62, 20], { title: 'focus', on: choice.focus && canFocus(you, 'bite'), press: canFocus(you, 'bite') ? { kind: 'focus' } : null, ...focusLeft(you) }),
+    chip([110, 246, 62, 20], { title: 'focus', kin: 'focus', on: choice.focus && canFocus(you, 'bite'), press: canFocus(you, 'bite') ? { kind: 'focus' } : null, ...focusLeft(you) }),
     chip([175, 246, 58, 20], { title: 'flee', cover: { leaving: you }, hint: perk(you.creature, 'bolt') > 0 ? 'no parting hit for this one' : 'it gets one free hit', press: act(options(game).find((action) => action.do === 'flee')) }),
     ...PARTS.map((part, i) => chip([298 + i * 44, 246, 42, 20], { title: part, on: aimed === part, meter: part === 'body' ? foe.hp : foe.parts[part], press: aimAt(part, fight), hint: part !== 'body' && aimless(fight) ? 'you cannot aim now' : '' })),
     ...PARTS.map((part): Widget => ({ kind: 'spot', box: boxes[part], label: `aim at its ${part}`, hint: '', press: aimAt(part, fight), on: aimed === part })),
@@ -170,7 +170,7 @@ export const fightPage = (game: Game, scene: At<'fight'>, choice: Choice, showin
       ...cards(list),
       { kind: 'plate', x: 118, fighter: you, level: levelIn(run) },
       { kind: 'plate', x: 336, fighter: foe, level: levelIn(run) },
-      chip([273, 25, 40, 22], { title: '', icon: 'compare', label: '', hint: 'compare stats', on: choice.compare, press: { kind: 'compare' } }),
+      chip([273, 25, 40, 22], { title: '', kin: 'compare', icon: 'compare', label: '', hint: 'compare stats', on: choice.compare, press: { kind: 'compare' } }),
       ...signs(118, you, game.found), ...signs(336, foe, game.found),
       ...(choice.compare && idle ? [{ kind: 'chart', x: 292, y: 93, animals: [you, foe] } as const] : []),
       { kind: 'words', x: 292, y: 230, words: caption },
