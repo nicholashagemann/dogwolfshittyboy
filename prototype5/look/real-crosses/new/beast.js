@@ -350,9 +350,9 @@ export function draw(g, pose = {}) {
   // neck and head
   const [ax, ay] = D.at, N = b(cx + 4, cy - 5 - (D.rise || 0) * D.neck[0]), A = b(ax, ay), [bowX, bowY] = D.bow || [0, 0]; A[0] += p.hx; A[1] += p.hy;
   const hc = Math.cos(p.head + p.tilt), hs = Math.sin(p.head + p.tilt), h = ([x, y]) => [A[0] + (x * hc - y * hs) * p.turn, A[1] + x * hs + y * hc];
-  const worn = MARKS[g.neckMark], run = g.neckFade && RUNS.has(g.mark) && g.mark !== g.neckMark ? MARKS[g.mark] : !MARKS[g.mark] && saddle; // on a borrowed neck the body's spots or stripes run on, or the head's thin out before the shoulder
+  const worn = MARKS[g.neckMark], run = g.woolNeck ? MARKS.shaggy : g.neckFade && RUNS.has(g.mark) && g.mark !== g.neckMark ? MARKS[g.mark] : !MARKS[g.mark] && saddle; // on a borrowed neck the body's spots or stripes run on, or the head's thin out before the shoulder
   const patch = (x, y) => Math.abs(Math.sin((x >> 2) * 12.9 + (y >> 2) * 78.2)); // one coat gives way to the other in patches, never along a line
-  const upto = LONG.has(g.mark) ? .6 : .3, nape = run ? (x, y, v, t, n) => (t < upto + patch(x, y) * .4 ? run(x, y, v, t, n) : worn ? worn(x, y, v, t, n) : v) : worn && g.neckFade && RUNS.has(g.neckMark) && g.mark !== g.neckMark ? (x, y, v, t, n) => (t > .3 + patch(x, y) * .4 ? worn(x, y, v, t, n) : v) : worn;
+  const upto = g.woolNeck || LONG.has(g.mark) ? .6 : .3, nape = run ? (x, y, v, t, n) => (t < upto + patch(x, y) * .4 ? run(x, y, v, t, n) : worn ? worn(x, y, v, t, n) : v) : worn && g.neckFade && RUNS.has(g.neckMark) && g.mark !== g.neckMark ? (x, y, v, t, n) => (t > .3 + patch(x, y) * .4 ? worn(x, y, v, t, n) : v) : worn;
   // One spine from the middle of the body into the skull. It leaves the chest as thick as the body, is slim halfway, and ends as high as this very head, so the outline never steps, whoever the parents are.
   const rear = Math.min(...D.shape.map(v => v[0])), inside = rear * .1, [crown, chin] = across(D.shape, inside);
   const most = Math.min((chin - crown) / 2, Math.max(cr * 1.02, D.neck[1])), end = h([inside, crown + most]), start = b(cx, cy), gap = Math.hypot(end[0] - start[0], end[1] - start[1]);

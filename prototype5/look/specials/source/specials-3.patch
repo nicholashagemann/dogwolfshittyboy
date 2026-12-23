@@ -1,0 +1,95 @@
+diff -ruN -x node_modules -x demo -x out-demo -x specials.html -x vite.demo.ts -x .* a/game/src/ui/grip.ts b/game/src/ui/grip.ts
+--- a/game/src/ui/grip.ts	2026-12-22 21:57:29
++++ b/game/src/ui/grip.ts	2026-12-22 22:15:36
+@@ -78,6 +78,11 @@
+   return { ...fit, step: fit.step + stepFor(grip, name, t) };
+ };
+ 
++// A trunk lifts nobody up behind the name plates. Whoever it throws may fly there.
++const PLATES = 164;
++const roomOver = ({ stand }: Grip, name: MotionName, it: Standing, thrown: number): number =>
++  motion(name).by === 'trunk' && thrown === 0 ? Math.max(0, PLATES * Math.max(1, stand.need) - tall(it)) : Infinity;
++
+ // A boar throws a wolf high, a mammoth hardly at all, and nobody throws a mammoth far.
+ const HEAVY = 20000; // as much as anyone can throw all the way up
+ const weightOf = ({ reach: { top, front, back }, growth }: Standing): number => top * (front + back) * growth ** 2;
+@@ -94,5 +99,5 @@
+   const over = turned || (up > CLEAR && up + tall(it) > CEILING);
+   const spot = over ? tall(it) - then.up : then.up; // the height of the held spot above whatever is lowest
+   const walked = stepFor(grip, name, t) - stepFor(grip, name, closed);
+-  return { shift: ((now.along - then.along) * d + walked) * hold, rise: rise + Math.max(0, now.up - spot) * hold, over };
++  return { shift: ((now.along - then.along) * d + walked) * hold, rise: rise + Math.min(roomOver(grip, name, it, rise), Math.max(0, now.up - spot) * hold), over };
+ };
+diff -ruN -x node_modules -x demo -x out-demo -x specials.html -x vite.demo.ts -x .* a/game/src/ui/placing.ts b/game/src/ui/placing.ts
+--- a/game/src/ui/placing.ts	2026-12-22 21:57:29
++++ b/game/src/ui/placing.ts	2026-12-22 22:09:06
+@@ -35,6 +35,16 @@
+   return { ...stage, tilt: stage.tilt + gone / (((chest[0] - rump[0]) / 2) * growth) };
+ };
+ 
++// The name plates hang over the field. Whoever rears or lands up there ducks, as far as its neck is long.
++const CEILING = 156;
++const STIFF = 34; // this much of a neck does not bend
++const ducked = (gene: Gene, growth: number, stage: Stage, need: number): Stage => {
++  const { nape, neck, lip, size } = pointsOf(gene, stage);
++  const over = Math.max(nape[1], lip[1]) * growth + stage.rise - CEILING * Math.max(1, need);
++  const long = Math.hypot(nape[0] - neck[0], nape[1] - neck[1]) / size - STIFF;
++  return over <= 0 || long <= 0 || stage.ball ? stage : { ...stage, hy: stage.hy + Math.min(over / (size * growth), long) };
++};
++
+ const LOOSE: ReadonlySet<Doing['kind']> = new Set(['taking', 'leaving']);
+ const isLoose = (does: Doing): boolean => LOOSE.has(does.kind) || (does.kind === 'acting' && fromBehind(does.motion));
+ type Scene = { readonly fight: Fight; readonly stand: Stand; readonly doing: Readonly<Record<Side, Doing>>; readonly tick: number };
+@@ -46,5 +56,6 @@
+   const { shift, ...free } = placed({ does, plain: standingAs(fight[side], does, tick, side), gripOf, side, target });
+   const kept = isLoose(does) ? free : { ...free, off: Math.max(free.off, -roomBehind(stand, side)) }; // nobody steps back out of the picture
+   const deep = Math.max(0, kept.sink) * Math.max(8, reachOf(gene).spots.eye[1] - 7) * growth;
+-  return { x: x + shift, stage: turning(gene, growth, { ...kept, rise: kept.rise - deep }, kept.off * (kept.off > 0 ? stand.lunge : 1) + shift * facing(side)) };
++  const risen = { ...kept, rise: kept.rise - deep };
++  return { x: x + shift, stage: turning(gene, growth, does.kind === 'acting' ? ducked(gene, growth, risen, stand.need) : risen, kept.off * (kept.off > 0 ? stand.lunge : 1) + shift * facing(side)) };
+ };
+diff -ruN -x node_modules -x demo -x out-demo -x specials.html -x vite.demo.ts -x .* a/game/test/duck.test.ts b/game/test/duck.test.ts
+--- a/game/test/duck.test.ts	1969-12-31 17:00:00
++++ b/game/test/duck.test.ts	2026-12-22 22:15:36
+@@ -0,0 +1,41 @@
++import assert from 'node:assert/strict';
++import { geneOf, pointsOf } from '../src/art/animal.ts';
++import { born, purebred } from '../src/rules/creature.ts';
++import type { Genome } from '../src/rules/creature.ts';
++import { fighter } from '../src/rules/fight.ts';
++import type { SpeciesId } from '../src/rules/species.ts';
++import { standFor } from '../src/ui/camera.ts';
++import { heldBy } from '../src/ui/grip.ts';
++import { motion } from '../src/ui/motions.ts';
++import type { MotionName } from '../src/ui/motions.ts';
++import { placeOf } from '../src/ui/placing.ts';
++import { at, check, hunting } from './arena.ts';
++
++const giraffeOn = (body: SpeciesId): Genome => ({ head: 'giraffe', body: 'giraffe', legs: body, tail: body, senses: body, special: body });
++// How high its head is in one frame, in pixels of the screen.
++const headAt = (body: SpeciesId, name: MotionName, t: number): number => {
++  const you = fighter(born(giraffeOn(body)), 'player');
++  const fight = { ...at(hunting(), 'fight').fight, you, foe: fighter(born(purebred('horse')), 'prey') };
++  const stand = standFor(fight);
++  const { stage } = placeOf({ fight, stand, doing: { you: { kind: 'acting', motion: name, t }, foe: { kind: 'waiting' } }, tick: 0 }, 'you');
++  const { nape, lip } = pointsOf(geneOf(you.creature), stage);
++  return (Math.max(nape[1], lip[1]) + stage.rise) / Math.max(1, stand.need);
++};
++
++check('a long neck ducks under the name plates when it rears or sits on somebody', () => {
++  for (const [body, name] of [['polarbear', 'shatter'], ['snowleopard', 'plunge']] as const) {
++    const { hit } = motion(name);
++    for (const t of [hit, hit + 1, hit + 2]) assert.ok(headAt(body, name, t) < 160, `${name}, frame ${t}: ${Math.round(headAt(body, name, t))}`);
++  }
++  for (let t = 0; t < motion('shatter').hit; t++) assert.ok(headAt('polarbear', 'shatter', t) < 160, `rearing, frame ${t}: ${Math.round(headAt('polarbear', 'shatter', t))}`);
++});
++
++check('an elephant lifts nobody up behind the name plates', () => {
++  const elephant = born(purebred('elephant'));
++  for (const id of ['cat', 'hare', 'wolf', 'horse'] as const) {
++    const stand = standFor({ you: fighter(elephant, 'player'), foe: fighter(born(purebred(id)), 'prey') });
++    const lifts = [10, 11, 12].map((t) => heldBy({ stand, by: 'you', gene: geneOf(elephant) }, 'toss', t).rise);
++    const top = (stand.foe.reach.top + Math.max(...lifts)) / Math.max(1, stand.need);
++    assert.ok(top < 166 && Math.max(...lifts) > 20, `${id}: ${Math.round(top)} high, lifted ${Math.round(Math.max(...lifts))}`);
++  }
++});

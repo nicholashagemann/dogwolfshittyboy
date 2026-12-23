@@ -89,7 +89,9 @@ export function hybrid({ head, body, legs, tail }, mixed = 0) {
   const g = { head: gh.head, body: gb.body, legs: gl.body, name: head === body ? gb.name : `${gh.name} ${gb.name}`, size, coat, bodyData: B, headData: D, ...take(gb, BODY_KEYS), ...hung(gb, lift), ...take(gh, HEAD_KEYS), legMark: gl.legMark, hindMark: gl.hindMark, ridgeCoat: gb.mane };
   if (legs !== body) g.pawCoat = lean(gl.legCoat || gl.coat);
   if (head !== body) { g.headCoat = lean(gh.coat); g.neck = lean(gh.neck || gh.coat); g.face = lean(gh.face || gh.coat, gh.face ? 'face' : 'fur'); for (const k of ['mane', 'crest', 'beard']) if (g[k]) g[k] = lean(g[k], 'hair'); if (D.skin) D.skin = [lean(D.skin[0], 'skin'), D.skin[1]]; if (D.comb) D.comb = { ...D.comb, coat: lean(D.comb.coat) }; }
-  if (head !== body) g.neckFade = [1, .8, .6, .4, .2].map(t => blend(g.neck, coat, t));
+  const wool = g.neckMark !== 'shaggy' && g.shag?.[0][1]; // wool on the shoulders runs on up the neck and thins out there
+  if (head !== body) g.neckFade = [1, .8, .6, .4, .2].map(t => blend(g.neck, wool || coat, t));
+  if (head !== body && wool) g.woolNeck = 1;
   g.legCoat = legs === body ? gb.legCoat : lean(gl.legCoat || gl.coat);
   const fades = to => [1, .75, .5, .25].map(t => blend(to, coat, t));
   if (mixed && legs !== body) g.legFade = fades(g.legCoat);

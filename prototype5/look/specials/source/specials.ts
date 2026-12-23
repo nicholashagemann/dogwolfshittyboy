@@ -24,7 +24,7 @@ type End = 'full' | 'half' | 'guarded' | 'dodged' | 'kills';
 const $ = (id: string): HTMLElement => { const e = document.getElementById(id); if (e === null) throw new Error(id); return e; };
 const canvas = $('game') as HTMLCanvasElement, world = $('scene') as HTMLCanvasElement;
 const cross = (head: SpeciesId, body: SpeciesId, legs: SpeciesId, tail: SpeciesId): Genome => ({ head, body, legs, tail, senses: tail, special: body });
-const mix = (own: SpeciesId, other: SpeciesId): Genome => { const { special } = species(own), part = special.kind === 'move' ? special.move.part : 'head'; return { ...(part === 'head' ? cross(own, other, other, other) : part === 'legs' ? cross(other, other, own, own) : cross(other, own, other, other)), special: own }; };
+const mix = (own: SpeciesId, other: SpeciesId): Genome => { const { special } = species(own), part = special.kind === 'move' ? special.move.part : 'head'; return { ...(part === 'head' ? cross(own, other, other, own) : part === 'legs' ? cross(other, other, own, own) : cross(other, own, other, own)), special: own }; };
 type Entry = { readonly name: string; readonly line: string; readonly area: AreaId; readonly who: readonly (readonly [string, Genome])[] };
 const entry = (name: string, line: string, area: AreaId, id: SpeciesId, others: readonly SpeciesId[]): Entry => ({ name, line, area, who: [['Itself', purebred(id)], ...others.map((other): [string, Genome] => ['Crossed with ' + species(other).name.toLowerCase(), mix(id, other)])] });
 const MOVES: Record<string, Entry> = {
@@ -44,7 +44,7 @@ const MOVES: Record<string, Entry> = {
   rhino: entry('Rhino', 'Horn charge: starts slowly and does not stop when it hits. Full charge: drives them to the edge and tosses them.', 'delta', 'rhino', ['goat', 'giraffe']),
 };
 const chosen = (): Entry => MOVES[pick.move] ?? MOVES['longhorn']!;
-const pick: { move: string; who: number; them: SpeciesId; end: End; side: 'you' | 'foe' } = { move: 'longhorn', who: 0, them: 'wolf', end: 'full', side: 'you' };
+const pick: { move: string; who: number; them: SpeciesId; end: End; side: 'you' | 'foe'; odd?: Genome } = { move: 'longhorn', who: 0, them: 'wolf', end: 'full', side: 'you' };
 const pen = new Pen(canvas, STAGE.w, STAGE.h), view = new Window(world), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const run: Run = { dna: 0, beaten: { woods: 0, mountains: 0, jungle: 0, savanna: 0, tundra: 0, delta: 0 }, trophies: [], bosses: [], offer: [], eaten: {} } as Run;
 let fight: Fight, tick = 0, wait = 0, playback: Playback | null = null, effects: Effect[] = [], shake = 0, dots = 3, slow = false, beat = 0;
@@ -52,7 +52,7 @@ const gameWith = (now: Fight): Game => ({ ...newGame(1), scene: { at: 'fight', r
 const make = (creature: Creature, rank: Fighter['rank'], hp: number): Fighter => ({ ...fighter(creature, rank), hp });
 const start = (): void => {
   const special = pick.end === 'half' ? 2 : 4, low = pick.end === 'kills', them = pick.side === 'foe' ? 'you' : 'foe';
-  const doer = born((chosen().who[pick.who] ?? chosen().who[0]!)[1]), victim = born(purebred(pick.them)), rank = (side: 'you' | 'foe'): Fighter['rank'] => (side === 'you' ? 'player' : 'prey');
+  const doer = born(pick.odd ?? (chosen().who[pick.who] ?? chosen().who[0]!)[1]), victim = born(purebred(pick.them)), rank = (side: 'you' | 'foe'): Fighter['rank'] => (side === 'you' ? 'player' : 'prey');
   const made = { [pick.side]: make(doer, rank(pick.side), 0.8), [them]: make(victim, rank(them), low ? 0.2 : 0.9) } as Record<'you' | 'foe', Fighter>;
   Object.assign(made[pick.side].charge, { special }); made[them].last = 0;
   fight = { ...made, intent: { move: 'bite', shown: 'guard', aim: 'body', focus: false }, turn: 3, first: pick.side, blow: 'bite' };
