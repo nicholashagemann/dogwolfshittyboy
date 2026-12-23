@@ -166,12 +166,12 @@ Lab (pick one animal, or cross two), Hunt (areas), Record. Slim header, at least
 - **Top strip** (Nick): a DNA helix with your number, and boxes that show which fight you are on and which are done.
 - **Lab** (Nick), where every life starts: two pods, one for each parent. **Without power only the left one works; the right one is dark, with the sign "beat a mutant boss first".** The power comes with Unholy Union. With both filled, you pick who gives each part, and the ability; one you cannot have is grey and says which part it needs. Lost points are red.
 - **Making a cross is a gamble** (Nick; decided, not in the game yet). You pick two animals and who gives which part; that makes health and speed certain. Then one choice, "a clear choice between a safe floor and a targeted gamble":
-  - **Safe:** attack, defense, dodge and senses each get a minimum that always holds; the ability is luck. (M) 17 to 19 points in all, rarely a jackpot of 20, for a pair that suits each other.
-  - **Targeted:** you pick the ability and one stat; the other three are luck. Never over 18: "the best builds are never targeted but gotten through luck". (M) 16 to 18 points; 16, the snake eyes, is likely for a pair that does not suit.
+  - **Safe:** attack, defense, dodge and senses each get a minimum that always holds; the ability is luck. 17 to 19 points in all, no jackpot and no snake eyes (Nick).
+  - **Targeted:** you pick the ability and one stat; the other three are luck. 16 to 20 points (Nick, replaces "never over 18"): 20 is the jackpot, 16 the snake eyes, and only a targeted cross can have either.
   - **Show the promise, hide the rest** (Nick): certain numbers, minimums as "3+", a die for pure luck. Never how high it can go.
-  - (Nick) Hidden rules say which pairs suit: close in size, same kind or same home well; a meat eater with a plant eater badly.
+  - (Nick) Hidden rules say which pairs suit: close in size, same kind or same home well; a meat eater with a plant eater badly. **Only after the making the lab tells how well the two suited each other:** poor, fair, good or great, and unique for a special cross. Never before, so players piece the rules together themselves.
   - (Nick) It is rolled once and seen only when it is made. You may throw it away, but then neither of those two animals can be used for a new cross. After three makings the lab is dark and only whole animals are left. (M) Provisional: the power returns after a life with a won fight.
-  - (P) The pictures wait for his verdict: the making, the switch, the hexagon, "used up", the melting, jackpot and snake eyes. Drawing: `prototype5/look/r8/brew.ts`.
+  - (P) The pictures wait for his verdict: the making, the switch, the hexagon, "used up", the melting, jackpot and snake eyes, the five grades. Drawing: `prototype5/look/r8/brew.ts`.
 - **Achievements:** every title shows from the start. Hover gives half the answer ("dog + ???"), and all of it once earned.
 
 ## Moments (in version 1.0)

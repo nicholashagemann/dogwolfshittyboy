@@ -301,6 +301,38 @@ export const paintWays = (pen: Pen, at: Point, picked: Way, touch: (way: Way) =>
   }
 };
 
+// ---------- how well the two suited each other ----------
+// Told only once the cross is there. Two drops, one from each pod: the better the match, the more they become one.
+export type Match = 'poor' | 'fair' | 'good' | 'great' | 'unique'; // unique: a special cross
+export const MATCHES: readonly Match[] = ['poor', 'fair', 'good', 'great', 'unique'];
+export const MATCH_TICKS = 10;
+const MATCH: Readonly<Record<Match, { readonly apart: number; readonly ink: string }>> = {
+  poor: { apart: 15, ink: '#ff8a94' }, fair: { apart: 10.5, ink: CREAM }, good: { apart: 6, ink: '#a5f5b4' }, great: { apart: 2.5, ink: GOLD }, unique: { apart: 0, ink: '#f0a8ff' },
+};
+const DROP = 11;
+const STAR = ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..#####..', '.##...##.', '.#.....#.'];
+export type Matched = { readonly at: Point; readonly match: Match; readonly t: number; readonly tick: number }; // t: from 0 to 1 in MATCH_TICKS; 1 is the still picture
+export const paintMatch = (pen: Pen, { at: [x, y], match, t, tick }: Matched): void => {
+  const { apart, ink } = MATCH[match];
+  const [w, cx, cy] = [102, x + 51, y + 21];
+  pen.slab([x, y, w, 55], INK, 9);
+  const half = 30 + (apart - 30) * soft(span(t, 0, 0.7)) - (match === 'poor' ? 0 : Math.sin(span(t, 0.7, 1) * Math.PI) * 1.5);
+  const isOne = match === 'unique' && t >= 0.7;
+  for (let j = -DROP; j <= DROP; j++) for (let i = -DROP - 32; i <= DROP + 32; i++) {
+    const [left, right] = [Math.hypot(i + half, j), Math.hypot(i - half, j)];
+    const near = Math.min(left, right);
+    if (near > DROP) continue;
+    const isBoth = left <= DROP && right <= DROP;
+    const isRim = near > DROP - 1.5;
+    const isShine = near > DROP - 5 && near < DROP - 3 && i + (left < right ? half : -half) < -3 && j < -3;
+    const tones = isBoth ? ['#b04cc0', '#f0a8ff'] as const : left < right ? ['#2f8a62', '#9cf5b8'] as const : ['#2a7f93', '#8cf0e8'] as const;
+    pen.rect(cx + i, cy + j, 1, 1, isShine ? '#ffffff' : isRim && !isBoth ? (match === 'great' && t === 1 ? GOLD : tones[1]) : tones[0]);
+  }
+  if (match === 'poor' && t > 0.7) for (const [i, zig] of [-3, 2, -2, 3, -2, 2].entries()) pen.rect(cx + zig - 1, cy - 11 + i * 4, 2, 4, '#ff5c66'); // they do not want to
+  if (isOne) for (const [j, line] of STAR.entries()) for (const [i, dot] of [...line].entries()) if (dot === '#') pen.rect(cx - 6.75 + i * 1.5, cy - 7 + j * 1.5, 1.5, 1.5, tick % 30 === i ? '#ffffff' : GOLD);
+  if (t > 0.6) pen.text(match, cx, y + 39, ink, { align: 'middle' });
+};
+
 // ---------- an animal that went down the drain ----------
 // Over its picture in the list. Neither of the two can be used again in this life.
 export const paintUsed = (pen: Pen, box: Box): void => {
@@ -318,7 +350,7 @@ export const paintUsed = (pen: Pen, box: Box): void => {
 };
 
 // ---------- the best luck and the worst ----------
-// Both begin when the cross is there. t runs from 0 to 1 in FATE_TICKS; t = 1 stays, and is all there is in calm mode. Paint 'behind' before the cross and 'front' after it.
+// Only a targeted cross can have either. Both begin when the cross is there. t runs from 0 to 1 in FATE_TICKS; t = 1 stays, and is all there is in calm mode. Paint 'behind' before the cross and 'front' after it.
 export type Fate = 'jackpot' | 'snake eyes';
 export const FATE_TICKS = 18;
 export type Fateful = { readonly fate: Fate; readonly t: number; readonly tick: number; readonly layer: 'behind' | 'front' };
