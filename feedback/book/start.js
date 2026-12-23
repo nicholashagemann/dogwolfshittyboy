@@ -1,0 +1,30 @@
+// The first page: what waits for an answer, most important first, each with a picture and how much of it is judged.
+import { onNotes, verdictOf } from './notes.js';
+const PICTURES = import.meta.glob('./start/*.png', { eager: true, query: '?url', import: 'default' });
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
+const many = (before, ids) => ids.split(' ').map(id => before + id);
+const CROSSES = many('redrawn-', 'ego fortress blurB blur blurC minotaur evergreen bone awakening zen unbreakable phantom juggernaut stampede hogzilla ninetails highhorse loudmouth eyes ghost');
+// The big one has a line for each of its pages.
+const FIRST = { href: '#patterns-faces', picture: 'patterns', name: 'Redrawn animals', text: 'What came back in many of your notes, redrawn on every animal, today beside new. Each page lists what still looks wrong.',
+  pages: [['faces', 'Faces'], ['markings', 'Markings'], ['hooves', 'Hooves'], ['necks', 'Necks'], ['guard', 'Guard'], ['hurt', 'Getting hurt'], ['legs', 'Broken leg'], ['stuck', 'Teeth, ears, tails'], ['crosses', 'Special crosses']].map(([id, name]) => ({ href: `#patterns-${id}`, name, ids: id === 'crosses' ? CROSSES : [`pattern-${id}`] })) };
+const THEN = [
+  { href: '#making', picture: 'making', name: 'Making a cross', text: 'Safe or risky, the making itself, jackpot and snake eyes. Press everything.', ids: ['making', 'making-choice', 'making-luck', 'making-grade'] },
+  { href: '#arena', picture: 'arena', name: 'Boss arena', text: 'One sample, for the tundra. If it is right, the other areas follow.', ids: ['arena-tundra'] },
+  { href: '#moves-antlers', picture: 'antlers', name: 'Great antlers', text: 'The throw, today beside new.', ids: ['move-antlers'] },
+  { href: '#buttons', picture: 'buttons', name: 'Buttons', text: 'Eight sets, redrawn after your last notes.', ids: many('btn-', 'lab-low lab-wood aim-2 names-2 inherit-2 award close-2 skip-2') },
+];
+const LATER = [['#moves-burp', 'The burp'], ['#moves-starts', 'How attacks start'], ['#finer', 'Finer pixels'], ['#engine', 'One engine']];
+export const WAITING = { first: FIRST, then: THEN };
+
+export const start = main => {
+  main.className = 'start'; const marks = [];
+  const mark = (ids, short) => { const e = el('span', { className: 'mark' }); marks.push(() => { const done = ids.filter(verdictOf), n = done.length, bad = done.some(id => verdictOf(id) === 'Not yet'); e.dataset.state = !n ? 'open' : n < ids.length ? 'some' : bad ? 'bad' : 'done'; e.textContent = ids.length === 1 ? (n ? verdictOf(ids[0]) : short ? '' : 'Not judged') : n || !short ? `${n} of ${ids.length} judged` : `${ids.length} to judge`; }); return e; };
+  const picture = ({ picture: file }) => el('img', { src: PICTURES[`./start/${file}.png`], alt: '' });
+  main.append(
+    el('section', { className: 'intro' }, el('h2', { textContent: 'Waiting for your verdict' }), el('p', { textContent: 'Nothing here goes into the game until you say Good. Your answers and notes save themselves.' })),
+    el('section', { className: 'big' }, el('a', { href: FIRST.href, className: 'shot', ariaLabel: FIRST.name }, picture(FIRST)), el('div', {}, el('h3', { textContent: FIRST.name }), el('p', { textContent: FIRST.text }), el('div', { className: 'lines' }, FIRST.pages.map(({ href, name, ids }) => el('a', { href }, el('b', { textContent: name }), mark(ids, true)))))),
+    el('section', { className: 'rest' }, THEN.map(each => el('a', { href: each.href }, picture(each), el('div', {}, el('h3', { textContent: each.name }), el('p', { textContent: each.text }), mark(each.ids))))),
+    el('section', { className: 'later' }, el('h3', { textContent: 'No hurry' }), el('p', {}, LATER.flatMap(([href, textContent]) => [el('a', { href, textContent }), ' ']))));
+  const fill = () => marks.forEach(f => f()); fill(); if (!listening) { listening = true; onNotes(() => now?.()); } now = fill;
+};
+let listening = false, now = null;

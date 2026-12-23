@@ -18,7 +18,7 @@ const refresh = () => { for (const each of [...shown]) if (each.box.isConnected)
 
 export const ask = (id, round, about, answers = ['Good', 'Not yet']) => {
   const box = document.createElement('div'), area = document.createElement('textarea'), label = document.createElement('label');
-  const buttons = answers.map(text => { const b = document.createElement('button'); b.textContent = text; b.onclick = () => { write(id, round, about, { pick: notes.get(id)?.pick === text ? '' : text }, 0); fill(); }; return b; });
+  const buttons = answers.map(text => { const b = document.createElement('button'); b.textContent = text; b.dataset.answer = text; b.onclick = () => { write(id, round, about, { pick: notes.get(id)?.pick === text ? '' : text }, 0); fill(); }; return b; });
   const fill = () => { const { pick = '', note = '' } = notes.get(id) ?? {}; box.hidden = !mine; for (const b of buttons) b.setAttribute('aria-pressed', b.textContent === pick); if (area !== document.activeElement && area.value !== note) area.value = note; };
   box.className = 'ask'; area.rows = 1; label.append('Note', area); area.oninput = () => write(id, round, about, { note: area.value }, 700); area.onblur = send; box.append(...buttons, label); shown.add({ box, fill }); fill(); return box;
 };

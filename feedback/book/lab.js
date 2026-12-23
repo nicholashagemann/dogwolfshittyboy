@@ -134,7 +134,7 @@ export const lab = main => {
   const row = el('div', { className: 'fixrow' }), foot = el('div', { className: 'fixfoot' }), shape = el('button', { className: 'side', textContent: 'On a phone', onclick: () => { s.phone = !s.phone; fit(); tell(); } });
   const tell = () => { shape.setAttribute('aria-pressed', Boolean(s.phone)); };
   row.append(...VIEWS.map(([, textContent, go]) => el('button', { textContent, onclick: () => { s.open = null; s.born = null; go(); mended(); save(); render(); lay(); } })), shape);
-  foot.append(el('p', { className: 'labnote', textContent: 'A cross with too many points loses them one at a time from its highest number, shown in red. How many is too many is still being tested.' }), ask('lab-pods', 'the lab', 'The lab with two pods'));
+  foot.append(el('p', { className: 'labnote', textContent: 'A cross with too many points loses them one at a time from its highest number, shown in red.' }), ask('lab-pods', 'the lab', 'The lab with two pods'));
   const root = el('section', { className: 'fix labpage' }, row, stage, foot); main.append(root);
   const fit = () => { const narrow = s.phone || innerWidth < 620, next = narrow ? TALL : WIDE; const width = stage.parentElement.clientWidth, height = Math.max(260, innerHeight - (narrow && innerWidth < 620 ? 0 : 236)), wide = Math.min(width, height * next.w / next.h, narrow ? 460 : Infinity) || 300, full = innerWidth < 620 ? width : wide; stage.style.width = `${full}px`; stage.style.aspectRatio = `${next.w}/${next.h}`; if (plan !== next) { plan = next; pen = new Pen(canvas, plan.w, plan.h); laid = ''; } pen.fit(Math.max(2, Math.round(full * devicePixelRatio / plan.w))); render(); lay(); };
   addEventListener('resize', fit); fit(); tell();

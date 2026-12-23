@@ -26,9 +26,9 @@ const namesOf = ([id, ...kinds]) => `${title(species(id).name)}: ${kinds.map(kin
 const inside = stance => ({ ...stance, off: Math.max(-40, Math.min(120, stance.off)), rise: Math.min(60, stance.rise ?? 0) });
 const extent = (px, into, up) => { const dots = new Uint32Array(px.buffer, px.byteOffset, E.W * E.H); for (let i = 0; i < dots.length; i++) if (dots[i]) { const x = i % E.W - E.GX, y = (i - i % E.W) / E.W - E.GY - up; if (x < into[0]) into[0] = x; if (y < into[1]) into[1] = y; if (x > into[2]) into[2] = x; if (y > into[3]) into[3] = y; } };
 
-const PAGES = { blows: 'Your notes', antlers: 'Great antlers', burp: 'The burp', starts: 'How attacks start' };
+const PAGES = { antlers: 'Great antlers', blows: 'In a fight', burp: 'The burp', starts: 'How attacks start' };
 export const moves = (main, asked) => {
-  const key = asked in PAGES ? asked : kept.judge in PAGES ? kept.judge : 'blows'; if (asked in PAGES) keep({ judge: asked });
+  const key = asked in PAGES ? asked : kept.judge in PAGES ? kept.judge : 'antlers'; if (asked in PAGES) keep({ judge: asked });
   const tabs = el('div', { className: 'fixtabs', role: 'navigation' }, Object.entries(PAGES).map(([id, textContent]) => { const a = el('a', { href: `#moves-${id}`, textContent }); if (id === key) a.setAttribute('aria-current', 'page'); return a; })); tabs.setAttribute('aria-label', 'Moves to judge');
   main.className = 'wide';
   if (key === 'blows') import('./blows.js').then(({ blows }) => blows(main, tabs)); else if (key === 'antlers') antlers(main, tabs); else if (key === 'burp') burp(main, tabs); else starts(main, tabs);

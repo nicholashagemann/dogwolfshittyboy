@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css"></head>
 <body>
-<header><h1>dogwolfshittyboy</h1><nav aria-label="Sections"><a href="#patterns">Patterns</a><a href="#fixes">Fixes</a><a href="#moves">Moves to judge</a><a href="#buttons">Buttons</a><a href="#lab">The lab</a><a href="#making">Making</a><a href="#arena">Boss arena</a><a href="#animals">Animals</a><a href="#special">Special crosses</a><a href="#splicer">Unholy Union</a><a href="#mutations">Mutations</a><a href="#finer">Finer pixels</a><a href="#engine">One engine</a></nav><p id="saved" role="status"></p></header>
-<p id="news">New here: <a href="#patterns">Patterns</a>, your notes, today beside new. Also <a href="#making">Making a creature</a>, a <a href="#arena">Boss arena</a>, and new <a href="#buttons">Buttons</a>.</p>
+<header><h1>dogwolfshittyboy</h1><nav id="groups" aria-label="Parts of the book"><a href="#start" data-group="judge">To judge</a><a href="#animals" data-group="book">All creatures</a><a href="#fixes" data-group="old">Earlier</a></nav><p id="saved" role="status"></p></header>
+<nav id="pages" aria-label="Pages"><div data-group="judge"><a href="#start">Start</a><a href="#patterns">Redrawn animals</a><a href="#making">Making a cross</a><a href="#arena">Boss arena</a><a href="#moves">Moves</a><a href="#buttons">Buttons</a></div><div data-group="book"><a href="#animals">Animals</a><a href="#special">Special crosses</a><a href="#splicer">Unholy Union</a><a href="#mutations">Mutations</a></div><div data-group="old"><a href="#fixes">First fixes</a><a href="#lab">Lab with two pods</a><a href="#finer">Finer pixels</a><a href="#engine">One engine</a></div></nav>
 <section id="theater" aria-label="Animal viewer">
   <div id="stage"><canvas id="scene" role="img"></canvas><canvas id="letters" aria-hidden="true"></canvas><button id="prev" aria-label="Previous">◀</button><button id="next" aria-label="Next">▶</button></div>
   <div id="controls"><div id="moves" role="group" aria-label="Moves"></div><div id="verdict"></div><div id="extras" role="group" aria-label="How it is shown"></div></div>
