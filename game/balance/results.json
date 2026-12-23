@@ -24,8 +24,8 @@
   },
   "winRates": {
     "date": "2026-12-22",
-    "commit": "c7df5a6",
-    "note": "Starters, wild and extinct: measured on the rules as they are in the game now. The others are from before the second batch of changes; their run is under way. Share of whole games won by a scripted player that reads the enemy's stance. Crosses: ten good ordinary ones. Specials: all 24, with any of the twelve ways to build them. The caps are Nick's; the ranges are the game manager's reading of what Nick asked for.",
+    "commit": "3532cf3",
+    "note": "Measured on the rules as they are in the game now. Share of whole games won by a scripted player that reads the enemy's stance. Crosses: ten good ordinary ones. Specials: all 24, with any of the twelve ways to build them. The caps are Nick's; the ranges are the game manager's reading of what Nick asked for.",
     "rows": [
       {
         "kind": "starters",
@@ -57,9 +57,9 @@
       },
       {
         "kind": "crosses",
-        "percent": 61.5,
-        "plusMinus": 3.9,
-        "lives": 600,
+        "percent": 69.2,
+        "plusMinus": 2.9,
+        "lives": 1000,
         "aim": [
           55,
           70
@@ -68,9 +68,9 @@
       },
       {
         "kind": "specials",
-        "percent": 61.3,
-        "plusMinus": 4.4,
-        "lives": 480,
+        "percent": 67.6,
+        "plusMinus": 0.9,
+        "lives": 11520,
         "aim": [
           55,
           80
@@ -582,7 +582,7 @@
   },
   "lines": {
     "date": "2026-12-22",
-    "note": "A full new run on these rules is under way. 480 games each, or 960 for Stink Bomb, Zen, Ghost Saber, Dogwolf, Blur and Phantom Stripes, with any of the twelve ways to build that cross. Blur and Dead Eye are measured with their latest rules, before the new critical hits.",
+    "note": "Measured on the rules as they are in the game now. Each cross with any of the twelve ways to build it.",
     "rows": [
       {
         "id": "dogwolf",
@@ -594,9 +594,9 @@
           "dodge": 3,
           "senses": 4
         },
-        "percent": 58.4,
-        "plusMinus": 3.1,
-        "lives": 960
+        "percent": 64.0,
+        "plusMinus": 4.3,
+        "lives": 480
       },
       {
         "id": "stink",
@@ -608,9 +608,9 @@
           "dodge": 3,
           "senses": 4
         },
-        "percent": 75.6,
-        "plusMinus": 2.7,
-        "lives": 960
+        "percent": 82.7,
+        "plusMinus": 3.4,
+        "lives": 480
       },
       {
         "id": "blur",
@@ -622,9 +622,9 @@
           "dodge": 6,
           "senses": 4
         },
-        "percent": 57.7,
-        "plusMinus": 3.1,
-        "lives": 960
+        "percent": 61.3,
+        "plusMinus": 4.4,
+        "lives": 480
       },
       {
         "id": "undying",
@@ -636,8 +636,8 @@
           "dodge": 2,
           "senses": 4
         },
-        "percent": 64.8,
-        "plusMinus": 4.3,
+        "percent": 66.9,
+        "plusMinus": 4.2,
         "lives": 480
       },
       {
@@ -650,9 +650,9 @@
           "dodge": 6,
           "senses": 3
         },
-        "percent": 54.1,
-        "plusMinus": 3.2,
-        "lives": 960
+        "percent": 48.5,
+        "plusMinus": 4.5,
+        "lives": 480
       },
       {
         "id": "zen",
@@ -664,9 +664,9 @@
           "dodge": 2,
           "senses": 5
         },
-        "percent": 68.4,
-        "plusMinus": 2.9,
-        "lives": 960
+        "percent": 74.2,
+        "plusMinus": 3.9,
+        "lives": 480
       },
       {
         "id": "fortress",
@@ -678,8 +678,8 @@
           "dodge": 0,
           "senses": 3
         },
-        "percent": 84.2,
-        "plusMinus": 3.3,
+        "percent": 80.2,
+        "plusMinus": 3.6,
         "lives": 480
       },
       {
@@ -692,9 +692,9 @@
           "dodge": 4,
           "senses": 4
         },
-        "percent": 66.8,
-        "plusMinus": 3.0,
-        "lives": 960
+        "percent": 69.4,
+        "plusMinus": 4.1,
+        "lives": 480
       },
       {
         "id": "bone",
@@ -706,8 +706,8 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": 69.0,
-        "plusMinus": 4.1,
+        "percent": 67.7,
+        "plusMinus": 4.2,
         "lives": 480
       },
       {
@@ -720,8 +720,8 @@
           "dodge": 3,
           "senses": 6
         },
-        "percent": 53.5,
-        "plusMinus": 4.5,
+        "percent": 59.4,
+        "plusMinus": 4.4,
         "lives": 480
       },
       {
@@ -734,8 +734,8 @@
           "dodge": 1,
           "senses": 2
         },
-        "percent": 68.1,
-        "plusMinus": 4.2,
+        "percent": 65.2,
+        "plusMinus": 4.3,
         "lives": 480
       },
       {
@@ -748,8 +748,8 @@
           "dodge": 1,
           "senses": 4
         },
-        "percent": 67.1,
-        "plusMinus": 4.2,
+        "percent": 70.0,
+        "plusMinus": 4.1,
         "lives": 480
       },
       {
@@ -762,8 +762,8 @@
           "dodge": 2,
           "senses": 3
         },
-        "percent": 66.5,
-        "plusMinus": 4.2,
+        "percent": 62.3,
+        "plusMinus": 4.3,
         "lives": 480
       },
       {
@@ -776,8 +776,8 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": 71.7,
-        "plusMinus": 4.0,
+        "percent": 65.6,
+        "plusMinus": 4.2,
         "lives": 480
       },
       {
@@ -790,7 +790,7 @@
           "dodge": 3,
           "senses": 3
         },
-        "percent": 52.9,
+        "percent": 51.9,
         "plusMinus": 4.5,
         "lives": 480
       },
@@ -804,7 +804,7 @@
           "dodge": 4,
           "senses": 3
         },
-        "percent": 59.4,
+        "percent": 60.6,
         "plusMinus": 4.4,
         "lives": 480
       },
@@ -818,8 +818,8 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": 74.8,
-        "plusMinus": 3.9,
+        "percent": 72.7,
+        "plusMinus": 4.0,
         "lives": 480
       },
       {
@@ -832,8 +832,8 @@
           "dodge": 2,
           "senses": 4
         },
-        "percent": 61.0,
-        "plusMinus": 4.4,
+        "percent": 63.7,
+        "plusMinus": 4.3,
         "lives": 480
       },
       {
@@ -846,8 +846,8 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": 71.0,
-        "plusMinus": 4.1,
+        "percent": 62.3,
+        "plusMinus": 4.3,
         "lives": 480
       },
       {
@@ -860,8 +860,8 @@
           "dodge": 4,
           "senses": 5
         },
-        "percent": 71.9,
-        "plusMinus": 4.0,
+        "percent": 75.6,
+        "plusMinus": 3.8,
         "lives": 480
       },
       {
@@ -874,8 +874,8 @@
           "dodge": 2,
           "senses": 5
         },
-        "percent": 78.8,
-        "plusMinus": 3.7,
+        "percent": 85.8,
+        "plusMinus": 3.1,
         "lives": 480
       },
       {
@@ -888,8 +888,8 @@
           "dodge": 2,
           "senses": 4
         },
-        "percent": 63.1,
-        "plusMinus": 4.3,
+        "percent": 67.3,
+        "plusMinus": 4.2,
         "lives": 480
       },
       {
@@ -902,8 +902,8 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": 77.5,
-        "plusMinus": 3.7,
+        "percent": 79.2,
+        "plusMinus": 3.6,
         "lives": 480
       },
       {
@@ -916,12 +916,12 @@
           "dodge": 2,
           "senses": 3
         },
-        "percent": 66.2,
-        "plusMinus": 4.2,
+        "percent": 65.2,
+        "plusMinus": 4.3,
         "lives": 480
       }
     ],
-    "commit": "c7df5a6"
+    "commit": "3532cf3"
   },
   "testing": [
     {
