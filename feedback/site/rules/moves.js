@@ -9,7 +9,7 @@ export const MOVES = ['bite', 'leg', 'body', 'call', 'special', 'guard']        
 
 export const STATUSES = ['bleed', 'poison', 'stun', 'blind', 'fear', 'rage']         ;
 
-
+                                                               // rolled up it guards, but earns nothing by it
 
 
 
@@ -45,9 +45,14 @@ export const STATUSES = ['bleed', 'poison', 'stun', 'blind', 'fear', 'rage']    
 
 
 
+
+
+
+
+
 // Every knob at rest, so the fight never asks whether one is missing.
 const PLAIN = {
-  haste: 0, stance: 'open', sure: 0, breach: 0, raw: 0, maim: 0, opening: 0, healthy: 0, finish: 0, surge: 0, drain: 0, far: 0, once: 0, sap: {}, lift: {},
+  haste: 0, stance: 'open', sure: 0, breach: 0, raw: 0, maim: 0, opening: 0, healthy: 0, finish: 0, easy: 0, drain: 0, feeds: 0, wide: 0, far: 0, once: 0, grip: 0, sap: {}, lift: {},
 }                                                ;
 
 export const complete = (move      )           => ({ ...PLAIN, ...move });
@@ -81,13 +86,14 @@ export const TELLS                                   = {
   guard: 'leaning away',
 };
 
+// A seventh name is for a dogwolf, the only one that gets that far.
 export const LADDERS = {
-  bite: ['nip', 'bite', 'snap', 'clamp', 'crunch', 'death grip'],
-  claw: ['scratch', 'swipe', 'slash', 'gash', 'rend', 'shred'],
+  bite: ['nip', 'bite', 'snap', 'clamp', 'crunch', 'death grip', 'big bad bite'],
+  claw: ['scratch', 'swipe', 'slash', 'gash', 'rend', 'shred', 'ribbons'],
   kick: ['kick', 'buck', 'hoof smash', 'rib breaker', 'jawbreaker', 'stampede kick'],
   stomp: ['stomp', 'crush', 'trample', 'flatten', 'quake', 'earthshaker'],
   punch: ['jab', 'punch', 'hook', 'uppercut', 'haymaker', 'knockout'],
-  body: ['shove', 'bump', 'tackle', 'slam', 'body check', 'bulldoze'],
+  body: ['shove', 'bump', 'tackle', 'slam', 'body check', 'bulldoze', 'wrecking ball'],
 }                                                         ;
 
 
@@ -105,7 +111,7 @@ const MUTATIONS = {
   dread: { name: 'dread throat', text: 'call scares: charge drains', part: 'head', inflict: { call: 'fear' }, ripe: 2 },
   spines: { name: 'spines', text: 'biting it or using a leg attack on it hurts', part: 'body', perks: { thorns: 1 } },
   plates: { name: 'plates', text: 'more defense, less speed', part: 'body', stats: { defense: 2, speed: -0.5 } },
-  glow: { name: 'flash organs', text: 'call blinds, a little more dodge', part: 'body', inflict: { call: 'blind' }, ripe: 2, stats: { dodge: 0.5 } },
+  glow: { name: 'lantern skin', text: 'call blinds, a little more dodge', part: 'body', inflict: { call: 'blind' }, ripe: 2, stats: { dodge: 0.5 } },
   shock: { name: 'shock pads', text: 'leg attack stuns, less speed', part: 'legs', inflict: { leg: 'stun' }, stats: { speed: -0.5 } },
   tendons: { name: 'spring tendons', text: 'more speed', part: 'legs', stats: { speed: 2 } },
   adrenal: { name: 'adrenal glands', text: 'hits harder when hurt', part: 'legs', perks: { grit: 0.7 } },
@@ -116,8 +122,8 @@ const MUTATIONS = {
   echo: { name: 'echolocation', text: 'cannot be blinded, finds the hidden', part: 'senses', perks: { 'no blind': 1, finds: 1 }, stats: { senses: 1 } },
   hound: { name: 'bloodhound', text: 'more senses, the bleeding cannot dodge', part: 'senses', perks: { trail: 1 }, stats: { senses: 2 } },
   skin: { name: 'loose skin', text: 'bites often miss it, a little more dodge', part: 'reflexes', perks: { 'slip bite': 1 }, stats: { dodge: 0.5 } },
-  trigger: { name: 'hair trigger', text: 'leg attacks often miss it, a little more dodge', part: 'reflexes', perks: { 'slip leg': 1.4 }, stats: { dodge: 0.5 } },
-  ragdoll: { name: 'ragdoll', text: 'body attacks often miss it, a little more dodge', part: 'reflexes', perks: { 'slip body': 1.2 }, stats: { dodge: 0.5 } },
+  trigger: { name: 'hair trigger', text: 'leg attacks often miss it, a little more dodge', part: 'reflexes', perks: { 'slip leg': 1 }, stats: { dodge: 0.5 } },
+  ragdoll: { name: 'ragdoll', text: 'body attacks often miss it, a little more dodge', part: 'reflexes', perks: { 'slip body': 1 }, stats: { dodge: 0.5 } },
 }                                   ;
 
 export const mutation = (id            )           => MUTATIONS[id];

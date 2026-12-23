@@ -17,6 +17,7 @@ import { lengthOf, motion } from './motions.js';
 
 
 
+
 const HURT         = { off: -8, tilt: -0.07, head: -0.2, jaw: 0.35 };
 const WEARY         = { dy: 3, head: 0.16, hy: 3 };
 const AMOUNTS                    = ['off', 'rise', 'dy', 'tilt', 'head', 'hx', 'hy', 'jaw', 'tail', 'turn', 'glare', 'quake', 'fade'];

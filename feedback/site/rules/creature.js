@@ -10,7 +10,7 @@ import { species, STATS } from './species.js';
 
 // An animal is which species each piece came from. A purebred is one species six times.
 
-
+                                                                                                                                                                                                       // signature: a boss, which keeps its extinct parent's move even as a special cross
 
 const ATTACKS = ['bite', 'leg', 'body']         ;
 export const SOURCE                                          = { health: 'body', attack: 'head', defense: 'body', speed: 'legs', dodge: 'tail', senses: 'senses' };
@@ -41,9 +41,7 @@ const secretOf = (genome        )                  => {
 };
 
 export const born = (genome        , kills = 0, mutations               = [])           => {
-  const hidden = secretOf(genome);
-  const xp = hidden !== null && 'quick study' in secret(hidden).perks ? Math.max(kills, RULES.prodigy) : kills;
-  return { genome, mutations, meals: 0, secret: hidden, xp: { bite: xp, leg: xp, body: xp, call: xp, special: xp, guard: xp } };
+  return { genome, mutations, meals: 0, secret: secretOf(genome), xp: { bite: kills, leg: kills, body: kills, call: kills, special: kills, guard: kills } };
 };
 
 // An enemy is trained like a player: one favorite attack at the area's level, everything else about half as far along.
@@ -70,15 +68,13 @@ const inherited = (genome        , stat      )         => Math.max(0.5, species(
 
 export const perk = ({ genome, mutations, secret: hidden }          , name             )         => {
   const { special } = species(genome.special);
-  const inborn = special.kind === 'trait' ? (special.perks[name] ?? 0) : 0;
-  const paired = hidden === null ? 0 : (secret(hidden).perks[name] ?? 0);
-  return mutations.reduce((sum, id) => sum + (mutation(id).perks?.[name] ?? 0), inborn + paired);
+  const own = special.kind === 'trait' ? special.perks : {};
+  const inborn = (hidden === null ? own : secret(hidden).perks)[name] ?? 0; // an animal has one ability: a special cross its own
+  return mutations.reduce((sum, id) => sum + (mutation(id).perks?.[name] ?? 0), inborn);
 };
 
-const BEST = 6;
 const LEAST = 0.5;
-const bestOf = (hidden                 )                  => (hidden === null ? [] : secret(hidden).six ?? []);
-const isPure = (genome        )          => new Set(PARTS.map((part) => genome[part])).size === 1;
+export const isPure = (genome        )          => new Set(PARTS.map((part) => genome[part])).size === 1;
 
 // A body can only carry so many points, senses aside. All the rest give up what is over: a big body mostly speed and dodge, a small one mostly strength.
 const tilt = (stat      , size        )         => {
@@ -86,23 +82,18 @@ const tilt = (stat      , size        )         => {
   const big = (size - 3) / 4;
   return stat === 'speed' || stat === 'dodge' ? 1 + big : 1 - big;
 };
-// Adds points where there is most room below a 5.
-const fill = (stats                      , points        )                                 => {
-  const room = (stat      )         => Math.max(0, RULES.fed - stats[stat]);
-  const share = points / STATS.reduce((sum, stat) => sum + room(stat), 0);
-  for (const stat of STATS) stats[stat] += share * room(stat);
-  return stats;
+// A special cross is always the same animal, whichever parts it got.
+const lineOf = (hidden          )                                 => {
+  const at = (i        )         => Number(secret(hidden).line[i]);
+  return { health: at(0), attack: at(1), defense: at(2), speed: at(3), dodge: at(4), senses: at(5) };
 };
 const carried = (genome        , hidden                 )                                 => {
-  const best = bestOf(hidden);
-  const at = (stat      )         => (best.includes(stat) ? BEST : inherited(genome, stat));
+  if (hidden !== null) return lineOf(hidden);
+  const at = (stat      )         => inherited(genome, stat);
   const stats = { health: at('health'), attack: at('attack'), defense: at('defense'), speed: at('speed'), dodge: at('dodge'), senses: at('senses') };
-  const total = STATS.reduce((sum, stat) => sum + stats[stat], 0);
-  if (isPure(genome)) return stats;
-  if (hidden !== null && total < RULES.floor) return fill(stats, RULES.floor - total);
-  const over = total - RULES.cap[hidden === null ? 'cross' : 'special'];
-  if (over <= 0) return stats;
-  const room = (stat      )         => (best.includes(stat) ? 0 : (stats[stat] - LEAST) * tilt(stat, sizeOf(genome)));
+  const over = STATS.reduce((sum, stat) => sum + stats[stat], 0) - RULES.cap;
+  if (isPure(genome) || over <= 0) return stats;
+  const room = (stat      )         => (stats[stat] - LEAST) * tilt(stat, sizeOf(genome));
   const share = over / STATS.reduce((sum, stat) => sum + room(stat), 0);
   const lost = STATS.map((stat) => [stat, room(stat) * share]         );
   for (const [stat, points] of lost) stats[stat] -= points;
@@ -110,16 +101,24 @@ const carried = (genome        , hidden                 )                       
 };
 export const statOf = (creature          , stat      )         => {
   const { genome, mutations, meals, secret: hidden } = creature;
-  const fed = stat === 'health' || stat === 'attack' ? RULES.hog * meals * perk(creature, 'hogzilla') : 0;
+  const feasts = { health: Math.ceil(meals / 2), attack: Math.floor(meals / 2), defense: 0, speed: 0, dodge: 0, senses: 0 }; // they feed one, then the other
+  const fed = RULES.hog * feasts[stat] * perk(creature, 'hogzilla');
   const grown = mutations.reduce((sum, id) => sum + (mutation(id).stats?.[stat] ?? 0), 0);
   const inborn = carried(genome, hidden)[stat];
   return inborn + grown + fed;
 };
 
-export const levelOf = ({ xp }          , id        )         => 1 + RULES.kills.filter((kills) => kills <= xp[id]).length;
+// The kills it takes to reach each level from the second on.
+export const goalsOf = (creature          )                    => (perk(creature, 'quick study') > 0 ? [...RULES.kills, RULES.seventh] : RULES.kills);
+export const levelOf = (creature          , id        )         => 1 + goalsOf(creature).filter((kills) => kills <= creature.xp[id]).length;
 
 const basic = (creature          , id        , kind                     )           =>
   complete({ ...BASICS[kind], name: LADDERS[kind][levelOf(creature, id) - 1] ?? kind });
+
+const slam = (creature          )           => {
+  const plain = basic(creature, 'body', 'body');
+  return perk(creature, 'batter') > 0 ? { ...plain, name: 'body slam', breach: 1 } : plain;
+};
 
 export const moveOf = (creature          , id        )                  => {
   const { genome } = creature;
@@ -127,11 +126,17 @@ export const moveOf = (creature          , id        )                  => {
   switch (id) {
     case 'bite': return basic(creature, id, 'bite');
     case 'leg': return basic(creature, id, species(genome.legs).legs);
-    case 'body': return { ...basic(creature, id, 'body'), breach: perk(creature, 'batter') };
+    case 'body': return slam(creature);
     case 'call': return complete(CALLS[species(genome.head).call]);
-    case 'special': return special.kind === 'move' ? complete(special.move) : null;
+    case 'special': return special.kind === 'move' && (creature.secret === null || creature.signature === true) ? complete(special.move) : null;
     case 'guard': return complete(GUARD);
   }
+};
+
+// The move as it is at this charge: a signature move has something extra when it is full.
+export const moveAt = ({ creature, charge }                                                                                    , id        )                  => {
+  const move = moveOf(creature, id);
+  return move?.peak === undefined || charge[id] < RULES.full ? move : { ...move, ...move.peak };
 };
 
 export const movesOf = (creature          )           => MOVES.filter((id) => moveOf(creature, id) !== null);
@@ -142,7 +147,8 @@ export const inflicts = (creature          , id        )           =>
 // The charge a status needs on this move: some mutations are quicker about it.
 export const ripeOf = (creature          , id        , status        )         => {
   const early = creature.mutations.map((each) => mutation(each)).filter(({ inflict }) => inflict?.[id] === status).map(({ ripe }) => ripe ?? RULES.ripe[status]);
-  return Math.min(...(moveOf(creature, id)?.inflict === status ? [RULES.ripe[status], ...early] : early));
+  const move = moveOf(creature, id);
+  return Math.min(...(move?.inflict === status ? [move.ripe ?? RULES.ripe[status], ...early] : early));
 };
 
 // One mutation each for some of the parts that have not mutated yet.

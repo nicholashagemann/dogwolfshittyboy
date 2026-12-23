@@ -1,6 +1,8 @@
 // The viewer: one animal on its home ground, played at the game's twelve frames a second with the game's own poses.
 import { draw, W, H, GX, GY } from './art/beast.js';
 import { lick, LICK } from './art/lick.js';
+import './art/gore.js'; // the colours of a wound
+import { shed } from './art/shed.js';
 import { poseFor } from './art/motion.js';
 import { lengthOf, motionOf } from './art/motions.js';
 import { moveOf } from './rules/creature.js';
@@ -33,15 +35,15 @@ const frame = () => {
     scenery(who.place); act.play(l, act.t); g.fillStyle = '#1b123044'; const half = Math.round(58 * (who.look.size || 1)); for (let r = 0; r < 4; r++) g.fillRect(canvas.width / 2 - half + r * 5, FLOOR - 1 + (r > 1 ? r - 1 : -r), half * 2 - r * 10, 1);
     g.drawImage(licking, Math.round((canvas.width - LICK.width) / 2), FLOOR - LICK.height + 14); if (++act.t >= LICK.frames) act = null; return;
   }
-  let doing = { kind: 'waiting' };
-  if (act) {
+  let doing = { kind: 'waiting' }, look = who.look, fallen = 1; if (act?.kind === 'shed') { look = act.look; fallen = Math.min(1, act.t / 11); if (++act.t > 30) act = null; }
+  if (act && act.kind !== 'shed') {
     const t = act.t++;
     if (act.kind === 'hurt') { doing = t < 7 ? { kind: 'hurt' } : doing; if (t > 9) act = null; } else if (t < act.tell) doing = { kind: 'threatening', motion: act.motion }; else if (t - act.tell < lengthOf(act.motion)) doing = { kind: 'acting', motion: act.motion, t: t - act.tell }; else act = null;
   }
   const pose = poseFor(doing, 1, calm.matches && !act ? 1 : tick, 1);
   const mirrored = flip !== pose.turned; // some animals turn their back to strike
   who.look.flipped = mirrored;
-  s.putImageData(new ImageData(dissolve(draw(who.look, { ...pose, flip: mirrored }), pose.fade), W, H), 0, 0);
+  s.putImageData(new ImageData(dissolve(draw(look, { ...pose, flip: mirrored, shed: fallen }), pose.fade), W, H), 0, 0);
   g.save(); g.translate(0, Math.round(pose.quake * (tick % 2 ? 3 : -2))); scenery(who.place); g.restore();
   const x = Math.round((canvas.width - W) / 2 + pose.off), y = FLOOR - GY - Math.round(pose.rise), half = Math.round(58 * (who.look.size || 1));
   g.fillStyle = pose.fade > .6 ? '#1b123018' : '#1b123044'; for (let r = 0; r < 4; r++) g.fillRect((flip ? canvas.width - x - GX : x + GX) - half + r * 5, FLOOR - 1 + (r > 1 ? r - 1 : -r), half * 2 - r * 10, 1);
@@ -61,7 +63,7 @@ export const show = (look, creature, place, name) => {
   who = { look, creature, place }; act = null; document.body.dataset.place = place; canvas.setAttribute('aria-label', name);
   const leg = title(moveOf(creature, 'leg').name === 'scratch' ? 'claw' : moveOf(creature, 'leg').name), special = moveOf(creature, 'special');
   const moves = [['bite', NAMES.bite], ['leg', leg], ['body', NAMES.body], ['call', title(moveOf(creature, 'call').name)], ...(special ? [['special', title(special.name)]] : []), ['guard', NAMES.guard]];
-  document.getElementById('moves').replaceChildren(...moves.map(([id, label]) => button(label, () => play('move', id))), button('Get hurt', () => play('hurt')), button('Lick wounds', () => { act = { kind: 'lick', t: 0, play: lick(who.look) }; }),
+  document.getElementById('moves').replaceChildren(...moves.map(([id, label]) => button(label, () => play('move', id))), ...(creature.secret === null && creature.genome.special === 'moose' ? [button('Shed', () => { act = { kind: 'shed', t: 0, look: shed(who.look) }; })] : []), button('Get hurt', () => play('hurt')), button('Lick wounds', () => { act = { kind: 'lick', t: 0, play: lick(who.look) }; }),
     button('Show the tell first', b => { tellFirst = !tellFirst; b.setAttribute('aria-pressed', tellFirst); }, tellFirst), button('Face left', b => { flip = !flip; b.setAttribute('aria-pressed', flip); }, flip));
   frame();
 };
