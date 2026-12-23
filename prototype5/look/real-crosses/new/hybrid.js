@@ -57,7 +57,8 @@ const neckOf = ([dx, dy], high, fits) => {
 };
 const carries = (B, D) => Math.hypot(D.at[0] - B.chest[0], D.at[1] - B.chest[1]) / -B.chest[1];
 
-const SAME = { fur: .8, face: .68, hair: .75, skin: .45 }; // how far each borrowed coat goes toward the body's: enough left to tell the parents apart
+const BOLD = new Set(['zebraLeg', 'giraffeLeg', 'tigerThigh']); // legs everybody knows by their pattern
+const SAME = { leg: .72, marked: .5, tail: .7, fur: .8, face: .68, hair: .75, skin: .45 }; // how far each borrowed coat goes toward the body's: enough left to tell the parents apart
 export const MIXED = .3; // enough to see both parents, not enough to turn muddy
 export function hybrid({ head, body, legs, tail }, mixed = 0) {
   const [gh, own, gl, gt] = [head, body, legs, tail].map(id => BEASTS[id]);
@@ -86,16 +87,19 @@ export function hybrid({ head, body, legs, tail }, mixed = 0) {
   size *= Math.min(1, TALLEST / (-(D.at[1] + highest) * size)); // and a crown too tall for the picture shrinks the whole animal
   D.neck = [Math.min(B.chest[2] * .98, mean(D0.neck[0] * kh, HEAD[gb.head].neck[0])), D0.neck[1] * kh];
   const coat = gb.coat, lean = (c, how = 'fur') => blend(c, coat, SAME[how]);
-  const g = { head: gh.head, body: gb.body, legs: gl.body, name: head === body ? gb.name : `${gh.name} ${gb.name}`, size, coat, bodyData: B, headData: D, ...take(gb, BODY_KEYS), ...hung(gb, lift), ...take(gh, HEAD_KEYS), legMark: gl.legMark, hindMark: gl.hindMark, ridgeCoat: gb.mane };
-  if (legs !== body) g.pawCoat = lean(gl.legCoat || gl.coat);
+  const g = { head: gh.head, body: gb.body, legs: gl.body, name: head === body ? gb.name : `${gh.name} ${gb.name}`, size, coat, bodyData: B, headData: D, ...take(gb, BODY_KEYS), ...hung(gb, lift), ...take(gh, HEAD_KEYS), legMark: gl.legMark ?? (gl.body === 'elephant' ? 'creases' : undefined), hindMark: gl.hindMark, ridgeCoat: gb.mane };
+  if (legs !== body) g.pawCoat = lean(gl.legCoat || gl.coat, 'leg');
   if (head !== body) { g.headCoat = lean(gh.coat); g.neck = lean(gh.neck || gh.coat); g.face = lean(gh.face || gh.coat, gh.face ? 'face' : 'fur'); for (const k of ['mane', 'crest', 'beard']) if (g[k]) g[k] = lean(g[k], 'hair'); if (D.skin) D.skin = [lean(D.skin[0], 'skin'), D.skin[1]]; if (D.comb) D.comb = { ...D.comb, coat: lean(D.comb.coat) }; }
   const wool = g.neckMark !== 'shaggy' && g.shag?.[0][1]; // wool on the shoulders runs on up the neck and thins out there
   if (head !== body) g.neckFade = [1, .8, .6, .4, .2].map(t => blend(g.neck, wool || coat, t));
   if (head !== body && wool) g.woolNeck = 1;
-  g.legCoat = legs === body ? gb.legCoat : lean(gl.legCoat || gl.coat);
+  g.legCoat = legs === body ? gb.legCoat : lean(gl.legCoat || gl.coat, BOLD.has(gl.hindMark || gl.legMark) ? 'marked' : 'leg');
+  if (head !== body && Bh.fur >= 1) g.furry = 1;
+  if (D.comb && head !== body) g.combFade = [1, .8, .6, .4, .2].map(t => blend(D.comb.coat, coat, t));
   const fades = to => [1, .75, .5, .25].map(t => blend(to, coat, t));
   if (mixed && legs !== body) g.legFade = fades(g.legCoat);
-  g.tailGene = { body: gt.body, ...take(gt, TAIL_KEYS), coat: tail === body ? coat : lean(gt.coat), tailCoat: tail === body ? gb.tailCoat : lean(gt.tailCoat || gt.coat), ...(gt.mane && { mane: tail === body ? gb.mane : lean(gt.mane, 'hair') }), tailScale: fitTail(gt, B, size, tail === body ? 1 : grow(BODY[gt.body], gt)) };
+  const ends = BOLD.has(gt.hindMark || gt.legMark) ? 'marked' : 'tail';
+  g.tailGene = { body: gt.body, ...take(gt, TAIL_KEYS), coat: tail === body ? coat : lean(gt.coat, ends), tailCoat: tail === body ? gb.tailCoat : lean(gt.tailCoat || gt.coat, ends), ...(gt.mane && { mane: tail === body ? gb.mane : ends === 'marked' ? gt.mane : lean(gt.mane, ends) }), tailScale: fitTail(gt, B, size, tail === body ? 1 : grow(BODY[gt.body], gt)) };
   if (mixed && tail !== body) g.tailFade = fades(g.tailGene.tailShape ? g.tailGene.tailCoat : g.tailGene.coat);
   return g;
 }

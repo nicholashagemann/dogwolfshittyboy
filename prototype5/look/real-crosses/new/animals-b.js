@@ -44,11 +44,12 @@ export const MARKS_B = {
   black: (x, y, v) => Math.min(v, 3),
 
   sleeve: (x, y, v, t) => t < .1 ? v : at(t, .7, .84) ? 1 : Math.min(5, v + 2), // pale arms with a black band above the wrist
+  zebraTail: (x, y, v, t) => t < .9 && at((t * 5.5) % 1, .45, .95) ? 0 : v, // short bands down to the tuft
   strands: (x, y, v) => { const k = hair(x, y, 2, 11); return k < .24 ? Math.max(1, v - 1) : k > .9 ? Math.min(4, v + 1) : v; },
   shell: (x, y, v, t, n) => at(t, .3, .72) && at(((t - .3) * 16) % 1, 0, .26) ? 1 : n > .3 ? Math.max(1, v - 1) : (t < .3 || t > .72) && x % 4 === 0 && y % 3 === 0 ? Math.max(1, v - 1) : v,
   shellTail: (x, y, v, t) => at((t * 8) % 1, 0, .28) ? 1 : v,
   giraffe: (x, y, v, t, n) => n < .78 && patch(x, y, 9.5, 1.9) ? (v > 2 ? 2 : 1) : Math.max(v, 3),
-  giraffeLeg: (x, y, v, t, n) => t < .62 && patch(x, y, 7.5, 1.9) ? (v > 2 ? 2 : 1) : Math.max(v, 3),
+  giraffeLeg: (x, y, v, t, n) => t < .8 && patch(x, y, 7.5, 1.7 + Math.max(0, t - .1) * 4.6) ? (v > 2 ? 2 : 1) : Math.max(v, 3),
 };
 export const BODIES_B = {
   hippo: { hip: [-31, -38, 20.5], mid: [-4, -36.5, 24], chest: [22, -39.5, 22], leg: 1.6, belly: .62, fur: 0, paw: 'pad', hindX: -32, foreX: 25, hock: [0, -10], seg: [12, 11, 13, 12], shin: 1.2, apart: 17, farTop: 2, edge: 0, reach: [1.5, .5] },
@@ -178,7 +179,7 @@ export const HEADS_B = {
 };
 export const ANIMALS_B = {
   hippo: { name: 'hippo', body: 'hippo', head: 'hippo', tailShape: [[4, 2, 3], [-2, 9, 2.4, 0, -6], [-4, 17, 2.6, 2, -12]], coat: 'hippo', legMark: 'creases', size: 1.5 },
-  zebra: { name: 'zebra', body: 'zebra', head: 'zebra', tail: 'cord', coat: 'zebra', mane: 'gorilla', mark: 'zebra', neckMark: 'zebraNeck', legMark: 'zebraLeg', size: 1.05 },
+  zebra: { name: 'zebra', body: 'zebra', head: 'zebra', tail: 'cord', coat: 'zebra', mane: 'gorilla', mark: 'zebra', neckMark: 'zebraNeck', legMark: 'zebraLeg', tailMark: 'zebraTail', size: 1.05 },
   porcupine: { name: 'porcupine', body: 'porcupine', head: 'porcupine', tailShape: [], coat: 'porcupine', size: 1.05 },
   opossum: { name: 'opossum', body: 'opossum', head: 'opossum', tailShape: [[3, 2, 3.4], [-12, 6, 2.6, 0, -8], [-26, 14, 2.1, 0, -16], [-38, 11, 1.8, 4, -24], [-42, 1, 1.5, 6, -26], [-36, -4, 1.2, 6, -26]], tailCoat: 'pinkTail', tailMark: 'bareTail', coat: 'opossum', face: 'opossumFace', legMark: 'black', mark: 'grizzled', size: 1 },
   wombat: { name: 'wombat', body: 'wombat', head: 'wombat', tailShape: [], mark: 'strands', neckMark: 'strands', coat: 'wombat', size: .98 },

@@ -83,7 +83,7 @@ export const MARKS = { // (x, y, tone, along 0-1, down -1 to 1) -> tone
   hyena: (x, y, v, t, n) => blot(x, y, .82 - Math.max(0, n) * .5) ? 1 : v, // uneven dark blots, thick on the flank
   hyenaLeg: (x, y, v, t, n) => blot(x, y, .72 - t * .75) ? 1 : v, // thinning out down the leg
   mantleNeck: (x, y, v, t, n) => { const m = n - .34 * (1 - t); return m < -.12 + Math.sin(x * .9) * .03 ? (m < -.55 ? 5 : 4) : Math.min(v, 2); },
-  creases: (x, y, v, t, n) => (k => at(k % 1, 0, .24) && (x + Math.floor(k) * 7) % 17 > 4)((y + Math.sin(x * .35) * 1.3 + 40) / 5.5) && n > -.9 ? Math.max(1, v - 1) : v, // thick hide in short folds all the way down
+  creases: (x, y, v, t, n) => (k => at(k % 1, 0, .24) && (x + Math.floor(k) * 7) % 17 > 4 + Math.max(0, .4 - t) * 30)((y + Math.sin(x * .35) * 1.3 + 40) / 5.5) && n > -.9 ? Math.max(1, v - 1) : v, // thick hide in short folds, fewer towards the body
   mantle: (x, y, v, t, n) => n < -.12 + ((x * 3) % 5) * .02 ? (n < -.55 ? 5 : 4) : Math.min(v, 2),
   sash: (x, y, v, t, n) => at(n, -.28 + t * .3 + ((x * 3) % 5) * .03, .1 + t * .28 + ((x * 5) % 7) * .03) ? 4 : Math.min(v, 3),
   folds: (x, y, v, t, n) => at(t, .2 + n * .05, .225 + n * .05) || at(t, .72 - n * .06, .745 - n * .06) ? 1 : v,
@@ -157,7 +157,7 @@ const PALM = [...[[-54, -40, -7, -3], [-51, -48, -7, -7], [-42, -54, -4, -8], [-
   [3, [[-5, -20], [-15, -20], [-30, -22], [-45, -29], [-56, -39], [-54, -47], [-44, -54], [-32, -57], [-20, -54], [-14, -45], [-7, -31]]],
   [4, [[-16, -36], [-34, -35], [-54, -41], [-53, -47], [-44, -53], [-32, -56], [-21, -53], [-15, -45]]], [2, [[-5, -20], [-15, -20], [-30, -22], [-45, -29], [-55, -38], [-38, -31], [-18, -26]]]];
 const antlers = (k, dx, dy, brow, wide = 1) => ({ palm: { near: planes(PALM, k).map(([t, P]) => [t, P.map(([x, y]) => [x * wide + dx, y + dy])]), far: planes(PALM, k).map(([t, P]) => [t, P.map(([x, y]) => [-x * .84 * wide + dx + 5, y + dy])]) },
-  horns: [{ ramp: 'antler', shift: [4, -1], tubes: [[[dx + 1, -9, 2.8], [dx - 4 * k * wide, dy - 16 * k, 2.8], [dx - 11 * k * wide, dy - 26 * k, 3.4]], brow], farTubes: [[[dx + 4, -10, 2.6], [dx + 6 * k * wide, dy - 16 * k, 2.8], [dx + 12 * k * wide, dy - 26 * k, 3.2]]] }] });
+  horns: [{ ramp: 'antler', shift: [4, -1], tubes: [[[dx + 1, -9, 2.8], [dx - 4 * k * wide, dy - 16 * k, 2.8], [dx - 11 * k * wide, dy - 26 * k, 3.4]], ...(brow ? [brow] : [])], farTubes: [[[dx + 4, -10, 2.6], [dx + 6 * k * wide, dy - 16 * k, 2.8], [dx + 12 * k * wide, dy - 26 * k, 3.2]]] }] });
 // The Irish elk's: a beam that opens into a scooped palm, long tines curving up off its edge, and grooves running out to each one.
 const TINES = [[[-66, -37], [-79, -42], [-90, -53]], [[-63, -42], [-74, -52], [-79, -65]], [[-54, -44], [-62, -56], [-63, -68]], [[-43, -43], [-48, -56], [-46, -67]], [[-32, -39], [-34, -51], [-29, -62]], [[-22, -33], [-21, -44], [-14, -54]], [[-46, -25], [-58, -26], [-70, -31]]];
 const tine = (P, w) => { const at = u => [0, 1].map(i => (1 - u) ** 2 * P[0][i] + 2 * u * (1 - u) * P[1][i] + u * u * P[2][i]), L = [], R = []; for (let k = 0; k <= 8; k++) { const u = k / 8, [x, y] = at(u), [a, b] = at(Math.min(1, u + .05)), [c, d] = at(Math.max(0, u - .05)), m = Math.hypot(a - c, b - d) || 1, r = w * (1 - u) ** .7 + .5 + (w > 2 ? 5 * Math.max(0, 1 - u * 3.2) ** 2 : 0); L.push([x - (b - d) / m * r, y + (a - c) / m * r]); R.unshift([x + (b - d) / m * r, y - (a - c) / m * r]); } return [...L, ...R]; };
@@ -274,7 +274,7 @@ export const HEADS = {
     planes: [[4, [[-8, -10], [0, -12], [8, -9], [17, -7], [26, -8], [33, -5], [24, -5], [4, -7]]], [2, [[-11, 1], [0, 3], [12, 3], [16, 7], [8, 9], [2, 12], [-6, 13]]], [4, [[27, 2], [35, 1], [36, 8], [32, 11], [26, 9]]]],
     nose: [[31, -3], [35, -1], [36, 2], [33, 2]], lip: [[36, 10], [31, 11], [24, 9], [16, 7], [10, 9]], fangs: [[29, 3, 2]], lipY: 10,
     jaw: { at: [3, 9], rest: .06, tone: 2, p: [[-3, 0], [9, 0], [23, 0], [25, 2], [21, 5], [10, 6], [-1, 5]], teeth: [[22, 2, 2]] },
-    ...antlers(.78, 0, -1, [[2, -13, 2], [10, -17, 1.8], [17, -24, .9]]) },
+    ...antlers(.78, 0, -1) },
   cougar: { ...cat, neck: [13, 10.5], at: [46, -62], eye: [7, -5], eyeMap: 'puma', iris: ['#e2c25a', '#94752c'], earGap: 7, shut: 3, toothSize: .8, toothEdge: 1, whiskers: [[14, 1], [16, 0], [16, 2]],
     earShape: [[[-8, -8], [-9, -14], [-6, -17], [-2, -16], [0, -11]], [[-6, -9], [-7, -13], [-5, -14.5], [-2, -11]]],
     shape: [[-12, -2], [-9, -10], [-2, -14], [5, -13.5], [10, -10.5], [14, -7.5], [19, -6], [22, -3.5], [22.5, 0], [21, 4], [16, 6], [11, 6.5], [7, 9], [2, 12], [-5, 13], [-12, 6]],

@@ -14,22 +14,22 @@ canvas{width:100%;image-rendering:pixelated;display:block}.asks{display:flex;fle
 @media(max-width:700px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row b{grid-column:1/-1}}
 </style></head><body><main>
 <h1>Crosses that look like real animals</h1>
-<ul><li>The neck fits the legs: long legs get a longer neck, or it could not drink.</li><li>The body takes some of its shape from the other parent.</li><li>Borrowed legs and tails start in the body's own coat.</li></ul>
+<ul><li>Legs run up into the body now, and their stripes and spots fade out there.</li><li>The fur of the head runs into the neck.</li><li>Spots get smaller where two coats meet; they no longer crumble.</li><li>The moose, zebra, giraffe, hippo and rhino themselves change a little too.</li></ul>
 <div id="list"></div>
-<section id="any"><h2>Try any two</h2><div class="asks"></div><div class="rows"></div></section>
+<section id="any"><h2>Try any two</h2><div class="asks"></div><div class="rows"></div><div class="said"></div><p style="margin-top:12px"><button id="shuffle">Shuffle</button></p></section>
 <p id="said" role="status"></p></main>
 <script type="module">
-const load = async d => ({ ...(await import(`${d}/beast.js`)), ...(await import(`${d}/hybrid.js`)) }), SETS = await Promise.all([load('../..'), load('./new')]), TITLES = ['In the game', 'New'], [now] = SETS, { W, H } = now;
+const load = async d => ({ ...(await import(`${d}/beast.js`)), ...(await import(`${d}/hybrid.js`)) }), SETS = await Promise.all([load('../..'), load('./first'), load('./new')]), TITLES = ['In the game', 'First try', 'New'], [now] = SETS, { W, H } = now;
 const POSES = [{ tick: 4 }, { tick: 4, dy: 1, tilt: .08, head: .05, hx: 6, jaw: .75 }, { tick: 4, tilt: -.42, head: .15, paw: [14, -56], far: [12, -46], jaw: .45 }, { tick: 4, tilt: .28, head: .05, hy: 6, tail: .75, rear: [-42, -40, 1.45], rearFar: [-37, -34, 1.35] }], WHAT = ['standing', 'biting', 'rearing', 'kicking'];
 const CROSSES = [ // head, body, legs, tail
-  ['Moose, zebra legs and tail', 'moose moose zebra zebra', 'An okapi has the same striped legs.', 'Okapi'],
-  ['Wolf head and tail on a horse', 'wolf horse horse wolf', 'A maned wolf stands on legs like these.', 'Maned_wolf'],
-  ['Lion, giraffe legs and tail', 'lion lion giraffe giraffe'],
-  ['Pig head and tail on a giraffe', 'pig giraffe giraffe pig'],
-  ['Giraffe head and tail on a hippo', 'giraffe hippo hippo giraffe'],
-  ['Anteater head and tail on a giraffe', 'anteater giraffe giraffe anteater'],
-  ['Camel head and legs, pig body and tail', 'camel pig camel pig'],
-  ['Pig, elephant legs and tail', 'pig pig elephant elephant'],
+  ['Moose, zebra legs and tail', 'moose moose zebra zebra', 'Stripes climb the hip and the shoulder and fade out; the tail has bands and a black tuft; the horn is gone.'],
+  ['Wolf head and tail on a horse', 'wolf horse horse wolf', 'Cheek fur runs into the neck; smoother underneath.'],
+  ['Lion, giraffe legs and tail', 'lion lion giraffe giraffe', 'Spots climb into the body.'],
+  ['Pig head and tail on a giraffe', 'pig giraffe giraffe pig', 'Spots shrink towards the head; softer tail.'],
+  ['Giraffe head and tail on a hippo', 'giraffe hippo hippo giraffe', 'Giraffe skin all over the neck, fading into the hippo; fewer folds at the top of the legs.'],
+  ['Anteater head and tail on a giraffe', 'anteater giraffe giraffe anteater', 'Neck and tail run into the body.'],
+  ['Camel head and legs, pig body and tail', 'camel pig camel pig', 'You said Good. The new rules touch it a little.'],
+  ['Pig, elephant legs and tail', 'pig pig elephant elephant', 'Folds in the legs; the lump was a foot that did not turn with its leg.'],
 ];
 const make = (tag, text = '', more = {}) => Object.assign(document.createElement(tag), { textContent: text }, more), said = document.getElementById('said'), list = document.getElementById('list');
 const box = P => { let [l, r, t, b] = [W, 0, H, 0]; for (const p of P) for (let i = 3; i < p.length; i += 4) if (p[i]) { const x = (i >> 2) % W, y = (i >> 2) / W | 0; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); } return [l - 3, t - 3, r - l + 7, b - t + 7]; };
@@ -38,23 +38,39 @@ const draw = (rows, parts, name) => {
   const [head, body, legs, tail] = parts.split(' '), sets = SETS.map(E => POSES.map(p => E.draw(E.hybrid({ head, body, legs, tail }, E.MIXED), p))), boxes = POSES.map((_, i) => box(sets.map(s => s[i])));
   rows.replaceChildren(...sets.map((s, n) => { const row = make('div', '', { className: 'row' }); row.append(make('b', TITLES[n]), ...s.map((p, i) => paint(p, boxes[i], `${name}, ${TITLES[n].toLowerCase()}, ${WHAT[i]}`))); return row; }));
 };
-const KEY = 'dogwolf-real-crosses', kept = (() => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } })(); let soon;
-const hand = async () => { const lines = Object.entries(kept).filter(([, v]) => v.pick || v.note).map(([k, v]) => `${k}: ${v.pick || '-'}${v.note ? ` (${v.note})` : ''}`); if (!lines.length || (navigator.webdriver && !location.search.includes('hand'))) return; try { said.textContent = (await fetch('/answers', { method: 'POST', body: `Crosses that look real\n${lines.join('\n')}` })).ok ? 'Saved.' : 'Not saved. Tell the game manager instead.'; } catch { said.textContent = 'Not saved. Tell the game manager instead.'; } };
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* it is still handed in */ } clearTimeout(soon); soon = setTimeout(hand, 1500); };
-const ask = (el, name, picking = true) => {
-  const mine = kept[name] ??= {}, picks = make('p'), buttons = (picking ? ['Good', 'Not yet', 'Old was better'] : []).map(t => make('button', t)), show = () => buttons.forEach(b => b.setAttribute('aria-pressed', b.textContent === mine.pick));
-  buttons.forEach(b => { b.onclick = () => { mine.pick = mine.pick === b.textContent ? '' : b.textContent; show(); save(); }; picks.append(b, ' '); }); show();
-  const note = make('textarea', '', { value: mine.note ?? '' }), label = make('label', picking ? 'What still looks wrong?' : 'Found one that looks wrong? Which, and what?'); note.oninput = () => { mine.note = note.value.trim(); save(); }; label.append(note); el.append(...(picking ? [picks] : []), label);
+const KEY = 'dogwolf-real-crosses-2', ROUND = 'Crosses that look real, round 2', kept = (() => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } })(); let soon;
+const send = async lines => { // true when it is in
+  if (navigator.webdriver && !location.search.includes('hand')) return true;
+  try { const ok = (await fetch('/answers', { method: 'POST', body: `${ROUND}\n${lines.join('\n')}` })).ok; said.textContent = ok ? 'Saved.' : 'Not saved. Tell the game manager instead.'; return ok; } catch { said.textContent = 'Not saved. Tell the game manager instead.'; return false; }
 };
-for (const [name, parts, like, page] of CROSSES) {
+const lineOf = (name, v) => `${name}: ${v.pick || '-'}${v.note ? ` (${v.note})` : ''}`;
+const hand = () => { const lines = Object.entries(kept).filter(([, v]) => v.pick || v.note).map(([k, v]) => lineOf(k, v)); if (lines.length) send(lines); };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* it is still handed in */ } clearTimeout(soon); soon = setTimeout(hand, 1500); };
+const ask = (el, name, mine = kept[name] ??= {}, keep = save) => {
+  const picks = make('p'), buttons = ['Good', 'Not yet', 'First try was better'].map(t => make('button', t)), show = () => buttons.forEach(b => b.setAttribute('aria-pressed', b.textContent === mine.pick));
+  buttons.forEach(b => { b.onclick = () => { mine.pick = mine.pick === b.textContent ? '' : b.textContent; show(); keep(); }; picks.append(b, ' '); }); show();
+  const note = make('textarea', '', { value: mine.note ?? '' }), label = make('label', 'What still looks wrong?'); note.oninput = () => { mine.note = note.value.trim(); keep(); }; label.append(note); el.append(picks, label);
+};
+for (const [name, parts, changed] of CROSSES) {
   const el = make('section'), rows = make('div', '', { className: 'rows' }); el.append(make('h2', name));
-  if (like) { const p = make('p', `${like} `); p.append(make('a', 'Photos', { href: `https://en.wikipedia.org/wiki/${page}`, target: '_blank', rel: 'noopener' })); el.append(p); }
+  el.append(make('p', changed));
   draw(rows, parts, name); el.append(rows); ask(el, name); list.append(el);
 }
 const any = document.getElementById('any'), IDS = Object.keys(now.BEASTS).filter(id => !/^(liowolf|venomwolf|stingwolf|glowlion)$/.test(id)), NAME = { gigantopithecus: 'giant ape', megatherium: 'giant sloth' }, nameOf = id => NAME[id] ?? now.BEASTS[id].name;
 const pick = (text, options, value) => { const s = make('select'), l = make('label', `${text} `); s.append(...options.map(([v, t]) => make('option', t, { value: v }))); s.value = value; l.append(s); any.querySelector('.asks').append(l); s.onchange = again; return s; };
 const animals = IDS.map(id => [id, nameOf(id)]).sort((a, b) => a[1].localeCompare(b[1]));
 const one = pick('First', animals, 'hyena'), two = pick('Second', animals, 'giraffe'), how = pick('The first gives', [['abba', 'head and tail'], ['aabb', 'head and body'], ['abab', 'head and legs']], 'abba');
-function again() { draw(any.querySelector('.rows'), [...how.value].map(c => (c === 'a' ? one : two).value).join(' '), `${nameOf(one.value)} and ${nameOf(two.value)}`); }
-again(); ask(any, 'Any two', false); document.body.dataset.ready = 1;
+// Every pair has its own note. It is handed in under the pair's name before the next pair comes.
+const PARTS = ['head', 'body', 'legs', 'tail'], saidOf = any.querySelector('.said'); let pair = null, later;
+const both = who => PARTS.filter((_, i) => how.value[i] === who).join(' and '), cap = t => t[0].toUpperCase() + t.slice(1);
+const handPair = async () => { clearTimeout(later); const now = pair; if (!now?.dirty) return true; now.dirty = false; const ok = await send([lineOf(now.name, now)]); if (!ok) now.dirty = true; return ok; };
+const showPair = () => {
+  const name = `${cap(nameOf(one.value))} ${both('a')}, ${nameOf(two.value)} ${both('b')}`; draw(any.querySelector('.rows'), [...how.value].map(c => (c === 'a' ? one : two).value).join(' '), name);
+  pair = { name, at: [one.value, two.value, how.value], pick: '', note: '', dirty: false }; saidOf.replaceChildren(make('p', name, { style: 'font-weight:700' })); ask(saidOf, name, pair, () => { pair.dirty = true; clearTimeout(later); later = setTimeout(handPair, 1500); });
+};
+const back = () => { [one.value, two.value, how.value] = pair.at; };
+async function again() { if (await handPair()) showPair(); else back(); }
+const some = list => list[Math.floor(Math.random() * list.length)];
+document.getElementById('shuffle').onclick = async () => { if (!(await handPair())) return; one.value = some(IDS); two.value = some(IDS.filter(id => id !== one.value)); how.value = some(['abba', 'aabb', 'abab']); showPair(); };
+showPair(); document.body.dataset.ready = 1;
 </script></body></html>
