@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Special moves</title>
+<style>
+@font-face { font-family: rubik; font-weight: 400; src: url(../font/rubik-400.woff2); } @font-face { font-family: rubik; font-weight: 600; src: url(../font/rubik-600.woff2); }
+* { box-sizing: border-box; } body { margin: 0; padding: 26px 24px 50px; background: #241a36; color: #f4e7c6; font: 400 17px/1.4 rubik, sans-serif; } main { max-width: 1128px; } h1 { font-size: 28px; font-weight: 600; margin: 0; } header p { margin: 2px 0 16px; color: #b9a9d6; }
+#stage { position: relative; width: 100%; aspect-ratio: 376 / 270; overflow: hidden; border-radius: 8px; background: #1a1430; } #stage canvas { position: absolute; left: 0; top: 0; } #scene { image-rendering: pixelated; }
+.sets { display: grid; grid-template-columns: 130px 1fr; gap: 10px 16px; margin-top: 18px; align-items: center; } h2 { font-size: 17px; font-weight: 600; margin: 0; color: #ffcf5a; } [data-of] { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: 600 16px rubik, sans-serif; color: #f4e7c6; background: #4a3a68; border: 0; border-radius: 7px; padding: 0 14px; min-height: 44px; cursor: pointer; } button:hover { background: #5b4a7d; } button:focus-visible { outline: 3px solid #ffcf5a; outline-offset: 2px; } button[aria-pressed=true] { background: #ffcf5a; color: #241a36; }
+.ask { margin-top: 26px; } .ask p { margin: 8px 0; min-height: 1.4em; } label { display: block; } textarea { width: 100%; max-width: 560px; margin-top: 4px; font: 400 17px/1.4 rubik, sans-serif; color: #f4e7c6; background: #1a1430; border: 1px solid #6b5a8c; border-radius: 7px; padding: 8px 10px; }
+@media (max-width: 640px) { body { padding-inline: 12px; } .sets { grid-template-columns: 1fr; gap: 6px; } [data-of] { margin-bottom: 8px; } }
+</style>
+<body><main><header><h1>Special moves, the first six</h1><p id="line"></p></header>
+<div id="stage"><canvas id="scene"></canvas><canvas id="game" role="img" aria-label="An animal uses its special move on another"></canvas></div>
+<div class="sets">
+<h2>Whose move</h2><div data-of="move" id="move"></div>
+<h2>Good?</h2><div><button data-pick="Good" aria-pressed="false">Good</button> <button data-pick="Not yet" aria-pressed="false">Not yet</button><label for="note" style="margin-top:8px">What should change?</label><textarea id="note" rows="2"></textarea><p id="said" role="status" style="margin:4px 0 0"></p></div>
+<h2>What happens</h2><div data-of="end"><button value="full" aria-pressed="true">Full charge</button><button value="half" aria-pressed="false">Less than full</button><button value="guarded" aria-pressed="false">Guarded</button><button value="dodged" aria-pressed="false">Dodged</button><button value="kills" aria-pressed="false">It kills</button></div>
+<h2>Who gets it</h2><div data-of="them"><button value="wolf" aria-pressed="true">Wolf</button><button value="hare" aria-pressed="false">Arctic hare</button><button value="pig" aria-pressed="false">Pig</button><button value="giraffe" aria-pressed="false">Giraffe</button><button value="mammoth" aria-pressed="false">Mammoth</button></div>
+<h2>Who does it</h2><div data-of="who" id="who"></div>
+<h2>Side</h2><div data-of="side"><button value="you" aria-pressed="true">You</button><button value="foe" aria-pressed="false">The enemy</button></div>
+<h2>Speed</h2><div data-of="speed"><button value="normal" aria-pressed="true">Normal</button><button value="slow" aria-pressed="false">Slow</button></div>
+</div></main><script>
+// one answer per move; they hand themselves in. A browser driven by a test hands in nothing, unless its address asks to
+const KEY = 'dogwolf-specials-1', all = (() => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } })(), note = document.getElementById('note'), said = document.getElementById('said'); let soon, now = 'longhorn';
+const kept = () => (all[now] ??= {});
+const show = () => { for (const b of document.querySelectorAll('[data-pick]')) b.setAttribute('aria-pressed', b.dataset.pick === kept().pick); note.value = kept().note ?? ''; };
+const hand = async () => { const lines = Object.entries(all).filter(([, v]) => v.pick || v.note).map(([k, v]) => k + ': ' + (v.pick || '-') + (v.note ? ' (' + v.note + ')' : '')); if (!lines.length || (navigator.webdriver && !location.search.includes('hand'))) return; try { said.textContent = (await fetch('/answers', { method: 'POST', body: 'Special moves, first six\n' + lines.join('\n') })).ok ? 'Saved.' : 'Not saved. Tell the game manager instead.'; } catch { said.textContent = 'Not saved. Tell the game manager instead.'; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* it is still handed in */ } clearTimeout(soon); soon = setTimeout(hand, 1200); };
+for (const b of document.querySelectorAll('[data-pick]')) b.onclick = () => { kept().pick = kept().pick === b.dataset.pick ? '' : b.dataset.pick; show(); save(); };
+note.oninput = () => { kept().note = note.value; save(); };
+addEventListener('picked', ({ detail }) => { now = detail; show(); }); show();
+</script><script type="module" src="/demo/specials.ts"></script></body></html>

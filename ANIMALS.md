@@ -8,7 +8,7 @@ VL very low, L low, M medium, H high, VH very high, MAX the most of any animal. 
 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Dog | M | L | L | M | L | H | claw | Good boy*: refills its focus every fight, and focus adds 3 charge |
+| Dog | M | L | L | M | L | H | claw | Good boy*: starts every fight with full focus; focus adds 3 charge and heals it 2% |
 | Cat | VL | L | VL | M | VH | H | claw | Nine lives*: dying costs it a life and sends it home healed; only for a pure cat |
 | Horse | M | L | L | VH | L | L | kick | Bolt*: flees without a parting hit, and hits harder when it goes first |
 | Longhorn | H | H | M | M | VL | VL | stomp | Hook 'em: hits, then flies into a rage |
@@ -20,24 +20,24 @@ VL very low, L low, M medium, H high, VH very high, MAX the most of any animal. 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Wolf | M | H | L | M | L | H | claw | Hamstring: breaks parts fast, lowers speed |
-| Moose | VH | H | M | M | VL | L | kick | Antler charge: a very heavy blow, but goes last |
+| Moose | VH | H | M | M | VL | L | kick | Shed*: once a fight, its antlers break instead of another part |
 | Skunk | L | L | M | L | H | VH | claw | Spray: blinds, ignores dodge |
-| Porcupine | M | L | VH | L | L | H | claw | Quills*: biting it or using a leg attack on it hurts |
+| Porcupine | M | L | VH | L | L | H | claw | Quills*: whoever hits its guard gets hurt |
 | Boar | H | M | H | M | VL | M | kick | Tusk rip: hits harder on a hurt part |
 | Opossum | M | L | M | M | L | VH | claw | Play dead*: plays dead and gets away, once; again when the areas mutate |
-| **Irish elk** (boss) | VH | H | M | M | VL | M | kick | Great antlers: also hurts the legs |
+| **Irish elk** (boss) | VH | H | M | M | VL | M | kick | Great antlers: full charge blinds |
 
 ## Mountains (Broken Peaks when mutated)
 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Grizzly | VH | H | M | L | VL | M | claw | Maul: a heavy blow that breaks parts |
-| Cougar | M | H | L | H | M | L | claw | Leap: always goes first |
+| Grizzly | VH | H | M | L | VL | M | claw | Maul: a heavy blow that makes the enemy bleed |
+| Cougar | M | H | L | H | M | L | claw | Patient hunter*: every turn without an attack makes its next one stronger |
 | Bighorn ram | M | M | H | M | M | L | kick | Skull ram: stuns |
 | Lynx | L | M | VL | H | H | H | claw | Vanish: strikes and cannot be hit this turn; once a fight |
-| Bison | VH | H | H | M | VL | VL | stomp | Stampede: stronger while healthy |
-| Wombat | H | L | VH | L | VL | H | claw | Armored rump*: tail never breaks, body attacks ignore guard |
-| **Sabertooth** (boss) | M | MAX | L | H | L | M | claw | Saber stab: bleeds |
+| Bison | VH | H | H | M | VL | VL | stomp | In its prime: stronger while healthy |
+| Wombat | H | L | VH | L | VL | H | claw | Armored rump*: its tail never breaks; its body slams ignore guard |
+| **Sabertooth** (boss) | M | MAX | L | M | L | M | claw | Saber stab: full charge makes the enemy bleed |
 
 ## Jungle (Fever Jungle when mutated)
 
@@ -45,47 +45,47 @@ VL very low, L low, M medium, H high, VH very high, MAX the most of any animal. 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Tiger | H | H | L | H | L | L | claw | Ambush*: hits half again as hard on the first turn |
 | Gorilla | VH | H | L | M | VL | M | punch | Chest beat: more attack and defense |
-| Anteater | M | H | L | L | L | VH | claw | Hooked hug: ignores dodge, breaks parts |
-| Armadillo | M | VL | VH | L | M | H | claw | Roll up: strikes while guarding |
-| Spider monkey | VL | M | L | H | H | H | claw | Tail grab: lowers speed and dodge |
+| Anteater | M | H | L | L | L | VH | claw | Ant snack*: snacks on ants after every fight, healing it |
+| Armadillo | M | VL | VH | L | M | H | claw | Roll up: strikes while guarding, but blocking earns it nothing |
+| Spider monkey | VL | M | L | H | H | H | claw | Peekaboo: a punch that blinds |
 | Capybara | H | VL | M | M | M | H | kick | Unsuspecting*: the enemy misses its first turn |
-| **Giant ape** (boss) | VH | VH | H | L | VL | L | punch | Grab: ignores dodge |
+| **Giant ape** (boss) | VH | VH | H | L | VL | L | punch | Grab: full charge ignores dodge |
 
 ## Savanna (Blood Savanna when mutated)
 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Lion | H | H | M | M | L | L | claw | Mighty roar: scares: charge drains every turn |
-| Hyena | H | H | L | M | VL | H | claw | Bonecrusher: breaks parts fast |
-| Giraffe | H | M | L | M | VL | VH | kick | Neck swing: ignores dodge, slows |
-| Cheetah | VL | H | VL | VH | H | M | claw | Sprint: fast and hard, then slower |
-| Camel | VH | L | M | M | VL | H | kick | Hump*: heals a little after every fight |
+| Hyena | H | H | L | M | VL | H | claw | Easy pickings: hits harder when the enemy is below half health |
+| Giraffe | H | M | L | M | VL | VH | kick | Neck swing: slows; full charge stuns |
+| Cheetah | VL | H | VL | VH | H | M | claw | Outrun*: the faster it is than the enemy, the harder it is to hit |
+| Camel | VH | L | M | M | VL | H | kick | Hump*: once a fight, heals when it falls below half health |
 | Elephant | VH | M | M | L | VL | H | stomp | Trunk throw: they lose their charge |
-| **Hell pig** (boss) | H | MAX | M | M | L | VL | stomp | Bone crusher: breaks parts |
+| **Hell pig** (boss) | H | VH | M | M | L | L | stomp | Bone crusher: full charge breaks parts twice as fast |
 
 ## Tundra (Howling Tundra when mutated)
 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Polar bear | VH | VH | L | L | VL | M | claw | Ice breaker: goes last, ignores defense |
+| Polar bear | VH | VH | L | L | VL | M | claw | Ice breaker: ignores defense |
 | Musk ox | VH | M | VH | L | VL | L | stomp | Iron skull*: its head never breaks |
-| Wolverine | L | VH | H | M | VL | M | claw | Never quits*: hits harder the more it hurts |
-| Arctic hare | VL | L | VL | VH | VH | H | kick | Zigzag*: harder to hit, and every dodge charges its moves |
+| Wolverine | L | VH | H | M | VL | M | claw | Sore loser*: the worse it is hurt, the harder it hits |
+| Arctic hare | VL | L | VL | VH | VH | H | kick | Zigzag*: harder to hit, and every dodge fully charges its moves |
 | Arctic fox | L | L | L | M | H | VH | claw | Snow dive: strikes and cannot be hit this turn |
-| Snow leopard | L | H | VL | H | H | M | claw | Cliff pounce: ignores defense |
-| **Woolly mammoth** (boss) | MAX | H | VH | VL | VL | L | stomp | Tusk sweep: also hurts the legs |
+| Snow leopard | L | H | VL | H | H | M | claw | Cliff pounce: full charge stuns, if it goes first |
+| **Woolly mammoth** (boss) | MAX | H | VH | VL | VL | L | stomp | Tusk charge: hits the body; full charge also hurts the legs |
 
 ## Delta (Drowned Delta when mutated)
 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Hippo | VH | VH | H | L | VL | VL | stomp | River jaws: hits far harder at full charge |
+| Hippo | VH | VH | H | L | VL | VL | stomp | River jaws: heals it by a small part of the damage |
 | Rhino | H | H | VH | M | VL | VL | stomp | Horn charge: the heaviest blow, but goes last |
 | Cape buffalo | VH | M | H | M | VL | L | stomp | Surefooted giant*: its legs never break |
 | Honey badger | L | M | VH | L | L | H | claw | Fearless*: no fear, stun or poison |
-| Sable antelope | M | H | L | H | L | M | kick | Scimitar horns: also hurts the legs |
-| Zebra | M | M | L | VH | M | L | kick | Dazzle*: harder to hit |
-| **Giant sloth** (boss) | VH | VH | H | VL | VL | M | claw | Giant claws: a very heavy blow |
+| Sable antelope | M | H | L | H | L | M | kick | Underdog*: hits harder when the enemy has more health than it |
+| Zebra | M | M | L | VH | M | L | kick | Dazzle*: the enemy cannot aim or land a critical hit |
+| **Giant sloth** (boss) | VH | VH | H | VL | VL | M | claw | Giant claws: full charge goes through guards |
 
 ## Mutations
 
@@ -96,17 +96,17 @@ One for each part, plus the senses and the reflexes.
 | Head | Venom fangs | bite poisons |
 | Head | Saw teeth | bite bleeds |
 | Head | Dread throat | call scares: charge drains |
-| Body | Spines | biting it or using a leg attack on it hurts |
+| Body | Spines | whoever hits its body gets hurt |
 | Body | Plates | more defense, less speed |
-| Body | Flash organs | call blinds, a little more dodge |
+| Body | Lantern skin | call blinds, a little more dodge |
 | Legs | Shock pads | leg attack stuns, less speed |
-| Legs | Spring tendons | more speed |
-| Legs | Adrenal glands | hits harder when hurt |
-| Tail | Stinger | body attack poisons, drains only at full charge |
+| Legs | Spring tendons | more speed, a little more dodge |
+| Legs | Adrenal glands | flies into a rage at half health, once a fight |
+| Tail | Stinger | a fully charged body attack poisons |
 | Tail | Club tail | body attack stuns, less speed |
 | Tail | Whip tail | more dodge, less speed |
 | Senses | Third eye | sees through boss feints, more critical hits |
-| Senses | Echolocation | cannot be blinded, finds the hidden |
+| Senses | Echolocation | more senses, can't be blinded or dazzled |
 | Senses | Bloodhound | more senses, the bleeding cannot dodge |
 | Reflexes | Loose skin | bites often miss it, a little more dodge |
 | Reflexes | Hair trigger | leg attacks often miss it, a little more dodge |
@@ -114,34 +114,34 @@ One for each part, plus the senses and the reflexes.
 
 ## Secrets
 
-Born with every hybrid of the pair, on top of its ability. The lab shows ??? until one has been made.
+Every cross of the pair is one. It has its own ability and fixed stats, in place of its parents'. The lab shows ??? until one has been made.
 
-| Pair | Secret | Effect |
-| --- | --- | --- |
-| Dog + Wolf | Dogwolf | every move starts at level 4 and levels up twice as fast |
-| Skunk + Porcupine | Stink bomb | touching it blinds |
-| Arctic hare + Cheetah | Blur | every third turn it moves twice |
-| Opossum + Wolverine | Undying | two last stands |
-| Zebra + Tiger | Phantom stripes | harder to hit, and after a dodge the next blow cannot miss and hits harder |
-| Capybara + Camel | Zen | guarding a real hit heals it |
-| Armadillo + Woolly mammoth | Fortress | its guard never runs low, but it always goes last |
-| Snow leopard + Sabertooth | Ghost saber | every bite bleeds, and the bleeding hurts twice as much |
-| Hyena + Hell pig | Bone eater | heals when it breaks a part |
-| Lynx + Cougar | Dead eye | aimed blows lose nothing |
-| Longhorn + Giant ape | Minotaur | pays health, not focus, for a full charge that hits harder |
-| Anteater + Giant sloth | Reaper | full charge smashes guards and hits harder |
-| Irish elk + Moose | Evergreen | every third turn, broken parts grow back halfway and it heals a little |
-| Elephant + Rhino | Juggernaut | broken parts never stop it and weaken it half as much; nothing stuns it |
-| Goat + Sable antelope | Devil horns | the enemy starts every fight scared, losing charge |
-| Cat + Lion | Big ego | hits harder until it is badly hurt |
-| Bighorn ram + Musk ox | Headbanger | the first hit it guards each fight loads a blow that stuns |
-| Horse + Giraffe | High horse | too tall: kicks land harder, and until its legs break, head attacks often miss and its head is safe |
-| Gorilla + Hippo | Loudmouth | its calls are twice as strong |
-| Arctic fox + Spider monkey | Nine tails | every clean hit steals a charge |
-| Honey badger + Wombat | Unbreakable | its parts cannot break, and its hide is thicker |
-| Pig + Polar bear | Hogzilla | grows every time it feasts |
-| Grizzly + Cape buffalo | Rude awakening | once a fight, at half health, every move charges fully, and its next hit lands harder and cannot miss |
-| Bison + Boar | Stampede | each attack in a row hits harder |
+| Pair | Secret | Health | Attack | Defense | Speed | Dodge | Senses | Ability |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Dog + Wolf | Dogwolf | M | H | H | H | M | H | New tricks: kills count twice, and its moves reach level 7 |
+| Skunk + Porcupine | Stink bomb | H | M | MAX | L | M | H | Eye-watering: touching it blinds |
+| Arctic hare + Cheetah | Blur | L | M | VL | MAX | MAX | H | Double time: it moves twice every third turn, and after a dodge |
+| Opossum + Wolverine | Undying | M | H | H | M | L | H | Not today: two last stands |
+| Zebra + Tiger | Phantom stripes | M | H | L | H | MAX | M | Missed me: after a dodge, its next attack cannot miss and is critical |
+| Capybara + Camel | Zen | VH | M | H | M | L | VH | Happy place: guarding a real hit heals it |
+| Armadillo + Woolly mammoth | Fortress | MAX | VH | MAX | none | none | M | Immovable object: guarding uses up only 2 of its charge |
+| Snow leopard + Sabertooth | Ghost saber | M | VH | L | H | H | H | Deep cuts: every bite bleeds, and the bleeding hurts twice as much |
+| Hyena + Hell pig | Bone eater | H | MAX | M | M | VL | M | Crunch time: heals when it breaks a part |
+| Lynx + Cougar | Dead eye | M | H | L | H | M | MAX | Bullseye: aimed blows lose nothing |
+| Longhorn + Giant ape | Minotaur | VH | VH | H | M | VL | L | Seeing red: pays health, not focus, for a full charge, and flies into a rage |
+| Anteater + Giant sloth | Reaper | H | VH | H | L | VL | H | Knock knock: full charge smashes guards and hits harder |
+| Irish elk + Moose | Evergreen | VH | H | M | M | L | M | Back in bloom: every third turn, broken parts grow back halfway and it heals a little |
+| Elephant + Rhino | Juggernaut | VH | H | VH | L | VL | M | Walk it off: broken parts never stop it and weaken it half as much; nothing stuns it |
+| Goat + Sable antelope | Devil horns | M | H | M | H | M | M | Jump scare: the enemy starts every fight scared, losing charge |
+| Cat + Lion | Big ego | M | H | L | H | H | M | Showing off: hits harder until it is badly hurt |
+| Bighorn ram + Musk ox | Headbanger | VH | M | VH | M | VL | M | Return to sender: the first hit it guards each fight loads a blow that stuns |
+| Horse + Giraffe | High horse | H | M | M | H | L | H | Legs for days: too tall: kicks land harder, and its head cannot break until its legs do |
+| Gorilla + Hippo | Loudmouth | VH | VH | H | L | VL | M | No indoor voice: its calls are twice as strong |
+| Arctic fox + Spider monkey | Nine tails | M | H | L | H | H | VH | Yoink: every clean hit steals a charge |
+| Honey badger + Wombat | Unbreakable | H | M | MAX | L | L | VH | Built to last: its parts cannot break, and its hide is thicker |
+| Pig + Polar bear | Hogzilla | VH | H | M | L | L | H | Growing boy: grows with every feast, adding health, then attack, in turn |
+| Grizzly + Cape buffalo | Rude awakening | VH | H | H | M | VL | M | Poked the bear: at half health it wakes up: full charge, and one hard, sure hit |
+| Bison + Boar | Stampede | H | H | H | M | L | M | Another one: each attack in a row hits harder |
 
 ## Achievements
 

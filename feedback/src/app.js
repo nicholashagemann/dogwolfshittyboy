@@ -4,7 +4,7 @@ import { crowned } from './art/shed.js';
 import { mutate } from './art/mutations.js';
 import { unique, UNIQUE } from './art/unique.js';
 import { UNIQUE_B } from './art/unique-b.js';
-import { born, builds, nameOf, purebred, statOf } from './rules/creature.js';
+import { born, canUse, nameOf, purebred, ripeOf, statOf, ways } from './rules/creature.js';
 import { mutation, MUTATION_IDS, SLOTS } from './rules/moves.js';
 import { secret, SECRET_IDS } from './rules/secrets.js';
 import { area, AREA_IDS, species, STARTERS, STATS } from './rules/species.js';
@@ -36,7 +36,9 @@ const hexagon = creature => {
   return pic;
 };
 const fact = (name, text) => el('p', { className: 'fact' }, el('b', { textContent: name }), text);
-const abilityOf = id => { const { special } = species(id); return fact(title(special.kind === 'move' ? special.move.name : special.name), `${title(special.text)}.${special.kind === 'move' ? ' Needs 3 charge.' : ' Always on.'}`); };
+const DOES = { stun: 'stun', blind: 'blind', fear: 'scare', bleed: 'make it bleed', poison: 'poison' };
+const later = (id, { move, text }) => { const does = DOES[move.inflict], from = does && !text.includes('full charge') ? ripeOf(born(purebred(id)), 'special', move.inflict) : 0; return from > 3 ? `, and ${from} to ${does}` : ''; }; // when its effect takes more
+const abilityOf = id => { const { special } = species(id); return fact(title(special.kind === 'move' ? special.move.name : special.name), `${title(special.text)}.${special.kind === 'move' ? ` Needs 3 charge${later(id, special)}.` : ' Always on.'}`); };
 const ownAbility = id => fact(title(secret(id).ability), `${title(secret(id).text)}. In place of its parents’ abilities.`);
 const words = creature => { const top = STATS.map(s => [s, statOf(creature, s)]).filter(([, v]) => v >= 4.5 || v <= 1.5); return top.map(([s, v]) => `${WORDS[Math.max(1, Math.min(6, Math.round(v)))]} ${s}`).join(', '); };
 const sheet = (name, where, facts, creature, notes) => el('section', { className: 'sheet' }, el('div', {}, el('h2', { textContent: name }), el('p', { className: 'where', textContent: where }), ...facts), hexagon(creature), el('div', { className: 'notes' }, ...notes));
@@ -69,14 +71,14 @@ const animals = id => {
 const BEST = { dogwolf: 2, stink: 4, blur: 4, undying: 4, phantom: 6, zen: 4, fortress: 4, ghost: 8, bone: 6, minotaur: 4, reaper: 4, evergreen: 0, juggernaut: 0, devil: 0, ego: 4, headbanger: 0, highhorse: 4, loudmouth: 4, ninetails: 0, unbreakable: 0, hogzilla: 5, awakening: 4, stampede: 0, eyes: 0 }; // which of the twelve builds to show first
 const chosen = {};
 const secrets = id => {
-  const { name, pair } = secret(id), all = builds(...pair), pick = chosen[id] ?? BEST[id] ?? 0, genome = all[pick], creature = born(genome), about = title(name);
+  const { name, pair } = secret(id), all = ways(...pair), pick = chosen[id] ?? BEST[id] ?? 0, genome = all[pick], creature = born(genome), about = title(name);
   around = APPROVED.map(each => `secret-${each}`);
   const look = artFor(genome); theater.hidden = !look; if (look) show(look, creature, 'secret', about);
   const choose = el('select', { id: 'build', onchange: () => { chosen[id] = Number(choose.value); secrets(id); } }, all.flatMap((g, i) => (i % 2 ? [] : [el('option', { value: i, selected: i === pick, textContent: `${species(g.head).name} head, ${species(g.body).name} body, ${species(g.legs).name} legs, ${species(g.tail).name} tail` })])));
   const eyes = document.activeElement?.id === 'build';
   main.replaceChildren(sheet(about, `${nice(pair[0])} + ${species(pair[1]).name}`, [ownAbility(id), fact('Look', LOOK_TEXT[id]), el('label', { className: 'pickone' }, 'Which parts', choose)], creature,
     [box(`secret-${id}--look`, `${about}, look`, 'Look'), box(`secret-${id}--animation`, `${about}, animations`, 'Animations'), box(`secret-${id}--balance`, `${about}, ability and stats`, 'Ability and stats')]),
-  el('section', { className: 'group' }, el('h3', { textContent: 'All 24' }), el('div', { className: 'picks' }, APPROVED.map(each => tile(`secret-${each}`, title(secret(each).name), artFor(builds(...secret(each).pair)[chosen[each] ?? BEST[each] ?? 0]), 'secret', each === id, `secret-${each}`)))));
+  el('section', { className: 'group' }, el('h3', { textContent: 'All 24' }), el('div', { className: 'picks' }, APPROVED.map(each => tile(`secret-${each}`, title(secret(each).name), artFor(ways(...secret(each).pair)[chosen[each] ?? BEST[each] ?? 0]), 'secret', each === id, `secret-${each}`)))));
   if (eyes) document.getElementById('build').focus();
 };
 
@@ -85,11 +87,15 @@ const lab = (() => { const start = { a: 'wolf', b: 'elephant', split: 1, senses:
 const any = list => list[Math.floor(Math.random() * list.length)];
 const splicer = () => {
   try { localStorage.setItem('dogwolf-lab', JSON.stringify(lab)); } catch { /* it just starts fresh next time */ }
-  const { a, b, split, senses, grown } = lab, genome = builds(a, b)[split * 2 + senses], mutations = Object.values(grown).filter(id => MUTATION_IDS.includes(id)), creature = born(genome, 0, mutations), hidden = creature.secret;
+  // An ability that is a move needs the body part it is done with. A special cross has an ability of its own.
+  const { a, b, grown } = lab, all = ways(a, b), free = born(all[0]).secret !== null, may = i => free || canUse(all[i], all[i].special);
+  if (![0, 1].some(i => may(lab.split * 2 + i))) lab.split = SPLITS.findIndex((_, i) => may(i * 2) || may(i * 2 + 1));
+  if (!may(lab.split * 2 + lab.senses)) lab.senses = 1 - lab.senses;
+  const { split, senses } = lab, genome = all[split * 2 + senses], mutations = Object.values(grown).filter(id => MUTATION_IDS.includes(id)), creature = born(genome, 0, mutations), hidden = creature.secret;
   const shown = hidden && LOOK_TEXT[hidden] ? hidden : null, name = shown ? title(secret(shown).name) : title(nameOf(genome)), look = artFor(genome, mutations), plain = artFor(genome), focus = document.activeElement?.id;
   around = []; theater.className = 'fixed'; theater.hidden = !look; if (look) show(look, creature, shown ? 'secret' : homeOf(genome.body).place, name);
   const parent = (key, label) => { const s = el('select', { id: `parent-${key}`, onchange: () => { const other = key === 'a' ? 'b' : 'a'; if (lab[other] === s.value) lab[other] = lab[key]; lab[key] = s.value; splicer(); } }, HOMES.map(home => el('optgroup', { label: home.name }, home.ids.map(id => el('option', { value: id, selected: lab[key] === id, textContent: nice(id) }))))); return el('label', { className: 'pickone' }, label, s); };
-  const chips = (key, labels) => el('div', { className: 'chips' }, labels.map((text, i) => { const c = el('button', { id: `${key}-${i}`, textContent: text, onclick: () => { lab[key] = i; splicer(); } }); c.setAttribute('aria-pressed', lab[key] === i); return c; }));
+  const chips = (key, labels, can) => el('div', { className: 'chips' }, labels.map((text, i) => { const c = el('button', { id: `${key}-${i}`, textContent: text, disabled: !can(i), onclick: () => { lab[key] = i; splicer(); } }); c.setAttribute('aria-pressed', lab[key] === i); return c; }));
   const grows = SLOTS.flatMap(slot => MUTATION_IDS.filter(id => mutation(id).part === slot).map(id => { // this very hybrid, wearing each one
     const on = grown[slot] === id, t = tile(null, title(ownName(plain, genome, id) ?? mutation(id).name), artFor(genome, [id]), homeOf(genome.body).place, false, `mutation-${id}`, () => { lab.grown[slot] = on ? '' : id; splicer(); });
     t.id = `grow-${id}`; t.title = mutation(id).text; t.setAttribute('aria-pressed', on); return t;
@@ -99,8 +105,8 @@ const splicer = () => {
   const mutant = el('button', { id: 'mutate', textContent: 'Random mutations', onclick: () => { lab.grown = Object.fromEntries(SLOTS.filter(() => Math.random() < .5).map(slot => [slot, any(MUTATION_IDS.filter(id => mutation(id).part === slot))])); splicer(); } });
   main.replaceChildren(sheet(name, shown ? `${nice(a)} + ${species(b).name}. You found a special cross!` : `${nice(a)} + ${species(b).name}`, [hidden ? ownAbility(hidden) : abilityOf(genome.special), ...mutations.map(id => { const own = ownName(plain, genome, id); return fact(own ? `${own} (${mutation(id).name})` : title(mutation(id).name), `${title(mutation(id).text)}.`); })], creature,
     [el('div', { className: 'two' }, parent('a', 'First parent'), parent('b', 'Second parent')), el('div', { className: 'chips', style: 'margin:12px 0 16px' }, random, mutant), box(`splice-${a}-${b}-${split}${senses}`, about, 'Notes on this splice')]),
-  el('section', { className: 'group' }, el('fieldset', {}, el('legend', { textContent: `Two parts from the ${species(a).name}` }), chips('split', SPLITS.map(pair => pair.join(' + ')))),
-    el('fieldset', {}, el('legend', { textContent: 'Senses and ability' }), chips('senses', [`${species(a).name} senses, ${species(b).name} ability`, `${species(b).name} senses, ${species(a).name} ability`])),
+  el('section', { className: 'group' }, el('fieldset', {}, el('legend', { textContent: `Two parts from the ${species(a).name}` }), chips('split', SPLITS.map(pair => pair.join(' + ')), i => may(i * 2) || may(i * 2 + 1))),
+    el('fieldset', {}, el('legend', { textContent: 'Senses and ability' }), chips('senses', [0, 1].map(i => { const way = all[split * 2 + i], { special } = species(way.special); return `${species(way.senses).name} senses, ${species(way.special).name} ability${may(split * 2 + i) ? '' : ` (needs its ${special.move.part})`}`; }), i => may(split * 2 + i))),
     el('fieldset', {}, el('legend', { textContent: 'Mutations: one for each part, one for the senses, one for the reflexes' }), el('div', { className: 'picks six' }, grows))));
   if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
 };
@@ -114,12 +120,16 @@ const mutations = () => {
     ...SLOTS.map(slot => el('section', { className: 'group' }, el('h3', { textContent: title(slot) }), el('div', { className: 'list' }, MUTATION_IDS.filter(id => mutation(id).part === slot).map(id => { const own = TWISTS.find(u => u.mutation === id), star = WEARS[own.animals[0]] ?? own.animals[0]; return el('div', {}, el('p', { className: 'fact' }, el('b', { textContent: title(mutation(id).name) }), `${title(mutation(id).text)}.`), el('div', { className: 'two pics' }, try_(MODELS[id], id, nice(MODELS[id])), try_(star, id, own.name)), box(`mutation-${id}`, `${title(mutation(id).name)} mutation`, 'Notes')); })))));
 };
 const fresh = () => {
-  const moose = purebred('moose');
-  around = []; theater.className = 'fixed'; theater.hidden = false; show(artFor(moose), born(moose), 'woods', 'Moose');
-  const changed = id => el('div', {}, el('div', { className: 'two pics' }, tile(`animal-${id}`, nice(id), artFor(purebred(id)), homeOf(id).place, false, `animal-${id}`), el('div', {}, abilityOf(id), ...(CHANGED.stats[id] ? [el('p', { textContent: `Now ${CHANGED.stats[id]}.` })] : []))));
-  main.replaceChildren(el('div', { className: 'two halves' }, el('div', {}, el('h2', { textContent: 'Shed' }), el('p', { textContent: 'The moose’s antlers break in place of another part, once a fight. Press “Shed” to see it.' })), box('new-shed', 'Shed, the moose’s ability', 'Notes')),
-    el('section', { className: 'group' }, el('h3', { textContent: 'New abilities' }), el('div', { className: 'list' }, CHANGED.abilities.map(changed)), box('new-abilities', 'New abilities', 'Notes')),
-    el('section', { className: 'group' }, el('h3', { textContent: 'Also new' }), el('p', {}, 'Every ', el('a', { href: '#secrets', textContent: 'special cross' }), ' now has fixed stats and one ability of its own, in place of its parents’. The ', el('a', { href: '#animal-cat', textContent: 'cat' }), ' is a tabby. Flash organs are now called ', el('a', { href: '#mutations', textContent: 'lantern skin' }), '.')));
+  const star = purebred('snowleopard');
+  around = []; theater.className = 'fixed'; theater.hidden = false; show(artFor(star), born(star), homeOf('snowleopard').place, 'Snow leopard');
+  const changed = id => el('div', { className: 'two pics' }, tile(`animal-${id}`, nice(id), artFor(purebred(id)), homeOf(id).place, false, `animal-${id}`), el('div', {}, abilityOf(id)));
+  const group = (name, inside, note) => el('section', { className: 'group' }, el('h3', { textContent: name }), inside, box(note, name, 'Notes'));
+  main.replaceChildren(el('h2', { textContent: 'New in the rules' }),
+    group('Abilities', el('div', { className: 'list' }, CHANGED.abilities.map(changed)), 'new2-abilities'),
+    group('Special crosses', el('div', { className: 'list' }, CHANGED.crosses.map(id => el('div', {}, el('p', { className: 'fact' }, el('b', { textContent: title(secret(id).name) }), `${title(secret(id).ability)}: ${secret(id).text}.`)))), 'new2-crosses'),
+    group('Mutations', el('div', { className: 'list' }, CHANGED.mutations.map(id => el('p', { className: 'fact' }, el('b', { textContent: title(mutation(id).name) }), `${title(mutation(id).text)}.`))), 'new2-mutations'),
+    group('Crossing', el('p', {}, 'A special move needs the body part it is done with: giant claws need the giant sloth’s legs. The ', el('a', { href: '#splicer', textContent: 'Unholy Union' }), ' page shows in grey what can’t be had.'), 'new2-crossing'),
+    group('Claws', el('p', { textContent: 'Aimed at a head, leg or tail, claws lose less damage than other attacks. They don’t cause bleeding.' }), 'new2-claws'));
 };
 const balance = () => {
   theater.hidden = true; document.body.dataset.place = 'mountains';

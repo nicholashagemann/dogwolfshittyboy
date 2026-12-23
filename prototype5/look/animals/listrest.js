@@ -1,5 +1,9 @@
-// The ones that got only the shared necks and legs: id, Wikipedia page, what the real animal looks like
+// The ones that got only the shared necks and legs, and the giant sloth, redrawn: id, Wikipedia page, what the real animal looks like
 export const ROUND = 'rest';
+const OWN = {
+  wolf: 'only the neck and the front legs; its hind legs are your choice, on the first page.',
+  megatherium: 'a smaller head on a longer neck, bigger hips, claws turned in.',
+};
 export const ANIMALS = [
   ['wolf', 'Wolf', 'long straight legs, a level back.'],
   ['pig', 'Domestic_pig', 'a long barrel of a body on short legs, a flat snout.'],
@@ -21,5 +25,5 @@ export const ANIMALS = [
   ['mammoth', 'Woolly_mammoth', 'a high domed head, a back that slopes down behind, long curved tusks.'],
   ['honeybadger', 'Honey_badger', 'long and low, a pale back over a black belly, small ears.'],
   ['sable', 'Sable_antelope', 'long legs, a stiff mane, long horns swept back.'],
-  ['megatherium', 'Megatherium', 'a huge heavy rear and tail, long front claws, a small head.'],
-].map(([id, page, real]) => [id, page, real, id === 'wolf' ? 'only the neck and the front legs; its hind legs are your choice, on the first page.' : 'only the neck and the legs, as on all 48.']);
+  ['megatherium', 'Megatherium', 'enormous hips and tail, a back sloping up to them, a small narrow head, walks on the sides of its front feet.'],
+].map(([id, page, real]) => [id, page, real, OWN[id] ?? 'only the neck and the legs, as on all 48.']);

@@ -11,6 +11,7 @@ export const LOOK_TEXT = {
 export const MODELS = { venom: 'wolf', saw: 'dog', dread: 'polarbear', spines: 'tiger', plates: 'zebra', glow: 'moose', shock: 'horse', tendons: 'cheetah', adrenal: 'tiger', stinger: 'snowleopard', club: 'rhino', whip: 'pig', third: 'hyena', echo: 'horse', hound: 'bison', skin: 'dog', trigger: 'boar', ragdoll: 'gorilla' };
 // Whose ability or stats changed in the last big update. The words and numbers themselves come from the rules.
 export const CHANGED = {
-  abilities: ['moose', 'porcupine', 'irishelk', 'grizzly', 'cougar', 'wombat', 'smilodon', 'anteater', 'armadillo', 'spidermonkey', 'gigantopithecus', 'hyena', 'giraffe', 'cheetah', 'camel', 'daeodon', 'polarbear', 'wolverine', 'hare', 'mammoth', 'hippo', 'sable', 'zebra', 'megatherium'],
-  stats: { smilodon: 'speed 3, was 4', daeodon: 'attack 5, was 6; senses 2, was 1' },
+  abilities: ['dog', 'giraffe', 'snowleopard', 'spidermonkey', 'sable', 'bison'],
+  crosses: ['blur', 'dogwolf'],
+  mutations: ['spines', 'tendons', 'adrenal', 'stinger', 'echo'],
 };

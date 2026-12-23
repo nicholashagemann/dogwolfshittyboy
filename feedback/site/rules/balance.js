@@ -21,7 +21,8 @@ export const RULES = {
   tired: 0.5, // chance to stay hidden kept each time it is repeated
   focus: 3, // for a whole area, boss included; the dog gets it back every fight
   focusCharge: 2, // a good boy adds one more
-  lastsFor: { bleed: 3, poison: 1, stun: 1, blind: 2, fear: 4, rage: 3 }, // turns; poison never wears off, and a stun waits for the turn it takes
+  praise: 0.02, // and health that each focus gives it back
+  lastsFor: { bleed: 3, poison: 1, stun: 1, blind: 2, fear: 3, rage: 3 }, // turns; poison never wears off, and a stun waits for the turn it takes
   bleed: 0.03, // health lost at the end of each turn
   poison: 0.015, // the same, but for the whole fight
   rage: 1.35,
@@ -29,8 +30,9 @@ export const RULES = {
   aim: { bite: 0.8, leg: 0.85, body: 0.9, special: 0.8, call: 1, guard: 1 }, // hit chance when senses equal dodge: the heavier the blow, the less sure
   aimStep: 0.1, // hit chance for each point of senses over dodge
   fullAim: 0.2, // hit chance a full charge adds; all the way to certain
-  luck: 0.05, // everyone's chance of a critical hit
-  luckMost: 0.25, // the most that senses and luck can make of it: above this it would be chance, not skill
+  luck: 0.02, // everyone's chance of a critical hit
+  keen: 0.02, // and more for each point of senses
+  luckMost: 0.35, // the most that senses and luck can make of it: above this it would be chance, not skill
   insight: 0.06, // more of it for a third eye
   critical: 2, // force of a critical hit
   resize: 0.5, // stat lost per size step a part is stretched or shrunk
@@ -42,14 +44,12 @@ export const RULES = {
   hump: 0.1, // health a camel gets back when it falls below half, once a fight
   tough: { player: 1, prey: 0.5, boss: 0.8 }, // how much punishment each can take
   mutants: [1, 1, 2, 2, 3, 3], // mutations carried in each area of round two, boss included; the very last boss has one more
-  crossed: { points: 17, speed: 2 }, // the least a round-two boss may have: good, and not slow. `cap` keeps it from being overpowered
+  crossed: { points: 16, speed: 1.5 }, // the least a round-two boss may have: good, and not slow, unless the extinct animal is slower still. `cap` keeps it from being overpowered
   fierce: { player: 1, prey: 0.7, boss: 0.85, mutant: 0.9, last: 1 }, // how hard each hits; bosses more with every round
   patience: 0.2, // extra damage for every turn a patient hunter waited
   patient: 3, // turns of waiting that count
-  grip: 2, // turns a tail grab holds on, the one it lands in included
   shift: 3, // furthest a howl or growl can move a stat
   ambush: 0.5,
-  grit: 0.25,
   sore: { step: 0.1, below: [0.75, 0.5, 0.25] }, // a sore loser hits this much harder for each of these its health is below
   outrun: { step: 0.1, most: 0.3 }, // hit chance lost for each point of speed a cheetah has over its enemy
   elusive: 0.15, // hit chance lost against an animal that darts about

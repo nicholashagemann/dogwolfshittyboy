@@ -51,7 +51,7 @@ export const MARKS_B = {
   giraffeLeg: (x, y, v, t, n) => t < .62 && patch(x, y, 7.5, 1.9) ? (v > 2 ? 2 : 1) : Math.max(v, 3),
 };
 export const BODIES_B = {
-  hippo: { hip: [-31, -38, 20.5], mid: [-4, -36.5, 24], chest: [22, -39.5, 22], leg: 1.6, belly: .62, fur: 0, paw: 'pad', hindX: -32, foreX: 24, hock: [0, -10], seg: [12, 11, 13, 12], shin: 1.2, apart: 17, farTop: 2, edge: 0, reach: [1.5, .45] },
+  hippo: { hip: [-31, -38, 20.5], mid: [-4, -36.5, 24], chest: [22, -39.5, 22], leg: 1.6, belly: .62, fur: 0, paw: 'pad', hindX: -32, foreX: 25, hock: [0, -10], seg: [12, 11, 13, 12], shin: 1.2, apart: 17, farTop: 2, edge: 0, reach: [1.5, .5] },
   zebra: { hip: [-29, -59, 15], mid: [-6, -57.5, 15.5], chest: [18, -60, 16.5], leg: .98, belly: 2, fur: 0, paw: 'hoof', hindX: -34, foreX: 20, hock: [-5, -22], seg: [22, 20, 23, 24], shin: .88 },
   porcupine: { hip: [-22, -24, 14], mid: [-4, -26, 14.5], chest: [15, -23, 11.5], leg: 1, belly: 2, fur: 1.4, paw: 'dog', reach: [1.35, .5], hindX: -23, foreX: 15, hock: [-3, -7], seg: [10, 9, 8, 8], apart: 17, farTop: 2, edge: 0, quills: 'quill' },
   opossum: { hip: [-23, -27, 12.5], mid: [-5, -28, 12.5], chest: [14, -26, 11.5], leg: .9, belly: 2, fur: 2.4, paw: 'dog', reach: [1.3, .55], hindX: -26, foreX: 15, hock: [-3, -9], seg: [12, 11, 10, 9], apart: 17, farTop: 2, edge: 0 },
@@ -64,7 +64,7 @@ export const BODIES_B = {
   giraffe: { hip: [-24, -88, 14.5], mid: [-4, -96, 16], chest: [17, -105, 18], leg: 1, belly: 2, fur: 0, paw: 'hoof', hindX: -31, foreX: 21, hock: [-6, -36], seg: [31, 28, 45, 45], shin: .88, apart: 14 },
   camel: { hip: [-28, -65, 14], mid: [-4, -65, 14.5], chest: [19, -66, 16], leg: 1, belly: 2, fur: .8, paw: 'hoof', hindX: -34, foreX: 21, hock: [-5, -25], seg: [24, 23, 27, 27], shin: .92, humps: [[-20, -17, 12.5, -2.5], [10, -17.5, 11, 1.5]] },
   hare: { hip: [-19, -29, 15], mid: [-3, -30, 13], chest: [13, -29, 11], leg: .9, belly: 2, fur: 1.8, paw: 'hare', reach: [1.3, .6], hindX: -14, foreX: 17, hock: [-12, -5], seg: [14, 14, 11, 11], edge: 0, apart: 10 },
-  megatherium: { hip: [-27, -48, 27], mid: [-3, -54, 24], chest: [20, -57, 20], leg: 2, belly: 2, fur: 3.4, paw: 'sloth', hindX: -30, foreX: 26, hock: [0, -14], seg: [17, 15, 23, 23], shin: 1.15, apart: 17, edge: 0 },
+  megatherium: { hip: [-24, -56, 29], mid: [1, -56, 23], chest: [21, -54, 17], leg: 1.85, belly: 2, fur: 3.4, paw: 'sloth', hindX: -28, foreX: 25, hock: [0, -14], seg: [20, 18, 21, 21], shin: 1.15, apart: 17, edge: 0 },
 };
 export const EYES_B = {
   dot: ['..KKKK....', '.KWWPK....', '.KWWPK....', '..KKKK....', '..........'],
@@ -81,7 +81,7 @@ const ape = { eye: [8, -4], eyeMap: 'deep', iris: ['#c07a34', '#7a4418'], neck: 
   nose: [[16, 0], [20, 2], [20, 4], [16, 3]], lip: [[22, 9], [18, 10], [12, 10], [8, 9]], fangs: [[18, 6, 3], [14, 2, 2], [11, 3, 2]], lipY: 10,
   jaw: { at: [2, 11], rest: .1, tone: 2, p: [[-4, -1], [8, 0], [17, -1], [19, 2], [16, 7], [7, 9], [-3, 7]], teeth: [[16, 5, 3]] } };
 export const HEADS_B = {
-  hippo: { neck: [21, 18.5], at: [45, -45], earGap: 6, eye: [5, -9], eyeMap: 'bead', iris: ['#8a5a34', '#54341f'], toothSize: 1.25,
+  hippo: { neck: [21, 18.5], at: [43, -45.5], earGap: 6, eye: [5, -9], eyeMap: 'bead', iris: ['#8a5a34', '#54341f'], toothSize: 1.25,
     earShape: [[[-9, -11], [-12, -18], [-8, -23], [-2, -20], [-2, -12]], [[-8, -14], [-9, -18], [-6, -20], [-4, -14]]],
     shape: [[-15, -5], [-10, -13], [-1, -15], [3, -17], [9, -15], [14, -9], [22, -7], [31, -11], [39, -10], [44, -4], [45, 7], [40, 13], [30, 13], [20, 10], [11, 11], [3, 15], [-7, 16], [-15, 10]],
     planes: [[4, [[-10, -13], [-1, -15], [3, -17], [9, -15], [14, -9], [22, -7], [31, -11], [39, -10], [41, -6], [31, -7], [20, -3], [8, -6], [-2, -9]]], [2, [[-15, 3], [-2, 5], [12, 5], [22, 6], [30, 13], [20, 10], [11, 11], [3, 15], [-7, 16], [-15, 10]]], [4, [[31, 1], [41, 0], [44, 6], [40, 11], [31, 11]]]],
@@ -169,12 +169,12 @@ export const HEADS_B = {
     planes: [[4, [[-7, -8], [0, -11], [7, -9], [13, -5], [7, -5], [0, -7]]], [2, [[-9, 3], [1, 5], [7, 6], [3, 9], [-4, 10], [-9, 6]]], [5, [[8, 0], [15, 0], [16, 3], [13, 5], [8, 4]]]],
     nose: [[14, -4], [17, -2], [17, 0], [15, -1]], whiskers: [[12, 2], [14, 3], [11, 4]], lip: [[16, 3], [13, 5], [8, 5]], fangs: [[13, 3, 2]], lipY: 5,
     jaw: { at: [2, 7], rest: .06, tone: 3, p: [[-3, -1], [5, 0], [11, -1], [12, 1], [9, 3], [3, 4], [-2, 3]], teeth: [[10, 2, 2]] } },
-  megatherium: { neck: [18, 12], flow: 1, at: [45, -72], earGap: 6, eye: [5, -4], eyeMap: 'bead', iris: ['#6b4a2c', '#3e2a1c'], flat: [25, 20],
-    earShape: [[[-8, -6], [-10, -11], [-7, -14], [-3, -12], [-3, -6]], [[-7, -7], [-8, -10], [-6, -12], [-4, -8]]],
-    shape: [[-14, 3], [-13, -6], [-8, -12], [0, -15], [8, -13], [14, -8], [22, -6], [29, -3], [32, 3], [29, 9], [20, 10], [12, 11], [5, 16], [-4, 18], [-12, 13]],
-    planes: [[4, [[-8, -12], [0, -15], [8, -13], [14, -8], [6, -9], [-3, -10]]], [2, [[-14, 5], [-4, 9], [6, 9], [12, 11], [5, 16], [-4, 18], [-12, 13]]], [4, [[2, -9], [10, -9], [16, -6], [22, -4], [21, 5], [12, 8], [3, 6], [-1, -1]]], [5, [[4, -8.6], [10, -8.6], [15, -6], [9, -6], [4, -6.6]]], [1, [[-3, 0], [2, -5.4], [9, -5.4], [11, -2], [6, .4], [1, 3]]], [3, [[19, -4], [26, -3], [31, 2], [28, 8], [19, 9], [16, 3]]], [4, [[21, -2], [27, -1], [29, 3], [22, 3]]], ...locks([[-12, -6, 8], [-9, -9, 8], [-5, -11, 7], [-11, 3, 8], [-7, 5, 8], [-3, 8, 7], [1, 9, 6], [-8, -2, 7]], 2), ...locks([[-10, -8, 7], [-6, -10, 6], [-9, 4, 7], [-5, 6, 7], [-1, 8, 6]], 4)],
-    nose: [[25, -5], [29, -3], [31, 0], [28, 1], [26, -1]], wrinkles: [[16, 0]], lip: [[30, 6], [26, 8], [19, 8], [12, 7]], fangs: [[25, 3, 2]], lipY: 8,
-    jaw: { at: [3, 10], rest: .06, tone: 2, p: [[-3, -1], [9, 0], [21, -1], [24, 1], [20, 5], [9, 7], [-2, 5]], teeth: [[19, 2, 2]] } },
+  megatherium: { neck: [14, 9.6], flow: 1, at: [51, -76], earGap: 5, eye: [4, -3.6], eyeMap: 'bead', iris: ['#6b4a2c', '#3e2a1c'], flat: [20, 16],
+    earShape: [[[-6.7, -5], [-8.4, -9.2], [-5.9, -11.8], [-2.5, -10.1], [-2.5, -5]], [[-5.9, -5.9], [-6.7, -8.4], [-5, -10.1], [-3.4, -6.7]]],
+    shape: [[-11.8, 2.5], [-10.9, -5], [-6.7, -10.1], [0, -12.6], [6.7, -10.9], [11.2, -7.5], [16.6, -5.6], [21.3, -2.8], [23.3, 2.8], [21.3, 8.5], [15.2, 9.4], [9.9, 10.3], [4.2, 13.4], [-3.4, 15.1], [-10.1, 10.9]],
+    planes: [[4, [[-6.7, -10.1], [0, -12.6], [6.7, -10.9], [11.2, -7.5], [5, -7.6], [-2.5, -8.4]]], [2, [[-11.8, 4.2], [-3.4, 7.6], [5, 7.6], [9.9, 10.3], [4.2, 13.4], [-3.4, 15.1], [-10.1, 10.9]]], [4, [[1.7, -7.6], [8.4, -8.5], [12.6, -5.6], [16.6, -3.8], [15.9, 4.7], [9.9, 7.5], [2.5, 5], [-0.8, -0.8]]], [5, [[3.4, -7.2], [8.4, -8.1], [11.9, -5.6], [7.6, -5.6], [3.4, -5.5]]], [1, [[-2.5, 0], [1.7, -4.5], [7.6, -5.1], [9.2, -1.9], [5, 0.3], [0.8, 2.5]]], [3, [[14.6, -3.8], [19.3, -2.8], [22.6, 1.9], [20.6, 7.5], [14.6, 8.5], [12.6, 2.8]]], [4, [[15.9, -1.9], [19.9, -0.9], [21.3, 2.8], [16.6, 2.8]]], ...locks([[-10.1, -5, 8], [-7.6, -7.6, 8], [-4.2, -9.2, 7], [-9.2, 2.5, 8], [-5.9, 4.2, 8], [-2.5, 6.7, 7], [0.8, 7.6, 6], [-6.7, -1.7, 7]], 2), ...locks([[-8.4, -6.7, 7], [-5, -8.4, 6], [-7.6, 3.4, 7], [-4.2, 5, 7], [-0.8, 6.7, 6]], 4)],
+    nose: [[18.6, -4.7], [21.3, -2.8], [22.6, 0], [20.6, 0.9], [19.3, -0.9]], wrinkles: [[12.6, 0]], lip: [[22, 5.6], [19.3, 7.5], [14.6, 7.5], [9.9, 6.6]], fangs: [[18.6, 2.8, 2]], lipY: 7.4,
+    jaw: { at: [2.5, 8.4], rest: .06, tone: 2, p: [[-2.5, -0.8], [7.6, 0], [15.9, -0.9], [17.9, 0.9], [15.2, 4.7], [7.6, 6.6], [-1.7, 4.2]], teeth: [[14.6, 1.9, 2]] } },
 };
 export const ANIMALS_B = {
   hippo: { name: 'hippo', body: 'hippo', head: 'hippo', tailShape: [[4, 2, 3], [-2, 9, 2.4, 0, -6], [-4, 17, 2.6, 2, -12]], coat: 'hippo', legMark: 'creases', size: 1.5 },
@@ -190,7 +190,7 @@ export const ANIMALS_B = {
   giraffe: { name: 'giraffe', body: 'giraffe', head: 'giraffe', tail: 'cord', coat: 'giraffe', mane: 'gorilla', mark: 'giraffe', neckMark: 'giraffe', legMark: 'giraffeLeg', size: 1.2 },
   camel: { name: 'camel', body: 'camel', head: 'camel', tail: 'cord', coat: 'camel', mane: 'camelWool', size: 1.22 },
   hare: { name: 'Arctic hare', body: 'hare', head: 'hare', tail: 'stub', coat: 'hare', size: .95 },
-  megatherium: { name: 'Megatherium', body: 'megatherium', head: 'megatherium', tailShape: [[12, 16, 16], [-6, 24, 12.5, 0, -4], [-22, 31, 8.5, 0, -10], [-37, 34, 4, 2, -16]], tailFur: 3, tailMark: 'strands', coat: 'sloth', mark: 'strands', neckMark: 'strands', size: 1.58 },
+  megatherium: { name: 'Megatherium', body: 'megatherium', head: 'megatherium', tailShape: [[14, 10, 20], [-4, 24, 15, 0, -4], [-18, 37, 10, 0, -10], [-32, 46, 4.5, 2, -16]], tailFur: 3, tailMark: 'strands', coat: 'sloth', mark: 'strands', neckMark: 'strands', size: 1.58 },
 };
 
 // ---- parts only these animals have. Each draws with the kit that beast.js hands over. ----
@@ -220,9 +220,9 @@ export const PAWS_B = {
   sloth: { arm: .88, draw({ out, poly, blank, above, coat, bare }, F, far, striking, front) { // hooks as long as the foot in front, short ones behind
     const f = P => P.map(([x, y]) => [F[0] + x, F[1] + y]), T = poly(poly(blank(), f([[-9, 0], [-9, -7], [-5, -12], [5, -12], [10, -8], [12, -3], [12, 0]]), 2), f([[-4, -11], [5, -12], [10, -8], [3, -8]]), 3);
     out.stamp(T, coat, { far });
-    const [n, d, w] = front ? striking ? [16, 11, 5] : [11, 4.6, 4.6] : [7, 2.6, 3.4];
+    const [n, d, w] = front ? striking ? [16, 11, 5] : [-10, 3.4, 4.4] : [7, 2.6, 3.4], fold = front && !striking ? 1 : 0;
     for (const [x, y] of front ? [[11, -3.4], [4.5, -4.4], [-2, -5.2]] : [[9.6, -2.8], [4, -3.4]]) { // each claw, then a furry knuckle over its root
-      const bone = blank(); poly(bone, f(curve(x - 1, y, n + 2, d, w + 2)), 0); poly(bone, f(curve(x, y, n, d, w)), 3); poly(bone, f(curve(x + 1, y - .8, n - 3, d - 2, w * .45)), 5);
+      const bone = blank(); const turn = fold ? -1 : 1; poly(bone, f(curve(x - turn, y, n + 2 * turn, d, w + 2)), 0); poly(bone, f(curve(x, y, n, d, w)), 3); poly(bone, f(curve(x + turn, y - .8, n - 3 * turn, d - 2, w * .45)), 5);
       if (!bare) out.stamp(front && striking ? bone : above(bone, F[1]), 'bone', { far: far * 2, line: false });
       out.stamp(poly(poly(blank(), f([[x - 4.5, y - 2.4], [x - 1, y - 3.8], [x + 2.6, y - 2.4], [x + 3.4, y + .6], [x + 1.6, y + 3], [x - 3, y + 3.2]]), 2), f([[x - 3.4, y - 2.4], [x - .6, y - 3.4], [x + 2, y - 2], [x + 1, y - .6], [x - 2.4, y - .8]]), 3), coat, { far });
     }

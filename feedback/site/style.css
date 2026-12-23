@@ -16,7 +16,7 @@ nav a[aria-current]{color:var(--ink);background:var(--gold)}
 #moves{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px 16px 14px;background:var(--ink)}
 button,select{min-height:44px;padding:8px 14px;border:0;background:var(--paper);color:var(--ink);font-size:17px;cursor:pointer;border-radius:0}
 select{font:16px "Atkinson Hyperlegible",Verdana,sans-serif;width:100%}
-button:hover{background:#fff}button[aria-pressed=true]{background:var(--gold)}
+button:hover:enabled{background:#fff}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:var(--gold)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 main{max-width:1240px;margin:auto;padding:24px 20px 60px}
 .sheet{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
