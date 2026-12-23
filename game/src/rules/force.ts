@@ -1,8 +1,10 @@
 import { RULES } from './balance.ts';
-import { isPure, levelOf, moveOf, perk, SOURCE, statOf } from './creature.ts';
+import { isPure, levelOf, moveAt, moveOf, perk, SOURCE, statOf } from './creature.ts';
 import type { Blow, Fight, Fighter, Plan, Side } from './fight.ts';
 import { concentrate } from './focus.ts';
 import type { FullMove, MoveId, Part } from './moves.ts';
+import { roll } from './rng.ts';
+import type { Dice } from './rng.ts';
 import type { Stat } from './species.ts';
 import { other } from './wounds.ts';
 
@@ -17,17 +19,21 @@ const fury = ({ rank, creature }: Fighter): keyof typeof RULES.fierce => {
   return isPure(creature.genome) ? 'boss' : 'mutant';
 };
 
+// What the charge and the level of a move make of it.
+const charged = (charge: number): number => RULES.chargeBase + RULES.chargeStep * charge;
+const trained = ({ creature }: Fighter, id: MoveId): number => 1 + RULES.level * (levelOf(creature, id) - 1);
+
 // How hard it hits: everything that is up to the attacker, and nothing about the enemy.
 export const might = (me: Fighter, id: MoveId, move: FullMove): number => {
   const charge = me.charge[id];
-  const ready = (RULES.chargeBase + RULES.chargeStep * charge) * (1 + RULES.reaper * perk(me.creature, 'reaper') * Number(charge === RULES.full));
+  const ready = charged(charge) * (1 + RULES.reaper * perk(me.creature, 'reaper') * Number(charge === RULES.full));
   const proud = RULES.ego * perk(me.creature, 'big ego') * Number(me.hp > RULES.humbled);
   const stilts = 1 + RULES.stilts * perk(me.creature, 'high horse') * Number(id === 'leg');
   const steps = RULES.sore.below.filter((share) => me.hp < share).length;
   const sore = 1 + perk(me.creature, 'sore') * (RULES.sore.step * steps);
   const eager = 1 + RULES.patience * perk(me.creature, 'patient') * me.waited;
   const mood = (1 + proud) * stilts * eager * sore * (1 + move.healthy * me.hp);
-  const skill = (1 + RULES.level * (levelOf(me.creature, id) - 1)) * injury(me, move.part) * (me.status.rage > 0 ? RULES.rage : 1);
+  const skill = trained(me, id) * injury(me, move.part) * (me.status.rage > 0 ? RULES.rage : 1);
   return (RULES.hit * RULES.fierce[fury(me)] * move.power * ready * mood * skill * (RULES.base + stat(me, 'attack')));
 };
 
@@ -57,16 +63,33 @@ export const weight = (fight: Fight, blow: Blow, through = 1): { force: number; 
   const { by, plan: { move: id, aim }, move } = blow;
   const me = fight[by];
   const force = strength(me, fight[other(by)], id, move) * moment(fight, blow) * through;
-  const kept = Math.max(RULES.aimed, move.rakes);
-  return { force, damage: aim === 'body' ? force : force * (kept + (1 - kept) * perk(me.creature, 'true aim')) };
+  return { force, damage: aim === 'body' ? force : force * (RULES.aimed + (1 - RULES.aimed) * perk(me.creature, 'true aim')) };
 };
 
-// The share of the enemy's health a plan takes if it lands on an open enemy, focus and all.
+// No two blows are quite alike. One roll for each that lands, around the average that every other sum here is about.
+const spread = (share: number): number => share / ((RULES.spread.least + RULES.spread.most) / 2);
+export const luckyForce = (dice: Dice): number => spread(RULES.spread.least + (RULES.spread.most - RULES.spread.least) * roll(dice));
+
+// The share of the enemy's health a plan takes on average if it lands on an open enemy, focus and all.
 export const forecast = (fight: Fight, plan: Plan): number => {
   const move = moveOf(fight.you.creature, plan.move);
   if (move === null || move.power === 0) return 0;
   const dream = structuredClone(fight);
   if (plan.focus) concentrate(dream.you, plan.move);
   dream.first = goesFirst(dream, plan.move, fight.intent.shown); // no more than its stance gives away
-  return weight(dream, { by: 'you', plan, move }).damage;
+  return weight(dream, { by: 'you', plan, move: moveAt(dream.you, plan.move) ?? move }).damage;
+};
+// And the least and the most it can take, short of a critical hit. A move that strikes nobody promises nothing.
+export const rangeOf = (fight: Fight, plan: Plan): { readonly least: number; readonly most: number } | null => {
+  const average = forecast(fight, plan);
+  return average === 0 ? null : { least: average * spread(RULES.spread.least), most: average * spread(RULES.spread.most) };
+};
+
+// The power of a move by itself, whoever uses it on whoever: its level and its charge count, focus and all. A first bite at the start of a fight is 100.
+export const powerOf = (me: Fighter, { move: id, focus }: Plan): number | null => {
+  const move = moveOf(me.creature, id);
+  if (move === null || move.power === 0) return null;
+  const dream = structuredClone(me);
+  if (focus) concentrate(dream, id);
+  return Math.round((100 * (moveAt(dream, id) ?? move).power * trained(me, id) * charged(dream.charge[id])) / charged(RULES.start));
 };

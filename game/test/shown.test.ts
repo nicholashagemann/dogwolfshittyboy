@@ -76,10 +76,10 @@ check('what an ability is doing, or has used up, stands under the health', () =>
   assert.deepEqual(labels(special('awakening'), (you) => { you.awake = true; }), ['woken up']);
 });
 
-check('claws say that an aimed blow loses less', () => {
+check('claws say that they cut through defense', () => {
   const duel = { you: fighter(born(purebred('cat')), 'player'), foe: fighter(born(purebred('wolf')), 'prey') };
-  assert.ok(effectsFor(duel, 'leg').some(({ word, needs }) => word === 'precise' && needs === 0));
-  assert.match(hintFor(duel, 'leg'), /^aimed blows lose less/);
+  assert.ok(effectsFor(duel, 'leg').some(({ word, needs }) => word === 'pierces' && needs === 0));
+  assert.match(hintFor(duel, 'leg'), /^cuts through defense/);
 });
 
 check('every signature move marks something at full charge', () => {

@@ -1,6 +1,7 @@
 // Every number worth tuning, in one place.
 export const RULES = {
   hit: 0.2, // share of health an even hit takes
+  spread: { least: 0.85, most: 1 }, // a blow that lands does this much of the most it can, by luck; `hit` is what it does on average
   base: 6, // added to every stat, so one point matters less the higher this is
   chargeBase: 0.5, // damage at no charge
   chargeStep: 0.15, // and for each point of it
@@ -30,6 +31,7 @@ export const RULES = {
   aim: { bite: 0.8, leg: 0.85, body: 0.9, special: 0.8, call: 1, guard: 1 }, // hit chance when senses equal dodge: the heavier the blow, the less sure
   aimStep: 0.1, // hit chance for each point of senses over dodge
   fullAim: 0.2, // hit chance a full charge adds; all the way to certain
+  leastHit: 0.3, // no blow is less sure than this, however well the enemy dodges; only blindness goes below it
   luck: 0.02, // everyone's chance of a critical hit
   keen: 0.02, // and more for each point of senses
   luckMost: 0.35, // the most that senses and luck can make of it: above this it would be chance, not skill
@@ -50,8 +52,8 @@ export const RULES = {
   patient: 3, // turns of waiting that count
   shift: 3, // furthest a howl or growl can move a stat
   ambush: 0.5,
-  sore: { step: 0.1, below: [0.75, 0.5, 0.25] }, // a sore loser hits this much harder for each of these its health is below
-  outrun: { step: 0.1, most: 0.3 }, // hit chance lost for each point of speed a cheetah has over its enemy
+  sore: { step: 0.08, below: [0.75, 0.5, 0.25] }, // a sore loser hits this much harder for each of these its health is below
+  outrun: { step: 0.15, most: 0.45 }, // hit chance lost for each point of speed a cheetah has over its enemy
   elusive: 0.15, // hit chance lost against an animal that darts about
   underdog: 0.2, // extra damage to an enemy born with, or grown to, more health
   slip: 0.5, // share of the chance to hit lost against someone who slips that kind of blow
@@ -62,14 +64,14 @@ export const RULES = {
   regrow: 0.5, // how far an evergreen's hurt parts grow back; for a juggernaut, how well a broken part still works
   sap: 0.03, // health an evergreen grows back every third turn
   stilts: 0.4, // extra damage of its kicks, from so high up
-  hide: 1.2, // armor of an unbreakable
+  hide: 0.6, // armor of an unbreakable
   hog: 0.1, // health from one feast and attack from the next, in turn; a whole run has room for 47
   herd: 0.12, // extra damage for each attack in a row before this one
   ring: 0.75, // damage of a headbanger's stunning blow
   rude: 1.2, // damage of a rude awakening's first blow, which cannot miss
   ego: 0.4, // extra damage while its health is above the next number
   humbled: 0.3,
-  horned: 1, // turns the enemy of a devil starts scared
+  horned: 2, // turns the enemy of a devil starts scared
   reaper: 0.1, // extra at full charge
   deep: 1, // extra bleeding from a ghost saber's bites
   zigzag: 1, // charge gained by a dodge

@@ -160,11 +160,12 @@ const BITES: Choices = {
   ...all('nip', 'horse', 'zebra', 'goat', 'bull', 'bighorn', 'moose', 'irishelk', 'giraffe', 'camel', 'sable', 'bison', 'buffalo', 'muskox', 'hare', 'capybara', 'rhino', 'porcupine', 'megatherium', 'anteater', 'armadillo'),
 };
 const LEGS: Choices = {
-  ...all('chop', 'goat', 'bighorn', 'moose', 'irishelk', 'sable', 'boar', 'pig', 'capybara'),
+  ...all('chop', 'goat', 'bighorn', 'moose', 'irishelk', 'sable', 'boar', 'pig', 'capybara', 'bull', 'bison', 'muskox', 'buffalo', 'daeodon'),
   ...all('flurry', 'cat', 'lynx', 'wolverine', 'honeybadger', 'opossum', 'spidermonkey', 'skunk'),
   ...all('maul', 'grizzly', 'polarbear', 'megatherium', 'anteater'),
+  ...all('stomp', 'elephant', 'mammoth', 'hippo', 'rhino'), // a heavy kick: they rear up and come down on it
 };
-const LEG_MOVES: Readonly<Record<Species['legs'], MotionName>> = { claw: 'swipe', kick: 'buck', stomp: 'stomp', punch: 'punch' };
+const LEG_MOVES: Readonly<Record<Species['legs'], MotionName>> = { claw: 'swipe', kick: 'buck', punch: 'punch' };
 const BODIES: Choices = {
   ...all('butt', 'cat', 'goat', 'bighorn', 'muskox', 'boar', 'bison', 'buffalo', 'rhino', 'sable', 'armadillo', 'irishelk'),
   ...all('crash', 'horse', 'zebra', 'giraffe', 'camel', 'moose', 'grizzly', 'polarbear', 'gorilla', 'gigantopithecus', 'elephant', 'mammoth', 'hippo', 'megatherium'),

@@ -2,7 +2,7 @@ import type { Perks, Special } from './moves.ts';
 
 export const STATS = ['health', 'attack', 'defense', 'speed', 'dodge', 'senses'] as const;
 export type Stat = (typeof STATS)[number];
-type LegMove = 'claw' | 'kick' | 'stomp' | 'punch';
+type LegMove = 'claw' | 'kick' | 'punch';
 type Call = 'howl' | 'growl' | 'glare' | 'roar';
 
 export type Species = {
@@ -26,13 +26,13 @@ const SPECIES = {
   dog: animal('dog', '322324', 2, ['claw', 'growl'], trait('good boy', 'starts every fight with full focus; focus adds 3 charge and heals it 2%', { 'good boy': 1 })),
   cat: animal('cat', '121354', 1, ['claw', 'glare'], trait('nine lives', 'dying costs it a life and sends it home healed; only for a pure cat', { 'nine lives': 1 })),
   horse: animal('horse', '322522', 4, ['kick', 'glare'], trait('bolt', 'flees without a parting hit, and hits harder when it goes first', { bolt: 1 })),
-  bull: animal('longhorn', '443311', 4, ['stomp', 'growl'], move("hook 'em", 'hits, then flies into a rage', { power: 0.9, part: 'body', self: 'rage' })),
+  bull: animal('longhorn', '443311', 4, ['kick', 'growl'], move("hook 'em", 'hits, then flies into a rage', { power: 0.9, part: 'body', self: 'rage' })),
   goat: animal('goat', '233332', 2, ['kick', 'glare'], trait('eats anything', 'more DNA from every feast', { feast: 1 })),
   pig: animal('pig', '423214', 3, ['kick', 'growl'], trait('tough gut', 'licking wounds heals more', { lick: 0.15 })),
 
   wolf: animal('wolf', '342324', 2, ['claw', 'howl'], move('hamstring', 'breaks parts fast, lowers speed', { power: 0.9, part: 'head', maim: 1, sap: { speed: -1 } })),
   moose: animal('moose', '543312', 5, ['kick', 'growl'], trait('shed', 'once a fight, its antlers break instead of another part', { shed: 1 })),
-  skunk: animal('skunk', '223245', 1, ['claw', 'glare'], move('spray', 'blinds, ignores dodge', { power: 0.6, part: 'tail', sure: 1, far: 1, inflict: 'blind' })),
+  skunk: animal('skunk', '223245', 1, ['claw', 'glare'], move('spray', 'blinds, ignores dodge', { power: 1, part: 'tail', sure: 1, far: 1, inflict: 'blind', ripe: 4 })),
   porcupine: animal('porcupine', '325224', 1, ['claw', 'glare'], trait('quills', 'whoever hits its guard gets hurt', { quills: 1 })),
   boar: animal('boar', '434313', 3, ['kick', 'growl'], move('tusk rip', 'hits harder on a hurt part', { power: 0.9, part: 'head', opening: 1 })),
   opossum: animal('opossum', '323325', 1, ['claw', 'glare'], trait('play dead', 'plays dead and gets away, once; again when the areas mutate', { possum: 1 })),
@@ -42,38 +42,38 @@ const SPECIES = {
   grizzly: animal('grizzly', '543213', 5, ['claw', 'roar'], move('maul', 'a heavy blow that makes the enemy bleed', { power: 1, part: 'legs', inflict: 'bleed' })),
   cougar: animal('cougar', '342432', 3, ['claw', 'growl'], trait('patient hunter', 'every turn without an attack makes its next one stronger', { patient: 1 })),
   bighorn: animal('bighorn ram', '334332', 3, ['kick', 'glare'], move('skull ram', 'stuns', { power: 0.75, part: 'head', inflict: 'stun' })),
-  bison: animal('bison', '544311', 5, ['stomp', 'growl'], move('in its prime', 'stronger while healthy', { power: 1, part: 'body', healthy: 0.3 })),
+  bison: animal('bison', '544311', 5, ['kick', 'growl'], move('in its prime', 'stronger while healthy', { power: 1, part: 'body', healthy: 0.3 })),
   wombat: animal('wombat', '425214', 2, ['claw', 'growl'], trait('armored rump', 'its tail never breaks; its body slams ignore guard', { 'firm tail': 1, batter: 1 })),
   lynx: animal('lynx', '231444', 2, ['claw', 'glare'], move('vanish', 'strikes and cannot be hit this turn; once a fight', { power: 1, part: 'legs', haste: 1, stance: 'hidden', once: 1 })),
 
   tiger: animal('tiger', '442422', 4, ['claw', 'roar'], trait('ambush', 'hits half again as hard on the first turn', { ambush: 1 })),
   gorilla: animal('gorilla', '542313', 4, ['punch', 'roar'], move('chest beat', 'more attack and defense', { power: 0, part: 'body', lift: { attack: 1, defense: 1 } })),
   anteater: animal('anteater', '342225', 3, ['claw', 'glare'], trait('ant snack', 'snacks on ants after every fight, healing it', { snack: 1 })),
-  spidermonkey: animal('spider monkey', '132444', 2, ['claw', 'howl'], move('peekaboo', 'a punch that blinds', { power: 0.95, part: 'legs', inflict: 'blind', ripe: 4 })),
+  spidermonkey: animal('spider monkey', '232443', 2, ['claw', 'howl'], move('peekaboo', 'a punch that blinds', { power: 0.95, part: 'legs', inflict: 'blind', ripe: 4 })),
   armadillo: animal('armadillo', '315234', 1, ['claw', 'glare'], move('roll up', 'strikes while guarding, but blocking earns it nothing', { power: 0.35, part: 'body', haste: 2, stance: 'rolled' })),
   capybara: animal('capybara', '413334', 2, ['kick', 'glare'], trait('unsuspecting', 'the enemy misses its first turn', { unseen: 1 })),
   gigantopithecus: animal('giant ape', '554212', 5, ['punch', 'roar'], move('grab', 'full charge ignores dodge', { power: 0.9, part: 'legs', peak: { sure: 1 } })),
 
   lion: animal('lion', '443322', 4, ['claw', 'roar'], move('mighty roar', 'scares: charge drains every turn', { power: 0.3, part: 'head', sure: 1, far: 1, inflict: 'fear' })),
   hyena: animal('hyena', '442314', 2, ['claw', 'howl'], move('easy pickings', 'hits harder when the enemy is below half health', { power: 0.9, part: 'head', easy: 0.5 })),
-  daeodon: animal('hell pig', '453322', 5, ['stomp', 'growl'], move('bone crusher', 'full charge breaks parts twice as fast', { power: 1, part: 'head', peak: { maim: 1 } })),
+  daeodon: animal('hell pig', '453322', 5, ['kick', 'growl'], move('bone crusher', 'breaks parts twice as fast; full charge hits harder', { power: 1.1, part: 'head', maim: 1, peak: { power: 1.4 } })),
   zebra: animal('zebra', '332532', 4, ['kick', 'glare'], trait('dazzle', 'the enemy cannot aim or land a critical hit', { baffling: 1 })),
-  giraffe: animal('giraffe', '432315', 5, ['kick', 'glare'], move('neck swing', 'slows; full charge stuns', { power: 0.6, part: 'head', sap: { speed: -1 }, inflict: 'stun' })),
+  giraffe: animal('giraffe', '432315', 5, ['kick', 'glare'], move('neck swing', 'slows; full charge stuns', { power: 0.55, part: 'head', sap: { speed: -1 }, inflict: 'stun' })),
   cheetah: animal('cheetah', '141543', 3, ['claw', 'growl'], trait('outrun', 'the faster it is than the enemy, the harder it is to hit', { outrun: 1 })),
 
   polarbear: animal('polar bear', '552213', 5, ['claw', 'roar'], move('ice breaker', 'ignores defense', { power: 0.8, part: 'legs', raw: 1 })),
-  muskox: animal('musk ox', '535212', 4, ['stomp', 'growl'], trait('iron skull', 'its head never breaks', { 'firm head': 1 })),
+  muskox: animal('musk ox', '535212', 4, ['kick', 'growl'], trait('iron skull', 'its head never breaks', { 'firm head': 1 })),
   wolverine: animal('wolverine', '254313', 1, ['claw', 'growl'], trait('sore loser', 'the worse it is hurt, the harder it hits', { sore: 1 })),
   hare: animal('Arctic hare', '121554', 1, ['kick', 'glare'], trait('zigzag', 'harder to hit, and every dodge fully charges its moves', { elusive: 1, zigzag: 5 })),
   arcticfox: animal('Arctic fox', '222345', 1, ['claw', 'howl'], move('snow dive', 'strikes and cannot be hit this turn', { power: 0.5, part: 'legs', haste: 1, stance: 'hidden' })),
   snowleopard: animal('snow leopard', '241443', 3, ['claw', 'growl'], move('cliff pounce', 'full charge stuns, if it goes first', { power: 1.3, part: 'legs', inflict: 'stun', swift: 1 })),
   camel: animal('camel', '523314', 4, ['kick', 'growl'], trait('hump', 'once a fight, heals when it falls below half health', { hump: 1 })),
-  mammoth: animal('woolly mammoth', '645112', 5, ['stomp', 'roar'], move('tusk charge', 'hits the body; full charge also hurts the legs', { power: 0.85, part: 'head', wide: 1, peak: { splash: 'legs' } })),
+  mammoth: animal('woolly mammoth', '645112', 5, ['kick', 'roar'], move('tusk charge', 'hits the body; full charge also hurts the legs', { power: 0.85, part: 'head', wide: 1, peak: { splash: 'legs' } })),
 
-  elephant: animal('elephant', '533214', 5, ['stomp', 'roar'], move('trunk throw', 'they lose their charge', { power: 0.8, part: 'head', drain: 3 })),
-  hippo: animal('hippo', '554211', 5, ['stomp', 'roar'], move('river jaws', 'heals it by a small part of the damage', { power: 1, part: 'head', feeds: 0.2 })),
-  rhino: animal('rhino', '445311', 5, ['stomp', 'growl'], move('horn charge', 'the heaviest blow, but goes last', { power: 1.6, part: 'head', haste: -1 })),
-  buffalo: animal('Cape buffalo', '534312', 5, ['stomp', 'glare'], trait('surefooted giant', 'its legs never break', { 'firm legs': 1 })),
+  elephant: animal('elephant', '533214', 5, ['kick', 'roar'], move('trunk throw', 'they lose their charge', { power: 0.8, part: 'head', drain: 3 })),
+  hippo: animal('hippo', '554211', 5, ['kick', 'roar'], move('river jaws', 'heals it by a small part of the damage', { power: 1, part: 'head', feeds: 0.2 })),
+  rhino: animal('rhino', '445311', 5, ['kick', 'growl'], move('horn charge', 'the heaviest blow, but goes last', { power: 1.6, part: 'head', haste: -1 })),
+  buffalo: animal('Cape buffalo', '534312', 5, ['kick', 'glare'], trait('surefooted giant', 'its legs never break', { 'firm legs': 1 })),
   honeybadger: animal('honey badger', '235224', 1, ['claw', 'growl'], trait('fearless', 'no fear, stun or poison', { 'no fear': 1, 'no stun': 1, 'no poison': 1 })),
   sable: animal('sable antelope', '342423', 4, ['kick', 'glare'], trait('underdog', 'hits harder when the enemy has more health than it', { underdog: 1 })),
   megatherium: animal('giant sloth', '554113', 5, ['claw', 'roar'], move('giant claws', 'full charge goes through guards', { power: 1, part: 'legs', peak: { breach: 1 } })),

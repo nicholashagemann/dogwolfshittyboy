@@ -24,7 +24,7 @@ import type { Doing } from './motion.ts';
 import { hides } from './reach.ts';
 import { motionAt } from './motions.ts';
 import { oddsOf } from '../rules/aim.ts';
-import { effectsFor, hintFor, killsFor, levelShown, oddsIn, powerOf } from './facts.ts';
+import { damageIn, effectsFor, hintFor, killsFor, levelShown, oddsIn, powerShown } from './facts.ts';
 import type { Effect } from './facts.ts';
 import { points } from './points.ts';
 import { remainsIn } from './remains.ts';
@@ -62,8 +62,8 @@ const moveCard = (allowed: readonly Action[], fight: Fight, choice: Choice, id: 
   const charge = you.charge[id];
   const extra = plan.focus ? focused(you, id) - charge : 0; // what focus adds shows on the card before you spend it
   return {
-    icon: id, title: move?.name ?? id, note: powerOf(you, id, plan.focus), pips: [charge, RULES.full, extra], press: act(action),
-    level: levelShown(you.creature, id), effects: id === 'guard' && you.status.rage > 0 ? [RAGING] : effectsFor(fight, id), kills: killsFor(you.creature, id), move: id, hint: oddsIn(fight, plan) + hintFor(fight, id), odds: oddsOf(fight, 'you', plan),
+    icon: id, title: move?.name ?? id, note: powerShown(you, plan), pips: [charge, RULES.full, extra], press: act(action),
+    level: levelShown(you.creature, id), effects: id === 'guard' && you.status.rage > 0 ? [RAGING] : effectsFor(fight, id), kills: killsFor(you.creature, id), move: id, hint: oddsIn(fight, plan) + damageIn(fight, plan) + hintFor(fight, id), odds: oddsOf(fight, 'you', plan),
   };
 };
 

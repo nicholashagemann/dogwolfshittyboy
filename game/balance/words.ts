@@ -66,7 +66,7 @@ const PERKS: Readonly<Record<Plain, (n: number) => string>> = {
   reaper: (n) => `at full charge, ${share(RULES.reaper * n)} more damage, straight through a guard`,
   evergreen: () => `every third turn, hurt parts grow back to ${share(RULES.regrow)} and it heals ${share(RULES.sap)}`,
   unstoppable: (n) => `a broken part never stops a move, and still works at ${share(RULES.broken + (1 - RULES.broken) * RULES.regrow * n)}; others at ${share(RULES.broken)}`,
-  'devil horns': () => `the enemy starts every fight scared, for ${RULES.horned} turn`,
+  'devil horns': () => `the enemy starts every fight scared, for ${RULES.horned} turns`,
   'big ego': (n) => `${share(RULES.ego * n)} more damage while above ${share(RULES.humbled)} health`,
   headbanger: () => `the first hit it blocks each fight loads a blow that stuns, at ${share(RULES.ring)} of the damage`,
   'high horse': (n) => `leg attacks do ${share(RULES.stilts * n)} more damage; its head cannot break until its legs do`,
@@ -108,7 +108,6 @@ const extras = (given: Omit<Move, 'name' | 'power' | 'part'>): string[] => {
     [move.raw, `ignores ${share(move.raw)} of defense`],
     [move.maim, `breaks parts ${share(move.maim)} faster`],
     [move.opening, `up to ${share(move.opening)} more damage on a hurt part`],
-    [move.rakes, `aimed at the head, legs or tail it keeps ${share(move.rakes)} of its damage; others keep ${share(RULES.aimed)}`],
     [move.healthy, `up to ${share(move.healthy)} more damage while healthy`],
     [move.finish, `up to ${share(move.finish)} more damage on a weak enemy`],
     [move.easy, `${share(move.easy)} more damage on an enemy below half health`],
@@ -129,8 +128,8 @@ const extras = (given: Omit<Move, 'name' | 'power' | 'part'>): string[] => {
 const moveWords = (given: Move): string[] => {
   const { power, haste, once, stance } = complete(given);
   return [
-    power > 0 ? `${share(power)} of a bite’s damage` : 'does no damage', HASTE[haste] ?? '', once > 0 && stance === 'hidden' ? 'then cannot be hit that turn' : STANCE[stance],
-    ...extras(given), ...extras(given.peak ?? {}).map((words) => `at full charge ${words}`),
+    power > 0 ? `power ${round(power * 100)}` : 'does no damage', HASTE[haste] ?? '', once > 0 && stance === 'hidden' ? 'then cannot be hit that turn' : STANCE[stance],
+    ...extras(given), ...(given.peak?.power === undefined ? [] : [`at full charge power ${round(given.peak.power * 100)}`]), ...extras(given.peak ?? {}).map((words) => `at full charge ${words}`),
   ].filter((words) => words !== '');
 };
 export const abilityOf = (special: Special): { readonly name: string; readonly details: string[] } =>

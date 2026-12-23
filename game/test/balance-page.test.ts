@@ -36,7 +36,7 @@ check('every animal is on the balance page, with the stats it has in the game', 
     const { name, special } = species(id);
     const stats = STATS.map((stat) => statOf(born(purebred(id)), stat));
     has(rowIn(page, `animal-${id}`), `|${name}|`, `|${nameOfAbility(id)}|`, `|${[...stats, stats.reduce((a, b) => a + b, 0)].map(tidy).join('|')}|`);
-    if (special.kind === 'move' && special.move.power > 0) has(rowIn(page, `animal-${id}`), `${tidy(special.move.power * 100)}% of a bite`);
+    if (special.kind === 'move' && special.move.power > 0) has(rowIn(page, `animal-${id}`), `power ${tidy(special.move.power * 100)}`);
   }
 });
 const numbersOf = (perks: Perks): string[] => {

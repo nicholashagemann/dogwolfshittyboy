@@ -43,7 +43,8 @@ export const chanceOf = (me: Fighter, them: Fighter, id: MoveId, move: FullMove)
   if (move.sure > 0) return 1; // it ignores dodge
   if (perk(me.creature, 'trail') > 0 && them.status.bleed > 0) return me.status.blind > 0 ? 0.5 : 1;
   const extra = me.charge[id] === RULES.full ? RULES.fullAim : 0;
-  return clamp(aimOf(me, them, id) + extra, 0, 1) * (me.status.blind > 0 ? 0.5 : 1) * (1 - RULES.slip * perk(them.creature, `slip ${id}`));
+  const sharp = clamp(aimOf(me, them, id) + extra, 0, 1) * (1 - RULES.slip * perk(them.creature, `slip ${id}`));
+  return Math.max(RULES.leastHit, sharp) * (me.status.blind > 0 ? 0.5 : 1);
 };
 export const hits = (dice: Dice, me: Fighter, them: Fighter, id: MoveId, move: FullMove): boolean => {
   if (them.stance === 'hidden' && roll(dice) < fresh(them)) return false;

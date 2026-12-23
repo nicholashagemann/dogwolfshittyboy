@@ -104,5 +104,5 @@ check('an ice breaker does 80% of a bite’s damage, whatever the defense', () =
   close(against('special', -4), 0.8 * against('bite', -4));
 });
 check('sore loser: a step harder below three quarters, half and a quarter of its health', () => {
-  assert.deepEqual([1, 0.75, 0.74, 0.5, 0.49, 0.25, 0.24].map((hp) => Math.round(sulk(hp) * 100)), [100, 100, 110, 110, 120, 120, 130]);
+  for (const [hp, steps] of [[1, 0], [0.75, 0], [0.74, 1], [0.5, 1], [0.49, 2], [0.25, 2], [0.24, 3]] as const) close(sulk(hp), 1 + steps * RULES.sore.step);
 });

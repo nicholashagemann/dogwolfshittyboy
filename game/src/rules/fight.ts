@@ -3,7 +3,7 @@ import { inflicts, moveAt, moveOf, perk, ripeOf } from './creature.ts';
 import type { Creature } from './creature.ts';
 import { hits, isCritical } from './aim.ts';
 import { concentrate } from './focus.ts';
-import { goesFirst, weight } from './force.ts';
+import { goesFirst, luckyForce, weight } from './force.ts';
 import { held, passing } from './guard.ts';
 import { rusesOf, standsOf } from './lives.ts';
 import { isCalm, scheme } from './mind.ts';
@@ -77,7 +77,7 @@ const land = (table: Table, blow: Blow): Struck => {
   const through = passing(me, them, blow);
   const guarded = through === 0;
   const critical = !guarded && isCritical(table.dice, me, them, id);
-  const { force, damage } = weight(table.fight, blow, critical ? through * RULES.critical : through);
+  const { force, damage } = weight(table.fight, blow, through * (critical ? RULES.critical : 1) * luckyForce(table.dice));
   const saved = lose(table, other(by), damage);
   const whole = brokenParts(them);
   crack(them, aim, force * (1 + move.maim));

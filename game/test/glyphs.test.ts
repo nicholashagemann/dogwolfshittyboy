@@ -62,7 +62,7 @@ check('every picture has all its dots', () => {
 check('each call has a sign of its own, and so do the special, the shove and the guard', () => {
   for (const title of LADDERS.bite) assert.equal(pictureFor({ icon: 'bite', title }), 'sign bite');
   for (const title of LADDERS.body) assert.equal(pictureFor({ icon: 'body', title }), 'sign shove');
-  for (const kind of ['claw', 'kick', 'stomp', 'punch'] as const) for (const title of LADDERS[kind]) assert.equal(pictureFor({ icon: 'leg', title }), `sign ${kind}`);
+  for (const kind of ['claw', 'kick', 'punch'] as const) for (const title of LADDERS[kind]) assert.equal(pictureFor({ icon: 'leg', title }), `sign ${kind}`);
   const calls = ['howl', 'growl', 'glare', 'roar'].map((title) => pictureFor({ icon: 'call', title }));
   assert.ok(!calls.includes(null) && new Set(calls).size === 4);
   assert.deepEqual([pictureFor({ icon: 'special', title: 'chest beat' }), pictureFor({ icon: 'special', title: 'grab' }), pictureFor({ icon: 'guard', title: 'guard' })], ['sign beat', 'sign special', 'sign guard']);

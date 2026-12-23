@@ -6,7 +6,7 @@ import { born, purebred, ripeOf } from '../src/rules/creature.ts';
 import type { MoveId, MutationId } from '../src/rules/moves.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { species } from '../src/rules/species.ts';
-import { check, SEEDS, turn } from './arena.ts';
+import { check, evenly, SEEDS, turn } from './arena.ts';
 
 const close = (actual: number, expected: number): void => { assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`); };
 
@@ -36,11 +36,11 @@ const seen = (senses: number, dodge: number, charge: number, focus = false) => {
   assert.ok(odds !== null);
   return odds.hit;
 };
-check('a card promises what the dice do; anything from never to always, and dodge counts at full charge too', () => {
+check('a card promises what the dice do; anything from the least to always, and dodge counts at full charge too', () => {
   close(seen(3, 3, 3), RULES.aim.bite);
   close(seen(4, 3, 3), RULES.aim.bite + RULES.aimStep);
   close(seen(6, 0, 3), 1);
-  close(seen(0, 6, 3), RULES.aim.bite - 6 * RULES.aimStep);
+  close(seen(0, 6, 3), RULES.leastHit);
   close(seen(3, 3, RULES.full), Math.min(1, RULES.aim.bite + RULES.fullAim));
   for (const [charge, focus] of [[RULES.full, false], [4, true]] as const) close(seen(2, 5, charge, focus), RULES.aim.bite - 3 * RULES.aimStep + RULES.fullAim);
   assert.equal(seen(6, 0, RULES.full), 1);
@@ -48,14 +48,14 @@ check('a card promises what the dice do; anything from never to always, and dodg
   const landed = blows(3, 5).filter(({ result }) => result !== 'dodged').length / SEEDS.length;
   assert.ok(Math.abs(landed - seen(3, 5, 3)) < 0.15, `${landed}`);
 });
-check('a critical hit does double damage; a guarded one never happens', () => {
+check('a critical hit does double damage; a guarded one never happens', evenly(() => {
   const all = blows(6, 1);
   const [plain, lucky] = [all.find(({ critical: it }) => !it), critical(all)[0]];
   assert.ok(plain !== undefined && lucky !== undefined);
   close(lucky.damage, plain.damage * RULES.critical);
   const guarded = SEEDS.map((seed) => turn({ you: 'dog', foe: 'hare', move: 'bite', foeMove: 'guard', prepare: ({ you, foe }) => { you.mods.senses = 9; foe.charge.guard = RULES.full; } }, seed).yours);
   assert.ok(guarded.every((yours) => yours?.critical === false));
-});
+}));
 check('the blind have no luck', () => { assert.equal(critical(blows(6, 1, ({ you }) => { you.status.blind = 2; })).length, 0); });
 
 // ---------- mutations that change how a blow lands ----------

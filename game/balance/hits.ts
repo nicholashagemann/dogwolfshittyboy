@@ -46,11 +46,13 @@ export const hitRules = (): Block => ({ id: 'hits', title: 'Chance to hit', gist
   facts([
     ['Senses equal dodge', ATTACKS.map((move) => `${MOVE_NAMES[move]} ${share(RULES.aim[move])}`).join(', ')],
     ['Each point of senses over dodge', `+${share(RULES.aimStep)}, and −${share(RULES.aimStep)} for each point under`],
-    ['Lowest and highest', '0% and 100%'],
+    ['Lowest and highest', `${share(RULES.leastHit)} and 100%, whatever dodges it`],
     ['Full charge', `+${share(RULES.fullAim)}, up to 100%`],
-    ['Blinded', 'half the chance, and no critical hits'],
+    ['Blinded', `half the chance after all that, so as little as ${share(RULES.leastHit / 2)}, and no critical hits`],
     ['Calls and guards', 'always work'],
   ]),
+  sub('Damage of a hit'),
+  facts([['By luck', `anything from ${share(RULES.spread.least)} to ${share(RULES.spread.most)} of the most it can do; every number on this page is the average`]]),
   sub('Critical hits'),
   facts([
     ['Damage', `${RULES.critical} times as much`],

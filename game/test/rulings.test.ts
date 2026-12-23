@@ -4,8 +4,8 @@ import { RULES } from '../src/rules/balance.ts';
 import { born, builds, moveAt, moveOf, purebred } from '../src/rules/creature.ts';
 import type { Creature } from '../src/rules/creature.ts';
 import { begin, fighter } from '../src/rules/fight.ts';
-import type { Fight } from '../src/rules/fight.ts';
-import { strength, weight } from '../src/rules/force.ts';
+import type { Fight, Fighter } from '../src/rules/fight.ts';
+import { forecast, strength, weight } from '../src/rules/force.ts';
 import { fightPlans } from '../src/rules/game.ts';
 import { BASICS, PARTS } from '../src/rules/moves.ts';
 import type { MoveId, MutationId, Status } from '../src/rules/moves.ts';
@@ -112,20 +112,41 @@ check('a wombat slams from its first level, straight through a guard', () => {
   assert.deepEqual([moveOf(slams, 'body')?.name, moveOf(slams, 'body')?.breach, moveOf(born(purebred('buffalo')), 'body')?.name], ['body slam', 1, 'shove']);
 });
 
-// ---------- claws ----------
-// Damage to health and to the part, for the same leg attack aimed at the head and at the body.
-const swipe = (id: SpeciesId, aim: 'head' | 'body') => {
-  const fight = begin({ seed: 1 }, fighter(born(purebred(id)), 'player'), fighter(born(purebred('capybara')), 'player'));
+// ---------- claw, kick and punch ----------
+// What a leg attack does with nothing special about the enemy, and with one thing changed.
+const KINDS = { claw: 'wolf', kick: 'zebra', punch: 'gorilla' } as const;
+const legBlow = (kind: keyof typeof KINDS, change: (them: Fighter) => void = () => {}, aim: 'head' | 'body' = 'body') => {
+  const fight = begin({ seed: 1 }, fighter(born(purebred(KINDS[kind])), 'player'), fighter(born(purebred('capybara')), 'player'));
+  change(fight.foe);
   const move = moveOf(fight.you.creature, 'leg');
   assert.ok(move);
-  return weight(fight, { by: 'you', plan: { move: 'leg', aim, focus: false }, move });
+  const { force, damage } = weight(fight, { by: 'you', plan: { move: 'leg', aim, focus: false }, move });
+  return { damage, torn: force * (1 + move.maim) };
 };
-check('an aimed claw takes more health than any other aimed attack, hurts the part no faster, and does no more to a hurt part', () => {
-  const kept = (id: SpeciesId): number => Math.round((swipe(id, 'head').damage / swipe(id, 'body').damage) * 100) / 100;
-  assert.deepEqual([kept('wolf'), kept('zebra')], [BASICS.claw.rakes, RULES.aimed]);
-  assert.ok(BASICS.claw.rakes > RULES.aimed && BASICS.claw.rakes < 1);
-  assert.equal(swipe('wolf', 'head').force, swipe('wolf', 'body').force);
-  assert.equal(moveOf(born(purebred('wolf')), 'leg')?.opening, 0);
+type Kind = keyof typeof KINDS;
+const best = (score: (kind: Kind) => number): Kind[] => {
+  const all = (['claw', 'kick', 'punch'] as const).map((kind) => ({ kind, value: Math.round(score(kind) * 1e6) }));
+  const most = Math.max(...all.map(({ value }) => value));
+  return all.filter(({ value }) => value === most).map(({ kind }) => kind);
+};
+const gain = (kind: Kind, change: (them: Fighter) => void): number => legBlow(kind, change).damage / legBlow(kind).damage;
+check('claw, kick and punch are each best at one thing, and a claw is the weakest where there is no defense', () => {
+  assert.ok(BASICS.claw.power < Math.min(BASICS.kick.power, BASICS.punch.power));
+  assert.deepEqual(best((kind) => gain(kind, (them) => { them.mods.defense = 4; })), ['claw']);
+  assert.deepEqual(best((kind) => legBlow(kind).torn / legBlow(kind).damage), ['kick']);
+  assert.deepEqual(best((kind) => gain(kind, (them) => { them.hp = 0.3; })), ['punch']);
+});
+check('a bone crusher always breaks parts faster, and has more power at full charge only', () => {
+  const pig = born(purebred('daeodon'));
+  const at = (special: number) => { const me = fighter(pig, 'player'); me.charge.special = special; return moveAt(me, 'special'); };
+  const [usual, full] = [at(RULES.full - 1), at(RULES.full)];
+  assert.ok(usual !== null && full !== null && usual.maim > 0 && usual.maim === full.maim && full.power > usual.power);
+  const promised = (special: number): number => { const fight = met('daeodon', 'bison'); fight.you.charge.special = special; const plan = { move: 'special', aim: 'body', focus: false } as const; return forecast(fight, plan) / strength(fight.you, fight.foe, 'special', usual); };
+  close(promised(RULES.full - 1), 1);
+  close(promised(RULES.full), full.power / usual.power);
+});
+check('aimed at a part, all three lose the same', () => {
+  for (const kind of ['claw', 'kick', 'punch'] as const) assert.ok(Math.abs(legBlow(kind, () => {}, 'head').damage / legBlow(kind).damage - RULES.aimed) < 1e-9, kind);
 });
 
 // ---------- spines ----------

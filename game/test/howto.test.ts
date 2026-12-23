@@ -37,6 +37,7 @@ const SAID: readonly (readonly [Lesson, object, string])[] = [
   ['charge', { full: 9 }, 'The 9 bars'], ['charge', { chargeBase: 0, chargeStep: 1, start: 4 }, '50% more damage than with 4'],
   ['guard', { counter: 7 }, 'and 7 charge on every move'], ['guard', { through: 0.71 }, 'you take 71% of the damage'],
   ['card', { fullAim: 0.71 }, 'bars add 71% to it'], ['card', { full: 9 }, 'All 9 bars'],
+  ['card', { spread: { least: 0.21, most: 0.71 } }, 'between 21% and 71%'], ['dodge', { leastHit: 0.07 }, 'never goes below 7%'],
   ['aim', { aimed: 0.71 }, 'only 71% of that'], ['aim', { broken: 0.23 }, 'is 23% as strong'],
   ['focus', { focusCharge: 7 }, 'the move you pick 7 more charge'], ['focus', { focusCharge: 7 }, 'dog gets 8 charge'], ['focus', { focusGuard: 7 }, 'or 7 for a guard'],
   ['focus', { focus: 8 }, 'You get 8 focus'], ['focus', { focus: 8 }, 'with all 8 focus'], ['focus', { praise: 0.17 }, 'heals 17 health'],

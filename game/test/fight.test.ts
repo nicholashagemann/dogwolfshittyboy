@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { RULES } from '../src/rules/balance.ts';
-import { born, moveOf, purebred } from '../src/rules/creature.ts';
+import { born, moveOf, purebred, ripeOf } from '../src/rules/creature.ts';
 import { begin, fighter, takeTurn } from '../src/rules/fight.ts';
 import { usable } from '../src/rules/mind.ts';
 import type { Fight, FightEvent, Fighter } from '../src/rules/fight.ts';
 import { forecast, strength } from '../src/rules/force.ts';
 import type { MoveId, MutationId } from '../src/rules/moves.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
-import { check, landed, SEEDS, strikes, turn } from './arena.ts';
+import { check, evenly, landed, SEEDS, strikes, turn } from './arena.ts';
 
 const close = (actual: number, expected: number): void => { assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`); };
 const power = (id: SpeciesId, move: MoveId, prepare: (me: Fighter, them: Fighter) => void = () => {}): number => {
@@ -22,8 +22,8 @@ const mover = (event: ReturnType<typeof firstMove>) => (event?.kind === 'move' ?
 const armored = (_: Fighter, them: Fighter) => { them.mods.defense = 2; };
 const headShare = landed({ you: 'dog', move: 'bite', aim: 'head' });
 const torn = (move: MoveId) => {
-  const { fight, yours } = landed({ you: 'daeodon', move, aim: 'legs', prepare: ({ you, foe }) => { you.charge[move] = RULES.full; you.mods.attack = -4; foe.mods.defense = 4; } }); // too weak to break the leg outright
-  return (1 - fight.foe.parts.legs) / yours.damage;
+  const { fight, yours } = landed({ you: 'daeodon', move, aim: 'legs', prepare: ({ you, foe }) => { you.charge[move] = RULES.full; you.mods.attack = -4; foe.mods.defense = 4; foe.parts.legs = 2; } }); // twice as whole as a leg can be, so that nothing breaks it outright
+  return (2 - fight.foe.parts.legs) / yours.damage;
 };
 const ripAt = (legs: number) => landed({ you: 'boar', move: 'special', aim: 'legs', prepare: ({ foe }) => { foe.parts.legs = legs; } }).yours.damage;
 const half = (me: Fighter) => { me.hp = 0.5; };
@@ -73,7 +73,7 @@ check('a fully charged move is dodged less often, yours or theirs, but it can be
   const [full, less] = [dodges(RULES.full), dodges(RULES.full - 1)];
   assert.ok(full.every((count, i) => count > 0 && count < (less[i] ?? 0) * 0.85), `${full.join()} and ${less.join()}`);
 });
-check('the forecast is exactly the damage a clean hit does: aim, focus, ambush, hurt parts and runs of attacks included', () => {
+check('the forecast is exactly the damage a clean hit does: aim, focus, ambush, hurt parts and runs of attacks included', evenly(() => {
   const plans = [
     ['tiger', 'bite', 'body', false], ['tiger', 'bite', 'head', true], ['boar', 'special', 'legs', false], ['dog', 'leg', 'tail', true], ['hippo', 'special', 'body', true],
   ] as const;
@@ -90,7 +90,7 @@ check('the forecast is exactly the damage a clean hit does: aim, focus, ambush, 
     close(clean?.damage ?? 0, forecast(ready(1), { move, aim, focus }));
   }
   assert.equal(forecast(begin({ seed: 1 }, fighter(born(purebred('dog')), 'player'), fighter(born(purebred('moose')), 'prey')), { move: 'guard', aim: 'body', focus: false }), 0);
-});
+}));
 check('raw: an ice breaker does not care about defense', () => {
   close(power('polarbear', 'special', armored), power('polarbear', 'special'));
   assert.ok(power('polarbear', 'bite', armored) < power('polarbear', 'bite'));
@@ -138,8 +138,8 @@ const sick = (status: keyof Fighter['status'], turns: number, move: MoveId = 'bi
   landed({ you: 'dog', move, prepare: ({ you }) => { you.status[status] = turns; } });
 
 check('they need a ripe move', () => {
-  assert.equal(inflicted(RULES.ripe.blind - 1, 'skunk'), 0);
-  assert.equal(inflicted(RULES.ripe.blind, 'skunk'), 1);
+  const ripe = ripeOf(born(purebred('skunk')), 'special', 'blind');
+  assert.deepEqual([inflicted(ripe - 1, 'skunk'), inflicted(ripe, 'skunk')], [0, 1]);
 });
 check('some animals shrug them off', () => {
   assert.equal(inflicted(RULES.ripe.stun, 'bighorn'), 1);

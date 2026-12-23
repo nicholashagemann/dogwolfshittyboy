@@ -17,6 +17,7 @@ import { paintChart } from './chart.ts';
 import type { Rated } from './chart.ts';
 import { paintLives } from './lives.ts';
 import type { Desk } from './page.ts';
+import { CAPTION, linesIn } from './pen.ts';
 import type { Pen } from './pen.ts';
 import { paintCard, paintChip } from './controls.ts';
 import { MOODS } from './pill.ts';
@@ -126,9 +127,11 @@ const paintField = (pen: Pen, { box: [x, y, w, h], words, blink }: Of<'field'>):
 
 const paintWords = (pen: Pen, { x, y, words }: Of<'words'>): void => {
   if (words === '') return;
-  const width = Math.min(360, pen.width(words) + 16);
-  pen.slab([x - width / 2, y, width, 15], INK, 5);
-  pen.text(words, x, y + 4, CREAM, { align: 'middle', room: 348 });
+  const lines = linesIn(words, CAPTION, (part) => pen.width(part)); // long ones take a second line, above the first, before they get smaller
+  const more = (lines.length - 1) * 9;
+  const width = Math.min(360, Math.max(...lines.map((line) => pen.width(line))) + 16);
+  pen.slab([x - width / 2, y - more, width, 15 + more], INK, 5);
+  for (const [i, line] of lines.entries()) pen.text(line, x, y + 4 - more + i * 9, CREAM, { align: 'middle', room: CAPTION, raw: i > 0 });
 };
 
 const paintStill = (pen: Pen, widget: Exclude<Widget, { kind: 'card' | 'chip' }>): void => {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { oddsOf } from '../src/rules/aim.ts';
 import { RULES } from '../src/rules/balance.ts';
 import { born, inflicts, movesOf, purebred, ripeOf } from '../src/rules/creature.ts';
+import { takeTurn } from '../src/rules/fight.ts';
 import type { Fight } from '../src/rules/fight.ts';
 import { MOVES, MUTATION_IDS } from '../src/rules/moves.ts';
 import { newGame } from '../src/rules/game.ts';
@@ -9,9 +10,14 @@ import { STARTERS, STATS, AREA_IDS, area } from '../src/rules/species.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
 import type { Choice } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
-import { effectsFor, hintFor, oddsIn } from '../src/ui/facts.ts';
-import { at, check, hunting } from './arena.ts';
+import { damageIn, effectsFor, hintFor, oddsIn } from '../src/ui/facts.ts';
+import { DOT } from '../src/ui/dots.ts';
+import { roleFor, wideIn } from '../src/ui/glyphs.ts';
+import { CAPTION, linesIn } from '../src/ui/pen.ts';
+import { points } from '../src/ui/points.ts';
+import { at, check, hunting, SEEDS } from './arena.ts';
 
+const widthOf = (words: string): number => wideIn(roleFor(1), words) * DOT;
 const STILL = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' };
 const ready = (prepare: (fight: Fight) => void = () => {}): Fight => {
   const { fight } = at(hunting(1, 'dog'), 'fight');
@@ -54,10 +60,23 @@ check('the card of an attack says it, and it still fits', () => {
   for (const creature of everyone.flatMap((id) => [born(purebred(id)), born(purebred(id), 0, ['venom', 'shock', 'stinger']), born(purebred(id), 0, ['dread', 'glow'])])) {
     const fight = ready(({ you }) => { Object.assign(you, { creature }); you.mods.senses = 6; });
     for (const move of movesOf(creature)) {
-      const hint = oddsIn(fight, { move, aim: 'body', focus: false }) + hintFor(fight, move);
-      assert.ok(hint.length <= 90, `${hint.length}: ${hint}`);
+      const hint = oddsIn(fight, { move, aim: 'body', focus: false }) + damageIn(fight, { move, aim: 'body', focus: false }) + hintFor(fight, move);
+      for (const line of linesIn(hint, CAPTION, widthOf)) assert.ok(widthOf(line) <= CAPTION, `${Math.round(widthOf(line))} wide: ${line}`); // at full size, on two lines at most
     }
   }
+});
+check('it says the least and the most damage a blow can do, and every blow that lands stays inside that', () => {
+  const plan = { move: 'bite', aim: 'body', focus: false } as const;
+  const [least = 0, most = 0] = (/^(\d+)-(\d+) damage, $/.exec(damageIn(ready(), plan)) ?? []).slice(1).map(Number);
+  assert.ok(least > 0 && least < most);
+  const seen = SEEDS.flatMap((seed) => {
+    const fight = ready();
+    fight.intent = { move: 'call', shown: 'call', aim: 'body', focus: false };
+    return takeTurn({ seed }, fight, plan).flatMap((event) => (event.kind === 'move' && event.by === 'you' && event.result === 'hit' && !event.critical ? [points(event.damage)] : []));
+  });
+  assert.ok(seen.length > 20 && seen.every((damage) => damage >= least && damage <= most));
+  assert.deepEqual([Math.min(...seen), Math.max(...seen)], [least, most]);
+  assert.equal(damageIn(ready(), { ...plan, move: 'guard' }), '');
 });
 check('pointing at a name on the hexagon says what that number is for', () => {
   const { widgets } = pageFor(newGame(1), UNDECIDED, STILL);

@@ -63,8 +63,8 @@ const heard = (setup: Setup, change: (event: Extract<FightEvent, { kind: 'move' 
   const before = start(setup);
   return cuesFor(change(landed(setup).yours, before), before).map(({ voice: name }) => name).filter((name) => !/^(hurt|die)/.test(name));
 };
-check('each leg attack has its own sound, then what came of it', () => {
-  assert.deepEqual((['wolf', 'horse', 'bison', 'gorilla'] as const).map((you) => heard({ you, move: 'leg' })[0]), ['claw', 'kick', 'stomp', 'punch']);
+check('each leg attack has its own sound, a heavy kick too, then what came of it', () => {
+  assert.deepEqual((['wolf', 'horse', 'elephant', 'gorilla'] as const).map((you) => heard({ you, move: 'leg' })[0]), ['claw', 'kick', 'stomp', 'punch']);
   assert.deepEqual(heard({ you: 'wolf', move: 'bite' }), ['bite', 'hit']);
   assert.deepEqual(heard({ you: 'wolf', move: 'bite', foeMove: 'guard', prepare: ({ foe }) => { foe.charge.guard = RULES.full; } }), ['bite', 'block']);
   assert.deepEqual(heard({ you: 'lion', move: 'call' }), ['lion']);

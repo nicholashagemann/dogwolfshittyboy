@@ -12,11 +12,13 @@ import type { MoveId } from '../src/rules/moves.ts';
 import { ACHIEVEMENT_IDS, achievement } from '../src/rules/achievements.ts';
 import { mutationCost, newGame } from '../src/rules/game.ts';
 import { fightPage } from '../src/ui/duel.ts';
-import { effectsFor, hintFor, killsFor, levelShown, powerOf } from '../src/ui/facts.ts';
+import { effectsFor, hintFor, killsFor, levelShown, powerShown } from '../src/ui/facts.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
 import type { Choice, Showing } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
-import { spoken } from '../src/ui/pen.ts';
+import { roleFor, wideIn } from '../src/ui/glyphs.ts';
+import { DOT } from '../src/ui/dots.ts';
+import { CAPTION, linesIn, spoken } from '../src/ui/pen.ts';
 import { changesOf, tagsOf } from '../src/ui/tags.ts';
 import { flagsOf } from '../src/ui/attack.ts';
 import { signOn } from '../src/ui/controls.ts';
@@ -27,6 +29,7 @@ import { at, check, hunting, landed, onMap } from './arena.ts';
 // Can you tell what a move will do before you use it, and what it did after?
 const STILL: Showing = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' };
 const ANIMALS = [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey), ...AREA_IDS.map((id) => area(id).boss)];
+const widthOf = (words: string): number => wideIn(roleFor(1), words) * DOT;
 const facing = (creature: Creature, foe: SpeciesId = 'wolf') => ({ you: fighter(creature, 'player'), foe: fighter(born(purebred(foe)), 'prey') });
 type Card = Extract<Widget, { kind: 'card' }>;
 const cardsIn = (widgets: readonly Widget[]): Card[] => widgets.filter((widget) => widget.kind === 'card');
@@ -53,7 +56,8 @@ check('every move says what it does, with the charge its status needs', () => {
     const id = creature.genome.head;
     for (const move of movesOf(creature)) {
       const hint = hintFor(facing(creature), move);
-      assert.ok(hint.length > 3 && hint.length <= 90, `${id} ${move}: ${hint}`);
+      assert.ok(hint.length > 3, `${id} ${move}: ${hint}`);
+      for (const line of linesIn(spoken(hint), CAPTION, widthOf)) assert.ok(widthOf(line) <= CAPTION, `${id} ${move}: ${line}`); // all of it on the screen at full size
       for (const status of inflicts(creature, move)) {
         const needs = ripeOf(creature, move, status);
         assert.ok(hint.includes(`${needs} charge`) || (needs === RULES.full && hint.includes('full charge')), `${id} ${move}: ${hint}`);
@@ -77,16 +81,19 @@ check('a card names every status and says how far each number would move right n
   assert.match(hintFor(dog, 'call'), /its attack can't go lower/);
   assert.deepEqual(named(facing(born(purebred('dog'), 0, ['dread'])), 'call'), ['frightens', '-2 Attack']);
 });
-const bite = ({ you }: Pick<Fight, 'you'>, focus = false): number => Number(powerOf(you, 'bite', focus));
-check('the number on a card is up to you alone: charge, focus, level and attack, whoever the enemy is', () => {
-  const [mouse, wall] = [facing(born(purebred('dog'))), facing(born(purebred('dog')), 'rhino')];
-  assert.equal(bite(mouse), bite(wall));
-  assert.ok(bite(mouse, true) > bite(mouse));
-  const calm = bite(mouse);
-  mouse.you.mods.attack = 2;
-  assert.ok(bite(mouse) > calm);
-  assert.ok(Number(powerOf(fighter(born(purebred('dog'), RULES.kills[1]), 'player'), 'bite', false)) > calm);
-  assert.deepEqual([powerOf(mouse.you, 'guard', false), powerOf(mouse.you, 'call', false)], ['', '']);
+const POWER = { move: 'bite', aim: 'body', focus: false } as const;
+const bite = ({ you }: Pick<Fight, 'you'>, focus = false): number => Number(powerShown(you, { ...POWER, focus }));
+check('the power on a card belongs to the move: 100 for a first bite, more with charge, focus and level, whoever bites', () => {
+  const dog = facing(born(purebred('dog')));
+  assert.deepEqual([bite(dog), bite(facing(born(purebred('elephant'))))], [100, 100]);
+  assert.ok(bite(dog, true) > 100);
+  assert.ok(bite(facing(born(purebred('dog'), RULES.kills[1]))) > 100);
+  dog.you.charge.bite = RULES.full;
+  assert.ok(bite(dog) > 100 && bite(dog) % 5 === 0);
+  dog.you.charge.bite = RULES.start;
+  dog.you.mods.attack = 2;
+  assert.equal(bite(dog), 100);
+  for (const move of ['guard', 'call'] as const) assert.equal(powerShown(dog.you, { ...POWER, move }), '');
 });
 const after = (kills: number) => killsFor(born(purebred('dog'), kills), 'bite');
 check('a card has a skull for each kill the next level takes, filled as you make them, and none at the top', () => {

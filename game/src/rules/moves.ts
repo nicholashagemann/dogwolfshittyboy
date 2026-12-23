@@ -16,7 +16,7 @@ type Shift = Readonly<Partial<Record<Stat, number>>>;
 // Every action in the game is one of these: a bite, a howl, a guard and a special differ only in numbers.
 export type Move = {
   readonly name: string;
-  readonly power: number; // 0 never strikes
+  readonly power: number; // 0 never strikes; 1 is shown as a power of 100
   readonly part: Part; // the part that does it; break that part and the move fails
   readonly haste?: number; // 2 guards, 1 goes first, -1 goes last
   readonly stance?: Stance;
@@ -26,7 +26,6 @@ export type Move = {
   readonly maim?: number; // extra damage to the part
   readonly splash?: Part; // also hurts this part
   readonly opening?: number; // extra on a hurt part
-  readonly rakes?: number; // damage to health when it is aimed at a part, if more than the usual
   readonly healthy?: number; // extra while healthy
   readonly finish?: number; // extra on a weak enemy
   readonly easy?: number; // extra on an enemy below half health
@@ -41,7 +40,7 @@ export type Move = {
   readonly inflict?: Status;
   readonly self?: Status;
   readonly ripe?: number; // charge its status needs, if not the usual
-  readonly peak?: Omit<Move, 'name' | 'power' | 'part' | 'peak'>; // what it does besides, at full charge only
+  readonly peak?: Partial<Omit<Move, 'name' | 'part' | 'peak'>>; // what is different at full charge only
 };
 
 type Perk = 'patient' | 'shed' | 'baffling' | 'quills' | 'good boy' | 'nine lives' | 'bolt' | 'feast' | 'lick' | 'thorns' | 'ambush' | 'glands' | 'hump' | 'snack' | 'sore' | 'outrun' | 'batter' | 'underdog' | 'elusive' | 'zigzag' | 'possum' | 'unseen' | 'sees through' | 'true aim' | 'quick study' | 'stinks' | 'blur' | 'undying' | 'phantom' | 'zen' | 'tireless' | 'ghost saber' | 'bone eater' | 'blood focus' | 'reaper' | 'evergreen' | 'unstoppable' | 'devil horns' | 'big ego' | 'headbanger' | 'high horse' | 'loudmouth' | 'nine tails' | 'thick hide' | 'hogzilla' | 'finds' | 'trail' | 'lucky' | 'rude awakening' | 'stampede' | `slip ${MoveId}` | `no ${Status}` | `firm ${Part}`;
@@ -53,7 +52,7 @@ export type Special =
 
 // Every knob at rest, so the fight never asks whether one is missing.
 const PLAIN = {
-  haste: 0, stance: 'open', sure: 0, breach: 0, raw: 0, maim: 0, opening: 0, rakes: 0, healthy: 0, finish: 0, easy: 0, drain: 0, feeds: 0, wide: 0, far: 0, once: 0, swift: 0, sap: {}, lift: {},
+  haste: 0, stance: 'open', sure: 0, breach: 0, raw: 0, maim: 0, opening: 0, healthy: 0, finish: 0, easy: 0, drain: 0, feeds: 0, wide: 0, far: 0, once: 0, swift: 0, sap: {}, lift: {},
 } satisfies Omit<Move, 'name' | 'power' | 'part'>;
 export type FullMove = Move & Required<Pick<Move, keyof typeof PLAIN>>;
 export const complete = (move: Move): FullMove => ({ ...PLAIN, ...move });
@@ -70,9 +69,8 @@ export const GUARD: Move = { name: 'guard', power: 0, part: 'body', haste: 2, st
 // What each basic attack is good at, before its name for the level is added.
 export const BASICS = {
   bite: { power: 1, part: 'head' },
-  claw: { power: 0.9, part: 'legs', rakes: 0.8 },
+  claw: { power: 0.9, part: 'legs', raw: 0.4 },
   kick: { power: 0.95, part: 'legs', maim: 0.5 },
-  stomp: { power: 0.9, part: 'legs', raw: 0.4 },
   punch: { power: 0.95, part: 'legs', finish: 0.4 },
   body: { power: 0.8, part: 'body', drain: 1 },
 } satisfies Record<string, Omit<Move, 'name'>>;
@@ -91,8 +89,7 @@ export const TELLS: Readonly<Record<MoveId, string>> = {
 export const LADDERS = {
   bite: ['nip', 'bite', 'snap', 'clamp', 'crunch', 'gnash', 'big bad bite'],
   claw: ['scratch', 'swipe', 'slash', 'gash', 'rend', 'shred', 'ribbons'],
-  kick: ['kick', 'buck', 'hoof smash', 'rib breaker', 'jawbreaker', 'lights out'],
-  stomp: ['stomp', 'crush', 'trample', 'flatten', 'quake', 'earthshaker'],
+  kick: ['kick', 'buck', 'stamp', 'rib breaker', 'jawbreaker', 'lights out'],
   punch: ['jab', 'punch', 'hook', 'uppercut', 'haymaker', 'knockout'],
   body: ['shove', 'bump', 'tackle', 'slam', 'wallop', 'bulldoze', 'wrecking ball'],
 } satisfies Record<keyof typeof BASICS, readonly string[]>;

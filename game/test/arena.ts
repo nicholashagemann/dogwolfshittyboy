@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { RULES } from '../src/rules/balance.ts';
 import { born, purebred } from '../src/rules/creature.ts';
 import { begin, fighter, takeTurn } from '../src/rules/fight.ts';
 import { isCalm } from '../src/rules/mind.ts';
@@ -18,6 +19,13 @@ export const SEEDS = Array.from({ length: 80 }, (_, i) => i + 1);
 export type Setup = { readonly you: SpeciesId; readonly foe?: SpeciesId; readonly move: MoveId; readonly aim?: Plan['aim']; readonly foeMove?: MoveId; readonly prepare?: (fight: Fight) => void; readonly secret?: SecretId };
 type Strike = Extract<FightEvent, { kind: 'move' }>;
 type Outcome = { readonly fight: Fight; readonly events: readonly FightEvent[]; readonly yours: Strike | undefined; readonly theirs: Strike | undefined };
+
+// Every blow does exactly its average here, so that sums about damage can be checked to the last digit.
+export const evenly = (body: () => void) => (): void => {
+  const { least, most } = RULES.spread;
+  Object.assign(RULES.spread, { least: 1, most: 1 });
+  try { body(); } finally { Object.assign(RULES.spread, { least, most }); }
+};
 
 export const strikes = (events: readonly FightEvent[]): Strike[] => events.filter((event) => event.kind === 'move');
 
@@ -54,7 +62,12 @@ export const choose = (game: Game, wanted: (action: Action) => boolean): Game =>
 };
 
 export const onMap = (seed = 1, id: SpeciesId = 'dog'): Game => choose(newGame(seed), (action) => action.do === 'born' && action.genome.head === id);
-export const hunting = (seed = 1, id: SpeciesId = 'dog'): Game => choose(onMap(seed, id), ({ do: verb }) => verb === 'hunt');
+// The enemy always plans a bite: many tests put another animal in its place, which may have no special to use.
+export const hunting = (seed = 1, id: SpeciesId = 'dog'): Game => {
+  const game = choose(onMap(seed, id), ({ do: verb }) => verb === 'hunt');
+  at(game, 'fight').fight.intent = { move: 'bite', shown: 'bite', aim: 'body', focus: false };
+  return game;
+};
 
 // Win the current fight with one blow of the chosen kind, whatever the odds.
 export const finish = (game: Game, move: MoveId = 'bite'): Game => {

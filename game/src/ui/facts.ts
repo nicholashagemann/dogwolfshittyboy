@@ -3,8 +3,7 @@ import { RULES } from '../rules/balance.ts';
 import { goalsOf, inflicts, levelOf, moveOf, perk, ripeOf } from '../rules/creature.ts';
 import type { Creature } from '../rules/creature.ts';
 import type { Fight, Fighter, Plan } from '../rules/fight.ts';
-import { concentrate } from '../rules/focus.ts';
-import { might } from '../rules/force.ts';
+import { powerOf, rangeOf } from '../rules/force.ts';
 import type { FullMove, MoveId, Status } from '../rules/moves.ts';
 import { species, STATS } from '../rules/species.ts';
 import { shift } from '../rules/wounds.ts';
@@ -25,7 +24,6 @@ const KNOBS: readonly { readonly short: string; readonly when: (move: FullMove) 
   { short: 'breaks guard', when: ({ breach }) => breach > 0, words: () => 'ignores guard' },
   { short: 'ignores dodge', when: ({ sure }) => sure > 0, words: () => 'ignores dodge' },
   { short: 'hurts legs', when: ({ splash }) => splash !== undefined, words: ({ splash = '' }) => `also hurts the ${splash}` },
-  { short: 'precise', when: ({ rakes }) => rakes > 0, words: () => 'aimed blows lose less' },
   { short: 'pierces', when: ({ raw }) => raw > 0, words: ({ raw }) => (raw < 1 ? 'cuts through defense' : 'ignores defense') },
   { short: 'breaks parts', when: ({ maim }) => maim > 0, words: () => 'breaks parts' },
   { short: 'tears wounds', when: ({ opening }) => opening > 0, words: () => 'worse on a hurt part' },
@@ -51,7 +49,8 @@ const shifts = ({ you, foe }: Duel, { sap, lift }: FullMove, times: number): Fac
 // What a signature move does at full charge only.
 const atItsPeak = (move: FullMove): Fact[] => {
   const full: FullMove = { ...move, ...move.peak };
-  return KNOBS.filter(({ when }) => when(full) && !when(move)).map(({ short, words }) => ({ short, words: `${words(full)} at full charge`, needs: RULES.full }));
+  const harder = full.power > move.power ? [{ short: 'hits harder', words: 'hits harder at full charge', needs: RULES.full }] : [];
+  return [...harder, ...KNOBS.filter(({ when }) => when(full) && !when(move)).map(({ short, words }) => ({ short, words: `${words(full)} at full charge`, needs: RULES.full }))];
 };
 const factsOf = (duel: Duel, id: MoveId): Fact[] => {
   const { creature } = duel.you;
@@ -70,7 +69,7 @@ const plainly = (creature: Creature, id: MoveId, facts: readonly Fact[]): string
   const { special } = species(creature.genome.special);
   const [first] = inflicts(creature, id);
   if (id === 'special') return special.text + (first === undefined || special.text.includes('full charge') ? '' : ` (needs ${ripeOf(creature, id, first)} charge)`);
-  if (id === 'guard') return 'goes first; stops attacks of its charge or less for 1 focus; halves the rest, no focus';
+  if (id === 'guard') return 'goes first. Stops an attack with no more charge than this and gives 1 focus. A stronger attack does half its damage';
   const call = id === 'call' ? CALLED[moveOf(creature, id)?.name ?? ''] : undefined;
   const said = [...facts.map(({ words }) => words).slice(0, 3), ...(call === undefined ? [] : [call])];
   return said.length === 0 ? 'your hardest basic hit' : said.join(', ');
@@ -86,6 +85,13 @@ export const oddsIn = (fight: Fight, plan: Plan): string => {
   const { hit, critical } = odds;
   return `${hit === 1 ? "can't be dodged" : `${percent(hit)} to hit`}, ${critical < 0.005 ? '' : `${percent(critical)} critical, `}`;
 };
+// What it takes from this enemy, aimed there, if it lands: from the least to the most.
+export const damageIn = (fight: Fight, plan: Plan): string => {
+  const range = rangeOf(fight, plan);
+  if (range === null) return '';
+  const [least, most] = [points(range.least), points(range.most)];
+  return `${least === most ? least : `${least}-${most}`} damage, `;
+};
 export const hintFor = (duel: Duel, id: MoveId): string => plainly(duel.you.creature, id, factsOf(duel, id));
 
 // Kills with this move since its last level, and how many the next one takes. None at the top.
@@ -97,14 +103,10 @@ export const killsFor = (creature: Creature, id: MoveId): readonly [made: number
   return goal === undefined ? [0, 0] : [creature.xp[id] - from, goal - from];
 };
 
-// The number on a card: what this blow would take from the body of an average wild animal. Aim, armor, guards and lucky moments all change that.
-const AVERAGE = (RULES.base + 3) * RULES.tough.prey;
-export const powerOf = (you: Fighter, id: MoveId, focus: boolean): string => {
-  const move = moveOf(you.creature, id);
-  if (move === null || move.power === 0) return '';
-  const dream = structuredClone(you);
-  if (focus) concentrate(dream, id);
-  return String(points(might(dream, id, move) / AVERAGE));
+// The power of an attack, as on its card: to the nearest five, so it is easy to compare. A move that strikes nobody has none.
+export const powerShown = (you: Fighter, plan: Plan): string => {
+  const power = powerOf(you, plan);
+  return power === null ? '' : String(Math.round(power / 5) * 5);
 };
 
 // Everything it does besides damage, most important first. needs: the charge at which it takes hold.

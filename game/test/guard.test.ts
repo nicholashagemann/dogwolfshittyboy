@@ -5,7 +5,7 @@ import { fighter } from '../src/rules/fight.ts';
 import { concentrate } from '../src/rules/focus.ts';
 import { options } from '../src/rules/game.ts';
 import type { MoveId } from '../src/rules/moves.ts';
-import { at, check, hunting, SEEDS, turn } from './arena.ts';
+import { at, check, evenly, hunting, SEEDS, turn } from './arena.ts';
 
 const close = (actual: number, expected: number): void => { assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`); };
 // A dog's bite at one charge into a guard at another: how it ended, and the damage.
@@ -22,10 +22,10 @@ check('a guard stops any blow charged no higher than it, and halves a stronger o
     close(against(bite, guard).theirs?.damage ?? 0, open(bite) * RULES.through);
   }
 });
-check('rolling up blocks like a guard of its own charge', () => {
+check('rolling up blocks like a guard of its own charge', evenly(() => {
   assert.deepEqual([3, 4].map((bite) => against(bite, 1, 'special').theirs?.result), ['guarded', 'hit']);
   close(against(4, RULES.full, 'special').theirs?.damage ?? 0, open(4) * RULES.through);
-});
+}));
 check('focus adds one charge to a guard and two to anything else, and a minotaur that pays for one gets no harder blow from it', () => {
   const game = hunting();
   const { fight } = at(game, 'fight');
