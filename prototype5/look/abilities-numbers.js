@@ -258,10 +258,10 @@ export const ABILITIES = {
  },
  "irishelk": {
   "name": "Great antlers",
-  "text": "full charge drains 2 charge from every enemy move",
+  "text": "full charge blinds",
   "details": [
    "85% of a bite’s damage",
-   "at full charge takes 2 charge from every enemy move"
+   "blinds from 6 charge"
   ]
  },
  "grizzly": {
@@ -458,8 +458,9 @@ export const ABILITIES = {
  },
  "hare": {
   "name": "Zigzag",
-  "text": "every dodge fully charges its moves",
+  "text": "harder to hit, and every dodge fully charges its moves",
   "details": [
+   "enemies hit it 15 points less often",
    "every dodge fully charges all its moves"
   ]
  },
@@ -605,6 +606,11 @@ export const STATUSES = [
     "id": "skunk",
     "self": false,
     "from": 5
+   },
+   {
+    "id": "irishelk",
+    "self": false,
+    "from": 6
    }
   ],
   "mutations": [
