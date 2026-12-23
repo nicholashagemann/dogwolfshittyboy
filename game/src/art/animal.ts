@@ -1,5 +1,5 @@
 import { BEASTS, draw, GX, GY, H, W } from '../../../prototype5/beast.js';
-import type { Anchors, Gene } from '../../../prototype5/beast.js';
+import type { Anchors, Gene, Pose } from '../../../prototype5/beast.js';
 import { maim } from '../../../prototype5/gore.js';
 import { hybrid, MIXED } from '../../../prototype5/hybrid.js';
 import { dress } from '../../../prototype5/looks.js';
@@ -57,6 +57,12 @@ export const reachOf = (gene: Gene): Reach => {
   const known = REACHES.get(gene) ?? measure(gene);
   REACHES.set(gene, known);
   return known;
+};
+
+// How high it comes in one pose, tail, horns and all.
+export const topIn = (gene: Gene, pose: Pose): number => {
+  const first = draw(gene, pose).findIndex((value, i) => i % 4 === 3 && value > 0);
+  return GY - Math.floor(first / 4 / W);
 };
 
 export const isDrawn = (id: string): boolean => BEASTS[id] !== undefined;

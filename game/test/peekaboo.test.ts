@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { geneOf, handsOf } from '../src/art/animal.ts';
+import { geneOf, handsOf, topIn } from '../src/art/animal.ts';
 import { born, moveOf, purebred, ripeOf } from '../src/rules/creature.ts';
 import type { Genome } from '../src/rules/creature.ts';
 import { fighter } from '../src/rules/fight.ts';
@@ -15,6 +15,7 @@ import { UNDECIDED } from '../src/ui/page.ts';
 import { standFor } from '../src/ui/camera.ts';
 import { walkUp } from '../src/ui/grip.ts';
 import { poseFor } from '../src/ui/motion.ts';
+import { placeOf } from '../src/ui/placing.ts';
 import { lengthOf, motion, motionAt } from '../src/ui/motions.ts';
 import { at, check, hunting } from './arena.ts';
 
@@ -38,7 +39,7 @@ check('Peekaboo puts its hands on the eyes of every animal, from both sides, and
     assert.ok(Math.abs(palm.x + along) < 1, `${name}: ${palm.x + along} beside its eyes`);
     assert.ok(Math.abs(palm.up - up) < 1, `${name}: ${palm.up - up} above its eyes`);
     assert.deepEqual(walkUp(grip, 'peekaboo', OFF), walkUp(grip, 'peekaboo', ON), `${name}: they stay there`);
-    assert.deepEqual(walkUp(grip, 'peekaboo', lengthOf('peekaboo')), { step: 0, rise: 0, sink: 0 }, `${name}: and it goes home`);
+    assert.deepEqual(walkUp(grip, 'peekaboo', lengthOf('peekaboo')), { step: 0, rise: 0, sink: 0, duck: 0 }, `${name}: and it goes home`);
   }
 });
 
@@ -86,11 +87,24 @@ check('the punch leaves its spark on the face, however high that is', () => {
     assert.ok(spark?.kind === 'spark' && Math.hypot(spark.x - foe.x + along, WORLD.floor - spark.y - up) < 20, `${id}: ${JSON.stringify(spark)}`);
   }
 });
-check('nobody on monkey legs jumps up behind the name plates: the arms do the last bit', () => {
-  for (const who of MONKEYS.filter(({ body }) => body !== 'elephant')) {
-    const stand = standFor({ you: fighter(born(who), 'player'), foe: fighter(born(purebred('giraffe')), 'prey') });
-    const { rise, sink } = walkUp({ stand, by: 'you', gene: geneOf(born(who)) }, 'peekaboo', ON);
-    const top = stand.you.reach.top * stand.you.growth + rise;
-    assert.ok(top <= 252 && sink >= -36.1, `${who.body}: ${top} high, arms ${-sink} further`);
+// Measured in the picture itself, tail and antlers included, when it throws its head back, when it looks up, when it leans back to punch and when the punch swings its tail up.
+const LONGEST: Readonly<Partial<Record<SpeciesId, number>>> = { elephant: 75, giraffe: 78, irishelk: 91, megatherium: 68, sable: 56 }; // on a giraffe: the biggest cannot go up far, so their arms stretch more than the others' 48
+const AWKWARD: ReadonlySet<SpeciesId> = new Set(['giraffe', 'gigantopithecus', 'camel']); // the tallest, and two that are tall for how close the camera is
+const PLATES = 166; // where the name plates start, as the camera shows it
+const onMonkeyLegs = (id: SpeciesId): Genome => Object.assign(purebred(id), { legs: 'spidermonkey', tail: 'spidermonkey', special: 'spidermonkey' });
+const shown = (who: Genome, them: SpeciesId, t: number): { readonly top: number; readonly arms: number; readonly off: number } => {
+  const fight = { ...at(hunting(), 'fight').fight, you: fighter(born(who), 'player'), foe: fighter(born(purebred(them)), 'prey') };
+  const [stand, blow] = [standFor(fight), { aim: 'body', sink: 0, past: 0, gathered: 0 } as const];
+  const gene = geneOf(fight.you.creature);
+  const { stage } = placeOf({ fight, stand, tick: 0, doing: { you: { kind: 'acting', motion: 'peekaboo', t, blow }, foe: { kind: 'taking', motion: 'peekaboo', t } } }, 'you');
+  const off = handsOf(gene, stage)[1] * stand.you.growth + 7 + stage.rise - stand.foe.reach.spots.eye[1];
+  return { off, top: (topIn(gene, stage) + stage.rise) / Math.max(1, stand.need), arms: -walkUp({ stand, by: 'you', gene }, 'peekaboo', t).sink };
+};
+check('nobody on monkey legs goes up behind the name plates, whoever it plays Peekaboo with: the arms do the last bit', () => {
+  for (const who of [...MONKEYS, onMonkeyLegs('irishelk'), onMonkeyLegs('giraffe'), onMonkeyLegs('sable')]) for (const them of EVERYONE) for (const t of AWKWARD.has(them) ? [ON + 2, ON + 4, OFF - 2, OFF + 1] : [OFF + 1]) {
+    const { top, arms, off } = shown(who, them, t);
+    assert.ok(top <= PLATES, `${who.body} on ${them}, frame ${t}: ${Math.round(top)} high`);
+    assert.ok(t !== ON + 4 || Math.abs(off) < 1.5, `${who.body} on ${them}: hands drawn ${Math.round(off)} above the eyes`); // later one of them is off to punch
+    assert.ok(arms <= (LONGEST[who.body] ?? 48), `${who.body} on ${them}: arms ${Math.round(arms)} further`);
   }
 });

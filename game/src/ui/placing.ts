@@ -20,7 +20,7 @@ const placed = ({ does, plain, gripOf, side, target }: Placing): Stage & { reado
   if (does.kind !== 'acting') return { ...plain, shift: 0 };
   const { ahead, stage } = carry({ ...gripOf(side), target, ...(does.blow ?? { aim: 'body' }) }, does.motion, does.t, plain);
   const over = walkUp(gripOf(side), does.motion, does.t);
-  return { ...reaching(stage, over), shift: over.step + ahead * facing(side) };
+  return { ...reaching(gripOf(side).gene, gripOf(side).stand[side].growth, stage, over), shift: over.step + ahead * facing(side) };
 };
 
 // Whoever rolled up stays a ball until the turn is over.
