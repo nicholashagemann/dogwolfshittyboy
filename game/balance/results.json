@@ -573,7 +573,7 @@
   },
   "lines": {
     "date": "2026-12-22",
-    "note": "Measured in the test version, not in the game yet: hit chance from 0 to 100%, bosses at 85, 90 and 100%, and only its own ability for every special cross. 480 games each, with any of the twelve ways to build that cross. Lines and abilities may still change.",
+    "note": "Measured in the test version, not in the game yet: hit chance from 0 to 100%, bosses at 85, 90 and 100%, and only its own ability for every special cross. 480 games each, with any of the twelve ways to build that cross. Lines and abilities may still change. Stink Bomb, Ghost Saber, Zen, Phantom Stripes and Dogwolf show their newest lines and abilities, but their win rates were measured before those changes. Blur’s ability is being reworked.",
     "rows": [
       {
         "id": "dogwolf",
@@ -590,15 +590,16 @@
         "lives": 480,
         "ability": {
           "name": "new tricks",
-          "text": "each kill counts twice"
-        }
+          "text": "each kill counts twice, and its moves reach level 7"
+        },
+        "provisional": true
       },
       {
         "id": "stink",
         "stats": {
-          "health": 3,
+          "health": 4,
           "attack": 3,
-          "defense": 5,
+          "defense": 6,
           "speed": 2,
           "dodge": 3,
           "senses": 4
@@ -609,7 +610,8 @@
         "ability": {
           "name": "eye-watering",
           "text": "touching it blinds"
-        }
+        },
+        "provisional": true
       },
       {
         "id": "blur",
@@ -627,7 +629,8 @@
         "ability": {
           "name": "double time",
           "text": "every third turn it moves twice"
-        }
+        },
+        "provisional": true
       },
       {
         "id": "undying",
@@ -650,30 +653,31 @@
       {
         "id": "phantom",
         "stats": {
-          "health": 4,
+          "health": 3,
           "attack": 4,
           "defense": 2,
           "speed": 4,
           "dodge": 6,
-          "senses": 2
+          "senses": 3
         },
         "percent": 47.9,
         "plusMinus": 4.5,
         "lives": 480,
         "ability": {
           "name": "missed me",
-          "text": "a dodge gives it a focus, and its next attack is critical"
-        }
+          "text": "after a dodge its next attack cannot miss and is critical"
+        },
+        "provisional": true
       },
       {
         "id": "zen",
         "stats": {
           "health": 5,
-          "attack": 2,
+          "attack": 3,
           "defense": 4,
           "speed": 3,
           "dodge": 2,
-          "senses": 4
+          "senses": 5
         },
         "percent": 47.5,
         "plusMinus": 4.5,
@@ -681,7 +685,8 @@
         "ability": {
           "name": "happy place",
           "text": "guarding a real hit heals it"
-        }
+        },
+        "provisional": true
       },
       {
         "id": "fortress",
@@ -708,8 +713,8 @@
           "attack": 5,
           "defense": 2,
           "speed": 4,
-          "dodge": 3,
-          "senses": 3
+          "dodge": 4,
+          "senses": 4
         },
         "percent": 50.8,
         "plusMinus": 4.5,
@@ -717,7 +722,8 @@
         "ability": {
           "name": "deep cuts",
           "text": "every bite bleeds, and the bleeding hurts twice as much"
-        }
+        },
+        "provisional": true
       },
       {
         "id": "bone",
@@ -1011,7 +1017,7 @@
   },
   "trial": {
     "date": "2026-12-22",
-    "note": "Whole games won in the test version, played by the same scripted player. Farm animals and the hare: 1,000 games each. The others: 360 each. Not in these numbers yet: the changes to senses, the dog and most mutations. The sabertooth was measured with 20 points and the Irish elk with its old ability. Provisional: still waiting for a choice, a new number or a new run.",
+    "note": "Whole games won in the test version, played by the same scripted player. Farm animals and the hare: 1,000 games each. The others: 360 each. Not in these numbers yet: the changes to senses, the dog and most mutations. Measured before their latest ruling, so these numbers will change: Cape buffalo, musk ox and wombat (measured with 15% more damage), polar bear (with 100% of a bite), sable antelope (with 30%), sabertooth (with 20 points) and Irish elk (taking charge, not blinding). The camel is not measured yet. Provisional: still waiting for a choice, a new number or a new run.",
     "ranges": {
       "starters": [
         1,
@@ -1071,7 +1077,7 @@
         "provisional": true,
         "ability": {
           "name": "surefooted giant",
-          "text": "its legs never break, and its stomps hit harder"
+          "text": "its legs never break"
         }
       },
       {
@@ -1102,7 +1108,7 @@
         "provisional": true,
         "ability": {
           "name": "ice breaker",
-          "text": "ignores defense"
+          "text": "ignores defense, with 80% of a bite's damage"
         }
       },
       {
@@ -1113,7 +1119,7 @@
         "provisional": true,
         "ability": {
           "name": "armored rump",
-          "text": "its tail never breaks; its body slams ignore guard and hit harder"
+          "text": "its tail never breaks; body attacks ignore guard"
         }
       },
       {
@@ -1175,7 +1181,7 @@
         "provisional": true,
         "ability": {
           "name": "iron skull",
-          "text": "its head never breaks, and its bites hit harder"
+          "text": "its head never breaks"
         }
       },
       {
@@ -1480,14 +1486,14 @@
         "provisional": true,
         "ability": {
           "name": "hump",
-          "text": "heals while below half health"
+          "text": "heals 10% once a fight, when it drops below half health"
         }
       }
     ]
   },
   "testing": [
     {
-      "what": "Whole games won with these changes together: farm animals 3.3%, wild animals 23.1%, extinct animals 46.2%, ten good crosses 61.5%, special crosses 61.3%. Not counted yet: the changes to senses, the dog, the sabertooth and most mutations",
+      "what": "Whole games won with these changes together: farm animals 3.3%, wild animals 23.1%, extinct animals 46.2%, ten good crosses 61.5%, special crosses 61.3%. Not counted yet: the changes to senses, the dog and most mutations, and the rulings made after that run, which are the lines below marked \"since the last run\"",
       "since": "2026-12-22"
     },
     {
@@ -1531,11 +1537,11 @@
       "since": "2026-12-22"
     },
     {
-      "what": "The sabertooth with 19 points instead of 20",
+      "what": "Sabertooth: 3 speed, so 19 points instead of 20 (since the last run)",
       "since": "2026-12-22"
     },
     {
-      "what": "Phantom Stripes: every dodge gives it a focus and makes its next attack a critical hit",
+      "what": "Phantom Stripes: 3 health and 3 senses; after a dodge its next attack cannot miss and is a critical hit (since the last run)",
       "since": "2026-12-22"
     },
     {
@@ -1559,7 +1565,7 @@
       "since": "2026-12-22"
     },
     {
-      "what": "Dogwolf: each kill counts twice, and nothing else",
+      "what": "Dogwolf: each kill counts twice, and its moves can reach level 7 (since the last run)",
       "since": "2026-12-22"
     },
     {
@@ -1579,11 +1585,11 @@
       "since": "2026-12-22"
     },
     {
-      "what": "Camel: heals when it is below half health",
+      "what": "Camel: heals 10% once a fight, when it drops below half health (since the last run)",
       "since": "2026-12-22"
     },
     {
-      "what": "Hyena: more damage to an enemy below half health",
+      "what": "Hyena: Easy pickings does 50% more damage to an enemy below half health",
       "since": "2026-12-22"
     },
     {
@@ -1591,7 +1597,7 @@
       "since": "2026-12-22"
     },
     {
-      "what": "Polar bear: ignores defense with 100% of a bite's damage, and no longer goes last",
+      "what": "Polar bear: ignores defense with 80% of a bite's damage, and no longer goes last (since the last run)",
       "since": "2026-12-22"
     },
     {
@@ -1651,11 +1657,11 @@
       "since": "2026-12-22"
     },
     {
-      "what": "Zebra: enemies cannot land a critical hit on it",
+      "what": "Zebra: enemies cannot land a critical hit on it or aim at its parts",
       "since": "2026-12-22"
     },
     {
-      "what": "Cape buffalo, musk ox and wombat: the attack of the part that never breaks does 15% more damage",
+      "what": "Cape buffalo, musk ox and wombat: the part never breaks, with no extra damage (since the last run)",
       "since": "2026-12-22"
     },
     {
@@ -1663,15 +1669,39 @@
       "since": "2026-12-22"
     },
     {
-      "what": "Sable antelope: 30% more damage to an enemy with more health than it",
+      "what": "Sable antelope: 20% more damage to an enemy with more health than it (since the last run)",
       "since": "2026-12-22"
     },
     {
-      "what": "Arctic hare: every dodge fully charges its moves",
+      "what": "Arctic hare: harder to hit, and every dodge fully charges its moves",
       "since": "2026-12-22"
     },
     {
       "what": "Special crosses: one fixed line of stats each, and Fortress has 0 speed",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Irish elk: Great antlers blinds at full charge (since the last run)",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Stink Bomb: 4 health and 6 defense (since the last run)",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Ghost Saber: 4 dodge and 4 senses (since the last run)",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Zen: 3 attack and 5 senses (since the last run)",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Blur: a new ability that rewards its dodging and speed, still to be chosen",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Wild animals: none should win more than 40% of games",
       "since": "2026-12-22"
     }
   ],
