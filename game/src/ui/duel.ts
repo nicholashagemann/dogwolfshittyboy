@@ -110,7 +110,7 @@ const controls = (game: Game, fight: Fight, choice: Choice, boxes: ReturnType<ty
   const aimed = aimedAt(fight, choice);
   return [
     chip([110, 246, 62, 20], { title: 'focus', kin: 'focus', on: choice.focus && canFocus(you, 'bite'), press: canFocus(you, 'bite') ? { kind: 'focus' } : null, ...focusLeft(you) }),
-    chip([175, 246, 58, 20], { title: 'flee', cover: { leaving: you }, hint: perk(you.creature, 'bolt') > 0 ? 'no parting hit for this one' : 'it gets one free hit', press: act(options(game).find((action) => action.do === 'flee')) }),
+    chip([175, 246, 58, 20], { title: 'flee', cover: { leaving: you }, hint: 'it uses its best ready attack first', press: act(options(game).find((action) => action.do === 'flee')) }),
     ...PARTS.map((part, i) => chip([298 + i * 44, 246, 42, 20], { title: part, on: aimed === part, meter: part === 'body' ? foe.hp : foe.parts[part], press: aimAt(part, fight), hint: part !== 'body' && aimless(fight) ? 'you cannot aim now' : '' })),
     ...PARTS.map((part): Widget => ({ kind: 'spot', box: boxes[part], label: `aim at its ${part}`, hint: '', press: aimAt(part, fight), on: aimed === part })),
   ];

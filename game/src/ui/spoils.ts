@@ -4,6 +4,7 @@ import type { Fighter } from '../rules/fight.ts';
 import { freshCharge } from '../rules/fight.ts';
 import type { Run } from '../rules/game.ts';
 import { PARTS } from '../rules/moves.ts';
+import { healCost } from '../rules/shop.ts';
 import { hurtParts } from '../rules/wounds.ts';
 import type { CardText } from './page.ts';
 import { points } from './points.ts';
@@ -39,7 +40,7 @@ export const priceOf = (cost: number, { dna }: Pick<Run, 'dna'>): string => `${d
 // The heal button at home: its price, and what it gives this animal now.
 export const healing = (winner: Winner): Told & { readonly title: string } => {
   const { gains, hint } = rested(winner, RULES.heal.amount);
-  const title = `heal: ${priceOf(RULES.heal.cost, winner.run)}`;
+  const title = `heal: ${priceOf(healCost(winner.run), winner.run)}`;
   if (gains.length > 0) return { title, note: gains.join(', '), hint };
   return isBroken(winner) ? { title, note: 'broken parts need mending', hint: 'only mending helps a broken part' } : { title, note: 'you are not hurt', hint: '' };
 };

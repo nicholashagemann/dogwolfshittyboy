@@ -71,7 +71,7 @@ check('an animal or a cross that needs a look has its picture there too', () => 
   const rate = { percent: 97, plusMinus: 1, lives: 480 };
   const BLANK = { date: '2026-12-22', commit: 'abc1234', note: '' };
   const LINE = { health: 6, attack: 5, defense: 4, speed: 3, dodge: 1, senses: 1 };
-  const html = pageOf({ ...results, animals: { ...BLANK, rows: [{ id: animal, ...rate }] }, lines: { ...BLANK, rows: [{ id: cross, stats: LINE, ...rate }] }, trial: undefined }, NOW);
+  const html = pageOf({ ...results, animals: { strong: { ...BLANK, rows: [{ id: animal, ...rate }] } }, crosses: { strong: { ...BLANK, rows: [{ id: cross, stats: LINE, ...rate }] } }, trial: undefined }, NOW);
   const items = [.../<section class="look".*?<\/section>/s.exec(html)?.[0].matchAll(/<li>.*?<\/li>/gs) ?? []].map(([item]) => item);
   for (const id of [`animal-${animal}`, `cross-${cross}`]) assert.equal(shownIn(items.find((item) => item.includes(`href="#${id}"`)) ?? '', id).data, shownFor(id, html).data);
 });

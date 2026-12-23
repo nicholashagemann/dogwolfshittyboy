@@ -2,9 +2,10 @@ import { achievement, ACHIEVEMENT_IDS } from '../rules/achievements.ts';
 import type { AchievementId } from '../rules/achievements.ts';
 import { RULES } from '../rules/balance.ts';
 import { titleOf } from '../rules/creature.ts';
-import { levelIn, mutationCost, options, roundOf } from '../rules/game.ts';
+import { isShut, levelIn, mutationCost, options, roundOf } from '../rules/game.ts';
 import type { Action, Game } from '../rules/game.ts';
 import { mutation, PARTS } from '../rules/moves.ts';
+import { lastNameOf } from '../rules/pack.ts';
 import { secret, SECRET_IDS } from '../rules/secrets.ts';
 import { unique, UNIQUE_IDS } from '../rules/uniques.ts';
 import { AREA_IDS, species } from '../rules/species.ts';
@@ -85,7 +86,8 @@ const rallyChip = (scene: At<'map'>, open: readonly Action[]): Widget[] => {
   const words = standsOf(scene.self.creature, 'player') > 1 ? 'last stands' : 'last stand';
   return [chip(RALLY, { kin: 'buy', title: words, note: priceOf(RULES.rally.cost, scene.run), hint: `brings your ${words} back. You can buy this once in each life`, press: act(open.find((action) => action.do === 'rally')) })];
 };
-const areaHint = (isOpen: boolean, isGrave: boolean): string => {
+const areaHint = (isOpen: boolean, isGrave: boolean, last: string | null): string => {
+  if (last !== null) return `${last} waits here, the last boss. Beat the other five areas first`;
   if (!isOpen) return "you beat this area's boss. Beat the other areas first";
   return isGrave ? 'your last body lies here' : '';
 };
@@ -99,7 +101,7 @@ const mapPage = (game: Game, scene: At<'map'>, showing: Showing): Page => {
     widgets: [
       ...cards(AREA_IDS.map((id): CardText => ({
         icon: game.grave?.area === id ? 'bone' : id, title: placeName(id, roundOf(run) > 0), place: `${roundOf(run) > 0 ? 'mutated' : 'wild'} ${id}`,
-        hint: areaHint(huntIn(id) !== null, game.grave?.area === id), press: huntIn(id),
+        hint: areaHint(huntIn(id) !== null, game.grave?.area === id, isShut(run, id) ? lastNameOf(id) : null), press: huntIn(id),
       }))),
       { kind: 'plate', x: 118, fighter: self, level: levelIn(run) }, ...livesSpots(self, 118),
       ...chartAt(198, 150, self),

@@ -53,15 +53,17 @@ export const RULES = {
   luckMost: 0.35, // the most that senses and luck can make of it: above this it would be chance, not skill
   insight: 0.06, // more of it for a third eye
   critical: 2, // force of a critical hit
-  cap: 20, // points an ordinary cross can hold in all, before mutations and meals; what is over comes off its highest stat, one point at a time
+  cap: 19, // points an ordinary cross can hold in all, before mutations and meals; what is over comes off its highest stat, one point at a time
   bolt: 0.2, // extra damage from a horse that goes first
   lives: 9, // a pure cat's lives, for the whole run: all but the last send it home with full health
   quills: 0.1, // health an attacker loses on a guard with quills
   snack: 0.1, // health an anteater gets back after every fight
   hump: 0.1, // health a camel gets back when it falls below half, once a fight
   tough: { player: 1, prey: 0.5, boss: 0.8 }, // how much punishment each can take
+  rare: 0.5, // one special cross waits among the animals of the first or second area of round two; the chance of another in the third or fourth
   mutants: [1, 1, 2, 2, 3, 3], // mutations carried in each area of round two, boss included; the very last boss has one more
-  crossed: { points: 16, speed: 1.5 }, // the least a round-two boss may have: good, and not slow, unless the extinct animal is slower still. `cap` keeps it from being overpowered
+  crossed: { points: 19, partners: 3, least: 5 }, // a round-two boss has at least as many points as an extinct animal, and the best crosses of an area are taken until there are this many `partners` and at `least` this many crosses. `cap` keeps it from being overpowered
+  fitting: { most: 5, slips: 4, denies: 4, long: 8 }, // how far a boss's mutations may go: no speed or dodge past `most`; no reflexes past dodge `slips`, no stun, blindness or fear past dodge `denies`; poison from this much health and defense on
   fierce: { player: 1, prey: 0.7, boss: 0.85, mutant: 0.9, last: 1 }, // how hard each hits; bosses more with every round
   patience: 0.2, // extra damage for every turn a patient hunter waited
   patient: 3, // turns of waiting that count
@@ -95,12 +97,12 @@ export const RULES = {
   stalk: 2,
   feast: 3,
   body: 3, // DNA for beating the killer at your last body
-  bossDna: 3, // always more than a full heal costs
-  heal: { cost: 1, amount: 0.5 }, // of its health, and of every part that is hurt but not broken
+  bossDna: 3, // as much as the first two heals after it cost, which is all your health
+  heal: { cost: 1, more: 1, amount: 0.5 }, // more: what each heal adds to the price of the next, until you beat a boss; of its health, and of every part that is hurt but not broken
   mend: { cost: 2 }, // makes one broken part whole
   rally: { cost: 10 }, // brings a last stand back, once in a run and only after the areas have mutated
   mutate: [6, 12, 19, 27, 36, 45], // most runs end with two to four; all six takes feasting after most fights
-  skill: { wild: 2, boss: 4, mutated: 3, mutant: 5, last: 6 }, // how clever each kind of enemy is: a step in `wits`
+  skill: { wild: 2, boss: 4, mutated: 3, rare: 5, mutant: 5, last: 6 }, // how clever each kind of enemy is: a step in `wits`
   wits: WITS,
   bait: 0.5, // how often a boss with a full blow ready first shows its signature move to draw out a guard that would stop it
 } as const;

@@ -1,17 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { choosing, folding, following, sorting, unfolding } from './buttons.ts';
 import type { History } from './history.ts';
+import { enemies } from './enemies.ts';
 import { hitRules } from './hits.ts';
-import { block, pictured, pill, said, table, text } from './html.ts';
+import { block, said, table, text } from './html.ts';
 import type { Block } from './html.ts';
-import { EVERYONE, farmRates, KINDS, nameOf, statsTable, verdict, winRates } from './measured.ts';
-import { animalImage, crossImage } from './pictures.ts';
-import type { Dated, Rate, Results } from './results.ts';
-import { animals, crossRange, crossRate, crosses, mutations, rangeOf, roundTwo, statuses } from './rules.ts';
-import { isOutside, rangeVerdict } from './trial.ts';
+import { wrongs } from './look.ts';
+import { farmRates, statsTable, winRates } from './measured.ts';
+import type { Results } from './results.ts';
+import { animals, crosses, mutations, roundTwo, statuses } from './rules.ts';
 import * as notes from './notes.ts';
-import { secret, SECRET_IDS } from '../src/rules/secrets.ts';
-import { capital, dayOf, round } from './words.ts';
+import { dayOf } from './words.ts';
 
 // The whole page as one file, for claude.ai or any browser: nothing is loaded from anywhere.
 const about = 'The balance of a pixel-art animal fighting game: win rates against their targets, every animal, mutation, status and special cross with its numbers, and what has changed. A reference page of sortable tables, made from the game’s own rules, with a box for comments beside them. Also a stat sheet, a tier list or patch notes.';
@@ -22,34 +21,11 @@ const news = ({ waiting, testing }: Results, { changes }: History): Block[] => {
   const [latest] = changes;
   return [
     { id: 'waiting', title: 'Waiting for your answer', gist: waiting.length === 0 ? 'nothing' : String(waiting.length), open: waiting.length > 0, parts: list('Waiting for your answer', 'Question', waiting.map(({ question, since }) => [question, since])) },
-    { id: 'testing', title: 'Being tested', gist: testing.length === 0 ? 'nothing' : `${testing.length} possible changes, none in the game yet`, parts: list('Being tested', 'Change', testing.map(({ what, since }) => [what, since])) },
+    { id: 'testing', title: 'Being tested', gist: testing.length === 0 ? 'nothing' : `${testing.length} ${testing.length === 1 ? 'thing' : 'things'}`, parts: list('Being tested', 'Change', testing.map(({ what, since }) => [what, since])) },
     { id: 'changes', title: 'Changes in the game', gist: latest === undefined ? 'none known' : `${changes.length} · last ${dayOf(latest.when)}`, parts: [table('Changes in the game', [{ title: 'Change', words: true }, { title: 'When' }, { title: 'Commit' }], changes.map(({ title, when, commit }) => ({ cells: [said(title), said(dayOf(when)), said(commit)] })))] },
   ];
 };
 
-const link = (id: string, words: string): string => `<a href="#${id}">${text(words)}</a>`;
-// Whatever is off, in one place, each with a link to where it stands.
-const wrongs = (results: Results, blocks: readonly Block[], { unsaved, isOld }: History): string[] => {
-  const { caps, winRates: rates, waiting } = results;
-  const measured: readonly (readonly [string, Dated | undefined])[] = [['wins', rates], ['starters', results.starters], ['animals', results.animals], ['crosses', results.lines ?? results.specials], ['mutations', results.mutations], ['stats', results.stats]];
-  const old = measured.filter(([, each]) => each?.commit !== undefined && isOld(each.commit)).map(([id]) => link(id, blocks.find((each) => each.id === id)?.title ?? id));
-  // Over a limit, or outside the range for its kind by more than the ± can explain.
-  const astray = (id: string, name: string, image: string, rate: Rate | undefined, range: readonly number[] | undefined): string[] => {
-    const found = rate === undefined ? null : rangeVerdict(rate, range, caps);
-    return rate === undefined || found === null || !isOutside(found) ? [] : [pictured(image, `${link(id, name)} ${round(rate.percent ?? 0)}% ${pill(...found)}`)];
-  };
-  return [
-    ...waiting.map(({ question }) => `${link('waiting', question)} ${pill('Your answer', 'warn')}`),
-    ...rates.rows.flatMap((row) => {
-      const [words, tone] = verdict(row, row.aim, caps);
-      return tone === 'good' || tone === 'quiet' ? [] : [`${link('wins', KINDS[row.kind] ?? row.kind)} ${row.percent === null ? '' : `${round(row.percent)}%`} ${pill(words, tone)}`];
-    }),
-    ...SECRET_IDS.flatMap((id) => astray(`cross-${id}`, capital(secret(id).name), crossImage(id), crossRate(results, id), crossRange(results))),
-    ...EVERYONE.flatMap((id) => astray(`animal-${id}`, nameOf(id), animalImage(id), results.animals?.rows.find((row) => row.id === id), rangeOf(id, results))),
-    ...(old.length === 0 ? [] : [`Measured on older rules: ${old.join(', ')}`]),
-    ...(unsaved ? ['Shows rules that are not saved yet'] : []),
-  ];
-};
 const top = (results: Results, blocks: readonly Block[], history: History): string => {
   const [latest] = history.changes;
   const wrong = wrongs(results, blocks, history);
@@ -68,11 +44,11 @@ const panel = (rules: string): string => `<aside id="notes" aria-label="Your com
 <details id="note-past" open><summary id="note-count">Comments</summary><p id="note-news" class="key"></p><ul id="note-list"></ul></details>
 </aside>`;
 
-const NAV = [['wins', 'Win rates'], ['animals', 'Animals'], ['crosses', 'Special crosses'], ['mutations', 'Mutations'], ['stats', 'Stats'], ['hits', 'Chance to hit'], ['statuses', 'Statuses'], ['round-two', 'Round two'], ['changes', 'Changes']] as const;
+const NAV = [['wins', 'Win rates'], ['animals', 'Animals'], ['crosses', 'Special crosses'], ['mutations', 'Mutations'], ['stats', 'Stats'], ['hits', 'Chance to hit'], ['statuses', 'Statuses'], ['enemies', 'Enemies'], ['round-two', 'Round two'], ['changes', 'Changes']] as const;
 const STYLE = readFileSync(new URL('page.css', import.meta.url), 'utf8');
 const HOT = readFileSync(new URL('hot.html', import.meta.url), 'utf8'); // claude.ai's own, as it is: a new version of the page keeps what you were writing
 export const pageOf = (results: Results, history: History): string => {
-  const blocks = [winRates(results, history), animals(results, history), crosses(results, history), farmRates(results, history), mutations(results, history), statsTable(results, history), hitRules(), statuses(), roundTwo(), ...news(results, history)];
+  const blocks = [winRates(results, history), animals(results, history), crosses(results, history), farmRates(results, history), mutations(results, history), statsTable(results, history), hitRules(), statuses(), enemies(), roundTwo(), ...news(results, history)];
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Game balance</title><meta name="claude:search" content="${text(about)}">
 <meta name="viewport" content="width=device-width,initial-scale=1">

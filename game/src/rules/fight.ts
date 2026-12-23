@@ -7,7 +7,7 @@ import { goesFirst, luckyForce, weight } from './force.ts';
 import { held, passing } from './guard.ts';
 import { rusesOf, standsOf } from './lives.ts';
 import { foresight } from './foresight.ts';
-import { isCalm, scheme } from './mind.ts';
+import { isCalm, scheme, worst } from './mind.ts';
 import { PARTS, STATUSES } from './moves.ts';
 import type { FullMove, MoveId, Part, Stance, Status } from './moves.ts';
 import { sample } from './rng.ts';
@@ -259,10 +259,11 @@ export const takeTurn = (dice: Dice, fight: Fight, plan: Plan): FightEvent[] => 
   return events;
 };
 
-// Turning your back: the blow it was already planning lands, unless your legs were made for this.
+// Turning your back: it uses the best attack it has ready, whatever it was planning.
+const parting = ({ you, foe }: Fight): Plan => (isCalm(foe) ? { move: 'guard', aim: 'body', focus: false } : { move: worst(foe, you).id, aim: 'body', focus: false });
 export const partingHit = (dice: Dice, fight: Fight): FightEvent[] => {
   const table: Table = { dice, fight, events: [] };
-  if (perk(fight.you.creature, 'bolt') === 0) perform(table, 'foe', fight.intent, { ...fight.foe.parts });
+  perform(table, 'foe', parting(fight), { ...fight.foe.parts });
   return table.events;
 };
 

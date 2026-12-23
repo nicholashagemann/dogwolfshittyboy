@@ -8,9 +8,9 @@ VL very low, L low, M medium, H high, VH very high, MAX the most of any animal. 
 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Dog | M | L | L | M | L | H | claw | Good boy*: starts every fight with full focus; focus adds 3 charge and heals it 2% |
-| Cat | VL | L | VL | M | VH | H | claw | Nine lives*: dying costs it a life and sends it home healed; only for a pure cat |
-| Horse | M | L | L | VH | L | L | kick | Bolt*: flees without a parting hit, and hits harder when it goes first |
+| Dog | M | L | L | M | L | H | claw | Good boy*: full focus in every fight; focus adds 3 charge and heals 2% |
+| Cat | VL | L | VL | M | VH | H | claw | Nine lives*: dying costs it a life and all its DNA and sends it home healed; only for a pure cat |
+| Horse | M | L | L | VH | L | L | kick | Bolt*: hits harder when it goes first |
 | Longhorn | H | H | M | M | VL | VL | kick | Hook 'em: hits, then flies into a rage |
 | Goat | L | M | M | M | M | L | kick | Eats anything*: more DNA from every feast |
 | Pig | H | L | M | L | VL | H | kick | Tough gut*: licking wounds heals more |

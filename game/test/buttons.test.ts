@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { born, purebred } from '../src/rules/creature.ts';
 import { newGame } from '../src/rules/game.ts';
 import { area, AREA_IDS, STARTERS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
@@ -10,7 +9,7 @@ import { cards, UNDECIDED } from '../src/ui/page.ts';
 import type { CardText, Choice } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
 import type { Press } from '../src/ui/widgets.ts';
-import { at, check, choose, finish, hunting } from './arena.ts';
+import { check, choose, finish, hunting } from './arena.ts';
 
 // Just enough of a browser to put buttons on the page and point at them.
 class Element {
@@ -99,16 +98,6 @@ check('escape goes back wherever there is a way back, and does nothing elsewhere
   assert.equal(buttons.forKey('Escape'), null);
   buttons.show([{ kind: 'spot', box: [0, 0, 480, 270], label: 'close', hint: '', press: back, on: false }], 2);
   assert.deepEqual(buttons.forKey('Escape'), back);
-});
-
-const fleeing = (id: SpeciesId): string | undefined => {
-  const game = hunting(1, 'dog');
-  Object.assign(at(game, 'fight').fight.you, { creature: born(purebred(id)) });
-  const { widgets } = pageFor(game, UNDECIDED, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' });
-  return widgets.flatMap((widget) => (widget.kind === 'chip' && widget.title === 'flee' ? [widget.hint] : []))[0];
-};
-check('fleeing only warns of a parting hit if there is one', () => {
-  assert.deepEqual([fleeing('dog'), fleeing('horse')], ['it gets one free hit', 'no parting hit for this one']);
 });
 
 check('after a win you can also retreat, which says what it costs, and escape does not do it by accident', () => {

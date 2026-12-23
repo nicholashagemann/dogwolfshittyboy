@@ -51,6 +51,11 @@ export const hitRules = (): Block => ({ id: 'hits', title: 'Chance to hit', gist
     ['Blinded', `half the chance after all that, so as little as ${share(RULES.leastHit / 2)}, and no critical hits`],
     ['Calls and guards', 'always work'],
   ]),
+  sub('Charge'),
+  facts([
+    ['At the start of a fight', `bite, leg attack and body attack start with ${RULES.start - RULES.apart}, ${RULES.start} and ${RULES.start + RULES.apart} charge, in random order, and every other move starts with ${RULES.start}; this goes for you and for the enemy, each with an order of its own`],
+    ['Damage', `an attack does ${share(RULES.chargeBase)} of its power with no charge, and ${share(RULES.chargeStep)} more for each charge; the most is ${RULES.full} charge`],
+  ]),
   sub('Damage of a hit'),
   facts([['By luck', `anything from ${share(RULES.spread.least)} to ${share(RULES.spread.most)} of the most it can do; every number on this page is the average`]]),
   sub('Critical hits'),

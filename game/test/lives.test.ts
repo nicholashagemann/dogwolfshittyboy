@@ -19,11 +19,12 @@ const killed = (game: Game): Game => {
 };
 const again = (game: Game): Game => choose(game, ({ do: verb }) => verb === 'hunt');
 
-check('a cat that dies goes home whole, one life poorer, and keeps what it earned', () => {
+check('a cat that dies goes home whole, one life poorer and without its DNA, and keeps what it has learned', () => {
   const second = choose(finish(hunting(1, 'cat')), ({ do: verb }) => verb === 'feast');
   const { run, self } = at(killed(second), 'map');
   assert.deepEqual([self.hp, self.parts, livesOf(self)], [1, WHOLE, RULES.lives - 1]);
-  assert.deepEqual([run.dna, self.creature.xp], [at(second, 'fight').run.dna, at(second, 'fight').fight.you.creature.xp]);
+  assert.ok(at(second, 'fight').run.dna > 0);
+  assert.deepEqual([run.dna, self.creature.xp], [0, at(second, 'fight').fight.you.creature.xp]);
   assert.equal(killed(second).events.at(-1)?.kind, 'life');
   assert.equal(killed(second).grave, null); // no body is left behind
   assert.equal(at(again(killed(second)), 'fight').hunt.step, 0); // and the area starts over

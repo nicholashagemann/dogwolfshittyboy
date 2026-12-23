@@ -6,14 +6,13 @@ import { species, STATS } from '../src/rules/species.ts';
 import type { SpeciesId, Stat } from '../src/rules/species.ts';
 
 // What each rule does, in plain words around its live number. A new ability has no words yet, and `npm run check` says so.
-// The two sets of numbers: the game as it is, and the version in which the next changes are tested.
-export const NOW = 'In the game now';
-export const SOON = 'With today’s changes';
+// The second set of numbers: the version in which the next changes are tested.
+export const SOON = 'With the changes being tested';
 export const NOT_YET = 'not in the game yet';
 export const round = (value: number): string => String(Math.round(value * 10) / 10);
 export const share = (value: number): string => `${round(value * 100)}%`;
 const points = (value: number): string => `${round(value * 100)} points`;
-const times = (value: number): string => (value === 2 ? 'twice' : `${round(value)} times`);
+export const times = (value: number): string => (value === 2 ? 'twice' : `${round(value)} times`);
 const signed = (value: number): string => `${value < 0 ? '−' : '+'}${round(Math.abs(value))}`;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const dayOf = (iso: string): string => { // "2026-12-22 14:14" becomes "22 Dec 2026, 14:14"
@@ -27,11 +26,15 @@ export const MOVE_NAMES: Readonly<Record<MoveId, string>> = { bite: 'bite', leg:
 const PASSIVE: Readonly<Record<Status, string>> = { bleed: 'made to bleed', poison: 'poisoned', stun: 'stunned', blind: 'blinded', fear: 'scared', rage: 'enraged' };
 const DOES: Readonly<Record<Status, string>> = { bleed: 'causes bleeding', poison: 'poisons', stun: 'stuns', blind: 'blinds', fear: 'scares', rage: 'enrages' };
 
+// How often bosses show a false stance: the first ones, the mutant ones and the very last one.
+const FEINTS = (['boss', 'mutant', 'last'] as const).map((kind) => RULES.wits[RULES.skill[kind]]?.feint ?? 0);
+const feints = (): string => { const [low, high] = [share(Math.min(...FEINTS)), share(Math.max(...FEINTS))]; return low === high ? low : `${low} to ${high}`; };
+
 type Plain = Exclude<keyof Perks, `slip ${string}` | `no ${string}` | `firm ${string}`>;
 const PERKS: Readonly<Record<Plain, (n: number) => string>> = {
   'good boy': (n) => `focus adds ${round(RULES.focusCharge + n)} charge instead of ${RULES.focusCharge} and heals ${share(RULES.praise * n)}, and it is full again every fight`,
-  'nine lives': () => `${RULES.lives} lives for the whole run: dying costs one and sends it home with full health and all parts healed; it has no last stand`,
-  bolt: (n) => `${share(RULES.bolt * n)} more damage when it goes first; no parting hit when it flees`,
+  'nine lives': () => `${RULES.lives} lives for the whole run: dying costs one and all its DNA, and sends it home with full health and all parts healed; it has no last stand`,
+  bolt: (n) => `${share(RULES.bolt * n)} more damage when it goes first`,
   feast: (n) => `${round(RULES.feast + n)} DNA from a feast instead of ${RULES.feast}`,
   lick: (n) => `licking wounds heals ${share(RULES.lick + n)} instead of ${share(RULES.lick)}`,
   thorns: (n) => `each attack that hits its body costs the attacker ${share(RULES.thorns * n)} health`,
@@ -51,12 +54,12 @@ const PERKS: Readonly<Record<Plain, (n: number) => string>> = {
   quills: (n) => `an attack stopped by its guard costs the attacker ${share(RULES.quills * n)} health`,
   possum: () => `a deadly blow sends it home with ${share(RULES.playDead)} health; once, and once more in round two`,
   unseen: () => 'the enemy loses its first turn',
-  'sees through': () => `bosses cannot trick it with a false stance (others are tricked ${share(RULES.wits[RULES.skill.boss]?.feint ?? 0)} of the time)`,
+  'sees through': () => `bosses cannot trick it with a false stance; they trick others ${feints()} of the time`,
   'true aim': () => `aimed at the head, legs or tail it keeps all its damage; others keep ${share(RULES.aimed)}`,
   'quick study': (n) => `each kill counts ${times(1 + n)}; its moves can reach level ${RULES.kills.length + 2}, at ${RULES.seventh} kills`,
   stinks: () => 'every attack that touches it blinds the attacker',
   blur: () => 'acts twice every third turn, and the turn after a dodge',
-  undying: (n) => `${round(1 + n)} last stands instead of 1`,
+  undying: (n) => `${round(1 + n)} last stands instead of 1; when all are used up, ${RULES.rally.cost} DNA in round two buys all of them back, once in each run`,
   phantom: () => 'after a dodge, its next attack cannot miss and is a critical hit',
   zen: (n) => `heals ${share(RULES.zen * n)} when it blocks a hit completely`,
   tireless: () => `guarding costs its guard ${RULES.fortress} charge; others fall to 1`,

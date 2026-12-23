@@ -18,9 +18,10 @@ export const usable = (me: Fighter): MoveId[] => movesOf(me.creature).filter((id
 
 // How clever it is: a step for each kind of enemy, and what that step can do.
 type Wits = (typeof RULES.wits)[number];
-const kindOf = ({ rank, creature }: Fighter): keyof typeof RULES.skill => {
+// What kind of enemy it is. How clever it is depends on nothing else.
+export const kindOf = ({ rank, creature }: Fighter): keyof typeof RULES.skill => {
+  if (creature.secret !== null) return rank === 'boss' ? 'last' : 'rare';
   if (rank !== 'boss') return isPure(creature.genome) ? 'wild' : 'mutated';
-  if (creature.secret !== null) return 'last';
   return isPure(creature.genome) ? 'boss' : 'mutant';
 };
 export const witsOf = (me: Fighter): Wits => RULES.wits[RULES.skill[kindOf(me)]] ?? RULES.wits[1];
@@ -33,7 +34,7 @@ const harmOf = (me: Fighter, them: Fighter, id: MoveId): number => {
   return move === null || move.power === 0 ? 0 : strength(me, them, id, move) * chanceOf(me, them, id, move);
 };
 // The blow to expect from someone: the one that would do the most.
-const worst = (me: Fighter, them: Fighter): Hit =>
+export const worst = (me: Fighter, them: Fighter): Hit =>
   usable(me).map((id) => ({ id, harm: harmOf(me, them, id) })).reduce((most, each) => (each.harm > most.harm ? each : most), NOTHING);
 
 // Whether a call still changes anything.

@@ -169,16 +169,18 @@ check('every enemy of round two is a cross that you could make too', () => {
     for (const { creature } of pack) assert.ok(isAllowed(creature.genome), `${id} ${text(creature.genome)}`);
   }
 });
-check('every possible boss is there once, with the body and the move of the extinct animal, good, within the cap and not slow', () => {
+const worth = (genome: Genome): number => { const { line } = lineOf(genome); return total(line) + line.speed - line.defense; };
+check('every possible boss is there once, with the body and the move of the extinct animal, and no better cross was left out', () => {
   for (const id of AREA_IDS) {
     const { boss, prey } = area(id);
-    const all = bossesOf(id).flat();
+    const groups = bossesOf(id);
+    const all = groups.flat();
+    assert.ok(groups.length >= 3, id);
     assert.equal(new Set(all.map(text)).size, all.length, id);
-    const good = prey.flatMap((each) => (secretBetween(boss, each) === null ? builds(boss, each) : [])).filter((genome) => {
-      const { line } = lineOf(genome);
-      return genome.body === boss && genome.special === boss && total(line) >= 16 && total(line) <= RULES.cap && line.speed >= Math.min(1.5, species(boss).stats.speed);
-    });
-    assert.deepEqual(all.map(text).toSorted(), good.map(text).toSorted(), id);
+    for (const { body, special } of all) assert.deepEqual([body, special], [boss, boss], id);
+    const least = Math.min(...all.map(worth));
+    const others = prey.flatMap((each) => (secretBetween(boss, each) === null ? builds(boss, each) : [])).filter((genome) => genome.body === boss && genome.special === boss && total(lineOf(genome).line) >= 19);
+    assert.deepEqual(all.map(text).toSorted(), others.filter((genome) => worth(genome) >= least).map(text).toSorted(), id);
   }
 });
 check('the six very last bosses are the animals they were', () => {

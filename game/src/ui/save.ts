@@ -30,7 +30,7 @@ const isOver = ({ scene }: Pick<Game, 'scene'>): boolean => scene.at === 'lab' |
 const earnedIn = (game: Won, records: Records): Earned => ({ mixing: game.mixing, found: game.found, grave: game.grave, beaten: beatenIn(game), records });
 
 // Changing any number in the rules changes this by itself. Raise FORMAT when the rules' code changes what a pick does.
-const FORMAT = 18;
+const FORMAT = 19;
 const EVERYONE = [...STARTERS, ...AREA_IDS.flatMap((id) => [...area(id).prey, area(id).boss])];
 const numbers = JSON.stringify([RULES, BASICS, CALLS, GUARD, EVERYONE.map(species), MUTATION_IDS.map(mutation), SECRET_IDS.map(secret), AREA_IDS.map(area), mixesOf(['dog', 'cat']), AREA_IDS.map(lastBossOf)]); // the last two: a pick is a place in a list, so the order of the crosses counts too
 let sum = 7;

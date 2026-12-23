@@ -36,6 +36,15 @@ export const trained = (dice: Dice, genome: Genome, level: number): Creature => 
   return beast;
 };
 
+// The same animal met again later: as far along as an enemy is by then, with the same favorite attack.
+export const retrained = (beast: Creature, level: number): Creature => {
+  const known = ATTACKS.map((id) => beast.xp[id]);
+  const favorite = ATTACKS[known.indexOf(Math.max(...known))] ?? 'bite';
+  const older = born(beast.genome, killsFor(Math.ceil(level / 2)));
+  older.xp[favorite] = killsFor(level);
+  return { ...older, mutations: [...beast.mutations] };
+};
+
 export const perk = ({ genome, mutations, secret: hidden }: Creature, name: keyof Perks): number => {
   const { special } = species(genome.special);
   const own = special.kind === 'trait' ? special.perks : {};

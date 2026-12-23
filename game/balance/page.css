@@ -43,7 +43,7 @@ nav a:hover{background:var(--head)}
 .bar i{position:absolute;top:0;bottom:0}
 .bar .fill{left:0;top:4px;bottom:4px;background:var(--fill);border-radius:0 3px 3px 0}
 .bar .aim{background:var(--aim);border-inline:2px solid var(--good)}
-.bar .cap{width:2px}.bar .cap.warn{background:var(--warn)}.bar .cap.bad{background:var(--bad)}
+.bar .cap{width:2px}.bar .cap.bad{background:var(--bad)}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:8px 0}
 table{border-collapse:separate;border-spacing:0;width:100%;font-size:15px}
 th,td{text-align:left;vertical-align:baseline;padding:9px;border-bottom:1px solid var(--line)}

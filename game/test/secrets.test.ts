@@ -10,7 +10,7 @@ import type { SecretId } from '../src/rules/secrets.ts';
 import { newGame } from '../src/rules/game.ts';
 import { bossesOf, lastBossOf } from '../src/rules/pack.ts';
 import { breakable } from '../src/rules/wounds.ts';
-import { area, AREA_IDS, STATS, species } from '../src/rules/species.ts';
+import { area, AREA_IDS, STATS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { LADDERS } from '../src/rules/moves.ts';
 import type { MoveId } from '../src/rules/moves.ts';
@@ -213,7 +213,7 @@ check('an enemy has one attack at the level of its area, and the rest about half
     assert.deepEqual((['bite', 'leg', 'body'] as const).map((id) => levelOf(beast, id)).toSorted((a, b) => b - a), [level, rest, rest]);
   }
 });
-check('every area has a choice of good round-two bosses with the body of its extinct animal: not slow, not overpowered, and only the last one special', () => {
+check('every area has a choice of good round-two bosses with the body of its extinct animal: at least as many points, not overpowered, and only the last one special', () => {
   for (const id of AREA_IDS) {
     const { boss, prey } = area(id);
     const all = bossesOf(id);
@@ -222,7 +222,7 @@ check('every area has a choice of good round-two bosses with the body of its ext
     for (const beast of all.flat().map((genome) => born(genome))) {
       const points = STATS.reduce((sum, stat) => sum + statOf(beast, stat), 0);
       assert.deepEqual([beast.genome.body, beast.genome.special, beast.secret, canUse(beast.genome, boss)], [boss, boss, null, true]);
-      assert.ok(points >= 16 && points <= RULES.cap + 0.001 && statOf(beast, 'speed') >= Math.min(1.5, species(boss).stats.speed), `${id} ${points} ${statOf(beast, 'speed')}`);
+      assert.ok(points >= 19 && points <= RULES.cap + 0.001, `${id} ${points}`);
     }
   }
   assert.deepEqual(AREA_IDS.map((id) => born(lastBossOf(id)).secret), ['evergreen', 'ghost', 'minotaur', 'bone', 'fortress', 'reaper']);

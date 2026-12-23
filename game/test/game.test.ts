@@ -107,7 +107,7 @@ check('fleeing costs one blow and the area starts over', () => {
   const away = fleeAs('dog');
   assert.deepEqual(strikes(away.events).map(({ by }) => by), ['foe']);
   assert.equal(at(choose(away, ({ do: verb }) => verb === 'hunt'), 'fight').hunt.step, 0);
-  assert.equal(fleeAs('horse').events.length, 0);
+  assert.equal(strikes(fleeAs('horse').events).length, 1); // the horse too
 });
 // A whole area without a Last Stand, after so many others: what the boss leaves you with.
 const standsAfter = (others: number, id: SpeciesId = 'dog'): number => {
@@ -161,7 +161,7 @@ check('healing, feasting and stalking do what they say', () => {
   const { bite, leg, body } = afterwards('stalk').fight.you.charge; // the three start one apart, in any order
   assert.deepEqual([bite, leg, body].toSorted((a, b) => a - b), [2, 3, 4].map((charge) => charge + RULES.stalk));
 });
-check('a boss alone gives more than enough DNA to bring back all health', () => {
+check('a boss alone gives enough DNA to bring back all health', () => {
   let game = onMap();
   const { run, self } = at(game, 'map');
   run.dna = RULES.bossDna;
@@ -169,7 +169,6 @@ check('a boss alone gives more than enough DNA to bring back all health', () => 
   while (options(game).some(({ do: verb }) => verb === 'heal')) game = choose(game, ({ do: verb }) => verb === 'heal');
   const after = at(game, 'map');
   assert.equal(after.self.hp, 1);
-  assert.ok(after.run.dna > 0);
 });
 const genomesOf = (foes: readonly Fighter[]): SpeciesId[] => foes.slice(0, 3).flatMap(({ creature }) => Object.values(creature.genome));
 const packOf = (game: Game) => at(choose(game, ({ do: verb }) => verb === 'hunt'), 'fight').hunt.foes.map(({ creature }) => creature.genome);
@@ -201,13 +200,16 @@ check('round two opens after all six areas, with mutants, and then you have won'
   assert.ok(secrets.slice(0, 5).every((pack) => pack[3] === null));
   assert.equal(typeof secrets.at(-1)?.[3], 'string');
 });
+// No special cross waits anywhere: test/rare.test.ts is about those.
+const withoutRares = (game: Game): Game => { const scene = at(game, 'map'); return { ...game, scene: { ...scene, run: { ...scene.run, rare: [] } } }; };
 check('in a mutated area the six animals pair off into three crosses, led by a boss that is new each time', () => {
   let game = onMap(9);
   assert.ok(packOf(game).every(({ head, body }) => head === body)); // round one is all purebred
   for (let i = 0; i < 6; i++) game = clear(game);
+  game = withoutRares(game);
   const led = new Set<string>();
   for (let seed = 1; seed <= 60; seed++) {
-    const hunt = options(game).filter((action) => action.do === 'hunt')[seed % 6];
+    const hunt = options(game).filter((action) => action.do === 'hunt')[seed % 5]; // the last area is still shut
     assert.ok(hunt !== undefined);
     const { foes } = at(act({ ...game, seed }, hunt), 'fight').hunt;
     const parents = [...new Set(genomesOf(foes))];
@@ -215,13 +217,14 @@ check('in a mutated area the six animals pair off into three crosses, led by a b
     const boss = foes[3]?.creature.genome;
     assert.ok(boss !== undefined && bossesOf(hunt.area).flat().some((each) => isDeepStrictEqual(each, boss)));
     led.add(JSON.stringify(boss));
-    for (const { creature } of foes.slice(0, 3)) assert.ok([null, 'stink', 'eyes'].includes(creature.secret));
+    for (const { creature } of foes.slice(0, 3)) assert.equal(creature.secret, null);
   }
   assert.ok(led.size > 30, `${led.size}`);
 });
 check('in a mutated area, what killed you is the body of the cross waiting where you fell', () => {
   let game = onMap(9);
   for (let i = 0; i < 6; i++) game = clear(game);
+  game = withoutRares(game);
   for (const step of [0, 1, 2]) {
     for (let seed = 1; seed <= 20; seed++) {
       const met = act({ ...game, seed, grave: { area: 'tundra', step, killer: 'hare', genome: purebred('dog'), secret: null, mutations: [], broken: [] } }, { do: 'hunt', area: 'tundra' });

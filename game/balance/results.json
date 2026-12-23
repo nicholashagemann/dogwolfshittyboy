@@ -1,88 +1,1424 @@
 {
   "updated": "2026-12-23",
-  "caps": {
-    "soft": 90,
-    "hard": 95
-  },
-  "ranges": {
-    "starters": [
-      1,
-      8
-    ],
-    "wild": [
-      0,
-      40
-    ],
-    "extinct": [
-      35,
-      50
-    ],
-    "specials": [
-      55,
-      80
-    ]
+  "limit": 90,
+  "targets": {
+    "starters": {
+      "goal": "can win, but rarely",
+      "all": [
+        1,
+        10
+      ],
+      "each": [
+        1,
+        10
+      ]
+    },
+    "wild": {
+      "goal": "better than a farm animal",
+      "all": [
+        10,
+        20
+      ],
+      "each": [
+        10,
+        20
+      ]
+    },
+    "extinct": {
+      "goal": "better than a wild animal",
+      "all": [
+        20,
+        30
+      ],
+      "each": [
+        20,
+        30
+      ]
+    },
+    "crosses": {
+      "goal": "win about half of the runs",
+      "all": [
+        45,
+        55
+      ]
+    },
+    "specials": {
+      "goal": "win more often than not",
+      "all": [
+        55,
+        65
+      ],
+      "each": [
+        50,
+        90
+      ],
+      "few": {
+        "over": 70,
+        "most": 5
+      }
+    }
   },
   "winRates": {
-    "date": "2026-12-23",
-    "commit": "0fc00f1",
-    "note": "A first, quick measurement of the rules without stomp and with the damage range. Crosses: still from before those rules. Share of whole games won by a scripted player that reads the enemy's stance. Crosses: ten good ordinary ones. Specials: all 24, with any of the twelve ways to build them. The caps are Nick's; the ranges are the game manager's reading of what Nick asked for.",
-    "rows": [
-      {
-        "kind": "starters",
-        "percent": 2.6,
-        "plusMinus": 1.1,
-        "lives": 3120,
-        "aim": [
-          1,
-          8
-        ],
-        "goal": "can win, but rarely"
-      },
-      {
-        "kind": "wild",
-        "percent": 18.4,
-        "plusMinus": 2.5,
-        "lives": 1024
-      },
-      {
-        "kind": "extinct",
-        "percent": 31.1,
-        "plusMinus": 6.8,
-        "lives": 624,
-        "aim": [
-          35,
-          50
-        ],
-        "goal": "clearly better than a starter"
-      },
-      {
-        "kind": "crosses",
-        "percent": 69.2,
-        "plusMinus": 2.9,
-        "lives": 1000,
-        "aim": [
-          55,
-          70
-        ],
-        "goal": "wins more often than not"
-      },
-      {
-        "kind": "specials",
-        "percent": 61.8,
-        "plusMinus": 2.2,
-        "lives": 3712,
-        "aim": [
-          55,
-          80
-        ],
-        "goal": "stronger than an ordinary cross"
-      }
-    ]
+    "strong": {
+      "date": "2026-12-23",
+      "commit": "64e67a4",
+      "note": "The strong player played 758 runs. The good ordinary crosses are ten that won often in earlier tests. The special crosses are all 24, and how their parts are split changes from run to run. Of the mutations it was offered, it took the best one by a fixed list.",
+      "rows": [
+        {
+          "kind": "starters",
+          "percent": 13.9,
+          "plusMinus": 4.0,
+          "lives": 288
+        },
+        {
+          "kind": "wild",
+          "percent": 13.9,
+          "plusMinus": 8.0,
+          "lives": 72
+        },
+        {
+          "kind": "extinct",
+          "percent": 30.0,
+          "plusMinus": 11.6,
+          "lives": 60
+        },
+        {
+          "kind": "crosses",
+          "percent": 50.0,
+          "plusMinus": 13.9,
+          "lives": 50
+        },
+        {
+          "kind": "specials",
+          "percent": 61.8,
+          "plusMinus": 5.6,
+          "lives": 288
+        }
+      ]
+    },
+    "usual": {
+      "date": "2026-12-23",
+      "commit": "0fc00f1",
+      "note": "Measured before the lab rule, the three different starting charges and the clever enemies. The crosses are older still. Crosses: ten good ordinary ones. Special crosses: all 24, with each of the twelve ways there were then to build them.",
+      "rows": [
+        {
+          "kind": "starters",
+          "percent": 2.6,
+          "plusMinus": 1.1,
+          "lives": 3120
+        },
+        {
+          "kind": "wild",
+          "percent": 18.4,
+          "plusMinus": 2.5,
+          "lives": 1024
+        },
+        {
+          "kind": "extinct",
+          "percent": 31.1,
+          "plusMinus": 6.8,
+          "lives": 624
+        },
+        {
+          "kind": "crosses",
+          "percent": 69.2,
+          "plusMinus": 2.9,
+          "lives": 1000
+        },
+        {
+          "kind": "specials",
+          "percent": 61.8,
+          "plusMinus": 2.2,
+          "lives": 3712
+        }
+      ]
+    }
+  },
+  "animals": {
+    "strong": {
+      "date": "2026-12-23",
+      "commit": "64e67a4",
+      "note": "The strong player played 420 runs. Each animal is played on its own, not crossed. Of the mutations it was offered, it took the best one by a fixed list.",
+      "rows": [
+        {
+          "id": "skunk",
+          "percent": 100.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "buffalo",
+          "percent": 50.0,
+          "plusMinus": 69.3,
+          "lives": 2
+        },
+        {
+          "id": "camel",
+          "percent": 50.0,
+          "plusMinus": 69.3,
+          "lives": 2
+        },
+        {
+          "id": "capybara",
+          "percent": 50.0,
+          "plusMinus": 69.3,
+          "lives": 2
+        },
+        {
+          "id": "grizzly",
+          "percent": 50.0,
+          "plusMinus": 69.3,
+          "lives": 2
+        },
+        {
+          "id": "lynx",
+          "percent": 50.0,
+          "plusMinus": 69.3,
+          "lives": 2
+        },
+        {
+          "id": "porcupine",
+          "percent": 50.0,
+          "plusMinus": 69.3,
+          "lives": 2
+        },
+        {
+          "id": "tiger",
+          "percent": 50.0,
+          "plusMinus": 69.3,
+          "lives": 2
+        },
+        {
+          "id": "wolverine",
+          "percent": 50.0,
+          "plusMinus": 69.3,
+          "lives": 2
+        },
+        {
+          "id": "daeodon",
+          "percent": 40.0,
+          "plusMinus": 30.4,
+          "lives": 10
+        },
+        {
+          "id": "irishelk",
+          "percent": 40.0,
+          "plusMinus": 30.4,
+          "lives": 10
+        },
+        {
+          "id": "cat",
+          "percent": 39.6,
+          "plusMinus": 13.8,
+          "lives": 48
+        },
+        {
+          "id": "horse",
+          "percent": 37.5,
+          "plusMinus": 13.7,
+          "lives": 48
+        },
+        {
+          "id": "gigantopithecus",
+          "percent": 30.0,
+          "plusMinus": 28.4,
+          "lives": 10
+        },
+        {
+          "id": "megatherium",
+          "percent": 30.0,
+          "plusMinus": 28.4,
+          "lives": 10
+        },
+        {
+          "id": "mammoth",
+          "percent": 20.0,
+          "plusMinus": 24.8,
+          "lives": 10
+        },
+        {
+          "id": "smilodon",
+          "percent": 20.0,
+          "plusMinus": 24.8,
+          "lives": 10
+        },
+        {
+          "id": "pig",
+          "percent": 6.2,
+          "plusMinus": 6.8,
+          "lives": 48
+        },
+        {
+          "id": "anteater",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "arcticfox",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "armadillo",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "bighorn",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "bison",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "boar",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "bull",
+          "percent": 0.0,
+          "plusMinus": 6.2,
+          "lives": 48
+        },
+        {
+          "id": "cheetah",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "cougar",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "dog",
+          "percent": 0.0,
+          "plusMinus": 6.2,
+          "lives": 48
+        },
+        {
+          "id": "elephant",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "giraffe",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "goat",
+          "percent": 0.0,
+          "plusMinus": 6.2,
+          "lives": 48
+        },
+        {
+          "id": "gorilla",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "hare",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "hippo",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "honeybadger",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "hyena",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "lion",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "moose",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "muskox",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "opossum",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "polarbear",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "rhino",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "sable",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "snowleopard",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "spidermonkey",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "wolf",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "wombat",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        },
+        {
+          "id": "zebra",
+          "percent": 0.0,
+          "plusMinus": 150.0,
+          "lives": 2
+        }
+      ]
+    },
+    "usual": {
+      "date": "2026-12-22",
+      "commit": "3532cf3",
+      "note": "Each animal on its own, not crossed, taking mutations as they are offered.",
+      "rows": [
+        {
+          "id": "megatherium",
+          "percent": 51.1,
+          "plusMinus": 5.2,
+          "lives": 360
+        },
+        {
+          "id": "gigantopithecus",
+          "percent": 45.3,
+          "plusMinus": 5.1,
+          "lives": 360
+        },
+        {
+          "id": "irishelk",
+          "percent": 45.2,
+          "plusMinus": 5.1,
+          "lives": 360
+        },
+        {
+          "id": "smilodon",
+          "percent": 40.6,
+          "plusMinus": 5.1,
+          "lives": 360
+        },
+        {
+          "id": "grizzly",
+          "percent": 39.7,
+          "plusMinus": 5.1,
+          "lives": 360
+        },
+        {
+          "id": "giraffe",
+          "percent": 39.3,
+          "plusMinus": 2.3,
+          "lives": 1680
+        },
+        {
+          "id": "wolverine",
+          "percent": 38.5,
+          "plusMinus": 2.3,
+          "lives": 1680
+        },
+        {
+          "id": "buffalo",
+          "percent": 38.1,
+          "plusMinus": 5.0,
+          "lives": 360
+        },
+        {
+          "id": "mammoth",
+          "percent": 37.8,
+          "plusMinus": 5.0,
+          "lives": 360
+        },
+        {
+          "id": "sable",
+          "percent": 36.0,
+          "plusMinus": 2.9,
+          "lives": 1080
+        },
+        {
+          "id": "bighorn",
+          "percent": 34.7,
+          "plusMinus": 4.9,
+          "lives": 360
+        },
+        {
+          "id": "wombat",
+          "percent": 34.2,
+          "plusMinus": 4.9,
+          "lives": 360
+        },
+        {
+          "id": "armadillo",
+          "percent": 33.9,
+          "plusMinus": 4.9,
+          "lives": 360
+        },
+        {
+          "id": "camel",
+          "percent": 32.8,
+          "plusMinus": 4.8,
+          "lives": 360
+        },
+        {
+          "id": "porcupine",
+          "percent": 32.1,
+          "plusMinus": 2.8,
+          "lives": 1080
+        },
+        {
+          "id": "muskox",
+          "percent": 30.3,
+          "plusMinus": 4.7,
+          "lives": 360
+        },
+        {
+          "id": "elephant",
+          "percent": 29.8,
+          "plusMinus": 4.7,
+          "lives": 360
+        },
+        {
+          "id": "opossum",
+          "percent": 28.0,
+          "plusMinus": 4.6,
+          "lives": 360
+        },
+        {
+          "id": "rhino",
+          "percent": 27.8,
+          "plusMinus": 4.6,
+          "lives": 360
+        },
+        {
+          "id": "daeodon",
+          "percent": 27.0,
+          "plusMinus": 2.1,
+          "lives": 1680
+        },
+        {
+          "id": "polarbear",
+          "percent": 26.7,
+          "plusMinus": 4.6,
+          "lives": 360
+        },
+        {
+          "id": "capybara",
+          "percent": 25.0,
+          "plusMinus": 4.5,
+          "lives": 360
+        },
+        {
+          "id": "lynx",
+          "percent": 24.8,
+          "plusMinus": 4.5,
+          "lives": 360
+        },
+        {
+          "id": "bison",
+          "percent": 24.5,
+          "plusMinus": 4.4,
+          "lives": 360
+        },
+        {
+          "id": "moose",
+          "percent": 24.1,
+          "plusMinus": 4.4,
+          "lives": 360
+        },
+        {
+          "id": "boar",
+          "percent": 23.6,
+          "plusMinus": 4.4,
+          "lives": 360
+        },
+        {
+          "id": "hyena",
+          "percent": 23.6,
+          "plusMinus": 4.4,
+          "lives": 360
+        },
+        {
+          "id": "hippo",
+          "percent": 20.5,
+          "plusMinus": 4.2,
+          "lives": 360
+        },
+        {
+          "id": "wolf",
+          "percent": 19.5,
+          "plusMinus": 4.1,
+          "lives": 360
+        },
+        {
+          "id": "gorilla",
+          "percent": 16.9,
+          "plusMinus": 3.9,
+          "lives": 360
+        },
+        {
+          "id": "tiger",
+          "percent": 16.4,
+          "plusMinus": 3.8,
+          "lives": 360
+        },
+        {
+          "id": "anteater",
+          "percent": 14.4,
+          "plusMinus": 3.6,
+          "lives": 360
+        },
+        {
+          "id": "zebra",
+          "percent": 13.9,
+          "plusMinus": 3.6,
+          "lives": 360
+        },
+        {
+          "id": "arcticfox",
+          "percent": 13.3,
+          "plusMinus": 3.5,
+          "lives": 360
+        },
+        {
+          "id": "snowleopard",
+          "percent": 11.7,
+          "plusMinus": 3.3,
+          "lives": 360
+        },
+        {
+          "id": "lion",
+          "percent": 11.4,
+          "plusMinus": 3.3,
+          "lives": 360
+        },
+        {
+          "id": "honeybadger",
+          "percent": 9.4,
+          "plusMinus": 3.0,
+          "lives": 360
+        },
+        {
+          "id": "cougar",
+          "percent": 8.1,
+          "plusMinus": 2.8,
+          "lives": 360
+        },
+        {
+          "id": "pig",
+          "percent": 7.2,
+          "plusMinus": 1.5,
+          "lives": 1200
+        },
+        {
+          "id": "cat",
+          "percent": 6.1,
+          "plusMinus": 1.4,
+          "lives": 1200
+        },
+        {
+          "id": "hare",
+          "percent": 5.8,
+          "plusMinus": 2.4,
+          "lives": 360
+        },
+        {
+          "id": "dog",
+          "percent": 3.7,
+          "plusMinus": 1.1,
+          "lives": 1200
+        },
+        {
+          "id": "bull",
+          "percent": 3.7,
+          "plusMinus": 1.1,
+          "lives": 1200
+        },
+        {
+          "id": "cheetah",
+          "percent": 3.5,
+          "plusMinus": 1.2,
+          "lives": 960
+        },
+        {
+          "id": "spidermonkey",
+          "percent": 2.3,
+          "plusMinus": 0.9,
+          "lives": 960
+        },
+        {
+          "id": "skunk",
+          "percent": 2.2,
+          "plusMinus": 0.9,
+          "lives": 960
+        },
+        {
+          "id": "horse",
+          "percent": 2.2,
+          "plusMinus": 0.8,
+          "lives": 1200
+        },
+        {
+          "id": "goat",
+          "percent": 2.2,
+          "plusMinus": 0.8,
+          "lives": 1200
+        }
+      ]
+    }
+  },
+  "crosses": {
+    "strong": {
+      "date": "2026-12-23",
+      "commit": "64e67a4",
+      "note": "The strong player played 288 runs. The special crosses are all 24, and how their parts are split changes from run to run. Of the mutations it was offered, it took the best one by a fixed list.",
+      "rows": [
+        {
+          "id": "ninetails",
+          "stats": {
+            "health": 3,
+            "attack": 4,
+            "defense": 2,
+            "speed": 4,
+            "dodge": 4,
+            "senses": 5
+          },
+          "percent": 100.0,
+          "plusMinus": 25.0,
+          "lives": 12
+        },
+        {
+          "id": "awakening",
+          "stats": {
+            "health": 5,
+            "attack": 4,
+            "defense": 4,
+            "speed": 3,
+            "dodge": 1,
+            "senses": 3
+          },
+          "percent": 83.3,
+          "plusMinus": 21.1,
+          "lives": 12
+        },
+        {
+          "id": "eyes",
+          "stats": {
+            "health": 3,
+            "attack": 4,
+            "defense": 2,
+            "speed": 4,
+            "dodge": 3,
+            "senses": 6
+          },
+          "percent": 83.3,
+          "plusMinus": 21.1,
+          "lives": 12
+        },
+        {
+          "id": "undying",
+          "stats": {
+            "health": 3,
+            "attack": 4,
+            "defense": 4,
+            "speed": 3,
+            "dodge": 2,
+            "senses": 4
+          },
+          "percent": 83.3,
+          "plusMinus": 21.1,
+          "lives": 12
+        },
+        {
+          "id": "blur",
+          "stats": {
+            "health": 2,
+            "attack": 3,
+            "defense": 1,
+            "speed": 6,
+            "dodge": 6,
+            "senses": 4
+          },
+          "percent": 75.0,
+          "plusMinus": 24.5,
+          "lives": 12
+        },
+        {
+          "id": "ego",
+          "stats": {
+            "health": 3,
+            "attack": 4,
+            "defense": 2,
+            "speed": 4,
+            "dodge": 4,
+            "senses": 3
+          },
+          "percent": 75.0,
+          "plusMinus": 24.5,
+          "lives": 12
+        },
+        {
+          "id": "stink",
+          "stats": {
+            "health": 4,
+            "attack": 3,
+            "defense": 6,
+            "speed": 2,
+            "dodge": 3,
+            "senses": 4
+          },
+          "percent": 75.0,
+          "plusMinus": 24.5,
+          "lives": 12
+        },
+        {
+          "id": "zen",
+          "stats": {
+            "health": 5,
+            "attack": 3,
+            "defense": 4,
+            "speed": 3,
+            "dodge": 2,
+            "senses": 5
+          },
+          "percent": 75.0,
+          "plusMinus": 24.5,
+          "lives": 12
+        },
+        {
+          "id": "devil",
+          "stats": {
+            "health": 3,
+            "attack": 4,
+            "defense": 3,
+            "speed": 4,
+            "dodge": 3,
+            "senses": 3
+          },
+          "percent": 66.7,
+          "plusMinus": 26.7,
+          "lives": 12
+        },
+        {
+          "id": "ghost",
+          "stats": {
+            "health": 3,
+            "attack": 5,
+            "defense": 2,
+            "speed": 4,
+            "dodge": 4,
+            "senses": 4
+          },
+          "percent": 66.7,
+          "plusMinus": 26.7,
+          "lives": 12
+        },
+        {
+          "id": "highhorse",
+          "stats": {
+            "health": 4,
+            "attack": 3,
+            "defense": 3,
+            "speed": 4,
+            "dodge": 2,
+            "senses": 4
+          },
+          "percent": 66.7,
+          "plusMinus": 26.7,
+          "lives": 12
+        },
+        {
+          "id": "phantom",
+          "stats": {
+            "health": 3,
+            "attack": 4,
+            "defense": 2,
+            "speed": 4,
+            "dodge": 6,
+            "senses": 3
+          },
+          "percent": 66.7,
+          "plusMinus": 26.7,
+          "lives": 12
+        },
+        {
+          "id": "reaper",
+          "stats": {
+            "health": 4,
+            "attack": 5,
+            "defense": 4,
+            "speed": 2,
+            "dodge": 1,
+            "senses": 4
+          },
+          "percent": 66.7,
+          "plusMinus": 26.7,
+          "lives": 12
+        },
+        {
+          "id": "unbreakable",
+          "stats": {
+            "health": 4,
+            "attack": 3,
+            "defense": 6,
+            "speed": 2,
+            "dodge": 2,
+            "senses": 5
+          },
+          "percent": 66.7,
+          "plusMinus": 26.7,
+          "lives": 12
+        },
+        {
+          "id": "dogwolf",
+          "stats": {
+            "health": 3,
+            "attack": 4,
+            "defense": 4,
+            "speed": 4,
+            "dodge": 3,
+            "senses": 4
+          },
+          "percent": 58.3,
+          "plusMinus": 27.9,
+          "lives": 12
+        },
+        {
+          "id": "headbanger",
+          "stats": {
+            "health": 5,
+            "attack": 3,
+            "defense": 5,
+            "speed": 3,
+            "dodge": 1,
+            "senses": 3
+          },
+          "percent": 58.3,
+          "plusMinus": 27.9,
+          "lives": 12
+        },
+        {
+          "id": "fortress",
+          "stats": {
+            "health": 6,
+            "attack": 5,
+            "defense": 6,
+            "speed": 0,
+            "dodge": 0,
+            "senses": 3
+          },
+          "percent": 50.0,
+          "plusMinus": 28.3,
+          "lives": 12
+        },
+        {
+          "id": "juggernaut",
+          "stats": {
+            "health": 5,
+            "attack": 4,
+            "defense": 5,
+            "speed": 2,
+            "dodge": 1,
+            "senses": 3
+          },
+          "percent": 50.0,
+          "plusMinus": 28.3,
+          "lives": 12
+        },
+        {
+          "id": "minotaur",
+          "stats": {
+            "health": 5,
+            "attack": 5,
+            "defense": 4,
+            "speed": 3,
+            "dodge": 1,
+            "senses": 2
+          },
+          "percent": 50.0,
+          "plusMinus": 28.3,
+          "lives": 12
+        },
+        {
+          "id": "hogzilla",
+          "stats": {
+            "health": 5,
+            "attack": 4,
+            "defense": 3,
+            "speed": 2,
+            "dodge": 2,
+            "senses": 4
+          },
+          "percent": 41.7,
+          "plusMinus": 27.9,
+          "lives": 12
+        },
+        {
+          "id": "stampede",
+          "stats": {
+            "health": 4,
+            "attack": 4,
+            "defense": 4,
+            "speed": 3,
+            "dodge": 2,
+            "senses": 3
+          },
+          "percent": 41.7,
+          "plusMinus": 27.9,
+          "lives": 12
+        },
+        {
+          "id": "bone",
+          "stats": {
+            "health": 4,
+            "attack": 6,
+            "defense": 3,
+            "speed": 3,
+            "dodge": 1,
+            "senses": 3
+          },
+          "percent": 33.3,
+          "plusMinus": 26.7,
+          "lives": 12
+        },
+        {
+          "id": "evergreen",
+          "stats": {
+            "health": 5,
+            "attack": 4,
+            "defense": 3,
+            "speed": 3,
+            "dodge": 2,
+            "senses": 3
+          },
+          "percent": 25.0,
+          "plusMinus": 24.5,
+          "lives": 12
+        },
+        {
+          "id": "loudmouth",
+          "stats": {
+            "health": 5,
+            "attack": 5,
+            "defense": 4,
+            "speed": 2,
+            "dodge": 1,
+            "senses": 3
+          },
+          "percent": 25.0,
+          "plusMinus": 24.5,
+          "lives": 12
+        }
+      ]
+    },
+    "usual": {
+      "date": "2026-12-23",
+      "note": "Each special cross with each of the twelve ways there were then to build it.",
+      "rows": [
+        {
+          "id": "dogwolf",
+          "stats": {
+            "health": 3,
+            "attack": 4,
+            "defense": 4,
+            "speed": 4,
+            "dodge": 3,
+            "senses": 4
+          },
+          "percent": 58.3,
+          "plusMinus": 13.9,
+          "lives": 48
+        },
+        {
+          "id": "stink",
+          "stats": {
+            "health": 4,
+            "attack": 3,
+            "defense": 6,
+            "speed": 2,
+            "dodge": 3,
+            "senses": 4
+          },
+          "percent": 73.1,
+          "plusMinus": 6.0,
+          "lives": 208
+        },
+        {
+          "id": "blur",
+          "stats": {
+            "health": 2,
+            "attack": 3,
+            "defense": 1,
+            "speed": 6,
+            "dodge": 6,
+            "senses": 4
+          },
+          "percent": 56.2,
+          "plusMinus": 14.0,
+          "lives": 48
+        },
+        {
+          "id": "undying",
+          "stats": {
+            "health": 3,
+            "attack": 4,
+            "defense": 4,
+            "speed": 3,
+            "dodge": 2,
+            "senses": 4
+          },
+          "percent": 66.8,
+          "plusMinus": 6.4,
+          "lives": 208
+        },
+        {
+          "id": "phantom",
+          "stats": {
+            "health": 3,
+            "attack": 4,
+            "defense": 2,
+            "speed": 4,
+            "dodge": 6,
+            "senses": 3
+          },
+          "percent": 33.3,
+          "plusMinus": 13.3,
+          "lives": 48
+        },
+        {
+          "id": "zen",
+          "stats": {
+            "health": 5,
+            "attack": 3,
+            "defense": 4,
+            "speed": 3,
+            "dodge": 2,
+            "senses": 5
+          },
+          "percent": 67.8,
+          "plusMinus": 6.4,
+          "lives": 208
+        },
+        {
+          "id": "fortress",
+          "stats": {
+            "health": 6,
+            "attack": 5,
+            "defense": 6,
+            "speed": 0,
+            "dodge": 0,
+            "senses": 3
+          },
+          "percent": 73.6,
+          "plusMinus": 6.0,
+          "lives": 208
+        },
+        {
+          "id": "ghost",
+          "stats": {
+            "health": 3,
+            "attack": 5,
+            "defense": 2,
+            "speed": 4,
+            "dodge": 4,
+            "senses": 4
+          },
+          "percent": 67.8,
+          "plusMinus": 6.3,
+          "lives": 208
+        },
+        {
+          "id": "bone",
+          "stats": {
+            "health": 4,
+            "attack": 6,
+            "defense": 3,
+            "speed": 3,
+            "dodge": 1,
+            "senses": 3
+          },
+          "percent": 58.3,
+          "plusMinus": 13.9,
+          "lives": 48
+        },
+        {
+          "id": "eyes",
+          "stats": {
+            "health": 3,
+            "attack": 4,
+            "defense": 2,
+            "speed": 4,
+            "dodge": 3,
+            "senses": 6
+          },
+          "percent": 56.2,
+          "plusMinus": 14.0,
+          "lives": 48
+        },
+        {
+          "id": "minotaur",
+          "stats": {
+            "health": 5,
+            "attack": 5,
+            "defense": 4,
+            "speed": 3,
+            "dodge": 1,
+            "senses": 2
+          },
+          "percent": 52.1,
+          "plusMinus": 14.1,
+          "lives": 48
+        },
+        {
+          "id": "reaper",
+          "stats": {
+            "health": 4,
+            "attack": 5,
+            "defense": 4,
+            "speed": 2,
+            "dodge": 1,
+            "senses": 4
+          },
+          "percent": 69.7,
+          "plusMinus": 6.2,
+          "lives": 208
+        },
+        {
+          "id": "evergreen",
+          "stats": {
+            "health": 5,
+            "attack": 4,
+            "defense": 3,
+            "speed": 3,
+            "dodge": 2,
+            "senses": 3
+          },
+          "percent": 60.4,
+          "plusMinus": 13.8,
+          "lives": 48
+        },
+        {
+          "id": "juggernaut",
+          "stats": {
+            "health": 5,
+            "attack": 4,
+            "defense": 5,
+            "speed": 2,
+            "dodge": 1,
+            "senses": 3
+          },
+          "percent": 50.0,
+          "plusMinus": 14.1,
+          "lives": 48
+        },
+        {
+          "id": "devil",
+          "stats": {
+            "health": 3,
+            "attack": 4,
+            "defense": 3,
+            "speed": 4,
+            "dodge": 3,
+            "senses": 3
+          },
+          "percent": 60.6,
+          "plusMinus": 6.6,
+          "lives": 208
+        },
+        {
+          "id": "ego",
+          "stats": {
+            "health": 3,
+            "attack": 4,
+            "defense": 2,
+            "speed": 4,
+            "dodge": 4,
+            "senses": 3
+          },
+          "percent": 58.3,
+          "plusMinus": 13.9,
+          "lives": 48
+        },
+        {
+          "id": "headbanger",
+          "stats": {
+            "health": 5,
+            "attack": 3,
+            "defense": 5,
+            "speed": 3,
+            "dodge": 1,
+            "senses": 3
+          },
+          "percent": 68.3,
+          "plusMinus": 6.3,
+          "lives": 208
+        },
+        {
+          "id": "highhorse",
+          "stats": {
+            "health": 4,
+            "attack": 3,
+            "defense": 3,
+            "speed": 4,
+            "dodge": 2,
+            "senses": 4
+          },
+          "percent": 54.2,
+          "plusMinus": 14.1,
+          "lives": 48
+        },
+        {
+          "id": "loudmouth",
+          "stats": {
+            "health": 5,
+            "attack": 5,
+            "defense": 4,
+            "speed": 2,
+            "dodge": 1,
+            "senses": 3
+          },
+          "percent": 56.2,
+          "plusMinus": 14.0,
+          "lives": 48
+        },
+        {
+          "id": "ninetails",
+          "stats": {
+            "health": 3,
+            "attack": 4,
+            "defense": 2,
+            "speed": 4,
+            "dodge": 4,
+            "senses": 5
+          },
+          "percent": 73.1,
+          "plusMinus": 3.8,
+          "lives": 528
+        },
+        {
+          "id": "unbreakable",
+          "stats": {
+            "health": 4,
+            "attack": 3,
+            "defense": 6,
+            "speed": 2,
+            "dodge": 2,
+            "senses": 5
+          },
+          "percent": 82.2,
+          "plusMinus": 3.3,
+          "lives": 528
+        },
+        {
+          "id": "hogzilla",
+          "stats": {
+            "health": 5,
+            "attack": 4,
+            "defense": 3,
+            "speed": 2,
+            "dodge": 2,
+            "senses": 4
+          },
+          "percent": 52.1,
+          "plusMinus": 14.1,
+          "lives": 48
+        },
+        {
+          "id": "awakening",
+          "stats": {
+            "health": 5,
+            "attack": 4,
+            "defense": 4,
+            "speed": 3,
+            "dodge": 1,
+            "senses": 3
+          },
+          "percent": 75.5,
+          "plusMinus": 5.8,
+          "lives": 208
+        },
+        {
+          "id": "stampede",
+          "stats": {
+            "health": 4,
+            "attack": 4,
+            "defense": 4,
+            "speed": 3,
+            "dodge": 2,
+            "senses": 3
+          },
+          "percent": 60.1,
+          "plusMinus": 6.7,
+          "lives": 208
+        }
+      ],
+      "commit": "0fc00f1"
+    }
   },
   "starters": {
+    "player": "usual",
     "date": "2026-12-22",
     "commit": "3783af2",
-    "note": "Played by the same scripted player. none: takes no mutations; any: takes any offered; best: takes the strongest offered. One rare case differed: a blinded animal using a special that ignores dodge at full charge. The cat was measured again after its latest change: 1,200 games taking any, 600 each for none and best.",
+    "note": "No mutations: it takes none. Any offered: it takes any. Best offered: it takes the strongest one. The cat was measured again after its last change: 1,200 runs taking any, 600 each for the other two.",
     "lives": 1600,
     "rows": [
       {
@@ -124,9 +1460,10 @@
     ]
   },
   "stats": {
+    "player": "usual",
     "date": "2026-12-22",
     "commit": "3783af2",
-    "note": "Measured in the test version with the new critical hits. Extra wins out of 100 fights from one more point; in a duel, the average of what it wins you and what it costs you when the enemy has it. Boss: an extinct animal.",
+    "note": "In a duel: the average of what one more point wins you, and what it costs you when the enemy has it. Boss: an extinct animal.",
     "fights": 1200,
     "plusMinus": {
       "duel": 2.6,
@@ -166,9 +1503,10 @@
     ]
   },
   "mutations": {
+    "player": "usual",
     "date": "2026-12-22",
     "commit": "3783af2",
-    "note": "A full new run on these rules is under way. Spines, spring tendons, stinger, echolocation and adrenal glands are measured with their latest rules (2,000 fights each); the others are from before. Played by the same scripted player. Extra wins out of 100 fights from having the mutation. Boss: an extinct animal.",
+    "note": "Extra wins from having the mutation. Boss: an extinct animal. Spines, spring tendons, stinger, echolocation and adrenal glands: 2,000 fights each. The others were measured earlier.",
     "fights": 1600,
     "plusMinus": {
       "duel": 3.1,
@@ -209,13 +1547,13 @@
         "id": "tendons",
         "duel": 16.1,
         "boss": 11.4,
-        "view": "changed 22 December; fine"
+        "view": "fine"
       },
       {
         "id": "spines",
         "duel": 15.8,
         "boss": 8.4,
-        "view": "changed 22 December; fine"
+        "view": "fine"
       },
       {
         "id": "club",
@@ -251,25 +1589,25 @@
         "id": "whip",
         "duel": 12.8,
         "boss": 8.0,
-        "view": "fine; 10% a point took away its lead"
+        "view": "fine"
       },
       {
         "id": "echo",
         "duel": 12.8,
         "boss": 9.3,
-        "view": "changed 22 December; fine"
+        "view": "fine"
       },
       {
         "id": "adrenal",
         "duel": 12.7,
         "boss": 13.7,
-        "view": "changed 22 December; fine"
+        "view": "fine"
       },
       {
         "id": "stinger",
         "duel": 12.6,
         "boss": 7.8,
-        "view": "changed 22 December; fine"
+        "view": "fine"
       },
       {
         "id": "third",
@@ -285,657 +1623,6 @@
       }
     ]
   },
-  "animals": {
-    "date": "2026-12-22",
-    "commit": "3532cf3",
-    "note": "From before stomp went and the damage range came; every animal is being played again. Whole games won by each animal on its own, uncrossed, taking mutations as they are offered.",
-    "rows": [
-      {
-        "id": "megatherium",
-        "percent": 51.1,
-        "plusMinus": 5.2,
-        "lives": 360
-      },
-      {
-        "id": "gigantopithecus",
-        "percent": 45.3,
-        "plusMinus": 5.1,
-        "lives": 360
-      },
-      {
-        "id": "irishelk",
-        "percent": 45.2,
-        "plusMinus": 5.1,
-        "lives": 360
-      },
-      {
-        "id": "smilodon",
-        "percent": 40.6,
-        "plusMinus": 5.1,
-        "lives": 360
-      },
-      {
-        "id": "grizzly",
-        "percent": 39.7,
-        "plusMinus": 5.1,
-        "lives": 360
-      },
-      {
-        "id": "giraffe",
-        "percent": 39.3,
-        "plusMinus": 2.3,
-        "lives": 1680
-      },
-      {
-        "id": "wolverine",
-        "percent": 38.5,
-        "plusMinus": 2.3,
-        "lives": 1680
-      },
-      {
-        "id": "buffalo",
-        "percent": 38.1,
-        "plusMinus": 5.0,
-        "lives": 360
-      },
-      {
-        "id": "mammoth",
-        "percent": 37.8,
-        "plusMinus": 5.0,
-        "lives": 360
-      },
-      {
-        "id": "sable",
-        "percent": 36.0,
-        "plusMinus": 2.9,
-        "lives": 1080
-      },
-      {
-        "id": "bighorn",
-        "percent": 34.7,
-        "plusMinus": 4.9,
-        "lives": 360
-      },
-      {
-        "id": "wombat",
-        "percent": 34.2,
-        "plusMinus": 4.9,
-        "lives": 360
-      },
-      {
-        "id": "armadillo",
-        "percent": 33.9,
-        "plusMinus": 4.9,
-        "lives": 360
-      },
-      {
-        "id": "camel",
-        "percent": 32.8,
-        "plusMinus": 4.8,
-        "lives": 360
-      },
-      {
-        "id": "porcupine",
-        "percent": 32.1,
-        "plusMinus": 2.8,
-        "lives": 1080
-      },
-      {
-        "id": "muskox",
-        "percent": 30.3,
-        "plusMinus": 4.7,
-        "lives": 360
-      },
-      {
-        "id": "elephant",
-        "percent": 29.8,
-        "plusMinus": 4.7,
-        "lives": 360
-      },
-      {
-        "id": "opossum",
-        "percent": 28.0,
-        "plusMinus": 4.6,
-        "lives": 360
-      },
-      {
-        "id": "rhino",
-        "percent": 27.8,
-        "plusMinus": 4.6,
-        "lives": 360
-      },
-      {
-        "id": "daeodon",
-        "percent": 27.0,
-        "plusMinus": 2.1,
-        "lives": 1680
-      },
-      {
-        "id": "polarbear",
-        "percent": 26.7,
-        "plusMinus": 4.6,
-        "lives": 360
-      },
-      {
-        "id": "capybara",
-        "percent": 25.0,
-        "plusMinus": 4.5,
-        "lives": 360
-      },
-      {
-        "id": "lynx",
-        "percent": 24.8,
-        "plusMinus": 4.5,
-        "lives": 360
-      },
-      {
-        "id": "bison",
-        "percent": 24.5,
-        "plusMinus": 4.4,
-        "lives": 360
-      },
-      {
-        "id": "moose",
-        "percent": 24.1,
-        "plusMinus": 4.4,
-        "lives": 360
-      },
-      {
-        "id": "boar",
-        "percent": 23.6,
-        "plusMinus": 4.4,
-        "lives": 360
-      },
-      {
-        "id": "hyena",
-        "percent": 23.6,
-        "plusMinus": 4.4,
-        "lives": 360
-      },
-      {
-        "id": "hippo",
-        "percent": 20.5,
-        "plusMinus": 4.2,
-        "lives": 360
-      },
-      {
-        "id": "wolf",
-        "percent": 19.5,
-        "plusMinus": 4.1,
-        "lives": 360
-      },
-      {
-        "id": "gorilla",
-        "percent": 16.9,
-        "plusMinus": 3.9,
-        "lives": 360
-      },
-      {
-        "id": "tiger",
-        "percent": 16.4,
-        "plusMinus": 3.8,
-        "lives": 360
-      },
-      {
-        "id": "anteater",
-        "percent": 14.4,
-        "plusMinus": 3.6,
-        "lives": 360
-      },
-      {
-        "id": "zebra",
-        "percent": 13.9,
-        "plusMinus": 3.6,
-        "lives": 360
-      },
-      {
-        "id": "arcticfox",
-        "percent": 13.3,
-        "plusMinus": 3.5,
-        "lives": 360
-      },
-      {
-        "id": "snowleopard",
-        "percent": 11.7,
-        "plusMinus": 3.3,
-        "lives": 360
-      },
-      {
-        "id": "lion",
-        "percent": 11.4,
-        "plusMinus": 3.3,
-        "lives": 360
-      },
-      {
-        "id": "honeybadger",
-        "percent": 9.4,
-        "plusMinus": 3.0,
-        "lives": 360
-      },
-      {
-        "id": "cougar",
-        "percent": 8.1,
-        "plusMinus": 2.8,
-        "lives": 360
-      },
-      {
-        "id": "pig",
-        "percent": 7.2,
-        "plusMinus": 1.5,
-        "lives": 1200
-      },
-      {
-        "id": "cat",
-        "percent": 6.1,
-        "plusMinus": 1.4,
-        "lives": 1200
-      },
-      {
-        "id": "hare",
-        "percent": 5.8,
-        "plusMinus": 2.4,
-        "lives": 360
-      },
-      {
-        "id": "dog",
-        "percent": 3.7,
-        "plusMinus": 1.1,
-        "lives": 1200
-      },
-      {
-        "id": "bull",
-        "percent": 3.7,
-        "plusMinus": 1.1,
-        "lives": 1200
-      },
-      {
-        "id": "cheetah",
-        "percent": 3.5,
-        "plusMinus": 1.2,
-        "lives": 960
-      },
-      {
-        "id": "spidermonkey",
-        "percent": 2.3,
-        "plusMinus": 0.9,
-        "lives": 960
-      },
-      {
-        "id": "skunk",
-        "percent": 2.2,
-        "plusMinus": 0.9,
-        "lives": 960
-      },
-      {
-        "id": "horse",
-        "percent": 2.2,
-        "plusMinus": 0.8,
-        "lives": 1200
-      },
-      {
-        "id": "goat",
-        "percent": 2.2,
-        "plusMinus": 0.8,
-        "lives": 1200
-      }
-    ]
-  },
-  "lines": {
-    "date": "2026-12-23",
-    "note": "A first, quick measurement of the rules without stomp and with the damage range. Each cross with any of the twelve ways to build it.",
-    "rows": [
-      {
-        "id": "dogwolf",
-        "stats": {
-          "health": 3,
-          "attack": 4,
-          "defense": 4,
-          "speed": 4,
-          "dodge": 3,
-          "senses": 4
-        },
-        "percent": 58.3,
-        "plusMinus": 13.9,
-        "lives": 48
-      },
-      {
-        "id": "stink",
-        "stats": {
-          "health": 4,
-          "attack": 3,
-          "defense": 6,
-          "speed": 2,
-          "dodge": 3,
-          "senses": 4
-        },
-        "percent": 73.1,
-        "plusMinus": 6.0,
-        "lives": 208
-      },
-      {
-        "id": "blur",
-        "stats": {
-          "health": 2,
-          "attack": 3,
-          "defense": 1,
-          "speed": 6,
-          "dodge": 6,
-          "senses": 4
-        },
-        "percent": 56.2,
-        "plusMinus": 14.0,
-        "lives": 48
-      },
-      {
-        "id": "undying",
-        "stats": {
-          "health": 3,
-          "attack": 4,
-          "defense": 4,
-          "speed": 3,
-          "dodge": 2,
-          "senses": 4
-        },
-        "percent": 66.8,
-        "plusMinus": 6.4,
-        "lives": 208
-      },
-      {
-        "id": "phantom",
-        "stats": {
-          "health": 3,
-          "attack": 4,
-          "defense": 2,
-          "speed": 4,
-          "dodge": 6,
-          "senses": 3
-        },
-        "percent": 33.3,
-        "plusMinus": 13.3,
-        "lives": 48
-      },
-      {
-        "id": "zen",
-        "stats": {
-          "health": 5,
-          "attack": 3,
-          "defense": 4,
-          "speed": 3,
-          "dodge": 2,
-          "senses": 5
-        },
-        "percent": 67.8,
-        "plusMinus": 6.4,
-        "lives": 208
-      },
-      {
-        "id": "fortress",
-        "stats": {
-          "health": 6,
-          "attack": 5,
-          "defense": 6,
-          "speed": 0,
-          "dodge": 0,
-          "senses": 3
-        },
-        "percent": 73.6,
-        "plusMinus": 6.0,
-        "lives": 208
-      },
-      {
-        "id": "ghost",
-        "stats": {
-          "health": 3,
-          "attack": 5,
-          "defense": 2,
-          "speed": 4,
-          "dodge": 4,
-          "senses": 4
-        },
-        "percent": 67.8,
-        "plusMinus": 6.3,
-        "lives": 208
-      },
-      {
-        "id": "bone",
-        "stats": {
-          "health": 4,
-          "attack": 6,
-          "defense": 3,
-          "speed": 3,
-          "dodge": 1,
-          "senses": 3
-        },
-        "percent": 58.3,
-        "plusMinus": 13.9,
-        "lives": 48
-      },
-      {
-        "id": "eyes",
-        "stats": {
-          "health": 3,
-          "attack": 4,
-          "defense": 2,
-          "speed": 4,
-          "dodge": 3,
-          "senses": 6
-        },
-        "percent": 56.2,
-        "plusMinus": 14.0,
-        "lives": 48
-      },
-      {
-        "id": "minotaur",
-        "stats": {
-          "health": 5,
-          "attack": 5,
-          "defense": 4,
-          "speed": 3,
-          "dodge": 1,
-          "senses": 2
-        },
-        "percent": 52.1,
-        "plusMinus": 14.1,
-        "lives": 48
-      },
-      {
-        "id": "reaper",
-        "stats": {
-          "health": 4,
-          "attack": 5,
-          "defense": 4,
-          "speed": 2,
-          "dodge": 1,
-          "senses": 4
-        },
-        "percent": 69.7,
-        "plusMinus": 6.2,
-        "lives": 208
-      },
-      {
-        "id": "evergreen",
-        "stats": {
-          "health": 5,
-          "attack": 4,
-          "defense": 3,
-          "speed": 3,
-          "dodge": 2,
-          "senses": 3
-        },
-        "percent": 60.4,
-        "plusMinus": 13.8,
-        "lives": 48
-      },
-      {
-        "id": "juggernaut",
-        "stats": {
-          "health": 5,
-          "attack": 4,
-          "defense": 5,
-          "speed": 2,
-          "dodge": 1,
-          "senses": 3
-        },
-        "percent": 50.0,
-        "plusMinus": 14.1,
-        "lives": 48
-      },
-      {
-        "id": "devil",
-        "stats": {
-          "health": 3,
-          "attack": 4,
-          "defense": 3,
-          "speed": 4,
-          "dodge": 3,
-          "senses": 3
-        },
-        "percent": 60.6,
-        "plusMinus": 6.6,
-        "lives": 208
-      },
-      {
-        "id": "ego",
-        "stats": {
-          "health": 3,
-          "attack": 4,
-          "defense": 2,
-          "speed": 4,
-          "dodge": 4,
-          "senses": 3
-        },
-        "percent": 58.3,
-        "plusMinus": 13.9,
-        "lives": 48
-      },
-      {
-        "id": "headbanger",
-        "stats": {
-          "health": 5,
-          "attack": 3,
-          "defense": 5,
-          "speed": 3,
-          "dodge": 1,
-          "senses": 3
-        },
-        "percent": 68.3,
-        "plusMinus": 6.3,
-        "lives": 208
-      },
-      {
-        "id": "highhorse",
-        "stats": {
-          "health": 4,
-          "attack": 3,
-          "defense": 3,
-          "speed": 4,
-          "dodge": 2,
-          "senses": 4
-        },
-        "percent": 54.2,
-        "plusMinus": 14.1,
-        "lives": 48
-      },
-      {
-        "id": "loudmouth",
-        "stats": {
-          "health": 5,
-          "attack": 5,
-          "defense": 4,
-          "speed": 2,
-          "dodge": 1,
-          "senses": 3
-        },
-        "percent": 56.2,
-        "plusMinus": 14.0,
-        "lives": 48
-      },
-      {
-        "id": "ninetails",
-        "stats": {
-          "health": 3,
-          "attack": 4,
-          "defense": 2,
-          "speed": 4,
-          "dodge": 4,
-          "senses": 5
-        },
-        "percent": 73.1,
-        "plusMinus": 3.8,
-        "lives": 528
-      },
-      {
-        "id": "unbreakable",
-        "stats": {
-          "health": 4,
-          "attack": 3,
-          "defense": 6,
-          "speed": 2,
-          "dodge": 2,
-          "senses": 5
-        },
-        "percent": 82.2,
-        "plusMinus": 3.3,
-        "lives": 528
-      },
-      {
-        "id": "hogzilla",
-        "stats": {
-          "health": 5,
-          "attack": 4,
-          "defense": 3,
-          "speed": 2,
-          "dodge": 2,
-          "senses": 4
-        },
-        "percent": 52.1,
-        "plusMinus": 14.1,
-        "lives": 48
-      },
-      {
-        "id": "awakening",
-        "stats": {
-          "health": 5,
-          "attack": 4,
-          "defense": 4,
-          "speed": 3,
-          "dodge": 1,
-          "senses": 3
-        },
-        "percent": 75.5,
-        "plusMinus": 5.8,
-        "lives": 208
-      },
-      {
-        "id": "stampede",
-        "stats": {
-          "health": 4,
-          "attack": 4,
-          "defense": 4,
-          "speed": 3,
-          "dodge": 2,
-          "senses": 3
-        },
-        "percent": 60.1,
-        "plusMinus": 6.7,
-        "lives": 208
-      }
-    ],
-    "commit": "0fc00f1"
-  },
-  "testing": [
-    {
-      "what": "A small chance of a status below the charge it needs",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Everything again on the rules as they are now: all animals, special crosses, starters with and without mutations, mutations and stats",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "The strongest thing a player can build: nothing may win more than 90%",
-      "since": "2026-12-22"
-    }
-  ],
+  "testing": [],
   "waiting": []
 }

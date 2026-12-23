@@ -1,7 +1,7 @@
 import { perk } from './creature.ts';
 import type { Creature } from './creature.ts';
 import type { Fighter } from './fight.ts';
-import type { Hunt, Run } from './game.ts';
+import type { Hunt, Run } from './run.ts';
 import { PARTS } from './moves.ts';
 import type { Part } from './moves.ts';
 

@@ -24,8 +24,8 @@ const trait = (name: string, text: string, perks: Perks): Special => ({ kind: 't
 // Digits are health, attack, defense, speed, dodge, senses. Starters are weakest. Among the wild, the fragile have the best tricks and the extinct have the best numbers: one point more than the wild.
 const SPECIES = {
   dog: animal('dog', '322324', 2, ['claw', 'growl'], trait('good boy', 'full focus in every fight; focus adds 3 charge and heals 2%', { 'good boy': 1 })),
-  cat: animal('cat', '121354', 1, ['claw', 'glare'], trait('nine lives', 'dying costs it a life and sends it home healed; only for a pure cat', { 'nine lives': 1 })),
-  horse: animal('horse', '322522', 4, ['kick', 'glare'], trait('bolt', 'flees without a parting hit, and hits harder when it goes first', { bolt: 1 })),
+  cat: animal('cat', '121354', 1, ['claw', 'glare'], trait('nine lives', 'dying costs it a life and all its DNA and sends it home healed; only for a pure cat', { 'nine lives': 1 })),
+  horse: animal('horse', '322522', 4, ['kick', 'glare'], trait('bolt', 'hits harder when it goes first', { bolt: 1 })),
   bull: animal('longhorn', '443311', 4, ['kick', 'growl'], move("hook 'em", 'hits, then flies into a rage', { power: 0.9, part: 'body', self: 'rage' })),
   goat: animal('goat', '233332', 2, ['kick', 'glare'], trait('eats anything', 'more DNA from every feast', { feast: 1 })),
   pig: animal('pig', '423214', 3, ['kick', 'growl'], trait('tough gut', 'licking wounds heals more', { lick: 0.15 })),
