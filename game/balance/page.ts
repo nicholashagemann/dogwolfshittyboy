@@ -5,15 +5,16 @@ import { enemies } from './enemies.ts';
 import { hitRules } from './hits.ts';
 import { block, said, table, text } from './html.ts';
 import type { Block } from './html.ts';
+import { lab } from './lab.ts';
 import { wrongs } from './look.ts';
-import { farmRates, statsTable, winRates } from './measured.ts';
+import { farmRates, glance, statsTable, winRates } from './measured.ts';
 import type { Results } from './results.ts';
 import { animals, crosses, mutations, roundTwo, statuses } from './rules.ts';
 import * as notes from './notes.ts';
 import { dayOf } from './words.ts';
 
 // The whole page as one file, for claude.ai or any browser: nothing is loaded from anywhere.
-const about = 'The balance of a pixel-art animal fighting game: win rates against their targets, every animal, mutation, status and special cross with its numbers, and what has changed. A reference page of sortable tables, made from the game’s own rules, with a box for comments beside them. Also a stat sheet, a tier list or patch notes.';
+const about = 'The balance of a pixel-art animal fighting game: win rates against their targets, every animal, mutation, status and special cross with its numbers, the lab that is planned, and what has changed. A reference page of sortable tables, made from the game’s own rules, with a box for comments beside them. Also a stat sheet, a tier list or patch notes.';
 
 const list = (name: string, title: string, rows: readonly (readonly [string, string])[]): string[] =>
   (rows.length === 0 ? ['<p>Nothing right now.</p>'] : [table(name, [{ title, words: true }, { title: 'Since' }], rows.map(([words, since]) => ({ cells: [said(words), said(dayOf(since))] })))]);
@@ -31,7 +32,7 @@ const top = (results: Results, blocks: readonly Block[], history: History): stri
   const wrong = wrongs(results, blocks, history);
   return `<header><h1>Game balance</h1>
 <p class="key">${latest === undefined ? '' : `Rules of ${text(dayOf(latest.when))} (${text(latest.commit)}). `}Measurements of ${text(dayOf(results.updated))}.</p>
-<section class="look" aria-label="Needs a look"><h2>Needs a look</h2>${wrong.length === 0 ? '<p>Nothing.</p>' : `<ul>${wrong.map((each) => `<li>${each}</li>`).join('')}</ul>`}</section></header>`;
+${glance(results, history)}<section class="look" aria-label="Needs a look"><h2>Needs a look</h2>${wrong.length === 0 ? '<p>Nothing.</p>' : `<ul>${wrong.map((each) => `<li>${each}</li>`).join('')}</ul>`}</section></header>`;
 };
 
 // Beside the page, or under it where there is no room. It works once the page can reach its database, and says so if it can't.
@@ -44,11 +45,11 @@ const panel = (rules: string): string => `<aside id="notes" aria-label="Your com
 <details id="note-past" open><summary id="note-count">Comments</summary><p id="note-news" class="key"></p><ul id="note-list"></ul></details>
 </aside>`;
 
-const NAV = [['wins', 'Win rates'], ['animals', 'Animals'], ['crosses', 'Special crosses'], ['mutations', 'Mutations'], ['stats', 'Stats'], ['hits', 'Chance to hit'], ['statuses', 'Statuses'], ['enemies', 'Enemies'], ['round-two', 'Round two'], ['changes', 'Changes']] as const;
+const NAV = [['wins', 'Win rates'], ['animals', 'Animals'], ['crosses', 'Special crosses'], ['lab', 'The lab'], ['mutations', 'Mutations'], ['stats', 'Stats'], ['hits', 'Chance to hit'], ['statuses', 'Statuses'], ['enemies', 'Enemies'], ['round-two', 'Round two'], ['changes', 'Changes']] as const;
 const STYLE = readFileSync(new URL('page.css', import.meta.url), 'utf8');
 const HOT = readFileSync(new URL('hot.html', import.meta.url), 'utf8'); // claude.ai's own, as it is: a new version of the page keeps what you were writing
 export const pageOf = (results: Results, history: History): string => {
-  const blocks = [winRates(results, history), animals(results, history), crosses(results, history), farmRates(results, history), mutations(results, history), statsTable(results, history), hitRules(), statuses(), enemies(), roundTwo(), ...news(results, history)];
+  const blocks = [winRates(results, history), animals(results, history), crosses(results, history), lab(results), farmRates(results, history), mutations(results, history), statsTable(results, history), hitRules(), statuses(), enemies(), roundTwo(), ...news(results, history)];
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Game balance</title><meta name="claude:search" content="${text(about)}">
 <meta name="viewport" content="width=device-width,initial-scale=1">

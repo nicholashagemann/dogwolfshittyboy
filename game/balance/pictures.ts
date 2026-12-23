@@ -82,6 +82,12 @@ const image = (id: string, genome: Genome): string => {
   return made;
 };
 export const animalImage = (id: SpeciesId): string => image(id, purebred(id));
+// Any ordinary cross of these two, to stand for all ordinary crosses: the first way their parts can be split.
+export const mixImage = (first: SpeciesId, second: SpeciesId): string => {
+  const [genome] = builds(first, second);
+  if (genome === undefined) throw new Error(`no cross of ${first} and ${second} to show`);
+  return image(`${first}+${second}`, genome);
+};
 
 // Which of its fourteen mixes a special cross is shown as, by the parts that the first animal of its pair gives: the looks the creature book opens with.
 const SHOWN: Readonly<Record<SecretId, readonly Part[]>> = {

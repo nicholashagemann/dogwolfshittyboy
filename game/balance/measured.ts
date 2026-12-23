@@ -1,9 +1,10 @@
+import { SECRET_IDS } from '../src/rules/secrets.ts';
 import { AREA_IDS, area, species, STARTERS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import type { History } from './history.ts';
 import { counted, illustrated, pill, said, sub, table, text } from './html.ts';
 import type { Block } from './html.ts';
-import { animalImage } from './pictures.ts';
+import { animalImage, crossImage, mixImage } from './pictures.ts';
 import { alone, ends, ENOUGH, isJudged, isOff, judge, judgedRows, PLAYER_NAMES, playersExplained, stale } from './players.ts';
 import { PLAYERS } from './results.ts';
 import type { Band, Dated, Rate, Results, Target, Tried } from './results.ts';
@@ -42,7 +43,7 @@ const line = ({ which, rate, band, judged, limit }: Shown): string => {
   const { percent, plusMinus, lives, provisional = false } = rate;
   const runs = [plusMinus === null ? '' : `±${round(plusMinus)}`, lives === null ? '' : `in ${thousands(lives)} runs`].filter((part) => part !== '').join(' ');
   const marks = [...(percent === null || judged ? [pill(...judge(rate, band, limit))] : []), ...(provisional ? [pill('Provisional', 'quiet')] : []), ...(runs === '' ? [] : [`<small>${text(runs)}</small>`])];
-  return `<span>${which}</span><span class="rate">${percent === null ? '–' : `${round(percent)}%`}</span><span>${marks.join(' ')}</span>
+  return `<span class="who">${which}</span><span class="rate">${percent === null ? '–' : `${round(percent)}%`}</span><span class="verdict">${marks.join(' ')}</span>
 <div class="bar" aria-hidden="true">${shade(band)}<i class="fill" style="width:${percent ?? 0}%"></i><i class="cap bad" style="left:${limit}%"></i></div>`;
 };
 const wanted = ({ goal, all, each, few }: Target): string => [
@@ -62,6 +63,34 @@ const onTarget = ({ winRates: { strong }, targets, limit }: Results, history: Hi
   const rows = judgedRows(strong, history);
   const missed = rows.filter((row) => isOff(judge(row, targets[row.kind]?.all, limit))).length;
   return `strong player: ${missed === 0 ? 'no kind is clearly off target' : `${missed} of ${rows.length} off target`}`;
+};
+
+// One of each kind, to stand for it. An ordinary cross is of the first two farm animals.
+const faces = (): Readonly<Record<string, string>> => {
+  const [first, second] = STARTERS;
+  const [home] = AREA_IDS.map(area);
+  const [wild] = home?.prey ?? [];
+  const [special] = SECRET_IDS;
+  return {
+    ...(first === undefined ? {} : { starters: animalImage(first) }), ...(wild === undefined ? {} : { wild: animalImage(wild) }), ...(home === undefined ? {} : { extinct: animalImage(home.boss) }),
+    ...(first === undefined || second === undefined ? {} : { crosses: mixImage(first, second) }), ...(special === undefined ? {} : { specials: crossImage(special) }),
+  };
+};
+// The win rates at a glance, above everything else: what the strong player wins with each kind, where its target lies, and whether it is met.
+const tile = (row: Rate & { readonly kind: string }, { targets, limit }: Results, judged: boolean): string => {
+  const { percent } = row;
+  const band = targets[row.kind]?.all;
+  const [words, tone] = judge(row, band, limit);
+  const mark = percent === null ? '' : `<i class="dot" style="left:${round(Math.min(100, percent))}%"></i>`;
+  return `<li${judged && isOff([words, tone]) ? ` class="${tone}"` : ''}><span class="face">${faces()[row.kind] ?? ''}</span><b>${text(KINDS[row.kind] ?? row.kind)}</b><span class="figure">${percent === null ? '–' : `${round(percent)}%`}</span>${judged ? pill(words, tone) : ''}
+<span class="gauge" aria-hidden="true">${shade(band)}${mark}</span><small>${band === undefined ? 'No target set' : `Target ${text(band.join('–'))}%`}</small></li>`;
+};
+export const glance = (results: Results, history: History): string => {
+  const strong = results.winRates.strong;
+  if (strong === undefined || strong.rows.length === 0) return '';
+  return `<section class="glance" aria-label="Win rates at a glance"><h2>Runs won by the strong player</h2>
+<ul class="tiles">${strong.rows.map((row) => tile(row, results, isJudged('strong', strong, history))).join('\n')}</ul></section>
+`;
 };
 export const winRates = (results: Results, history: History): Block => {
   const { winRates: tables, targets, limit, trial } = results;
