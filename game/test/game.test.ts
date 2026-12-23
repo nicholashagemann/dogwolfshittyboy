@@ -158,7 +158,8 @@ check('healing, feasting and stalking do what they say', () => {
   const healed = at(choose(game, ({ do: verb }) => verb === 'heal'), 'map');
   assert.deepEqual([healed.self.hp, healed.run.dna], [0.7, 0]);
   assert.deepEqual([afterwards('feast').run.dna, afterwards('feast', 'goat').run.dna], [3, 4]);
-  assert.equal(afterwards('stalk').fight.you.charge.bite, RULES.start + RULES.stalk);
+  const { bite, leg, body } = afterwards('stalk').fight.you.charge; // the three start one apart, in any order
+  assert.deepEqual([bite, leg, body].toSorted((a, b) => a - b), [2, 3, 4].map((charge) => charge + RULES.stalk));
 });
 check('a boss alone gives more than enough DNA to bring back all health', () => {
   let game = onMap();

@@ -1,5 +1,5 @@
 import { moveAt, movesOf } from '../src/rules/creature.ts';
-import { takeTurn } from '../src/rules/fight.ts';
+import { rehearse } from '../src/rules/fight.ts';
 import { usable } from '../src/rules/mind.ts';
 import type { Fight, Fighter, Plan } from '../src/rules/fight.ts';
 import { chanceOf } from '../src/rules/aim.ts';
@@ -15,6 +15,7 @@ export const BOTS = {
   blind: { name: 'blind', reads: 0, imagines: 3 },
   turtle: { name: 'turtle', reads: 0, imagines: 0 }, // guards every other turn, whatever it sees
   careful: { name: 'careful', reads: 1, imagines: 3 },
+  strong: { name: 'strong', reads: 1, imagines: 8 }, // takes its time over every choice
 } satisfies Record<string, Bot>;
 
 const DEPTH = 3; // turns imagined after the choice itself
@@ -37,14 +38,17 @@ const sensible = ({ you, foe, intent: { move: id } }: Fight): Plan => {
   return stops ? { move: 'guard', aim: 'body', focus: false } : strongest(you, foe);
 };
 
+// The quickest player who still reads the stance: it guards when that helps and otherwise hits as hard as it can.
+export const reader = (fight: Fight): Plan => sensible({ ...fight, intent: { ...fight.intent, move: fight.intent.shown } });
+
 const value = ({ you, foe }: Fight): number =>
   you.hp - foe.hp + 0.2 * (you.last - foe.last) + 0.02 * (you.focus) + (foe.hp <= 0 ? 1 : 0) - (you.hp <= 0 ? 1 : 0);
 
 const imagine = (dice: Dice, fight: Fight, plan: Plan, believed: MoveId): number => {
   const dream = structuredClone(fight);
   dream.intent = { ...dream.intent, move: believed, shown: believed, aim: 'body' };
-  takeTurn(dice, dream, plan);
-  for (let i = 0; i < DEPTH && dream.you.hp > 0 && dream.foe.hp > 0; i++) takeTurn(dice, dream, sensible(dream));
+  rehearse(dice, dream, plan);
+  for (let i = 0; i < DEPTH && dream.you.hp > 0 && dream.foe.hp > 0; i++) rehearse(dice, dream, sensible(dream));
   return value(dream);
 };
 

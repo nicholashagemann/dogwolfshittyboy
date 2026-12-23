@@ -9,7 +9,7 @@ import { STATS } from './species.ts';
 export const other = (side: Side): Side => (side === 'you' ? 'foe' : 'you');
 export const over = ({ you, foe }: Fight): boolean => you.hp <= 0 || foe.hp <= 0;
 export const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
-export const snap = ({ fight }: Table) => ({ after: structuredClone(fight) });
+export const snap = ({ fight, imagined }: Table) => ({ after: imagined === true ? fight : structuredClone(fight) }); // nobody watches an imagined turn
 
 export const addCharge = (me: Fighter, by: number): void => {
   for (const id of movesOf(me.creature)) me.charge[id] = clamp(me.charge[id] + by, 1, RULES.full);

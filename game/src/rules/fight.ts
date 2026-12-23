@@ -6,6 +6,7 @@ import { concentrate } from './focus.ts';
 import { goesFirst, luckyForce, weight } from './force.ts';
 import { held, passing } from './guard.ts';
 import { rusesOf, standsOf } from './lives.ts';
+import { foresight } from './foresight.ts';
 import { isCalm, scheme } from './mind.ts';
 import { PARTS, STATUSES } from './moves.ts';
 import type { FullMove, MoveId, Part, Stance, Status } from './moves.ts';
@@ -57,7 +58,7 @@ export type FightEvent = { readonly after: Fight } & (
   | { readonly kind: 'left'; readonly on: 'foe'; readonly friend: boolean }
 );
 export type Blow = { readonly by: Side; readonly plan: Plan; readonly move: FullMove };
-export type Table = { readonly dice: Dice; readonly fight: Fight; readonly events: FightEvent[] };
+export type Table = { readonly dice: Dice; readonly fight: Fight; readonly events: FightEvent[]; readonly imagined?: boolean };
 
 export const freshCharge = (): Record<MoveId, number> => ({ bite: RULES.start, leg: RULES.start, body: RULES.start, call: RULES.start, special: RULES.start, guard: RULES.start });
 
@@ -78,7 +79,8 @@ const land = (table: Table, blow: Blow): Struck => {
   const through = passing(me, them, blow);
   const guarded = through === 0;
   const critical = !guarded && isCritical(table.dice, me, them, id);
-  const { force, damage } = weight(table.fight, blow, through * (critical ? RULES.critical : 1) * luckyForce(table.dice));
+  const luck = guarded ? 0 : (critical ? RULES.critical : 1) * luckyForce(table.dice);
+  const { force, damage } = weight(table.fight, blow, through * luck);
   const saved = lose(table, other(by), damage);
   const whole = brokenParts(them);
   crack(them, aim, force * (1 + move.maim));
@@ -222,13 +224,16 @@ const stagger = (dice: Dice, me: Fighter): void => {
 export const begin = (dice: Dice, you: Fighter, foe: Fighter): Fight => {
   stagger(dice, you);
   stagger(dice, foe);
-  if (perk(you.creature, 'unseen') > 0) foe.status.stun = 1;
+  if (perk(you.creature, 'unseen') > 0 && perk(foe.creature, 'no stun') === 0) foe.status.stun = 1;
   if (perk(you.creature, 'devil horns') > 0 && perk(foe.creature, 'no fear') === 0) foe.status.fear = RULES.horned;
-  return { you, foe, turn: 0, first: 'you', blow: 'bite', intent: scheme(dice, foe, you) };
+  const fight: Fight = { you, foe, turn: 0, first: 'you', blow: 'bite', intent: { move: 'bite', shown: 'bite', aim: 'body', focus: false } };
+  fight.intent = scheme(dice, foe, you, foresight(dice, fight, rehearse));
+  return fight;
 };
 
-export const takeTurn = (dice: Dice, fight: Fight, plan: Plan): FightEvent[] => {
-  const table: Table = { dice, fight, events: [] };
+// Everything a turn does, up to what the enemy plans next.
+const playTurn = (dice: Dice, fight: Fight, plan: Plan, imagined = false): FightEvent[] => {
+  const table: Table = { dice, fight, events: [], imagined };
   const { you, foe, intent } = fight;
   const whole = { you: { ...you.parts }, foe: { ...foe.parts } };
   if (plan.focus) concentrate(you, plan.move);
@@ -240,9 +245,18 @@ export const takeTurn = (dice: Dice, fight: Fight, plan: Plan): FightEvent[] => 
   foe.quick = false;
   for (const by of [first, other(first), ...again]) if (!over(fight) && !(by === 'foe' && isCalm(foe))) perform(table, by, plans[by], whole[by]);
   for (const side of ['you', 'foe'] as const) if (!over(fight)) rest(table, side, plans[side].move);
-  fight.intent = scheme(dice, foe, you);
   fight.turn += 1;
   return table.events;
+};
+// The same with only a plain plan for the next turn: for whoever imagines how a fight could go.
+export const rehearse = (dice: Dice, fight: Fight, plan: Plan): void => {
+  playTurn(dice, fight, plan, true);
+  fight.intent = scheme(dice, fight.foe, fight.you);
+};
+export const takeTurn = (dice: Dice, fight: Fight, plan: Plan): FightEvent[] => {
+  const events = playTurn(dice, fight, plan);
+  if (!over(fight)) fight.intent = scheme(dice, fight.foe, fight.you, foresight(dice, fight, rehearse));
+  return events;
 };
 
 // Turning your back: the blow it was already planning lands, unless your legs were made for this.
@@ -255,7 +269,7 @@ export const partingHit = (dice: Dice, fight: Fight): FightEvent[] => {
 // Whether this blow would finish the enemy this turn: the same dice, played out on a copy.
 const kills = (dice: Dice, fight: Fight, plan: Plan): boolean => {
   const dream = structuredClone(fight);
-  takeTurn({ seed: dice.seed }, dream, plan);
+  playTurn({ seed: dice.seed }, dream, plan);
   return dream.foe.hp <= 0;
 };
 

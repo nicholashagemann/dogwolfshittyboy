@@ -22,8 +22,9 @@ const mover = (event: ReturnType<typeof firstMove>) => (event?.kind === 'move' ?
 const armored = (_: Fighter, them: Fighter) => { them.mods.defense = 2; };
 const headShare = landed({ you: 'dog', move: 'bite', aim: 'head' });
 const torn = (move: MoveId) => {
-  const { fight, yours } = landed({ you: 'daeodon', move, aim: 'legs', prepare: ({ you, foe }) => { you.charge[move] = RULES.full; you.mods.attack = -4; foe.mods.defense = 4; foe.parts.legs = 2; } }); // twice as whole as a leg can be, so that nothing breaks it outright
-  return (2 - fight.foe.parts.legs) / yours.damage;
+  const { fight, yours } = landed({ you: 'daeodon', move, aim: 'legs', prepare: ({ you, foe }) => { you.charge[move] = 1; foe.mods.defense = 4; } }); // weak enough that nothing breaks
+  assert.ok(fight.foe.parts.legs > 0);
+  return (1 - fight.foe.parts.legs) / yours.damage;
 };
 const ripAt = (legs: number) => landed({ you: 'boar', move: 'special', aim: 'legs', prepare: ({ foe }) => { foe.parts.legs = legs; } }).yours.damage;
 const half = (me: Fighter) => { me.hp = 0.5; };

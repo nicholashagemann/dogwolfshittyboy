@@ -1,6 +1,6 @@
 import { RULES } from './balance.ts';
 import { lineOf, secretOf } from './crossing.ts';
-import type { Genome } from './crossing.ts';
+import type { Genome, Line } from './crossing.ts';
 import { BASICS, CALLS, complete, GUARD, LADDERS, MOVES, mutation, MUTATION_IDS, SLOTS } from './moves.ts';
 import type { FullMove, MoveId, MutationId, Perks, Status } from './moves.ts';
 import type { Dice } from './rng.ts';
@@ -8,7 +8,7 @@ import { pick, sample } from './rng.ts';
 import { secret } from './secrets.ts';
 import type { SecretId } from './secrets.ts';
 import { species } from './species.ts';
-import type { Stat } from './species.ts';
+import type { SpeciesId, Stat } from './species.ts';
 
 export { builds, canUse, isPure, purebred, SOURCE } from './crossing.ts';
 export type { Genome } from './crossing.ts';
@@ -43,12 +43,21 @@ export const perk = ({ genome, mutations, secret: hidden }: Creature, name: keyo
   return mutations.reduce((sum, id) => sum + (mutation(id).perks?.[name] ?? 0), inborn);
 };
 
+// Worked out once for each animal: an enemy that thinks ahead asks for its stats thousands of times.
+const KNOWN = new WeakMap<Genome, Line>();
+const SPECIAL = new Map<SecretId, Line>();
+const bornWith = (genome: Genome, hidden: SecretId | null): Line => {
+  const line = (hidden === null ? KNOWN.get(genome) : SPECIAL.get(hidden)) ?? lineOf(genome, hidden).line;
+  if (hidden === null) KNOWN.set(genome, line);
+  else SPECIAL.set(hidden, line);
+  return line;
+};
 export const statOf = (creature: Creature, stat: Stat): number => {
   const { genome, mutations, meals, secret: hidden } = creature;
   const feasts = { health: Math.ceil(meals / 2), attack: Math.floor(meals / 2), defense: 0, speed: 0, dodge: 0, senses: 0 }; // they feed one, then the other
   const fed = RULES.hog * feasts[stat] * perk(creature, 'hogzilla');
   const grown = mutations.reduce((sum, id) => sum + (mutation(id).stats?.[stat] ?? 0), 0);
-  return lineOf(genome, hidden).line[stat] + grown + fed;
+  return bornWith(genome, hidden)[stat] + grown + fed;
 };
 
 // The kills it takes to reach each level from the second on.
@@ -63,12 +72,15 @@ const slam = (creature: Creature): FullMove => {
   return perk(creature, 'batter') > 0 ? { ...plain, name: 'body slam', breach: 1 } : plain;
 };
 
+// Whose legs it stands on.
+export const legsOf = ({ genome, secret: hidden }: Pick<Creature, 'genome' | 'secret'>): { readonly front: SpeciesId; readonly hind: SpeciesId } =>
+  (hidden === null ? undefined : secret(hidden).legs) ?? { front: genome.legs, hind: genome.legs };
 export const moveOf = (creature: Creature, id: MoveId): FullMove | null => {
   const { genome } = creature;
   const { special } = species(genome.special);
   switch (id) {
     case 'bite': return basic(creature, id, 'bite');
-    case 'leg': return basic(creature, id, species(genome.legs).legs);
+    case 'leg': return basic(creature, id, species(legsOf(creature).front).legs);
     case 'body': return slam(creature);
     case 'call': return complete(CALLS[species(genome.head).call]);
     case 'special': return special.kind === 'move' && (creature.secret === null || creature.signature === true) ? complete(special.move) : null;

@@ -1,9 +1,11 @@
 import { ACHIEVEMENT_IDS } from '../rules/achievements.ts';
 import type { AchievementId } from '../rules/achievements.ts';
 import { RULES } from '../rules/balance.ts';
+import { mixesOf } from '../rules/crossing.ts';
 import { act, newGame, options } from '../rules/game.ts';
 import type { Game } from '../rules/game.ts';
 import { BASICS, CALLS, GUARD, mutation, MUTATION_IDS, PARTS } from '../rules/moves.ts';
+import { lastBossOf } from '../rules/pack.ts';
 import { secret, SECRET_IDS } from '../rules/secrets.ts';
 import { area, AREA_IDS, species, STARTERS } from '../rules/species.ts';
 import type { SpeciesId } from '../rules/species.ts';
@@ -28,9 +30,9 @@ const isOver = ({ scene }: Pick<Game, 'scene'>): boolean => scene.at === 'lab' |
 const earnedIn = (game: Won, records: Records): Earned => ({ mixing: game.mixing, found: game.found, grave: game.grave, beaten: beatenIn(game), records });
 
 // Changing any number in the rules changes this by itself. Raise FORMAT when the rules' code changes what a pick does.
-const FORMAT = 17;
+const FORMAT = 18;
 const EVERYONE = [...STARTERS, ...AREA_IDS.flatMap((id) => [...area(id).prey, area(id).boss])];
-const numbers = JSON.stringify([RULES, BASICS, CALLS, GUARD, EVERYONE.map(species), MUTATION_IDS.map(mutation), SECRET_IDS.map(secret), AREA_IDS.map(area)]);
+const numbers = JSON.stringify([RULES, BASICS, CALLS, GUARD, EVERYONE.map(species), MUTATION_IDS.map(mutation), SECRET_IDS.map(secret), AREA_IDS.map(area), mixesOf(['dog', 'cat']), AREA_IDS.map(lastBossOf)]); // the last two: a pick is a place in a list, so the order of the crosses counts too
 let sum = 7;
 for (let i = 0; i < numbers.length; i++) sum = (sum * 31 + numbers.charCodeAt(i)) % 4294967291;
 const STAMP = `${FORMAT}-${sum}`;

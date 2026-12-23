@@ -3,7 +3,7 @@ import { oddsOf } from '../src/rules/aim.ts';
 import { RULES } from '../src/rules/balance.ts';
 import { born, moveOf, movesOf, purebred } from '../src/rules/creature.ts';
 import type { Fight, Plan } from '../src/rules/fight.ts';
-import { begin, fighter } from '../src/rules/fight.ts';
+import { begin, fighter, takeTurn } from '../src/rules/fight.ts';
 import { forecast, powerOf, rangeOf } from '../src/rules/force.ts';
 import type { MoveId, MutationId } from '../src/rules/moves.ts';
 import { AREA_IDS, area, STARTERS } from '../src/rules/species.ts';
@@ -41,6 +41,20 @@ check('one roll for health and part alike', () => {
   assert.ok(first !== undefined);
   for (const { damage, torn } of bites) close(torn / damage, first.torn / first.damage);
 });
+// Each roll moves the generator on by the same step, so its state tells how many there were.
+const STEP = 0x6d2b79f5;
+const rollsIn = (guard: number): number => {
+  const [dice, fight] = [{ seed: 5 }, before()];
+  Object.assign(fight.intent, { move: 'guard', shown: 'guard' });
+  fight.foe.charge.guard = guard;
+  fight.you.charge.bite = RULES.full - 1;
+  const events = takeTurn(dice, fight, BITE);
+  assert.ok(events.some((event) => event.kind === 'move' && event.by === 'you' && event.result === (guard === RULES.full ? 'guarded' : 'hit')));
+  let [state, rolls] = [5, 0];
+  while (state !== dice.seed) { state = (state + STEP) | 0; rolls += 1; }
+  return rolls;
+};
+check('a blow that a guard stops rolls neither for a critical hit nor for its damage', () => { assert.equal(rollsIn(1) - rollsIn(RULES.full), 2); });
 check('bleeding does the same every turn', () => {
   const lost = SEEDS.map((seed) => { const { fight } = turn({ you: 'wolf', move: 'guard', prepare: ({ foe }) => { foe.status.bleed = 3; } }, seed); return 1 - fight.foe.hp; });
   for (const each of lost) close(each, RULES.bleed);

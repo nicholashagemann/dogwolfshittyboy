@@ -35,6 +35,17 @@ const share = (creature: Creature): number => {
   return strength(boss, target, 'bite', move) / strength(player, target, 'bite', move);
 };
 
+// ---------- numbers Nick has ruled ----------
+const signature = (id: SpeciesId) => moveOf(born(purebred(id)), 'special');
+check('the numbers he has settled are the ones in the game', () => {
+  assert.deepEqual([RULES.sore.step, RULES.outrun.step, RULES.outrun.most, RULES.hide, RULES.horned], [0.08, 0.15, 0.45, 0.6, 2]);
+  assert.deepEqual([RULES.spread.least, RULES.spread.most, RULES.leastHit], [0.85, 1, 0.3]);
+  assert.deepEqual([signature('giraffe')?.power, signature('skunk')?.power, signature('skunk')?.ripe], [0.55, 1, 4]);
+  assert.deepEqual([signature('daeodon')?.power, signature('daeodon')?.maim, signature('daeodon')?.peak], [1.1, 1, { power: 1.4 }]);
+  assert.deepEqual([BASICS.claw.power, BASICS.claw.raw, BASICS.kick.power, BASICS.punch.power], [0.9, 0.4, 0.95, 0.95]);
+  assert.equal(Object.values(species('spidermonkey').stats).join(''), '232443');
+});
+
 // ---------- a mammoth and a zebra: no aiming ----------
 check('a tusk charge always hits the body, and at full charge the legs as well, with nothing extra for the body', () => {
   const fight = met('mammoth', 'bison');

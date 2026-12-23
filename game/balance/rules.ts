@@ -168,7 +168,7 @@ export const roundTwo = (): Block => ({
       ['A boss', `the body of the area’s extinct animal, crossed with one of the area’s animals; ${RULES.crossed.points} to ${RULES.cap} points, speed ${RULES.crossed.speed} or more, or as slow as the extinct animal, never a special cross, new every run`],
       ['The very last boss', 'a special cross, a different one for each area'],
       ['Attack and toughness', `animals hit at ${share(RULES.fierce.prey)} and take ${share(RULES.tough.prey)} of what you can; bosses ${share(RULES.fierce.boss)}, mutant bosses ${share(RULES.fierce.mutant)} and the last one ${share(RULES.fierce.last)}, and ${share(RULES.tough.boss)}`],
-      ['Tricks', `a boss shows a false stance ${share(RULES.feint)} of the time`],
+      ['Tricks', `a boss shows a false stance ${share(RULES.wits[RULES.skill.boss]?.feint ?? 0)} of the time`],
     ]),
     sub('Mutations in each area'),
     table('Mutations in each area', [{ title: '' }, ...RULES.mutants.map((_, i) => ({ title: `Area ${i + 1}`, number: true })), { title: 'Last boss', number: true }],

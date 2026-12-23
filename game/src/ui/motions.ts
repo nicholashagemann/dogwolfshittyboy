@@ -3,7 +3,7 @@ import type { Species, SpeciesId } from '../rules/species.ts';
 import type { Creature } from '../rules/creature.ts';
 import type { MoveId, Part } from '../rules/moves.ts';
 import { RULES } from '../rules/balance.ts';
-import { growthOf, ripeOf } from '../rules/creature.ts';
+import { growthOf, legsOf, ripeOf } from '../rules/creature.ts';
 import { SPECIAL_MOTIONS } from './specials.ts';
 
 // Every way an animal can move, as key poses at twelve frames a second. The first pose is the tell: what it holds while it threatens, and where the attack starts.
@@ -201,10 +201,11 @@ export const motionAt = (creature: Creature, id: MoveId, charge: number): Motion
 
 // Each part moves the way its own parent moves it.
 export const motionOf = (creature: Creature, id: MoveId): MotionName => {
-  const { genome: { head, legs, body, special } } = creature;
-  if (id === 'leg' && growthOf(creature) > 1.3) return 'stomp'; // a hogzilla too big to turn round
+  const { genome: { head, body, special } } = creature;
+  const { front } = legsOf(creature);
+  if (id === 'leg' && growthOf(creature) > 1.3 && species(front).legs === 'kick') return 'stomp'; // a hogzilla too big to turn round
   const names: Readonly<Record<MoveId, MotionName>> = {
-    bite: BITES[head] ?? 'bite', leg: LEGS[legs] ?? LEG_MOVES[species(legs).legs], body: BODIES[body] ?? 'slam', call: head === 'wolf' ? 'moonsong' : species(head).call, special: trick(special), guard: 'guard',
+    bite: BITES[head] ?? 'bite', leg: LEGS[front] ?? LEG_MOVES[species(front).legs], body: BODIES[body] ?? 'slam', call: head === 'wolf' ? 'moonsong' : species(head).call, special: trick(special), guard: 'guard',
   };
   return names[id];
 };

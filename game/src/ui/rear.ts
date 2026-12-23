@@ -1,4 +1,5 @@
 import { draw, geneOf, reachOf, SHEET, woundsOf } from '../art/animal.ts';
+import { legsOf } from '../rules/creature.ts';
 import type { Fighter } from '../rules/fight.ts';
 import type { SpeciesId } from '../rules/species.ts';
 import { drawPicture, dull, keep, mix } from './dots.ts';
@@ -57,7 +58,7 @@ export const rearOf = (self: Fighter, [w, h]: readonly [number, number], shut: b
   const size = w > 150 ? 'big' : 'small';
   return keep(['rear', head, body, legs, tail, secret, ...mutations, '-', ...woundsOf(self), w, h, shut].join(' '), [w, h], (context) => {
     const colours = coloursFrom(self);
-    const feet = BUILDS[legs][2];
+    const feet = BUILDS[legsOf(self.creature).hind][2];
     const paint = (id: PictureId, coat: Coat): void => {
       const from = h - (size === 'big' ? 82 : 48);
       drawPicture(id, (x, y, long, colour) => {

@@ -51,7 +51,7 @@ const PERKS: Readonly<Record<Plain, (n: number) => string>> = {
   quills: (n) => `an attack stopped by its guard costs the attacker ${share(RULES.quills * n)} health`,
   possum: () => `a deadly blow sends it home with ${share(RULES.playDead)} health; once, and once more in round two`,
   unseen: () => 'the enemy loses its first turn',
-  'sees through': () => `bosses cannot trick it with a false stance (others are tricked ${share(RULES.feint)} of the time)`,
+  'sees through': () => `bosses cannot trick it with a false stance (others are tricked ${share(RULES.wits[RULES.skill.boss]?.feint ?? 0)} of the time)`,
   'true aim': () => `aimed at the head, legs or tail it keeps all its damage; others keep ${share(RULES.aimed)}`,
   'quick study': (n) => `each kill counts ${times(1 + n)}; its moves can reach level ${RULES.kills.length + 2}, at ${RULES.seventh} kills`,
   stinks: () => 'every attack that touches it blinds the attacker',

@@ -3,7 +3,9 @@ import type { SpeciesId } from './species.ts';
 
 // line: its health, attack, defense, speed, dodge and senses, whichever parts it got. Its own ability takes the place of its parents'.
 // Some pairs make something no single animal is. It is born with the hybrid, whichever way the parts are split, and stays a secret until then.
-type Secret = { readonly name: string; readonly line: string; readonly ability: string; readonly text: string; readonly pair: readonly [SpeciesId, SpeciesId]; readonly perks: Perks };
+// Some special crosses always stand on the same legs, whichever parent gave them, and strike with the front ones.
+type Stance = { readonly front: SpeciesId; readonly hind: SpeciesId };
+type Secret = { readonly name: string; readonly line: string; readonly ability: string; readonly text: string; readonly pair: readonly [SpeciesId, SpeciesId]; readonly perks: Perks; readonly legs?: Stance };
 const SECRETS = {
   dogwolf: { name: 'dogwolf', line: '344434', ability: 'new tricks', text: 'kills count twice, and its moves reach level 7', pair: ['dog', 'wolf'], perks: { 'quick study': 1 } },
   stink: { name: 'stink bomb', line: '436234', ability: 'eye-watering', text: 'touching it blinds', pair: ['skunk', 'porcupine'], perks: { stinks: 1 } },
@@ -23,7 +25,7 @@ const SECRETS = {
   ego: { name: 'big ego', line: '342443', ability: 'showing off', text: 'hits harder until it is badly hurt', pair: ['cat', 'lion'], perks: { 'big ego': 1 } },
   headbanger: { name: 'headbanger', line: '535313', ability: 'return to sender', text: 'the first hit it guards each fight loads a blow that stuns', pair: ['bighorn', 'muskox'], perks: { headbanger: 1 } },
   highhorse: { name: 'high horse', line: '433424', ability: 'legs for days', text: 'too tall: kicks land harder, and its head cannot break until its legs do', pair: ['horse', 'giraffe'], perks: { 'high horse': 1 } },
-  loudmouth: { name: 'loudmouth', line: '554213', ability: 'no indoor voice', text: 'its calls are twice as strong', pair: ['gorilla', 'hippo'], perks: { loudmouth: 1 } },
+  loudmouth: { name: 'loudmouth', line: '554213', ability: 'no indoor voice', text: 'its calls are twice as strong', pair: ['gorilla', 'hippo'], perks: { loudmouth: 1 }, legs: { front: 'gorilla', hind: 'hippo' } },
   ninetails: { name: 'nine tails', line: '342445', ability: 'yoink', text: 'every clean hit steals a charge', pair: ['arcticfox', 'spidermonkey'], perks: { 'nine tails': 1 } },
   unbreakable: { name: 'unbreakable', line: '436225', ability: 'built to last', text: 'its parts cannot break, and its hide is thicker', pair: ['honeybadger', 'wombat'], perks: { 'firm head': 1, 'firm legs': 1, 'firm tail': 1, 'thick hide': 1 } },
   hogzilla: { name: 'hogzilla', line: '543224', ability: 'growing boy', text: 'grows with every feast, adding health, then attack, in turn', pair: ['pig', 'polarbear'], perks: { hogzilla: 1 } },

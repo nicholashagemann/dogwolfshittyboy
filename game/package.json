@@ -8,6 +8,7 @@
     "roster": "node test/roster.ts",
     "balance-page": "node balance/build.ts",
     "sim": "node test/balance.ts",
+    "styles": "node test/styles.ts",
     "music": "node music/render.ts",
     "sounds": "node music/cut.ts",
     "pick": "node music/pick.ts && npm run check",

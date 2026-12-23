@@ -1,4 +1,19 @@
 // Every number worth tuning, in one place.
+// How enemies choose, step by step. `sharp`: how surely it takes what looks best; `sense`: no guard that stops nothing and no call that changes nothing; `patience`: how much it prefers charged blows;
+// `wary` and `timing`: how it likes to guard, by its own charge and by what is coming; `finish`: extra for a blow that kills; `ripe`: how much it minds a blow too early for its status; `reads`: how much it minds a guard that would stop it; `feint`: how often it shows a false stance; `dreams`: how often it imagines each idea, `depth`: how many turns beyond this one, `stock`: what a point of charge is worth to it at the end of that, and `gut`: how much its first thought still counts.
+const LEVEL = { sharp: 2, sense: true, patience: 0, wary: 0.017, timing: 0, finish: 0, ripe: 0, reads: 0, aims: 'anywhere', feint: 0, dreams: 0, depth: 0, gut: 0, stock: 0 } as const;
+type Aims = 'anywhere' | 'where it helps' | 'to cripple';
+type Step = { readonly [key in keyof typeof LEVEL]: (typeof LEVEL)[key] extends number ? number : (typeof LEVEL)[key] extends boolean ? boolean : Aims };
+const WITS: readonly [Step, Step, ...Step[]] = [
+  { ...LEVEL, sharp: 0, sense: false },
+  { ...LEVEL, sharp: 0, sense: false },
+  { ...LEVEL, patience: 0.5 },
+  { ...LEVEL, sharp: 3, patience: 0.5, ripe: 0.5, finish: 1, aims: 'where it helps' },
+  { ...LEVEL, sharp: 3, patience: 0.5, ripe: 0.5, finish: 2, timing: 0.6, aims: 'to cripple', feint: 0.25 },
+  { ...LEVEL, sharp: 3, patience: 0.5, ripe: 0.5, finish: 2, timing: 0.6, aims: 'to cripple', feint: 0.25, dreams: 4, depth: 1, gut: 1 },
+  { ...LEVEL, sharp: 3, patience: 0.5, ripe: 0.5, finish: 2, timing: 0.6, aims: 'to cripple', feint: 0.3, dreams: 10, depth: 2, gut: 0.5, stock: 0.02 },
+];
+
 export const RULES = {
   hit: 0.2, // share of health an even hit takes
   spread: { least: 0.85, most: 1 }, // a blow that lands does this much of the most it can, by luck; `hit` is what it does on average
@@ -85,7 +100,7 @@ export const RULES = {
   mend: { cost: 2 }, // makes one broken part whole
   rally: { cost: 10 }, // brings a last stand back, once in a run and only after the areas have mutated
   mutate: [6, 12, 19, 27, 36, 45], // most runs end with two to four; all six takes feasting after most fights
-  wary: 3, // how much more a boss likes to guard than other enemies: about two guards a fight
-  feint: 0.25,
+  skill: { wild: 2, boss: 4, mutated: 3, mutant: 5, last: 6 }, // how clever each kind of enemy is: a step in `wits`
+  wits: WITS,
   bait: 0.5, // how often a boss with a full blow ready first shows its signature move to draw out a guard that would stop it
 } as const;
