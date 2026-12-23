@@ -11,4 +11,5 @@ export const ANIMALS = [
   ['hyena', 'Spotted_hyena', 'uneven spots that fade on the legs, a sloping back, a short tail with a black tip.', 'the spots and the tail.'],
   ['anteater', 'Giant_anteater', 'a black wedge edged in white from the throat over the shoulder, pale front legs.', 'it has both.'],
   ['boar', 'Wild_boar', 'heavy and high in front, light behind.', 'higher shoulders, straight legs.'],
+  ['wolf', 'Wolf', 'long straight legs, a level back.', 'the neck and straight front legs, as on all the others. You called it perfect, so you choose.'],
 ];
