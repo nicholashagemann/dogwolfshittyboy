@@ -1,14 +1,47 @@
 // What a broken jaw, leg or tail looks like: silly first, gory second. Works on any animal, mutated or not.
-import { GX, GY, H, OY, W, RAMP } from './beast.js';
+import { FINE, GX, GY, H, OY, W, RAMP, trunkOf } from './beast.js';
 import { clamp, shank, span, up, wave, wear } from './mutations.js';
 
 RAMP.tongue = ['#260a24', '#54204a', '#7f3568', '#a65084', '#c478a0', '#e2a6c0']; // a bruised plum
 RAMP.gut = ['#2c0610', '#6a0f1e', '#a81a26', '#dc3a34', '#f0605a', '#ffb0a0'];
+// Where to cut a leg so that the two bones never crowd: the lower one stands up, the other hangs down, and this much ground shows between them.
+const GAP = 8, HIGHEST = .62; // dots on the screen; and how far up the upper leg a cut may go
+const along = ({ foot, low, bend, top }) => { const P = [foot, low, bend, top.map((v, i) => bend[i] + (v - bend[i]) * HIGHEST)], long = P.slice(1).map((q, i) => Math.hypot(q[0] - P[i][0], q[1] - P[i][1])); return { most: long[0] + long[1] + long[2], at: d => { let left = d, i = 0; while (i < 2 && left > long[i]) left -= long[i++]; const m = long[i] || 1; return { cut: [0, 1].map(k => P[i][k] + (P[i + 1][k] - P[i][k]) * Math.min(1, left / m)), dir: [0, 1].map(k => (P[i][k] - P[i + 1][k]) / m) }; } }; };
+const parted = (stood, raised, n, knob, size) => {
+  const path = along(raised); let at = clamp(n * .42, 8.5, 15), len = clamp(knob * 4.6, 6, 10);
+  for (;;) {
+    const top = up(stood, at)[1] - 3 - knob, clear = d => path.at(d).cut[1] + len - 2 + knob * 2.2 + GAP / size <= top; let d = Math.max(at + 8, n * .86);
+    while (d < path.most && !clear(d)) d += .5;
+    if (clear(d) || (at <= 5 && len <= 4.5)) return { at, len, ...path.at(d) };
+    at = Math.max(5, at - .5); len = Math.max(4.5, len - .5);
+  }
+};
+// A loose piece lies down: turned until its long side is level, wound towards the animal, and then let down until all of it rests on the ground. Only a curl keeps its shape.
+const settled = (off, gut) => {
+  const n = off.length, mx = off.reduce((a, d) => a + d[0], 0) / n, my = off.reduce((a, d) => a + d[1], 0) / n; let xx = 0, yy = 0, xy = 0, far = 0;
+  const at = new Map(); for (const d of off) { const [x, y] = [d[0] - mx, d[1] - my]; xx += x * x; yy += y * y; xy += x * y; far = Math.max(far, Math.hypot(x, y)); at.set(d[1] * W + d[0], d); }
+  const a = Math.atan2(2 * xy, xx - yy) / 2, c = Math.cos(a), s = Math.sin(a), R = Math.ceil(far) + 1, columns = []; let side = 0;
+  for (let u = -R; u <= R; u++) { const got = []; for (let v = -R; v <= R; v++) { const d = at.get(Math.round(my + u * s + v * c) * W + Math.round(mx + u * c - v * s)); if (d) { got.push([v, d[2], d[3]]); if (d[3] === gut) side += u; } } if (got.length) columns.push(got); }
+  if (side < 0) columns.reverse();
+  const floor = Math.max(...columns.map(got => got.at(-1)[0])), high = columns.map(got => got.at(-1)[0] - got[0][0] + 1), usual = [...high].sort((p, q) => p - q)[high.length >> 1], curls = columns.filter((got, i) => high[i] > got.length + 3).length > columns.length * .12;
+  if (curls) { // it rests on its curve, never on two ends
+    const top = Math.min(...columns.map(got => got[0][0])), heavy = columns.flat().reduce((q, [v]) => q + v, 0) / columns.flat().length > (top + floor) / 2;
+    return { long: columns.length, dots: columns.flatMap((got, u) => got.map(([v, t, r]) => [u, heavy ? floor - v : v - top, t, r])) };
+  }
+  const low = columns.map(got => got.at(-1)[0]), ease = low.map((_, i) => { const near = low.slice(Math.max(0, i - 2), i + 3); return near.reduce((p, q) => p + q, 0) / near.length; });
+  return { long: columns.length, dots: columns.flatMap((got, u) => { const flat = Math.min(1, usual * 1.35 / high[u]); return got.map(([v, t, r]) => [u, Math.max(0, Math.round((ease[u] - v) * flat)), t, r]); }) }; // an end that stands up is pressed flat
+};
 const jag = n => [0, 1.4, .4, 2, .8, 1.7][((Math.round(n) % 6) + 6) % 6];
 // The end of a bone, with its two round knobs, pointing along (dx, dy).
 const bone = ({ out, tube }, [x, y], [dx, dy], r, len) => {
   const e = [x + dx * len, y + dy * len], knob = s => tube([[e[0] - dy * r * s, e[1] + dx * r * s, r * 1.15], [e[0] - dy * r * s + .4, e[1] + dx * r * s, r * 1.15]], { hatch: 0, add: 1 });
   out.rim = true; out.stamp(tube([[x, y, r * .85], [...e, r * .85]], { hatch: 0 }), 'bone'); out.stamp(knob(1), 'bone'); out.stamp(knob(-1), 'bone'); out.rim = false;
+};
+// A bone that snapped: it ends in two uneven splinters.
+const snapped = ({ out, tube, poly, blank }, [x, y], [dx, dy], r, len) => {
+  const at = (u, v) => [x + dx * u - dy * v, y + dy * u + dx * v]; out.rim = true;
+  out.stamp(tube([[x, y, r], [...at(len * .55, 0), r]], { hatch: 0, add: 1 }), 'bone');
+  out.stamp(poly(blank(), [at(len * .4, -r * 1.05), at(len * 1.05, -r * .9), at(len * .72, -r * .1), at(len * 1.3, r * .8), at(len * .4, r * 1.05)], 4), 'bone'); out.rim = false;
 };
 // Drops falling from a wound, and a small puddle under it.
 const bleed = ({ zx, zy, put, hex, tick, memo }) => {
@@ -30,7 +63,7 @@ const HURT = {
       const tip = J.teeth[0][0] - 2, root = j([tip - 5, -1]), lip = j([tip + 1, 0]);
       out.stamp(tube([a3(root, 1.8 * s), a3(lip, 2.4 * s), [lip[0] + 1.6 + sway * .3, Math.min(GY - 5, lip[1] + 4 * s), 3.1 * s], [lip[0] + 1.4 + sway * .6, Math.min(GY - 4, lip[1] + 6.5 * s), 3.3 * s]], { hatch: 0, add: 1 }), 'tongue'); // short and flat, widest at the round end
       out.stamp(tube([[lip[0] + .4, lip[1] + .5, .5], [lip[0] + 1.6 + sway * .5, Math.min(GY - 5, lip[1] + 6 * s), .5]], { hatch: 0, mark: () => 1 }), 'tongue', { line: false }); // the crease down the middle
-      if (D.trunk || D.tusks) for (const P of [D.trunk, ...(D.tusks || [])].filter(Boolean)) { const [x, y, r] = P.at(-1), i = P === D.trunk ? (P.length - 1) ** 2 * Math.min(1, k.p.jaw * 1.6) : 0, q = h([x + i * 1.6, y - i * 3.2]); // a trunk swings up with the jaw
+      if (D.trunk || D.tusks) for (const P of [D.trunk, ...(D.tusks || [])].filter(Boolean)) { const [x, y, r] = (P === D.trunk ? trunkOf(D, k.p) : P).at(-1), q = h([x, y]); // a trunk swings up with the jaw
         out.stamp(tube([[q[0] - r * .3, q[1], r * .95], [q[0] + r * .3, q[1] + .6, r * .9]], { hatch: 0 }), 'gut'); wound(k, [q[0], q[1] + r]); }
       if (!D.trunk) tooth(h, D.fangs?.[0]?.[0] - 3 || D.lip[0][0] - 4, D.lipY, 4.6 * s, 3);
       if (!D.flat && !D.trunk) out.stamp(poly(blank(), [[tip - 9, .5], [tip - 7, -3.4], [tip - 5.4, .5]].map(j), 4), 'bone', { line: false });
@@ -43,15 +76,21 @@ const HURT = {
     sever: (k, leg, lift) => {
       const { out, tube, limbs, B, zx, zy, tick, memo } = k, old = [out.t.slice(), out.r.slice()], hairs = k.hairs?.length, gut = out.ramp('gut'), r = shank(B);
       const keep = (cut, [dx, dy], side) => { const X = zx(cut[0]), Y = zy(cut[1]), got = []; for (let i = 0; i < W * Math.min(H, GY + OY); i++) { if (out.t[i] === old[0][i] && out.r[i] === old[1][i]) continue; const u = i % W - X, v = (i / W | 0) - Y, d = (u * dx + v * dy) * side - jag(u * dy - v * dx); if (d >= 0) got.push([i, d < 2.4 ? 2 + (i % 3 > 0) : out.t[i], d < 2.4 ? gut : out.r[i]]); } return got; };
+      const near = (x, y, [ax, ay], [bx, by]) => { const [x0, y0, x1, y1] = [zx(ax), zy(ay), zx(bx), zy(by)], q = clamp(((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2 || 1), 0, 1); return Math.hypot(x - x0 - (x1 - x0) * q, y - y0 - (y1 - y0) * q); };
       const size = ({ foot, low, bend }) => Math.hypot(foot[0] - low[0], foot[1] - low[1]) + Math.hypot(low[0] - bend[0], low[1] - bend[1]);
-      leg([0, 0, 0]); const stood = limbs.pop(), n = size(stood), at = clamp(n * .42, 8.5, 15), cutA = up(stood, at), foot = keep(cutA, [0, 1], 1); if (k.hairs) k.hairs.length = hairs || 0;
+      const scale = zx(1) - zx(0), knob = Math.max(clamp(r * .36, 1.2, 2.2), 1.7 / scale), n0 = limbs.length;
+      leg([lift[0] + wave(tick, .5) * 1.6, lift[1] - 1, lift[2] || 0]); const plan = limbs[n0]; limbs.length = n0; if (k.hairs) k.hairs.length = hairs || 0; out.t.set(old[0]); out.r.set(old[1]);
+      leg([0, 0, 0]); const stood = limbs.pop(), n = size(stood), apart = parted(stood, plan, n, knob, scale / FINE), { at } = apart, cutA = up(stood, at), foot = keep(cutA, [0, 1], 1); if (k.hairs) k.hairs.length = hairs || 0;
       out.t.set(old[0]); out.r.set(old[1]);
-      leg([lift[0] + wave(tick, .5) * 1.6, lift[1] - 1, lift[2] || 0]); const raised = limbs.at(-1), cutB = up(raised, Math.max(at + 8, n * .86)), a = up(raised, Math.max(at + 2, n * .6)), m = Math.hypot(a[0] - cutB[0], a[1] - cutB[1]) || 1, dir = [(a[0] - cutB[0]) / m, (a[1] - cutB[1]) / m], stump = keep(cutB, dir, -1);
+      leg([lift[0] + wave(tick, .5) * 1.6, lift[1] - 1, lift[2] || 0]); const raised = limbs.at(-1), { top, bend, low } = raised, folded = lift[1] < -6, mid = u => [0, 1].map(i => bend[i] + (top[i] - bend[i]) * u); // a raised leg folds, so it is cut across the upper arm
+      const high = !folded && apart.cut[1] < bend[1], cutB = folded ? mid(.3) : apart.cut, m = Math.hypot(bend[0] - cutB[0], bend[1] - cutB[1]) || 1, dir = folded ? [(bend[0] - cutB[0]) / m, (bend[1] - cutB[1]) / m] : apart.dir, stump = keep(cutB, dir, -1).filter(([i]) => !(folded || high) || (([x, y]) => near(x, y, top, bend) <= near(x, y, bend, low))([i % W, i / W | 0]));
       out.t.set(old[0]); out.r.set(old[1]);
       const away = Math.round(9 * (zx(1) - zx(0))); cutA[0] -= 9; // it stands a little apart, so the gap shows
+      if (!k.p.lying) { // a dead one lies on top of it
       out.rim = true; out.stamp(tube([[cutA[0], cutA[1] + 2, clamp(r * .4, 1.1, 2.2)], [cutA[0] + .4, cutA[1] - 3, clamp(r * .4, 1.1, 2.2)]], { hatch: 0, add: 1 }), 'bone'); out.rim = false;
       for (const [i, t, q] of foot) { out.t[i - away] = t; out.r[i - away] = q; }
-      bone(k, [cutB[0] - dir[0] * 2, cutB[1] - dir[1] * 2], dir, clamp(r * .36, 1.2, 2.2), clamp(r * 1.7, 6, 10));
+      }
+      (folded ? bone : snapped)(k, folded ? [cutB[0] - dir[0] * 2, cutB[1] - dir[1] * 2] : [cutB[0], cutB[1] + knob], folded ? dir : [.2, .98], folded ? knob : Math.max(knob * 1.15, 2.3 / scale), folded ? clamp(r * 1.7, 6, 10) : Math.max(4.4, (apart.len - 2 + knob * 1.2) / 1.3)); // it hangs
       for (const [i, t, q] of stump) { out.t[i] = t; out.r[i] = q; }
       wound(k, [cutB[0] - 2, cutB[1]]); memo.lost = cutA;
     },
@@ -70,8 +109,8 @@ const HURT = {
       const stump = [out.t.slice(), out.r.slice()]; bone(k, end, dir, 1.4, 5); for (let i = 0; i < W * Math.min(H, GY + OY); i++) if (stump[0][i] >= 0) { out.t[i] = stump[0][i]; out.r[i] = stump[1][i]; }
       wound(k, [end[0] + dir[0] * 3, end[1] + 2]);
       if (off.length < 6) return;
-      const xs = off.map(p => p[0]), ys = off.map(p => p[1]), w = Math.max(...xs) - Math.min(...xs), tall = Math.max(...ys) - Math.min(...ys), lie = tall > w, x0 = Math.min(...xs), y1 = Math.max(...ys), y0 = Math.min(...ys), long = lie ? tall : w, heel = Math.min(X, zx(GX + k.B.hindX - 12)), left = Math.max(3, Math.round(heel - long - 5)), flick = Math.sin(tick * .45) > .55 ? 1 : 0;
-      for (const [x, y, t, q] of off) { const u = lie ? y1 - y : x - x0, v = lie ? x - x0 : y - y0, high = lie ? w : tall, lift = flick * Math.round(Math.max(0, 1 - u / long * 1.6) * 4), i = (GY + OY - 1 - high + v - lift) * W + left + u; if (i >= 0 && i < W * Math.min(H, GY + OY)) { out.t[i] = t; out.r[i] = q; } }
+      const flat = settled(off, gut), long = flat.long, heel = Math.min(X, zx(GX + k.B.hindX - 12)), left = Math.max(3, Math.round(heel - long - 5 * size)), flick = Math.sin(tick * .45) > .55 ? 1 : 0;
+      for (const [u, v, t, q] of flat.dots) { const lift = flick * Math.round(Math.max(0, 1 - u / long * 1.6) * 4 * size), i = (GY + OY - 1 - v - lift) * W + left + u; if (i >= 0 && i < W * Math.min(H, GY + OY)) { out.t[i] = t; out.r[i] = q; } }
     },
     paint: bleed,
   },

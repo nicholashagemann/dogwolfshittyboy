@@ -1,5 +1,5 @@
 // The second half of the unique mutations. Living tissue only: even the chainsaw is made of tusk.
-import { GX, GY, OY, RAMP } from './beast.js';
+import { GX, GY, OY, RAMP, trunkOf } from './beast.js';
 import { chance, clamp, coil, loop, span, sting, tailRoot, wave } from './mutations.js';
 
 Object.assign(RAMP, {
@@ -76,7 +76,7 @@ export const UNIQUE_B = [
   { id: 'vac', mutation: 'hound', part: 'head', animals: ['elephant'], name: 'Shop Vac', look: { // the trunk hoovers the scent straight off the floor
     ear: undefined,
     data: D => ({ ...D, trunk: [[13, 8, 7.8], [22, 16, 7.4], [27, 31, 7], [25, 47, 6.6], [30, 61, 6.4]] }),
-    head: ({ out, poly, blank, h, D, p, g, memo }) => { const u = Math.min(1, p.jaw * 1.6), [x, y] = D.trunk.at(-1), e = h([x + 25.6 * u, y - 51.2 * u]), low = Math.min(e[1], GY - 13 / 1); memo.vac = u > .2 ? null : [e[0], low + 11]; const c = Math.cos(1.5 * u), s = -Math.sin(1.5 * u), f = P => P.map(([a, b]) => [e[0] + a * c - b * s, low + a * s + b * c]); out.stamp(poly(poly(poly(blank(), f([[-6, -3], [6, -3], [8, 2], [17, 8], [17, 12], [-14, 12], [-14, 8], [-8, 2]]), 2), f([[-6, -3], [6, -3], [8, 2], [16, 7], [-13, 7], [-8, 2]]), 3), f([[-13, 10], [16, 10], [16, 12], [-13, 12]]), 0), g.headCoat || g.coat); out.stamp(poly(blank(), f([[-4, -1], [1, -1], [-1, 4], [-8, 6]]), 5), g.headCoat || g.coat, { line: false }); }, // the nozzle
+    head: ({ out, poly, blank, h, D, p, g, memo }) => { const u = Math.min(1, p.jaw * 1.6 + (p.trunk || 0) / 1.6), e = h(trunkOf(D, p).at(-1)), low = Math.min(e[1], GY - 13 / 1); memo.vac = u > .2 ? null : [e[0], low + 11]; const c = Math.cos(1.5 * u), s = -Math.sin(1.5 * u), f = P => P.map(([a, b]) => [e[0] + a * c - b * s, low + a * s + b * c]); out.stamp(poly(poly(poly(blank(), f([[-6, -3], [6, -3], [8, 2], [17, 8], [17, 12], [-14, 12], [-14, 8], [-8, 2]]), 2), f([[-6, -3], [6, -3], [8, 2], [16, 7], [-13, 7], [-8, 2]]), 3), f([[-13, 10], [16, 10], [16, 12], [-13, 12]]), 0), g.headCoat || g.coat); out.stamp(poly(blank(), f([[-4, -1], [1, -1], [-1, 4], [-8, 6]]), 5), g.headCoat || g.coat, { line: false }); }, // the nozzle
     paint: ({ memo, put, zx, zy, hex, tick }) => { if (!memo.vac) return; const [x, y] = memo.vac, X = zx(x), Y = Math.min(GY + OY - 2, zy(y)); loop(22, i => { const t = (tick * .05 + chance(i)) % 1, side = i % 4 ? 1 : -1, far = 62 * (1 - t) ** 1.5, u = X + side * (20 + far) * (1 - t * .3), v = Y - Math.abs(Math.sin(t * 6 + i)) * 9 * (1 - t) - (i % 3), c = hex(['#fff3c0', '#e8b8f0', '#b8f0c0', '#8a6a48'][i % 4]); loop(2 + (i % 3) + Math.round(t * 5), q => put(u + side * q, v, c)); }); },
   } },
   { id: 'bed', mutation: 'trigger', part: 'body', animals: ['muskox'], name: 'Bed Head', look: { // every hair it owns, straight out

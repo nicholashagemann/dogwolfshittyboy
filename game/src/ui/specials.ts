@@ -53,7 +53,7 @@ const hop = ([start, from]: readonly [number, number], [end, to]: readonly [numb
   Array.from({ length: end - start }, (_, i) => { const t = i / (end - start); return [start + i, { ...BALL, off: from + (to - from) * t, rise: high * 4 * t * (1 - t) }]; });
 const spin = (start: number, end: number, turns: number, [from, to]: readonly [number, number]): Motion['keys'] =>
   Array.from({ length: end - start }, (_, i) => { const t = i / (end - start); return [start + i, { ...BALL, off: from + (to - from) * t, tilt: turns * Math.PI * 2 * t * t }]; });
-const [EDGE, BACK] = [580, -360]; // half out of the picture: the last that is seen of it, and the first
+const [EDGE, BACK] = [580, -375]; // half out of the picture: the last that is seen of it, and the first
 const [OUT, IN, UP] = [1700, -720, 700]; // past the edge of the widest and the tallest window, in front, behind and above
 
 export const SPECIAL_MOTIONS = {

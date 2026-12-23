@@ -1,4 +1,5 @@
 // The secret looks. Each one is drawn over a hybrid of its pair, whichever way the parts were split, and hidden until that hybrid is made.
+import { DIPPED } from './animals-b.js';
 import { BODY, GX, GY, HEAD, OX, OY, RAMP, TALLEST, W } from './beast.js';
 import { blend, hybrid, resizeHead } from './hybrid.js';
 
@@ -56,6 +57,14 @@ const reek = (out, poly, blank, P, tone) => {
   const [a, tip, b] = P, on = (v, u) => [v[0] + (tip[0] - v[0]) * u, v[1] + (tip[1] - v[1]) * u];
   out.stamp(poly(blank(), P, tone), 'bone', { line: false }); out.stamp(poly(blank(), [on(a, .42), tip, on(b, .42)], 3), 'stink', { line: false });
 };
+// Banded quills with green points: each from a root, at an angle, this long.
+const wetQuills = ({ out, poly, blank }, all) => {
+  const T = blank();
+  for (const [[x, y], a, l] of all) { const c = Math.cos(a), s = Math.sin(a); for (const [p, q, w0, w1, t] of DIPPED) poly(T, [[x + c * l * p - s * w0, y + s * l * p + c * w0], [x + c * l * q - s * w1, y + s * l * q + c * w1], [x + c * l * q + s * w1, y + s * l * q - c * w1], [x + c * l * p + s * w0, y + s * l * p - c * w0]], t); }
+  out.stamp(T, 'reekquill', { line: false });
+};
+// A skunk's face with a porcupine's pale, blunt muzzle.
+const muzzled = g => { const k = sizeOf(g), D = g.headData, P = [[14, 0], [18, -1], [21, 3], [16, 5], [11, 5]]; return { ...D, planes: [...D.planes, [4, P.map(([x, y]) => [x * k, y * k])]], whiskers: [[13, 2], [15, 3.4], [16.4, 1.6]].map(([x, y]) => [x * k, y * k]) }; };
 // Repaint a small patch of the head so that it turns and moves exactly as the head does.
 const onHead = ({ h, zx, zy, put, g }, [ox, oy], r, colour) => { const step = .4 / (g.size || 1); for (let v = -r; v <= r; v += step) for (let u = -r; u <= r; u += step) { const c = colour(u, v); if (c) { const [x, y] = h([ox + u, oy + v]); put(Math.floor(zx(x)), Math.floor(zy(y)), c); } } };
 // One armour plate hanging from a point: a dark rim, a face, and light along its upper edge.
@@ -114,10 +123,12 @@ export const LOOKS = {
       body: ({ out, poly, blank, b, B }) => { const [x, y, r] = [B.mid[0] + 4, B.mid[1] - 1, B.mid[2]], n = Math.min(8, r * .62), P = []; loop(13, i => { const a = -1.9 + i / 12 * 3.8; P.push(b(x - 4 + Math.cos(a + Math.PI) * n, y - 1 + Math.sin(a + Math.PI) * n)); }); loop(13, i => { const a = 1.9 - i / 12 * 3.8; P.push(b(x - 4 + n * .55 + Math.cos(a + Math.PI) * n * .82, y - 1 + Math.sin(a + Math.PI) * n * .82)); }); out.stamp(poly(blank(), P, 5), 'moon', { line: false }); },
       paint: ({ back, put, hex, tick }) => loop(5, i => { const t = (tick * .05 + i * .2) % 1, [x, y] = back(.1 + chance(i + Math.floor(tick * .05 + i * .2) * 7) * .85), c = hex('#ffffff'); if (t > .35) return; const s = t > .1 && t < .25 ? 2 : 1; loop(s * 2 + 1, k => { put(x + k - s, y + 5, c); put(x, y + 5 + k - s, c); }); }),
     } }),
-  // A porcupine wearing a skunk's stripe: brown fur, a full coat of quills tipped with green, short ones over the brow, in a cloud nobody wants to stand in.
-  stink: g => ({ ...recoat(g, 'stinkfur'), bodyData: { ...(g.bodyData || BODY[g.body]), quills: 'reekquill' }, headData: { ...g.headData, bristles: HEAD.porcupine.bristles.map(([x, y, dx, dy, w]) => [x * sizeOf(g), y * sizeOf(g) - (g.head === 'skunk' ? 1 : 0), dx * sizeOf(g), dy * sizeOf(g), w]) }, look: {
-    over: ({ out, poly, blank, back }) => loop(7, i => { const [x, y, r] = back(.08 + i * .12), n = 8 + (i % 3) * 3; reek(out, poly, blank, [[x - 1, y + r * .55], [x - 10, y - n + r * .4], [x + 2, y + r * .5]], 4 + i % 2); }),
-    paint: k => { gas(k, 9, ['#c8ec5e', '#9acb36', '#699a22']); drift(k, 40, ['#efffaa', '#c8ec5e', '#9acb36', '#699a22'], { rise: 46, from: 0, span: .9, wide: 10, big: 2 }); },
+  // Half porcupine, half skunk: a full coat of banded quills with wet green points, a crest of them from brow to shoulder and more in the tail; a skunk's stripe down the face and along the flank, in a cloud nobody wants to stand in.
+  stink: g => ({ ...recoat(g, 'stinkfur'), legMark: 'dark', tailScale: (g.tailScale || 1) * .78, bodyData: { ...(g.bodyData || BODY[g.body]), quills: 'reekquill' }, headData: g.head === 'skunk' ? muzzled(g) : g.headData, look: {
+    cut: k => { const L = k.tailLine; if (!L || (g.tailGene || g).tail !== 'plume') return; const S = k.spline(L, 12), n = S.length - 1, all = []; for (let i = 0; i < 13; i++) { const at = Math.round(n * (.2 + i * .06)), [x, y, r] = S[at], [x0, y0] = S[Math.max(0, at - 6)], a = Math.atan2(y - y0, x - x0) - .62 + i * .012, side = a - 1; all.push([[x + Math.cos(side) * r * .5, y + Math.sin(side) * r * .5], a, 13 + i * 3 % 5]); } wetQuills(k, all); },
+    body: ({ out, tube, b, B }) => { const low = ([, y, r]) => y + Math.min(16.5 - r, r * .6), [H, M, C] = [B.hip, B.mid, B.chest]; out.stamp(tube([[H[0] - 9, low(H) - 3, .4], [H[0] + 4, low(H), 1.5], [M[0], low(M), 2.4], [C[0] - 3, low(C) - 1, 1.7], [C[0] + 9, low(C) - 5, .4]].map(([x, y, w]) => [...b(x, y), w]), { hatch: 0, add: 2 }), 'stinkfur', { line: false }); }, // the skunk's stripe, just under the last quills
+    nape: k => { const q = sizeOf(g); wetQuills(k, [[-13, -1, 15, -2.75], [-11, -4, 18, -2.6], [-8.5, -6.5, 19, -2.42], [-5.5, -8, 18, -2.25], [-2, -9, 15, -2.05], [1.5, -9, 11, -1.9]].map(([x, y, l, a]) => { const root = k.h([x * q, y * q]), tip = k.h([(x + Math.cos(a)) * q, (y + Math.sin(a)) * q]); return [root, Math.atan2(tip[1] - root[1], tip[0] - root[0]), l * q]; })); }, // from the head itself, so they turn with it
+    paint: k => { gas(k, 9, ['#c8ec5e', '#9acb36', '#699a22']); drift({ ...k, back: t => { const [x, y, r] = k.back(t); return [x - 8, y - 34, r]; } }, 26, ['#efffaa', '#c8ec5e', '#9acb36', '#699a22'], { rise: 40, from: 0, span: .9, wide: 10, big: 2 }); },
   } }),
   // It has already left: two fading copies and the wind behind it.
   blur: g => ({ ...g, look: { paint: ({ px, hex, tick }) => {
@@ -206,7 +217,7 @@ export const LOOKS = {
   } }),
   // It wears what it has eaten.
   bone: g => ({ ...g, iris: ['#ff3b2e', '#a30f14'], look: {
-    body: ({ out, tube, B, b, a3, poly, blank, back }) => { const [cx, cy, cr] = B.chest; loop(3, i => out.stamp(tube([a3(b(cx - 6 + i * 6, cy - cr * .75), 2.6), a3(b(cx - 9 + i * 6, cy - cr * .1), 2.8), a3(b(cx - 6 + i * 6, cy + cr * .45), 1.4)], { hatch: 0, add: 1 }), 'darkbone')); loop(6, i => { const [x, y] = back(.1 + i * .15); out.stamp(poly(blank(), [[x - 3, y + 3], [x - 1, y - 6], [x + 3, y + 3]], 4), 'darkbone'); }); },
+    body: ({ out, poly, blank, back }) => { loop(6, i => { const [x, y] = back(.1 + i * .15); out.stamp(poly(blank(), [[x - 3, y + 3], [x - 1, y - 6], [x + 3, y + 3]], 4), 'darkbone'); }); },
     head: ({ out, poly, blank, j, h, D, tooth }) => {
       const J = D.jaw, P = J.p.map(([x, y]) => [x * 1.08, y < 1 ? y : y * 1.35 + 1]); out.stamp(poly(blank(), P.map(j), 4), 'darkbone'); loop(4, i => out.stamp(poly(blank(), [[2 + i * 4, 1], [3 + i * 4, 1], [3 + i * 4, 5], [2 + i * 4, 5]].map(j), 1), 'darkbone', { line: false }));
       loop(3, i => tooth(j, J.teeth[0][0] - i * 5, 0, -7 + i * 1.5, 3.2)); const [ex, ey] = D.eye; out.stamp(poly(blank(), [[ex - 7, ey - 3], [ex - 2, ey - 6], [ex + 7, ey - 3], [ex + 9, ey - 1], [ex, ey - 2]].map(h), 4), 'darkbone');
@@ -222,7 +233,7 @@ export const LOOKS = {
     },
   } }),
   // All black, with four scythes.
-  reaper: g => ({ ...recoat(g, 'soot'), skirt: undefined, drape: undefined, mark: null, neckMark: null, legMark: null, hindMark: null, iris: ['#f4f0ff', '#b9a8ff'], look: {
+  reaper: g => ({ ...recoat(g, 'soot'), skirt: undefined, drape: undefined, mark: null, neckMark: null, legMark: null, hindMark: null, iris: ['#f4f0ff', '#b9a8ff'], look: { scythes: 1, // in place of its own claws
     behind: ({ out, poly, blank, back }) => loop(14, i => { const [x, y, r] = back(.03 + i * .068); out.stamp(poly(blank(), [[x - 5, y + r], [x - 11 - (i % 3) * 3, y + r * 2.1 + (i * 7) % 6], [x + 6, y + r]], 1), 'soot', { line: false }); }),
     limb: ({ out, tube }, { foot: [x, y], far, front }) => { // three scythes growing out of each front foot
       if (!front) return;
