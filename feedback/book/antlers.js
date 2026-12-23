@@ -6,23 +6,24 @@ import { ask } from './notes.js';
 import { how } from './stage.ts';
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
-const FOES = [['hare', 'Arctic hare'], ['wolf', 'Wolf'], ['mammoth', 'Woolly mammoth']], CHARGES = [['full', 'Full charge'], ['plain', 'Without full charge']], REST = 14;
+const FOES = [['hare', 'Arctic hare'], ['wolf', 'Wolf'], ['giraffe', 'Giraffe'], ['mammoth', 'Woolly mammoth']], WHO = [['irishelk', 'Great antlers'], ['boar', 'A boar loses its tusks']], CHARGES = [['full', 'Full charge'], ['plain', 'Without full charge']], REST = 14;
 
 export const antlers = (main, tabs) => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), pair = [arena(LIVE, 'Today'), arena(NEXT, 'New')];
-  let [foe, charge] = kept.antlers ?? ['wolf', 'full'], pause = REST - 6, waiting = calm.matches;
+  let [foe, charge, who = 'irishelk'] = kept.antlers ?? ['wolf', 'full'], pause = REST - 6, waiting = calm.matches;
   const row = el('div', { className: 'fixrow' });
-  const go = () => { for (const each of pair) { each.set({ you: 'irishelk', foe, where: 'wild mountains' }); each.strike('special', charge === 'full'); } pause = 0; waiting = false; };
-  const chips = (list, now, press) => list.map(([id, textContent]) => { const b = el('button', { textContent, onclick: () => { press(id); keep({ antlers: [foe, charge] }); fill(); go(); [...row.children].find(each => each.textContent === textContent)?.focus(); } }); b.setAttribute('aria-pressed', id === now); return b; });
+  const scene = () => (who === 'boar' ? { you: 'wolf', foe: 'boar', where: 'wild woods' } : { you: 'irishelk', foe, where: 'wild mountains' });
+  const go = () => { for (const each of pair) { each.set(scene()); if (who === 'boar') each.strike('bite', false, { aim: 'head', breaks: true }); else each.strike('special', charge === 'full'); } pause = 0; waiting = false; };
+  const chips = (list, now, press) => list.map(([id, textContent]) => { const b = el('button', { textContent, onclick: () => { press(id); keep({ antlers: [foe, charge, who] }); fill(); go(); [...row.children].find(each => each.textContent === textContent)?.focus(); } }); b.setAttribute('aria-pressed', id === now); return b; });
   const fill = () => {
     const slow = el('button', { textContent: 'Slow', className: 'side', onclick: () => { how.slow = !how.slow; slow.setAttribute('aria-pressed', how.slow); keep({ slow: how.slow }); } }); slow.setAttribute('aria-pressed', how.slow);
     const charges = chips(CHARGES, charge, id => { charge = id; }); charges[0].classList.add('apart');
-    row.replaceChildren(...chips(FOES, foe, id => { foe = id; }), ...charges, el('button', { textContent: 'Again', className: 'side', onclick: go }), slow);
+    const foes = chips(FOES, foe, id => { foe = id; }); foes[0].classList.add('apart'); row.replaceChildren(...chips(WHO, who, id => { who = id; }), ...(who === 'boar' ? [] : [...foes, ...charges]), el('button', { textContent: 'Again', className: 'side', onclick: go }), slow);
   };
   fill();
   const root = el('section', { className: 'fix' }, tabs, row, el('div', { className: 'fixpair' }, pair.map(each => each.figure)), el('div', { className: 'fixfoot' }, ask('move-antlers', 'great antlers', 'Great antlers')));
-  main.append(root); for (const each of pair) each.set({ you: 'irishelk', foe, where: 'wild mountains' }); if (!waiting) go();
+  main.append(root); for (const each of pair) each.set(scene()); if (!waiting) go();
   const frame = () => { for (const each of pair) each.frame(); if (pair.some(each => each.busy())) pause = 0; else if (++pause >= REST) { if (calm.matches) { waiting = true; pause = 0; } else go(); } };
   let last = 0; const loop = now => { if (!root.isConnected) { for (const each of pair) each.stop(); return; } if (!document.hidden && !waiting && now - last >= (how.slow ? 250 : 1000 / 12) - 4) { last = now; frame(); } requestAnimationFrame(loop); }; requestAnimationFrame(loop);
-  window.tossing = { frame, hold: () => { waiting = true; }, pick: (who, how) => { foe = who; charge = how; fill(); go(); waiting = true; } };
+  window.tossing = { frame, hold: () => { waiting = true; }, pick: (against, how, by = 'irishelk') => { foe = against; charge = how; who = by; fill(); go(); waiting = true; } };
 };
