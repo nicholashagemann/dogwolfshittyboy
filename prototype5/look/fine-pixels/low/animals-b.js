@@ -23,7 +23,11 @@ export const COATS_B = { // dark to light
   sloth: ['#1f1416', '#4a3029', '#74503c', '#9c7350', '#c09a6c', '#e2c698'],
 };
 const at = (v, a, b) => v >= a && v < b, wave = y => Math.sin(y * .5) * .05;
-const noise = (u, w) => { const k = Math.sin(u * 127.1 + w * 311.7) * 43758.5; return k - Math.floor(k); };
+const NOISE = new Float64Array(1 << 18).fill(-1);
+const noise = (u, w) => { // remembered for whole numbers, because a sine is slow
+  const key = u >= -512 && u < 512 && w >= -128 && w < 128 ? (u + 512) << 8 | (w + 128) : -1; if (key >= 0 && NOISE[key] >= 0) return NOISE[key];
+  const k = Math.sin(u * 127.1 + w * 311.7) * 43758.5, v = k - Math.floor(k); if (key >= 0) NOISE[key] = v; return v;
+};
 // Loose locks of hair: each narrow column is broken at its own heights.
 const hair = (x, y, w, len) => { const u = Math.floor((x + y * .3) / w); return noise(u, Math.floor((y + noise(u, 3) * 40) / len)); };
 // Patches on a loose grid: distance to the nearest centre against the next one leaves pale lines between them.

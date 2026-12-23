@@ -22,9 +22,19 @@ Nick, 22 Dec: "art pass: a way back to the first version, player can pick low or
 Stages 1 and 2 are done on the new sprites and crosses, waiting for Nick: `fine-pixels/` (ten animals, low next to higher). The files are `fine-pixels/low/` (the new sprites) and `fine-pixels/low/fine/` (higher). `prototype5/fine/` is still the old trial; the new set replaces it only after the new sprites are in the game, because both share `animals*.js`.
 - New: fur in locks that follow the body, its length from the parent each part came from; smooth light; thin creases on thick legs; round spots and stripes; wounds and mutations.
 - Checked: 1,036 drawings (animals, crosses, wounds, mutations, special crosses), no errors, same size as Low.
-- Speed outside the browser, Low then Higher: wolf 16 and 18 ms, elephant 23 and 28, bison 15 and 36, elephant with hexagon hide 33 and 45. Giants not measured again.
+- Speed, both animals of a fight in one frame, typical ms (busy computer, so rough; a frame has 83, and the rest of the picture comes on top):
+
+  | | Chromium: Low today, Higher | Safari's engine | Firefox |
+  |---|---|---|---|
+  | wolf, cat | 21, 14 | 18, 13 | 28, 21 |
+  | bison, bison | 27, 36 | 23, 25 | 38, 59 |
+  | mammoth, giant sloth | 65, 59 | 39, 42 | 72, 98 |
+  | the same, both with hexagon hide and spines | 78, 88 | 59, 66 | 101, 141 |
+  | hogzilla at 3.4x, giraffe | 55, 48 | 43, 36 | 84, 96 |
+
+  Low drawn by the one engine: mammoth and giant sloth 16, 13 and 25 ms. So a giant that is too slow in Higher can drop to the bigger dots.
 - One engine for both (`FINE = 1` or `2`): recommended. Of 640 drawings in Low, 614 are identical; the rest is the smoke of some special crosses on an elephant (up to 825 dots) and a few dots elsewhere. Needs Nick's yes.
-- Still missing in Higher: shed antlers (`shed.js`); in the game, portraits, eating and the other screens (builder). Rolling into a ball, the swelling mane and the remains do draw, but nobody has looked at them closely yet.
+- Shed antlers draw in Higher too (`fine/shed.js`). Still missing, in the game: portraits, eating and the other screens (builder). Rolling into a ball, the swelling mane and the remains do draw, but nobody has looked at them closely yet.
 
 ## Stages, each only in Higher. Nick's yes after 1, 2 and 3.
 1. Small dots, nothing else, and fast enough. Frame times before and after, on the elephant and a giant.

@@ -111,12 +111,13 @@ export const nearest = (order, X, room, least) => {
 };
 const DEPTH = new Float32Array(W * H), UNDER = [0, .05, .1, .15, .1, .05];
 // Fur of uneven length: first how near its tips are along this row (DEEP), then which ball lies nearest when all are as thick as `even` says.
-const DEEP = new Float32Array(W);
+const DEEP = new Float32Array(W).fill(-1); let deepFrom = 0, deepTo = -1; // and where on the row they begin and end
 const evenly = (order, X, Y, R, even, y, m) => {
-  DEEP.fill(-1);
+  if (deepTo >= deepFrom) DEEP.fill(-1, deepFrom, deepTo + 1); deepFrom = W; deepTo = -1;
   for (let q = 0; q < m; q++) {
     const k = NEAR[q], dy = y + .5 - Y[k], room = R[k] * R[k] - dy * dy, half = Math.sqrt(room);
     const a = Math.max(0, Math.ceil(Math.max(X[k] - half, FROM[q]) - .5)), b = Math.min(W - 1, Math.floor(X[k] + half - .5), q + 1 < m ? Math.ceil(FROM[q + 1] - .5) - 1 : W);
+    if (a <= b) { deepFrom = Math.min(deepFrom, a); deepTo = Math.max(deepTo, b); }
     for (let x = a; x <= b; x++) DEEP[x] = Math.max(0, room - (x + .5 - X[k]) ** 2);
   }
   for (let k = 0; k < X.length; k++) { const dy = y + .5 - Y[k]; ROOM[k] = R[k] > Math.abs(dy) ? even[k] * even[k] - dy * dy : -1e9; } // only balls that reach this row
@@ -151,14 +152,14 @@ function tube(P, o = {}) {
     const down = wy(y), rest = sharp ? part(y - GY - OY) : 0; let left = W, right = -1;
     for (let q = 0; q < m; q++) {
       const k = NEAR[q], cx = X[k], dy = y + .5 - Y[k], room = R[k] * R[k] - dy * dy, half = even ? W * 2 : Math.sqrt(room); let r = R[k], v0 = dy / r, lit = v0 * l1;
-      const a = Math.max(0, Math.ceil(Math.max(cx - half, FROM[q]) - .5)), b = Math.min(W - 1, Math.floor(cx + half - .5), q + 1 < m ? Math.ceil(FROM[q + 1] - .5) - 1 : W);
+      const a = Math.max(even ? deepFrom : 0, Math.ceil(Math.max(cx - half, FROM[q]) - .5)), b = Math.min(even ? deepTo : W - 1, Math.floor(cx + half - .5), q + 1 < m ? Math.ceil(FROM[q + 1] - .5) - 1 : W);
       if (b < a || k < from * n) continue;
       if (!even) { if (a < left) left = a; if (b > right) right = b; }
       for (let x = a, i = y * W + a; x <= b; x++, i++) { // then shade it once
         const dx = x + .5 - cx; let zz = Math.max(0, room - dx * dx);
         if (even) { // the tips of the fur are cut by the balls themselves; the light runs smoothly under them
           if (DEEP[x] < 0) continue; if (x < left) left = x; if (x > right) right = x;
-          DEPTH[i] = DEEP[x]; zz = DEEP[x]; r = Math.max(even[k], Math.hypot(dx, dy)); v0 = dy / r; lit = v0 * l1;
+          DEPTH[i] = DEEP[x]; zz = DEEP[x]; const rr = dx * dx + dy * dy; r = even[k]; if (rr > r * r) r = Math.sqrt(rr); v0 = dy / r; lit = v0 * l1;
         } else DEPTH[i] = zz;
         if (inside && inside[i] > (near ? (Math.sqrt(zz) + near * Z) ** 2 : zz)) continue; // `inside`: where another part is nearer, that part shows
         let nx = dx, ny = dy;
@@ -294,7 +295,11 @@ const landed = (px, floor, out) => {
   return moved;
 };
 // Fur: wherever two shades of a coat meet, the edge breaks into locks that lie the way the hair grows, back and down. Only small dots have room for it.
-const luck = (a, b) => { const k = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return k - Math.floor(k); };
+const LUCK = new Float64Array(1 << 18).fill(-1);
+const luck = (a, b) => { // whole numbers in, the same number out every time; remembered, because a sine is slow
+  const key = a >= -512 && a < 512 && b >= -128 && b < 128 ? (a + 512) << 8 | (b + 128) : -1; if (key >= 0 && LUCK[key] >= 0) return LUCK[key];
+  const k = Math.sin(a * 127.1 + b * 311.7) * 43758.5, v = k - Math.floor(k); if (key >= 0) LUCK[key] = v; return v;
+};
 // Thick hide: short creases across the legs, one dot thin.
 const crease = ({ t, r, lies, legs, ramps }, g, p) => {
   const mine = new Set([g.coat, g.legCoat, g.headCoat].filter(Boolean)), hide = ramps.map(n => mine.has(n)), X0 = GX + OX + p.dx * Z, Y0 = GY + OY + p.dy * Z, was = t.slice(), size = Z / FINE;
@@ -309,8 +314,9 @@ const hairFor = g => id => { const { fur } = BODY[id]; return fur ? Math.round((
 const groom = (out, g, p) => {
   if (BODY[g.legs || g.body].edge === 0 && !BODY[g.legs || g.body].fur) crease(out, g, p);
   const coats = new Set([g.coat, g.legCoat, g.headCoat, g.face, g.neck, g.tailCoat, g.mane, g.comb, g.pawCoat, g.tailGene?.coat, g.tailGene?.tailCoat, g.tailGene?.mane, ...(g.neckFade || []), ...(g.legFade || []), ...(g.tailFade || [])].filter(Boolean)), soft = out.ramps.map(n => coats.has(n));
-  const { t, r, lies, fur } = out, was = t.slice(), X0 = GX + OX + p.dx * Z, Y0 = GY + OY + p.dy * Z, ways = Array.from({ length: TURNS }, (_, k) => [Math.cos(k / TURNS * 2 * Math.PI), Math.sin(k / TURNS * 2 * Math.PI)]);
-  for (let y = 1; y < H - 1; y++) for (let x = 1, i = y * W + 1; x < W - 1; x++, i++) {
+  const four = new Int32Array(out.fur.buffer), { t, r, lies, fur } = out, was = t.slice(), X0 = GX + OX + p.dx * Z, Y0 = GY + OY + p.dy * Z, ways = Array.from({ length: TURNS }, (_, k) => [Math.cos(k / TURNS * 2 * Math.PI), Math.sin(k / TURNS * 2 * Math.PI)]);
+  for (let q = 0; q < four.length; q++) if (four[q]) for (let i = q * 4, end = i + 4; i < end; i++) { // four dots without fur read as 0
+    const x = i % W, y = (i - x) / W; if (!x || !y || x === W - 1 || y === H - 1) continue;
     if (!fur[i] || was[i] < 1 || lies[i] === LINE || !soft[r[i]]) continue;
     const [ux, uy] = ways[lies[i]], long = fur[i] / 10, far = lies[i] === HEADLONG ? long * .6 : long, wide = 2.4 + far * .42;
     const u = (x - X0) * uy - (y - Y0) * ux, v = (x - X0) * ux + (y - Y0) * uy, lock = Math.floor(u / wide), d = far * (1 - (u / wide - lock)) * (.6 + .5 * luck(lock, Math.floor(v / (far * 4) + luck(lock, 5))));
