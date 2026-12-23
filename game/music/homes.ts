@@ -1,7 +1,8 @@
+import type { HomeTune } from '../src/sound/picks.ts';
 import type { Score } from './scores.ts';
 
 // Where your animal lives: tunes to come back to. Written like the battle tunes, but played by fewer hands. Three to choose from for each home.
-export type HomeId = 'farm' | 'den' | 'lab' | 'glacier';
+export type HomeId = HomeTune;
 export type Home = Omit<Score, 'dark'> & {
   readonly bass: number; readonly drone: number; readonly pads: number; readonly beat: number; // how loud each of these is, 0 for none
   readonly sour: number; // how far the players waver out of tune

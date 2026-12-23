@@ -37,6 +37,7 @@ export type Lean =
 export type Deed =
   | { readonly kind: 'act'; readonly action: Action }
   | { readonly kind: 'skip' }
+  | { readonly kind: 'credits' }
   | { readonly kind: 'who' }
   | { readonly kind: 'sound' }
   | { readonly kind: 'music' }
@@ -49,7 +50,7 @@ export type Press = Lean | Deed;
 const SEATS = ['who', 'enter', 'restart', 'rename', 'forget', 'player'] as const; // about who plays, not about the fight
 export type SeatDeed = Extract<Deed, { kind: (typeof SEATS)[number] }>;
 export const isSeat = (what: Deed): what is SeatDeed => SEATS.some((kind) => kind === what.kind);
-const DEEDS: readonly Press['kind'][] = ['act', 'skip', 'who', 'sound', 'music', 'enter', 'restart', 'rename', 'forget', 'player'] satisfies readonly Deed['kind'][];
+const DEEDS: readonly Press['kind'][] = ['act', 'skip', 'credits', 'who', 'sound', 'music', 'enter', 'restart', 'rename', 'forget', 'player'] satisfies readonly Deed['kind'][];
 export const isLean = (what: Press): what is Lean => !DEEDS.includes(what.kind);
 
 export type Pips = readonly [full: number, all: number, extra?: number]; // extra: what focus would add

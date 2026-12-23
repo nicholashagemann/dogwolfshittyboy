@@ -5,8 +5,11 @@ import { PARTS } from '../rules/moves.ts';
 import type { MoveId } from '../rules/moves.ts';
 import { species } from '../rules/species.ts';
 import type { SpeciesId } from '../rules/species.ts';
+import { weightOf } from '../ui/impact.ts';
 import { motionOf } from '../ui/motions.ts';
 import type { MotionName } from '../ui/motions.ts';
+import { orElse, picked } from './picks.ts';
+import type { MoveSound, PickedName } from './picks.ts';
 
 // Every sound is a file in public/sounds, cut by music/cut.ts.
 export const VOICE_NAMES = [
@@ -35,15 +38,29 @@ const MADE_BY: Readonly<Record<MotionName, VoiceName | 'own'>> = {
   beat: 'drum', spray: 'spray', guard: 'guard', howl: 'own', moonsong: 'own', roar: 'own', growl: 'own', glare: 'own',
 };
 
+// Which of the sounds chosen by ear goes with it: by the usual sound, or by the move itself.
+const CHOSEN: Readonly<Partial<Record<VoiceName, MoveSound>>> = {
+  bite: 'bite', chomp: 'chomp', nip: 'nip', claw: 'claw', maul: 'maul', kick: 'kick', stomp: 'stomp', punch: 'punch', slam: 'body', butt: 'butt', gore: 'gore', pounce: 'pounce', spray: 'spray', guard: 'guard', drum: 'chest',
+};
+const CHOSEN_FOR: Readonly<Partial<Record<MotionName, MoveSound>>> = {
+  charge: 'charge', drive: 'charge', driven: 'charge', grab: 'grab', grabbed: 'grab', stab: 'saber', stabbed: 'saber', tusks: 'tusk', tusked: 'tusk', crush: 'crusher', crushed: 'crusher',
+  howl: 'howl', moonsong: 'howl', roar: 'roar', bellow: 'roar', thunder: 'roar', growl: 'growl', glare: 'glare',
+};
+const UNDER = 0.6; // how loud a sound is under a voice
+
 // Big animals sound deep and small ones high. A hogzilla goes on getting deeper. Real sounds bear only so much bending.
 const LOWEST = 0.5;
 const deeper = (creature: Creature, from: number): number => Math.max(LOWEST, 2 ** ((from - species(creature.genome.body).size) / 7) / Math.sqrt(growthOf(creature)));
 export const pitchOf = (creature: Creature): number => deeper(creature, 3);
 // A voice is already right for the size of the head it came from.
-export const voiceOf = (creature: Creature): Cue => ({ voice: CALLS[creature.genome.head], pitch: deeper(creature, species(creature.genome.head).size) });
-const moveCue = (creature: Creature, id: MoveId): Cue => {
-  const voice = MADE_BY[motionOf(creature, id)];
-  return voice === 'own' ? voiceOf(creature) : { voice, pitch: pitchOf(creature) };
+export const voiceOf = (creature: Creature): Cue => ({ voice: orElse(`voice-${creature.genome.head}`, CALLS[creature.genome.head]), pitch: deeper(creature, species(creature.genome.head).size) });
+const moveCues = (creature: Creature, id: MoveId): Cue[] => {
+  const [name, pitch] = [motionOf(creature, id), pitchOf(creature)];
+  const usual = MADE_BY[name];
+  const chosen = CHOSEN_FOR[name] ?? (usual === 'own' ? undefined : CHOSEN[usual]);
+  if (usual !== 'own') return [{ voice: chosen === undefined ? usual : orElse(`move-${chosen}`, usual), pitch }];
+  const under: PickedName | null = chosen === undefined ? null : `move-${chosen}`;
+  return [voiceOf(creature), ...(under !== null && picked.has(under) ? [{ voice: under, pitch, loud: UNDER }] : [])];
 };
 
 // A heavy blow hurts out loud, and dying is louder still.
@@ -61,22 +78,27 @@ const criesOf = (was: Fighter, now: Fighter, broke: boolean): Cue[] => {
   const dead = now.hp <= 0;
   if (was.hp <= 0 || (!dead && !broke && was.hp - now.hp < HEAVY)) return [];
   const voice = voiceOf(now.creature);
-  const small = species(now.creature.genome.head).size === 1 ? catty : heavy; // a hare or an anteater has no better cry
-  return [{ ...voice, voice: (CRIES[voice.voice] ?? small)[Number(dead)] ?? 'hurtbig', late: CRY }];
+  const { head } = now.creature.genome;
+  const small = species(head).size === 1 ? catty : heavy; // a hare or an anteater has no better cry
+  return [{ ...voice, voice: orElse(`${dead ? 'die' : 'hurt'}-${head}`, (CRIES[CALLS[head]] ?? small)[Number(dead)] ?? 'hurtbig'), late: CRY }];
 };
 
-export type Cue = { readonly voice: VoiceName; readonly pitch: number; readonly late?: number }; // late: seconds after the rest
+export type SoundName = VoiceName | PickedName;
+export type Cue = { readonly voice: SoundName; readonly pitch: number; readonly late?: number; readonly loud?: number }; // late: seconds after the rest
 const other = (side: Side): Side => (side === 'you' ? 'foe' : 'you');
-const outcome = (event: Extract<FightEvent, { kind: 'move' }>, blinded: boolean): VoiceName | null => {
+const outcome = (event: Extract<FightEvent, { kind: 'move' }>, blinded: boolean): SoundName | null => {
   if (event.move.power === 0) return null;
-  if (event.result === 'dodged') return blinded ? 'miss' : 'dodge'; // it was too quick, or you could not see
-  if (event.result === 'guarded') return 'block';
-  return event.result === 'hit' ? 'hit' : null;
+  if (event.result === 'dodged') return blinded ? orElse('move-miss', 'miss') : orElse('move-dodge', 'dodge'); // it was too quick, or you could not see
+  if (event.result === 'guarded') return orElse('move-block', 'block');
+  if (event.result !== 'hit') return null;
+  const weight = weightOf(event);
+  return weight === 0 ? 'hit' : orElse(`move-hit${weight}`, 'hit');
 };
 
-const feltAs = (event: Exclude<FightEvent, { kind: 'move' | 'left' }>): VoiceName => {
+const feltAs = (event: Exclude<FightEvent, { kind: 'move' | 'left' }>): SoundName => {
   if (event.kind === 'status') return event.status;
-  return event.kind === 'harm' ? event.from : 'heart';
+  if (event.kind !== 'harm') return 'heart';
+  return event.from === 'thorns' ? orElse('move-quills', 'thorns') : event.from;
 };
 
 const broken = (was: Fighter, now: Fighter): boolean => PARTS.some((part) => part !== 'body' && was.parts[part] > 0 && now.parts[part] === 0);
@@ -88,21 +110,21 @@ const felt = (event: Exclude<FightEvent, { kind: 'move' | 'left' }>, before: Fig
 const DEEP = 0.6; // a critical hit lands heavier
 const moved = (event: Extract<FightEvent, { kind: 'move' }>, before: Fight): Cue[] => {
   const { after } = event;
-  if (event.result === 'stunned' || event.result === 'broken') return [{ voice: event.result === 'stunned' ? 'stun' : 'miss', pitch: 1 }];
+  if (event.result === 'stunned' || event.result === 'broken') return [{ voice: event.result === 'stunned' ? 'stun' : orElse('move-miss', 'miss'), pitch: 1 }];
   const [me, them] = [after[event.by], other(event.by)];
   const came = outcome(event, before[event.by].status.blind > 0);
   const broke = broken(before[them], after[them]);
   const theirs = pitchOf(after[them].creature);
   return [
-    moveCue(me.creature, event.id),
+    ...moveCues(me.creature, event.id),
     ...(came === null ? [] : [{ voice: came, pitch: event.critical ? theirs * DEEP : theirs }]),
-    ...(broke ? [{ voice: 'crack', pitch: theirs } as const] : []),
+    ...(broke ? [{ voice: orElse('move-crack', 'crack'), pitch: theirs }] : []),
     ...(event.result === 'hit' ? criesOf(before[them], after[them], broke) : []),
   ];
 };
 
 // What to play at the moment something lands. `before` is the fight as it was until then, to hear a part break.
 export const cuesFor = (event: FightEvent, before: Fight): Cue[] => {
-  if (event.kind === 'left') return [event.friend ? voiceOf(event.after.foe.creature) : { voice: 'dodge', pitch: 1 }];
+  if (event.kind === 'left') return [event.friend ? voiceOf(event.after.foe.creature) : { voice: orElse('move-dodge', 'dodge'), pitch: 1 }];
   return event.kind === 'move' ? moved(event, before) : felt(event, before);
 };

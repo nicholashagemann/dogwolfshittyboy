@@ -10,9 +10,11 @@ import type { AreaId, SpeciesId } from '../src/rules/species.ts';
 import { Speaker } from '../src/sound/speaker.ts';
 import { TRACK_IDS, trackFor, tuneFor } from '../src/sound/tracks.ts';
 import { cuesFor, pitchOf, VOICE_NAMES, voiceOf } from '../src/sound/voices.ts';
-import type { VoiceName } from '../src/sound/voices.ts';
-import { at, check, hunting, landed, turn } from './arena.ts';
+import type { SoundName } from '../src/sound/voices.ts';
+import { at, check, hunting, landed, setPicksAside, turn } from './arena.ts';
 import type { Setup } from './arena.ts';
+
+setPicksAside();
 
 const ALL = [...STARTERS, ...AREA_IDS.flatMap((id) => [...area(id).prey, area(id).boss])];
 check('every sound the game asks for is there, and is short', () => {
@@ -57,7 +59,7 @@ const start = (setup: Setup): Fight => {
   for (const side of [fight.you, fight.foe]) Object.assign(side.parts, { head: 1, body: 1, legs: 1, tail: 1 });
   return fight;
 };
-const heard = (setup: Setup, change: (event: Extract<FightEvent, { kind: 'move' }>, before: Fight) => FightEvent = (event) => event): VoiceName[] => {
+const heard = (setup: Setup, change: (event: Extract<FightEvent, { kind: 'move' }>, before: Fight) => FightEvent = (event) => event): SoundName[] => {
   const before = start(setup);
   return cuesFor(change(landed(setup).yours, before), before).map(({ voice: name }) => name).filter((name) => !/^(hurt|die)/.test(name));
 };
@@ -81,7 +83,7 @@ check('a dodge, a blind miss, a broken part and a stunned turn can all be heard'
   assert.deepEqual(heard(bite, (event) => ({ ...event, result: 'stunned', damage: 0 })), ['stun']);
 });
 
-const cries = (foe: SpeciesId, from: number, to: number): VoiceName[] => {
+const cries = (foe: SpeciesId, from: number, to: number): SoundName[] => {
   const { fight } = at(hunting(), 'fight');
   const before: Fight = { ...fight, foe: { ...fight.foe, creature: born(purebred(foe)), hp: from } };
   const after: Fight = { ...before, foe: { ...before.foe, hp: to } };

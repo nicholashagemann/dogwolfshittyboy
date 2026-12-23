@@ -1,6 +1,8 @@
 import type { PlaceId } from '../places/places.ts';
 import { roundOf } from '../rules/game.ts';
 import type { Scene } from '../rules/game.ts';
+import { pickedTunes } from '../sound/picks.ts';
+import type { HomeTune } from '../sound/picks.ts';
 import { trackFor, tuneFor } from '../sound/tracks.ts';
 import type { TrackId, Tune } from '../sound/tracks.ts';
 import type { Ending } from './ending.ts';
@@ -10,22 +12,31 @@ import { isSettled } from './win.ts';
 // Which tune each screen plays. Fights have their own; every other screen borrows one of those and plays it softly.
 const softly = (id: TrackId): Tune => ({ ...tuneFor(id), loud: 0.5 });
 const HOME: TrackId = 'wild delta'; // also while you say who is playing
-const homeTune = (home: PlaceId): TrackId => {
-  if (home === 'laboratory') return 'mutated delta'; // the same tune, gone wrong
-  return home.startsWith('glacier') ? 'wild tundra' : HOME;
+const BORROWED: Readonly<Record<HomeTune, TrackId>> = { farm: HOME, den: HOME, lab: 'mutated delta', glacier: 'wild tundra' }; // the laboratory: the same tune, gone wrong
+const kindOf = (home: PlaceId): HomeTune => {
+  if (home === 'laboratory') return 'lab';
+  if (home.startsWith('glacier')) return 'glacier';
+  return home === 'den' ? 'den' : 'farm';
+};
+const homeTune = (home: PlaceId): Tune => {
+  const kind = kindOf(home);
+  const own = pickedTunes.get(kind); // written for this home and chosen by ear
+  return own === undefined ? softly(BORROWED[kind]) : { file: `music/home-${kind}.mp3`, seconds: own.seconds, loud: 0.5 };
 };
 // The last blow falls in silence. A death gets its tune once it is dark, a win once everything is said.
 const tuneAfter = (ending: Ending, home: PlaceId): Tune | null => {
   if ('death' in ending) return isDark(ending.death) ? softly('mutated tundra') : null;
-  return isSettled(ending.win) ? softly(ending.win.track ?? homeTune(home)) : null;
+  const { win } = ending;
+  if (!isSettled(win)) return null;
+  return win.track === null ? homeTune(home) : softly(win.track);
 };
 
 export type Heard = { readonly scene: Scene; readonly home: PlaceId; readonly ending: Ending | null; readonly asking: boolean };
 export const tuneOn = ({ scene, home, ending, asking }: Heard): Tune | null => {
-  if (asking) return softly(HOME);
+  if (asking) return homeTune('farm');
   const track = trackFor(scene);
   if (track !== null) return tuneFor(track);
   if (ending !== null) return tuneAfter(ending, home);
   if (scene.at === 'map') return softly(roundOf(scene.run) === 0 ? 'wild mountains' : 'mutated mountains');
-  return softly(homeTune(home));
+  return homeTune(home);
 };

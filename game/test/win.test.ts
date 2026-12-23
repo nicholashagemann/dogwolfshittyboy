@@ -12,7 +12,9 @@ import { pageFor } from '../src/ui/pages.ts';
 import { tuneOn } from '../src/ui/tunes.ts';
 import { bossAt, momentOf, placesOf, winPage } from '../src/ui/win.ts';
 import type { Win } from '../src/ui/win.ts';
-import { at, check, choose, finish, hunting } from './arena.ts';
+import { at, check, choose, finish, hunting, setPicksAside } from './arena.ts';
+
+setPicksAside();
 
 const STILL: Showing = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' };
 const lastFight = (): Game => {

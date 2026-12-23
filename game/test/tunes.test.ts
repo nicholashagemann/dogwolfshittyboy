@@ -8,7 +8,9 @@ import { tuneFor } from '../src/sound/tracks.ts';
 import type { Tune } from '../src/sound/tracks.ts';
 import { tuneOn } from '../src/ui/tunes.ts';
 import type { Heard } from '../src/ui/tunes.ts';
-import { at, check, hunting, onMap } from './arena.ts';
+import { at, check, hunting, onMap, setPicksAside } from './arena.ts';
+
+setPicksAside();
 
 // Is there music on every screen, and does one tune hand over to the next without a gap or a second start?
 const lab: Heard = { scene: newGame(1).scene, home: 'farm', ending: null, asking: false };

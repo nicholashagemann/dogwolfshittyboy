@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { cuesFor } from '../src/sound/voices.ts';
 import { lettersFor } from '../src/ui/letters.ts';
-import { check, landed } from './arena.ts';
+import { check, landed, setPicksAside } from './arena.ts';
+
+setPicksAside();
 
 check('a critical hit is said over whoever takes it, and only then', () => {
   const { yours, fight } = landed({ you: 'wolf', foe: 'moose', move: 'bite', foeMove: 'guard' });

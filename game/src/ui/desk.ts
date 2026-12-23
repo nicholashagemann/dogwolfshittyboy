@@ -16,6 +16,7 @@ const settings = ({ quiet = { sound: false, music: false }, player = '' }: Showi
   { icon: 'bin', title: 'delete', press: { kind: 'desk', to: 'forget' }, hint: 'delete this player' },
   { icon: 'again', title: 'restart', press: { kind: 'desk', to: 'sure' }, hint: 'start a new life' },
   howtoCard,
+  { icon: 'trophy', title: 'credits', press: { kind: 'credits' }, hint: 'who made what' },
   back('shut'),
 ] });
 const renaming = ({ player = '', typed = '', names = [] }: Showing): Question => {

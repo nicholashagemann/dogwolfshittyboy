@@ -2,7 +2,7 @@ import type { VoiceName } from '../src/sound/voices.ts';
 import type { Clip } from './clip.ts';
 
 // Recordings anyone may use, standing by for every sound that was made with Stable Audio, or that is not good enough yet. None is in the game.
-// To take one: move its recipe to recipes.ts, its wav from music/spares to music/takes, and its line in CREDITS.md up. Then `npm run sounds <name>`.
+// To take one: choose it on the listening page, then `pbpaste | npm run pick`.
 export type Spare = Clip & { readonly what: string }; // what: what you are really hearing
 export const SPARES: Readonly<Partial<Record<VoiceName, readonly Spare[]>>> = {
   nip: [{ what: 'a stick snapping', seconds: 0.4, layers: [{ file: 'crunch2-4' }] }],

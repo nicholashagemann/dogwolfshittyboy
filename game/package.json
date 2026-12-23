@@ -10,6 +10,7 @@
     "sim": "node test/balance.ts",
     "music": "node music/render.ts",
     "sounds": "node music/cut.ts",
+    "pick": "node music/pick.ts && npm run check",
     "check": "tsc && oxlint --type-aware --deny-warnings && knip && node --test test/*.test.ts"
   },
   "devDependencies": {

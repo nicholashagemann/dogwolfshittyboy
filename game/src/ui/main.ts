@@ -11,7 +11,8 @@ import { paintEffect, paintLetters } from './effects.ts';
 import type { Effect } from './effects.ts';
 import { canvas, form, input, stage, turn, world } from './elements.ts';
 import { corners, paintHeader } from './header.ts';
-import { recallQuiet, rememberQuiet } from './hush.ts';
+import { showCredits } from './credits.ts';
+import { flip, recallQuiet } from './hush.ts';
 import { lean } from './lean.ts';
 import { chimeFor, paintNews, showOff, thumps } from './levelup.ts';
 import { chew, mealAfter, noiseOf, paintMeal, saysOf } from './meal.ts';
@@ -121,10 +122,8 @@ const happen = (what: Exclude<Deed, SeatDeed>): void => {
   switch (what.kind) {
     case 'act': { play(what.action); break; }
     case 'skip': { Object.assign(app, { meal: null, effects: [], ending: skipped(app.ending) }); break; }
-    case 'sound': case 'music': {
-      speaker.flip(what.kind);
-      rememberQuiet(speaker.quiet);
-    }
+    case 'credits': { void showCredits(); break; }
+    case 'sound': case 'music': { flip(speaker, what.kind); }
   }
 };
 

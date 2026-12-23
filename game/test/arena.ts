@@ -8,6 +8,7 @@ import type { Action, Game, Scene } from '../src/rules/game.ts';
 import type { MoveId } from '../src/rules/moves.ts';
 import type { SecretId } from '../src/rules/secrets.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
+import { picked, pickedTunes } from '../src/sound/picks.ts';
 
 // node:test runs these by itself; nothing needs to wait for one.
 export const check = (name: string, body: () => void): void => { void test(name, body); };
@@ -69,4 +70,10 @@ export const finish = (game: Game, move: MoveId = 'bite'): Game => {
     if (next.scene.at !== 'fight') return next;
   }
   throw new Error('could not finish the fight');
+};
+
+// Sounds picked by ear have other names. A test about when a sound is heard sets them aside first; test/picks.test.ts is about the picks.
+export const setPicksAside = (): void => {
+  picked.clear();
+  pickedTunes.clear();
 };

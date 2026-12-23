@@ -11,3 +11,11 @@ button[aria-disabled="true"] { cursor: default; }
 #who input { position: absolute; padding: 0; border: 0; opacity: 0; font-size: 16px; }
 #turn { display: none; }
 @media (orientation: portrait) and (max-width: 600px) { #turn { display: block; position: fixed; bottom: 12vh; left: 50%; width: 208px; height: 100px; margin-left: -104px; } }
+#credits { width: min(46rem, 88vw); max-height: 84vh; padding: 0; border: 3px solid #5d4a72; background: #1a1430; color: #f3e6cb; font: 15px/1.5 ui-monospace, monospace; }
+#credits::backdrop { background: #0d0910b0; }
+#credits div { padding: 1.2rem 1.5rem; overflow-wrap: anywhere; }
+#credits h2 { margin: 1.4rem 0 0.4rem; color: #ffd268; font-size: 17px; }
+#credits p { margin: 0 0 0.6rem; white-space: pre-line; }
+#credits a { color: #9fd8ff; }
+#credits summary { cursor: pointer; color: #b9a7d0; }
+#credits button { position: sticky; top: 1.2rem; float: right; min-height: 44px; padding: 0 16px; border: 2px solid #5d4a72; background: #3a2b56; color: inherit; font: inherit; }

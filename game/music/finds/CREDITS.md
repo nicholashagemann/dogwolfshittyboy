@@ -1,6 +1,6 @@
 # Candidates on the listening page
 
-None of these is in the game. A CC BY recording needs its credit shown in the game if it is picked.
+Which of these are in the game is in `src/sound/picked.ts`. `npm run pick` puts them there, and a CC BY recording gets its credit in `public/licences.txt`, which the game shows.
 
 | File | What | Recorded by | Licence | Source |
 |---|---|---|---|---|
@@ -247,116 +247,171 @@ None of these is in the game. A CC BY recording needs its credit shown in the ga
 | `voice-gigantopithecus-2.mp3` | S1 Audio, Compilation of faux-speech produced by Tilda | Lameira AR, Hardus ME, Bartlett AM, Shumaker RW, Wich SA, Menken SB | CC BY 4.0 | https://doi.org/10.1371/journal.pone.0116136 |
 | `voice-megatherium-1.mp3` | S6 Audio, male giant panda honk | Charlton BD, Owen MA, Zhou X, Zhang H, Swaisgood RR | CC BY 4.0 | https://doi.org/10.1371/journal.pone.0225772 |
 | `voice-megatherium-2.mp3` | S3 Audio, male giant panda moan | Charlton BD, Owen MA, Zhou X, Zhang H, Swaisgood RR | CC BY 4.0 | https://doi.org/10.1371/journal.pone.0225772 |
-| `cry-dog-1.mp3` | R01-13-Dog Whimpering | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Dogs |
-| `cry-dog-2.mp3` | ANMLDog_Dog whines; whimpers; snarls_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-cat-1.mp3` | ANMLCat_Alley cat scuffles; yells; hits cans_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-cat-2.mp3` | ANMLCat_Alley cat scuffles; yells; hits cans_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-cat-2.mp3` | ANMLCat_Vicious alley cat fight_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-horse-1.mp3` | R12-55-Small Horse Whinnies | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Horses_1 |
-| `cry-horse-1.mp3` | ANMLHors_Classic horse whinny_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-horse-2.mp3` | R12-58-Several Horse Whinnies | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Horses_1 |
-| `cry-bull-1.mp3` | Domestic Cattle, iNaturalist observation 68281846 | Anne Parsons | CC0 | https://www.inaturalist.org/observations/68281846 |
-| `cry-goat-1.mp3` | ANMLFarm_Billy Goat calls_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-goat-2.mp3` | ANMLFarm_Single goat calling out_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-pig-1.mp3` | R01-40-Pigs Snorting and Squealing | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Farm |
-| `cry-pig-2.mp3` | R01-69-Long Pig Squeals | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Farm |
-| `cry-pig-2.mp3` | R01-40-Pigs Snorting and Squealing | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Farm |
-| `cry-wolf-1.mp3` | R01-74-Puppy Barking and Howling | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Dogs |
-| `cry-wolf-1.mp3` | ANMLWdog_Wolf howls with reverb_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-wolf-2.mp3` | R29-57-Tiny Dog Barks | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Dogs |
-| `cry-wolf-2.mp3` | WRSTBLMT_20170128_072543 excellent wolf pack howling NORMALIZE -24 LUFTS.mp3 | NPS audio, D.H. Betchkal | public domain | https://npgallery.nps.gov/AssetDetail/dfcad652-db4e-4629-ab91-c97b3f7d3244 |
-| `cry-moose-1.mp3` | Moose, iNaturalist observation 242675165 | Linda Lötjönen | CC BY 4.0 | https://www.inaturalist.org/observations/242675165 |
-| `cry-moose-1.mp3` | Moose, iNaturalist observation 228107348 | Linda Lötjönen | CC BY 4.0 | https://www.inaturalist.org/observations/228107348 |
-| `cry-boar-1.mp3` | Wild Boar, iNaturalist observation 217454265 | Yves Bas | CC BY 4.0 | https://www.inaturalist.org/observations/217454265 |
-| `cry-boar-1.mp3` | Animals 2018, 8(6):85, "Encoding of Emotional Valence in Wild Boar (Sus scrofa) Calls", Audio S2, scream | Maigrot AL, Hillmann E, Briefer EF | CC BY 4.0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC6025020 |
-| `cry-boar-2.mp3` | ANMLMisc-FIGHT_Panther and wild boar fight_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-grizzly-1.mp3` | KATM005_20100915_070024 excellent gutteral bear sounds TRIM -24 LUFTS.mp3 | NPS audio. | public domain | https://npgallery.nps.gov/AssetDetail/f7e38b7a-7405-48ca-b944-35bb059bd615 |
-| `cry-cougar-1.mp3` | The-Role-of-Scent-Marking-in-Mate-Selection-by-Female-Pumas-(Puma-concolor)-pone.0139087.s002.ogv | Allen M, Wittmer H, Houghtaling P, Smith J, Elbroch L, Wilmers C | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:The-Role-of-Scent-Marking-in-Mate-Selection-by-Female-Pumas-(Puma-concolor)-pone.0139087.s002.ogv |
-| `cry-cougar-2.mp3` | Female Cougar Estrous Call.webm | Miguelrangeljr | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Female_Cougar_Estrous_Call.webm |
-| `cry-cougar-2.mp3` | Mountain Lion, iNaturalist observation 269033720 | Colin Croft | CC BY 4.0 | https://www.inaturalist.org/observations/269033720 |
-| `cry-bighorn-1.mp3` | R01-05-Sheep Bleating | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Farm |
-| `cry-bighorn-2.mp3` | SheepGruntAfterFailedMount_SEKI006T29_10242018.wav | National Park Service | public domain | https://npgallery.nps.gov/AssetDetail/83eb1e92-e001-422f-9260-145752691519 |
-| `cry-bison-1.mp3` | Bison (YELLMM8K2005914) | National Park Service | public domain | https://www.nps.gov/yell/learn/photosmultimedia/sounds-bison.htm |
-| `cry-bison-1.mp3` | Bison (YELLMM8K2005918) | National Park Service | public domain | https://www.nps.gov/yell/learn/photosmultimedia/sounds-bison.htm |
-| `cry-bison-2.mp3` | Bison (YELLMM8K2005914) | National Park Service | public domain | https://www.nps.gov/yell/learn/photosmultimedia/sounds-bison.htm |
-| `cry-bison-2.mp3` | Bison (YELLMM8K2005918) | National Park Service | public domain | https://www.nps.gov/yell/learn/photosmultimedia/sounds-bison.htm |
-| `cry-wombat-1.mp3` | Perception-of-Male-Caller-Identity-in-Koalas-(Phascolarctos-cinereus)-Acoustic-Analysis-and-pone.0020329.s001.ogv | Charlton B, Ellis W, McKinnon A, Brumm J, Nilsson K, Fitch W | CC BY 2.5 | https://commons.wikimedia.org/wiki/File:Perception-of-Male-Caller-Identity-in-Koalas-%28Phascolarctos-cinereus%29-Acoustic-Analysis-and-pone.0020329.s001.ogv |
-| `cry-wombat-2.mp3` | Koala, iNaturalist observation 189334655 | graeme lunt | CC BY 4.0 | https://www.inaturalist.org/observations/189334655 |
-| `cry-wombat-2.mp3` | Koala, iNaturalist observation 254893210 | Ben Fisher | CC BY 4.0 | https://www.inaturalist.org/observations/254893210 |
-| `cry-lynx-1.mp3` | Eurasian Lynx, iNaturalist observation 70611896 | Christoph Moning | CC BY 4.0 | https://www.inaturalist.org/observations/70611896 |
-| `cry-lynx-2.mp3` | Eurasian Lynx, iNaturalist observation 70611896 | Christoph Moning | CC BY 4.0 | https://www.inaturalist.org/observations/70611896 |
-| `cry-tiger-1.mp3` | Sumatran tiger (Panthera tigris sumatrae) vocalising.webm | Brian Gratwicke | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Sumatran_tiger_(Panthera_tigris_sumatrae)_vocalising.webm |
-| `cry-tiger-2.mp3` | Quantitative analysis of vocalizations of captive Sumatran tigers, supplementary sound sm1553 | Shanna J. Rose, Drew Allen, Dan Noble, Jennifer A. Clarke | CC BY 4.0 | https://doi.org/10.6084/m9.figshare.4738078 |
-| `cry-tiger-2.mp3` | Quantitative analysis of vocalizations of captive Sumatran tigers, supplementary sound sm1556 | Shanna J. Rose, Drew Allen, Dan Noble, Jennifer A. Clarke | CC BY 4.0 | https://doi.org/10.6084/m9.figshare.4738078 |
-| `cry-lion-1.mp3` | ANMLWcat_Lion roars & snarls 1_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-lion-2.mp3` | ANMLWcat_Lion snarls & roars 3_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-lion-2.mp3` | ANMLWcat_Lion growl & snarl_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-spidermonkey-1.mp3` | Central American Spider Monkey, iNaturalist observation 343565637 | Margot Maillard | CC0 | https://www.inaturalist.org/observations/343565637 |
-| `cry-spidermonkey-2.mp3` | Guiana Spider Monkey, iNaturalist observation 143643907 | Thiago Bicudo | CC BY 4.0 | https://www.inaturalist.org/observations/143643907 |
-| `cry-hyena-1.mp3` | Giggling call of a spotted hyena (Crocuta crocuta) - 1472-6785-10-9-S1.oga | Mathevon N, Koralek A, Weldele M, Glickman SE, Theunissen FE | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Giggling_call_of_a_spotted_hyena_(Crocuta_crocuta)_-_1472-6785-10-9-S1.oga |
-| `cry-hyena-1.mp3` | Spotted Hyena, iNaturalist observation 295627373 | i_c_riddell | CC BY 4.0 | https://www.inaturalist.org/observations/295627373 |
-| `cry-hyena-2.mp3` | Giggling call of a spotted hyena (Crocuta crocuta) - 1472-6785-10-9-S5.oga | Mathevon N, Koralek A, Weldele M, Glickman SE, Theunissen FE | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Giggling_call_of_a_spotted_hyena_(Crocuta_crocuta)_-_1472-6785-10-9-S5.oga |
-| `cry-hyena-2.mp3` | Spotted Hyena, iNaturalist observation 295627373 | i_c_riddell | CC BY 4.0 | https://www.inaturalist.org/observations/295627373 |
-| `cry-giraffe-1.mp3` | Additional file 4 of: Nocturnal "humming" vocalizations: adding a piece to the puzzle of giraffe vocal communication (BMC Research Notes 2015, 8:425) | Baotic A, Sicks F, Stoeger AS | CC BY 4.0 | https://doi.org/10.1186/s13104-015-1394-3 |
-| `cry-giraffe-1.mp3` | Additional file 8 of: Nocturnal "humming" vocalizations: adding a piece to the puzzle of giraffe vocal communication (BMC Research Notes 2015, 8:425) | Baotic A, Sicks F, Stoeger AS | CC BY 4.0 | https://doi.org/10.1186/s13104-015-1394-3 |
-| `cry-cheetah-1.mp3` | S1 Audio, Calls of adult cheetahs | Smirnova DS, Volodin IA, Demina TS, Volodina EV | CC BY 4.0 | https://doi.org/10.1371/journal.pone.0158546 |
-| `cry-cheetah-2.mp3` | S1 Audio, Calls of adult cheetahs | Smirnova DS, Volodin IA, Demina TS, Volodina EV | CC BY 4.0 | https://doi.org/10.1371/journal.pone.0158546 |
-| `cry-camel-1.mp3` | ANMLWild_Camels grunt and call; birds in bg_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-camel-2.mp3` | ANMLWild_Camels grunt and call; birds in bg_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-elephant-1.mp3` | R01-34-Elephant trumpet | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Misc |
-| `cry-elephant-2.mp3` | R01-33-Elephant Snort | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Misc |
-| `cry-elephant-2.mp3` | ANMLWcat_Lion growls & elephant trumpets in distance_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-hippo-1.mp3` | Common Hippopotamus, iNaturalist observation 47189274 | Tuoichen | CC BY 4.0 | https://www.inaturalist.org/observations/47189274 |
-| `cry-hippo-1.mp3` | CREADino_Mastodon growls; dinosaur_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_CREATURES |
-| `cry-buffalo-1.mp3` | Western White-bearded Wildebeest, iNaturalist observation 391056098 | Jono | CC BY 4.0 | https://www.inaturalist.org/observations/391056098 |
-| `cry-buffalo-1.mp3` | Domestic Cattle, iNaturalist observation 364182468 | Ashwin A | CC BY 4.0 | https://www.inaturalist.org/observations/364182468 |
-| `cry-rhino-1.mp3` | R13-04-Horse Snort | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Horses_1 |
-| `cry-rhino-1.mp3` | Southern Elephant Seal, iNaturalist observation 150850259 | steve b | CC0 | https://www.inaturalist.org/observations/150850259 |
-| `cry-muskox-1.mp3` | American Bison, iNaturalist observation 392647177 | Cody Stricker | CC BY 4.0 | https://www.inaturalist.org/observations/392647177 |
-| `cry-muskox-2.mp3` | Northern Elephant Seal, iNaturalist observation 328858513 | Chris (CP) and Pamela (PP) Pipes | CC0 | https://www.inaturalist.org/observations/328858513 |
-| `cry-porcupine-1.mp3` | ANMLWild_Porcupine puffing grunting & rattling quills_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-porcupine-2.mp3` | North American Porcupine, iNaturalist observation 10674531 | Alysa Joaquin (iNaturalist user Kai Joaquin) | CC BY 4.0 | https://www.inaturalist.org/observations/10674531 |
-| `cry-opossum-1.mp3` | Common Brushtail Possum, iNaturalist observation 129588469 | Richard Fuller | CC0 | https://www.inaturalist.org/observations/129588469 |
-| `cry-opossum-2.mp3` | Common Brushtail Possum, iNaturalist observation 24908056 | Jacqui Geux | CC BY 4.0 | https://www.inaturalist.org/observations/24908056 |
-| `cry-snowleopard-1.mp3` | Bobcat, iNaturalist observation 56997232 | Bob Nieman | CC BY 4.0 | https://www.inaturalist.org/observations/56997232 |
-| `cry-snowleopard-2.mp3` | Bobcat, iNaturalist observation 56997232 | Bob Nieman | CC BY 4.0 | https://www.inaturalist.org/observations/56997232 |
-| `cry-snowleopard-2.mp3` | Bobcat, iNaturalist observation 38076846 | Thomas Koffel | CC BY 4.0 | https://www.inaturalist.org/observations/38076846 |
-| `cry-polarbear-1.mp3` | R19-13-Bear Roaring | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Misc |
-| `cry-polarbear-2.mp3` | Mother bear and cubs, Denali | National Park Service | public domain | https://www.nps.gov/subjects/sound/sounds-bearcubs.htm |
-| `cry-polarbear-2.mp3` | DENARUGL_20060704_163000_ Bear with Cubs Mixdown.mp3 | NPS audio, Chad Hults | public domain | https://npgallery.nps.gov/AssetDetail/c4afec76-e182-4c71-b6da-0ba6335bde71 |
-| `cry-zebra-1.mp3` | ANMLFarm_Donkey braying_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-zebra-2.mp3` | ANMLHors_Excited horse whinny; strange squealing;_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-sable-1.mp3` | Impala (Aepyceros melampus) (W1CDR0000514 BD37).ogg | British Library | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Impala_%28Aepyceros_melampus%29_%28W1CDR0000514_BD37%29.ogg |
-| `cry-sable-1.mp3` | Reeves's Muntjac, iNaturalist observation 87352824 | Matthew Wilkinson | CC0 | https://www.inaturalist.org/observations/87352824 |
-| `cry-sable-2.mp3` | Audio S2 of: Hiss and snort call types of wild-living giraffes | Volodina EV, Volodin IA, Chelysheva EV, Frey R | CC BY 4.0 | https://doi.org/10.1186/s13104-017-3103-x |
-| `cry-sable-2.mp3` | Reeves's Muntjac, iNaturalist observation 387559875 | Charles Joynson | CC0 | https://www.inaturalist.org/observations/387559875 |
-| `cry-arcticfox-1.mp3` | Red Fox, iNaturalist observation 45312133 | er-birds | CC BY 4.0 | https://www.inaturalist.org/observations/45312133 |
-| `cry-arcticfox-2.mp3` | Red Fox, iNaturalist observation 189459584 | Michael Whitehead | CC0 | https://www.inaturalist.org/observations/189459584 |
-| `cry-arcticfox-2.mp3` | Red Fox, iNaturalist observation 112606758 | Charlie Farrell | CC0 | https://www.inaturalist.org/observations/112606758 |
-| `cry-wolverine-1.mp3` | Black-footed Ferret, iNaturalist observation 209159542 | Juan Cruzado Cortés | CC BY 4.0 | https://www.inaturalist.org/observations/209159542 |
-| `cry-wolverine-2.mp3` | Pacific Marten, iNaturalist observation 405347212 | davidbroadland | CC0 | https://www.inaturalist.org/observations/405347212 |
-| `cry-honeybadger-1.mp3` | Common Raccoon, iNaturalist observation 290062927 | swords | CC0 | https://www.inaturalist.org/observations/290062927 |
-| `cry-honeybadger-2.mp3` | Eurasian Otter, iNaturalist observation 183121328 | bitsandbugs | CC0 | https://www.inaturalist.org/observations/183121328 |
-| `cry-skunk-1.mp3` | Common Raccoon, iNaturalist observation 167125377 | Jade Fortnash | CC0 | https://www.inaturalist.org/observations/167125377 |
-| `cry-skunk-2.mp3` | Common Raccoon, iNaturalist observation 167125377 | Jade Fortnash | CC0 | https://www.inaturalist.org/observations/167125377 |
-| `cry-hare-1.mp3` | Domestic Rabbit, iNaturalist observation 265568116 | Naelin | CC BY 4.0 | https://www.inaturalist.org/observations/265568116 |
-| `cry-gorilla-1.mp3` | ANMLPrim_Chimpanzee whimper and scream_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-gorilla-2.mp3` | ANMLPrim_Chimpanzee Loud screams_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-anteater-1.mp3` | Grey Seal, iNaturalist observation 130967429 | Daniel Linzbauer | CC BY 4.0 | https://www.inaturalist.org/observations/130967429 |
-| `cry-anteater-1.mp3` | Grey Seal, iNaturalist observation 130967382 | Daniel Linzbauer | CC BY 4.0 | https://www.inaturalist.org/observations/130967382 |
-| `cry-armadillo-1.mp3` | Common Hedgehog, iNaturalist observation 125755330 | Tony L. Price | CC0 | https://www.inaturalist.org/observations/125755330 |
-| `cry-armadillo-2.mp3` | Common Hedgehog, iNaturalist observation 125755330 | Tony L. Price | CC0 | https://www.inaturalist.org/observations/125755330 |
-| `cry-capybara-1.mp3` | Capybara, iNaturalist observation 90187694 | Stan Rullman | CC BY 4.0 | https://www.inaturalist.org/observations/90187694 |
-| `cry-capybara-1.mp3` | Coypu, iNaturalist observation 270828870 | Yves Bas | CC BY 4.0 | https://www.inaturalist.org/observations/270828870 |
-| `cry-smilodon-1.mp3` | Quantitative analysis of vocalizations of captive Sumatran tigers, supplementary sound sm1557 | Shanna J. Rose, Drew Allen, Dan Noble, Jennifer A. Clarke | CC BY 4.0 | https://doi.org/10.6084/m9.figshare.4738078 |
-| `cry-smilodon-2.mp3` | ANMLWcat_Two lions roaring; medium distance_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-irishelk-1.mp3` | Elk bull and cows (YELLElkBullandCows20151018T012) | National Park Service | public domain | https://www.nps.gov/yell/learn/photosmultimedia/sounds-elk.htm |
-| `cry-irishelk-2.mp3` | Western Roe Deer, iNaturalist observation 199970246 | Patrascu Lucian-Marius | CC0 | https://www.inaturalist.org/observations/199970246 |
-| `cry-mammoth-1.mp3` | CREAMnstr_Elephant grunt and squeal slowed down to_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_CREATURES |
-| `cry-daeodon-1.mp3` | R01-56-Pig Snorts and Squeals | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Farm |
-| `cry-daeodon-2.mp3` | Peccaries, iNaturalist observation 258162169 | Jan Ebr & Ivana Ebrová | CC BY 4.0 | https://www.inaturalist.org/observations/258162169 |
-| `cry-gigantopithecus-1.mp3` | ANMLPrim_Gibbon squeals_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-gigantopithecus-1.mp3` | Siamang, iNaturalist observation 231544356 | Huey | CC BY 4.0 | https://www.inaturalist.org/observations/231544356 |
-| `cry-gigantopithecus-2.mp3` | ANMLPrim_Gibbon squeals_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
-| `cry-megatherium-1.mp3` | S4 Audio, male giant panda bark | Charlton BD, Owen MA, Zhou X, Zhang H, Swaisgood RR | CC BY 4.0 | https://doi.org/10.1371/journal.pone.0225772 |
-| `cry-megatherium-1.mp3` | S3 Audio, male giant panda moan | Charlton BD, Owen MA, Zhou X, Zhang H, Swaisgood RR | CC BY 4.0 | https://doi.org/10.1371/journal.pone.0225772 |
+| `hurt-dog-1.mp3` | R01-13-Dog Whimpering | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Dogs |
+| `die-dog-1.mp3` | R01-13-Dog Whimpering | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Dogs |
+| `hurt-dog-2.mp3` | ANMLDog_Dog whines; whimpers; snarls_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-dog-2.mp3` | ANMLDog_Dog whines; whimpers; snarls_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-cat-1.mp3` | ANMLCat_Alley cat scuffles; yells; hits cans_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-cat-1.mp3` | ANMLCat_Alley cat scuffles; yells; hits cans_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-cat-2.mp3` | ANMLCat_Alley cat scuffles; yells; hits cans_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-cat-2.mp3` | ANMLCat_Vicious alley cat fight_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-horse-1.mp3` | R12-55-Small Horse Whinnies | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Horses_1 |
+| `die-horse-1.mp3` | ANMLHors_Classic horse whinny_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-horse-2.mp3` | R12-58-Several Horse Whinnies | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Horses_1 |
+| `die-horse-2.mp3` | R12-58-Several Horse Whinnies | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Horses_1 |
+| `hurt-bull-1.mp3` | Domestic Cattle, iNaturalist observation 68281846 | Anne Parsons | CC0 | https://www.inaturalist.org/observations/68281846 |
+| `die-bull-1.mp3` | Domestic Cattle, iNaturalist observation 68281846 | Anne Parsons | CC0 | https://www.inaturalist.org/observations/68281846 |
+| `hurt-goat-1.mp3` | ANMLFarm_Billy Goat calls_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-goat-1.mp3` | ANMLFarm_Billy Goat calls_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-goat-2.mp3` | ANMLFarm_Single goat calling out_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-goat-2.mp3` | ANMLFarm_Single goat calling out_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-pig-1.mp3` | R01-40-Pigs Snorting and Squealing | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Farm |
+| `die-pig-1.mp3` | R01-40-Pigs Snorting and Squealing | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Farm |
+| `hurt-pig-2.mp3` | R01-69-Long Pig Squeals | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Farm |
+| `die-pig-2.mp3` | R01-40-Pigs Snorting and Squealing | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Farm |
+| `hurt-wolf-1.mp3` | R01-74-Puppy Barking and Howling | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Dogs |
+| `die-wolf-1.mp3` | ANMLWdog_Wolf howls with reverb_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-wolf-2.mp3` | R29-57-Tiny Dog Barks | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Dogs |
+| `die-wolf-2.mp3` | WRSTBLMT_20170128_072543 excellent wolf pack howling NORMALIZE -24 LUFTS.mp3 | NPS audio, D.H. Betchkal | public domain | https://npgallery.nps.gov/AssetDetail/dfcad652-db4e-4629-ab91-c97b3f7d3244 |
+| `hurt-moose-1.mp3` | Moose, iNaturalist observation 242675165 | Linda Lötjönen | CC BY 4.0 | https://www.inaturalist.org/observations/242675165 |
+| `die-moose-1.mp3` | Moose, iNaturalist observation 228107348 | Linda Lötjönen | CC BY 4.0 | https://www.inaturalist.org/observations/228107348 |
+| `hurt-boar-1.mp3` | Wild Boar, iNaturalist observation 217454265 | Yves Bas | CC BY 4.0 | https://www.inaturalist.org/observations/217454265 |
+| `die-boar-1.mp3` | Animals 2018, 8(6):85, "Encoding of Emotional Valence in Wild Boar (Sus scrofa) Calls", Audio S2, scream | Maigrot AL, Hillmann E, Briefer EF | CC BY 4.0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC6025020 |
+| `hurt-boar-2.mp3` | ANMLMisc-FIGHT_Panther and wild boar fight_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-boar-2.mp3` | ANMLMisc-FIGHT_Panther and wild boar fight_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-grizzly-1.mp3` | KATM005_20100915_070024 excellent gutteral bear sounds TRIM -24 LUFTS.mp3 | NPS audio. | public domain | https://npgallery.nps.gov/AssetDetail/f7e38b7a-7405-48ca-b944-35bb059bd615 |
+| `die-grizzly-1.mp3` | KATM005_20100915_070024 excellent gutteral bear sounds TRIM -24 LUFTS.mp3 | NPS audio. | public domain | https://npgallery.nps.gov/AssetDetail/f7e38b7a-7405-48ca-b944-35bb059bd615 |
+| `hurt-cougar-1.mp3` | The-Role-of-Scent-Marking-in-Mate-Selection-by-Female-Pumas-(Puma-concolor)-pone.0139087.s002.ogv | Allen M, Wittmer H, Houghtaling P, Smith J, Elbroch L, Wilmers C | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:The-Role-of-Scent-Marking-in-Mate-Selection-by-Female-Pumas-(Puma-concolor)-pone.0139087.s002.ogv |
+| `die-cougar-1.mp3` | The-Role-of-Scent-Marking-in-Mate-Selection-by-Female-Pumas-(Puma-concolor)-pone.0139087.s002.ogv | Allen M, Wittmer H, Houghtaling P, Smith J, Elbroch L, Wilmers C | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:The-Role-of-Scent-Marking-in-Mate-Selection-by-Female-Pumas-(Puma-concolor)-pone.0139087.s002.ogv |
+| `hurt-cougar-2.mp3` | Female Cougar Estrous Call.webm | Miguelrangeljr | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Female_Cougar_Estrous_Call.webm |
+| `die-cougar-2.mp3` | Mountain Lion, iNaturalist observation 269033720 | Colin Croft | CC BY 4.0 | https://www.inaturalist.org/observations/269033720 |
+| `hurt-bighorn-1.mp3` | R01-05-Sheep Bleating | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Farm |
+| `die-bighorn-1.mp3` | R01-05-Sheep Bleating | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Farm |
+| `hurt-bighorn-2.mp3` | SheepGruntAfterFailedMount_SEKI006T29_10242018.wav | National Park Service | public domain | https://npgallery.nps.gov/AssetDetail/83eb1e92-e001-422f-9260-145752691519 |
+| `die-bighorn-2.mp3` | SheepGruntAfterFailedMount_SEKI006T29_10242018.wav | National Park Service | public domain | https://npgallery.nps.gov/AssetDetail/83eb1e92-e001-422f-9260-145752691519 |
+| `hurt-bison-1.mp3` | Bison (YELLMM8K2005914) | National Park Service | public domain | https://www.nps.gov/yell/learn/photosmultimedia/sounds-bison.htm |
+| `die-bison-1.mp3` | Bison (YELLMM8K2005918) | National Park Service | public domain | https://www.nps.gov/yell/learn/photosmultimedia/sounds-bison.htm |
+| `hurt-bison-2.mp3` | Bison (YELLMM8K2005914) | National Park Service | public domain | https://www.nps.gov/yell/learn/photosmultimedia/sounds-bison.htm |
+| `die-bison-2.mp3` | Bison (YELLMM8K2005918) | National Park Service | public domain | https://www.nps.gov/yell/learn/photosmultimedia/sounds-bison.htm |
+| `hurt-wombat-1.mp3` | Perception-of-Male-Caller-Identity-in-Koalas-(Phascolarctos-cinereus)-Acoustic-Analysis-and-pone.0020329.s001.ogv | Charlton B, Ellis W, McKinnon A, Brumm J, Nilsson K, Fitch W | CC BY 2.5 | https://commons.wikimedia.org/wiki/File:Perception-of-Male-Caller-Identity-in-Koalas-%28Phascolarctos-cinereus%29-Acoustic-Analysis-and-pone.0020329.s001.ogv |
+| `die-wombat-1.mp3` | Perception-of-Male-Caller-Identity-in-Koalas-(Phascolarctos-cinereus)-Acoustic-Analysis-and-pone.0020329.s001.ogv | Charlton B, Ellis W, McKinnon A, Brumm J, Nilsson K, Fitch W | CC BY 2.5 | https://commons.wikimedia.org/wiki/File:Perception-of-Male-Caller-Identity-in-Koalas-%28Phascolarctos-cinereus%29-Acoustic-Analysis-and-pone.0020329.s001.ogv |
+| `hurt-wombat-2.mp3` | Koala, iNaturalist observation 189334655 | graeme lunt | CC BY 4.0 | https://www.inaturalist.org/observations/189334655 |
+| `die-wombat-2.mp3` | Koala, iNaturalist observation 254893210 | Ben Fisher | CC BY 4.0 | https://www.inaturalist.org/observations/254893210 |
+| `hurt-lynx-1.mp3` | Eurasian Lynx, iNaturalist observation 70611896 | Christoph Moning | CC BY 4.0 | https://www.inaturalist.org/observations/70611896 |
+| `die-lynx-1.mp3` | Eurasian Lynx, iNaturalist observation 70611896 | Christoph Moning | CC BY 4.0 | https://www.inaturalist.org/observations/70611896 |
+| `hurt-lynx-2.mp3` | Eurasian Lynx, iNaturalist observation 70611896 | Christoph Moning | CC BY 4.0 | https://www.inaturalist.org/observations/70611896 |
+| `die-lynx-2.mp3` | Eurasian Lynx, iNaturalist observation 70611896 | Christoph Moning | CC BY 4.0 | https://www.inaturalist.org/observations/70611896 |
+| `hurt-tiger-1.mp3` | Sumatran tiger (Panthera tigris sumatrae) vocalising.webm | Brian Gratwicke | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Sumatran_tiger_(Panthera_tigris_sumatrae)_vocalising.webm |
+| `die-tiger-1.mp3` | Sumatran tiger (Panthera tigris sumatrae) vocalising.webm | Brian Gratwicke | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Sumatran_tiger_(Panthera_tigris_sumatrae)_vocalising.webm |
+| `hurt-tiger-2.mp3` | Quantitative analysis of vocalizations of captive Sumatran tigers, supplementary sound sm1553 | Shanna J. Rose, Drew Allen, Dan Noble, Jennifer A. Clarke | CC BY 4.0 | https://doi.org/10.6084/m9.figshare.4738078 |
+| `die-tiger-2.mp3` | Quantitative analysis of vocalizations of captive Sumatran tigers, supplementary sound sm1556 | Shanna J. Rose, Drew Allen, Dan Noble, Jennifer A. Clarke | CC BY 4.0 | https://doi.org/10.6084/m9.figshare.4738078 |
+| `hurt-lion-1.mp3` | ANMLWcat_Lion roars & snarls 1_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-lion-1.mp3` | ANMLWcat_Lion roars & snarls 1_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-lion-2.mp3` | ANMLWcat_Lion snarls & roars 3_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-lion-2.mp3` | ANMLWcat_Lion growl & snarl_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-spidermonkey-1.mp3` | Central American Spider Monkey, iNaturalist observation 343565637 | Margot Maillard | CC0 | https://www.inaturalist.org/observations/343565637 |
+| `die-spidermonkey-1.mp3` | Central American Spider Monkey, iNaturalist observation 343565637 | Margot Maillard | CC0 | https://www.inaturalist.org/observations/343565637 |
+| `hurt-spidermonkey-2.mp3` | Guiana Spider Monkey, iNaturalist observation 143643907 | Thiago Bicudo | CC BY 4.0 | https://www.inaturalist.org/observations/143643907 |
+| `die-spidermonkey-2.mp3` | Guiana Spider Monkey, iNaturalist observation 143643907 | Thiago Bicudo | CC BY 4.0 | https://www.inaturalist.org/observations/143643907 |
+| `hurt-hyena-1.mp3` | Giggling call of a spotted hyena (Crocuta crocuta) - 1472-6785-10-9-S1.oga | Mathevon N, Koralek A, Weldele M, Glickman SE, Theunissen FE | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Giggling_call_of_a_spotted_hyena_(Crocuta_crocuta)_-_1472-6785-10-9-S1.oga |
+| `die-hyena-1.mp3` | Spotted Hyena, iNaturalist observation 295627373 | i_c_riddell | CC BY 4.0 | https://www.inaturalist.org/observations/295627373 |
+| `hurt-hyena-2.mp3` | Giggling call of a spotted hyena (Crocuta crocuta) - 1472-6785-10-9-S5.oga | Mathevon N, Koralek A, Weldele M, Glickman SE, Theunissen FE | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Giggling_call_of_a_spotted_hyena_(Crocuta_crocuta)_-_1472-6785-10-9-S5.oga |
+| `die-hyena-2.mp3` | Spotted Hyena, iNaturalist observation 295627373 | i_c_riddell | CC BY 4.0 | https://www.inaturalist.org/observations/295627373 |
+| `hurt-giraffe-1.mp3` | Additional file 4 of: Nocturnal "humming" vocalizations: adding a piece to the puzzle of giraffe vocal communication (BMC Research Notes 2015, 8:425) | Baotic A, Sicks F, Stoeger AS | CC BY 4.0 | https://doi.org/10.1186/s13104-015-1394-3 |
+| `die-giraffe-1.mp3` | Additional file 8 of: Nocturnal "humming" vocalizations: adding a piece to the puzzle of giraffe vocal communication (BMC Research Notes 2015, 8:425) | Baotic A, Sicks F, Stoeger AS | CC BY 4.0 | https://doi.org/10.1186/s13104-015-1394-3 |
+| `hurt-cheetah-1.mp3` | S1 Audio, Calls of adult cheetahs | Smirnova DS, Volodin IA, Demina TS, Volodina EV | CC BY 4.0 | https://doi.org/10.1371/journal.pone.0158546 |
+| `die-cheetah-1.mp3` | S1 Audio, Calls of adult cheetahs | Smirnova DS, Volodin IA, Demina TS, Volodina EV | CC BY 4.0 | https://doi.org/10.1371/journal.pone.0158546 |
+| `hurt-cheetah-2.mp3` | S1 Audio, Calls of adult cheetahs | Smirnova DS, Volodin IA, Demina TS, Volodina EV | CC BY 4.0 | https://doi.org/10.1371/journal.pone.0158546 |
+| `die-cheetah-2.mp3` | S1 Audio, Calls of adult cheetahs | Smirnova DS, Volodin IA, Demina TS, Volodina EV | CC BY 4.0 | https://doi.org/10.1371/journal.pone.0158546 |
+| `hurt-camel-1.mp3` | ANMLWild_Camels grunt and call; birds in bg_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-camel-1.mp3` | ANMLWild_Camels grunt and call; birds in bg_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-camel-2.mp3` | ANMLWild_Camels grunt and call; birds in bg_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-camel-2.mp3` | ANMLWild_Camels grunt and call; birds in bg_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-elephant-1.mp3` | R01-34-Elephant trumpet | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Misc |
+| `die-elephant-1.mp3` | R01-34-Elephant trumpet | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Misc |
+| `hurt-elephant-2.mp3` | R01-33-Elephant Snort | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Misc |
+| `die-elephant-2.mp3` | ANMLWcat_Lion growls & elephant trumpets in distance_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-hippo-1.mp3` | Common Hippopotamus, iNaturalist observation 47189274 | Tuoichen | CC BY 4.0 | https://www.inaturalist.org/observations/47189274 |
+| `die-hippo-1.mp3` | CREADino_Mastodon growls; dinosaur_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_CREATURES |
+| `hurt-buffalo-1.mp3` | Western White-bearded Wildebeest, iNaturalist observation 391056098 | Jono | CC BY 4.0 | https://www.inaturalist.org/observations/391056098 |
+| `die-buffalo-1.mp3` | Domestic Cattle, iNaturalist observation 364182468 | Ashwin A | CC BY 4.0 | https://www.inaturalist.org/observations/364182468 |
+| `hurt-rhino-1.mp3` | R13-04-Horse Snort | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Horses_1 |
+| `die-rhino-1.mp3` | Southern Elephant Seal, iNaturalist observation 150850259 | steve b | CC0 | https://www.inaturalist.org/observations/150850259 |
+| `hurt-muskox-1.mp3` | American Bison, iNaturalist observation 392647177 | Cody Stricker | CC BY 4.0 | https://www.inaturalist.org/observations/392647177 |
+| `die-muskox-1.mp3` | American Bison, iNaturalist observation 392647177 | Cody Stricker | CC BY 4.0 | https://www.inaturalist.org/observations/392647177 |
+| `hurt-muskox-2.mp3` | Northern Elephant Seal, iNaturalist observation 328858513 | Chris (CP) and Pamela (PP) Pipes | CC0 | https://www.inaturalist.org/observations/328858513 |
+| `die-muskox-2.mp3` | Northern Elephant Seal, iNaturalist observation 328858513 | Chris (CP) and Pamela (PP) Pipes | CC0 | https://www.inaturalist.org/observations/328858513 |
+| `hurt-porcupine-1.mp3` | ANMLWild_Porcupine puffing grunting & rattling quills_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-porcupine-1.mp3` | ANMLWild_Porcupine puffing grunting & rattling quills_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-porcupine-2.mp3` | North American Porcupine, iNaturalist observation 10674531 | Alysa Joaquin (iNaturalist user Kai Joaquin) | CC BY 4.0 | https://www.inaturalist.org/observations/10674531 |
+| `die-porcupine-2.mp3` | North American Porcupine, iNaturalist observation 10674531 | Alysa Joaquin (iNaturalist user Kai Joaquin) | CC BY 4.0 | https://www.inaturalist.org/observations/10674531 |
+| `hurt-opossum-1.mp3` | Common Brushtail Possum, iNaturalist observation 129588469 | Richard Fuller | CC0 | https://www.inaturalist.org/observations/129588469 |
+| `die-opossum-1.mp3` | Common Brushtail Possum, iNaturalist observation 129588469 | Richard Fuller | CC0 | https://www.inaturalist.org/observations/129588469 |
+| `hurt-opossum-2.mp3` | Common Brushtail Possum, iNaturalist observation 24908056 | Jacqui Geux | CC BY 4.0 | https://www.inaturalist.org/observations/24908056 |
+| `die-opossum-2.mp3` | Common Brushtail Possum, iNaturalist observation 24908056 | Jacqui Geux | CC BY 4.0 | https://www.inaturalist.org/observations/24908056 |
+| `hurt-snowleopard-1.mp3` | Bobcat, iNaturalist observation 56997232 | Bob Nieman | CC BY 4.0 | https://www.inaturalist.org/observations/56997232 |
+| `die-snowleopard-1.mp3` | Bobcat, iNaturalist observation 56997232 | Bob Nieman | CC BY 4.0 | https://www.inaturalist.org/observations/56997232 |
+| `hurt-snowleopard-2.mp3` | Bobcat, iNaturalist observation 56997232 | Bob Nieman | CC BY 4.0 | https://www.inaturalist.org/observations/56997232 |
+| `die-snowleopard-2.mp3` | Bobcat, iNaturalist observation 38076846 | Thomas Koffel | CC BY 4.0 | https://www.inaturalist.org/observations/38076846 |
+| `hurt-polarbear-1.mp3` | R19-13-Bear Roaring | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Misc |
+| `die-polarbear-1.mp3` | R19-13-Bear Roaring | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Misc |
+| `hurt-polarbear-2.mp3` | Mother bear and cubs, Denali | National Park Service | public domain | https://www.nps.gov/subjects/sound/sounds-bearcubs.htm |
+| `die-polarbear-2.mp3` | DENARUGL_20060704_163000_ Bear with Cubs Mixdown.mp3 | NPS audio, Chad Hults | public domain | https://npgallery.nps.gov/AssetDetail/c4afec76-e182-4c71-b6da-0ba6335bde71 |
+| `hurt-zebra-1.mp3` | ANMLFarm_Donkey braying_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-zebra-1.mp3` | ANMLFarm_Donkey braying_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-zebra-2.mp3` | ANMLHors_Excited horse whinny; strange squealing;_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-zebra-2.mp3` | ANMLHors_Excited horse whinny; strange squealing;_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-sable-1.mp3` | Impala (Aepyceros melampus) (W1CDR0000514 BD37).ogg | British Library | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Impala_%28Aepyceros_melampus%29_%28W1CDR0000514_BD37%29.ogg |
+| `die-sable-1.mp3` | Reeves's Muntjac, iNaturalist observation 87352824 | Matthew Wilkinson | CC0 | https://www.inaturalist.org/observations/87352824 |
+| `hurt-sable-2.mp3` | Audio S2 of: Hiss and snort call types of wild-living giraffes | Volodina EV, Volodin IA, Chelysheva EV, Frey R | CC BY 4.0 | https://doi.org/10.1186/s13104-017-3103-x |
+| `die-sable-2.mp3` | Reeves's Muntjac, iNaturalist observation 387559875 | Charles Joynson | CC0 | https://www.inaturalist.org/observations/387559875 |
+| `hurt-arcticfox-1.mp3` | Red Fox, iNaturalist observation 45312133 | er-birds | CC BY 4.0 | https://www.inaturalist.org/observations/45312133 |
+| `die-arcticfox-1.mp3` | Red Fox, iNaturalist observation 45312133 | er-birds | CC BY 4.0 | https://www.inaturalist.org/observations/45312133 |
+| `hurt-arcticfox-2.mp3` | Red Fox, iNaturalist observation 189459584 | Michael Whitehead | CC0 | https://www.inaturalist.org/observations/189459584 |
+| `die-arcticfox-2.mp3` | Red Fox, iNaturalist observation 112606758 | Charlie Farrell | CC0 | https://www.inaturalist.org/observations/112606758 |
+| `hurt-wolverine-1.mp3` | Black-footed Ferret, iNaturalist observation 209159542 | Juan Cruzado Cortés | CC BY 4.0 | https://www.inaturalist.org/observations/209159542 |
+| `die-wolverine-1.mp3` | Black-footed Ferret, iNaturalist observation 209159542 | Juan Cruzado Cortés | CC BY 4.0 | https://www.inaturalist.org/observations/209159542 |
+| `hurt-wolverine-2.mp3` | Pacific Marten, iNaturalist observation 405347212 | davidbroadland | CC0 | https://www.inaturalist.org/observations/405347212 |
+| `die-wolverine-2.mp3` | Pacific Marten, iNaturalist observation 405347212 | davidbroadland | CC0 | https://www.inaturalist.org/observations/405347212 |
+| `hurt-honeybadger-1.mp3` | Common Raccoon, iNaturalist observation 290062927 | swords | CC0 | https://www.inaturalist.org/observations/290062927 |
+| `die-honeybadger-1.mp3` | Common Raccoon, iNaturalist observation 290062927 | swords | CC0 | https://www.inaturalist.org/observations/290062927 |
+| `hurt-honeybadger-2.mp3` | Eurasian Otter, iNaturalist observation 183121328 | bitsandbugs | CC0 | https://www.inaturalist.org/observations/183121328 |
+| `die-honeybadger-2.mp3` | Eurasian Otter, iNaturalist observation 183121328 | bitsandbugs | CC0 | https://www.inaturalist.org/observations/183121328 |
+| `hurt-skunk-1.mp3` | Common Raccoon, iNaturalist observation 167125377 | Jade Fortnash | CC0 | https://www.inaturalist.org/observations/167125377 |
+| `die-skunk-1.mp3` | Common Raccoon, iNaturalist observation 167125377 | Jade Fortnash | CC0 | https://www.inaturalist.org/observations/167125377 |
+| `hurt-skunk-2.mp3` | Common Raccoon, iNaturalist observation 167125377 | Jade Fortnash | CC0 | https://www.inaturalist.org/observations/167125377 |
+| `die-skunk-2.mp3` | Common Raccoon, iNaturalist observation 167125377 | Jade Fortnash | CC0 | https://www.inaturalist.org/observations/167125377 |
+| `hurt-hare-1.mp3` | Domestic Rabbit, iNaturalist observation 265568116 | Naelin | CC BY 4.0 | https://www.inaturalist.org/observations/265568116 |
+| `die-hare-1.mp3` | Domestic Rabbit, iNaturalist observation 265568116 | Naelin | CC BY 4.0 | https://www.inaturalist.org/observations/265568116 |
+| `hurt-gorilla-1.mp3` | ANMLPrim_Chimpanzee whimper and scream_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-gorilla-1.mp3` | ANMLPrim_Chimpanzee whimper and scream_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-gorilla-2.mp3` | ANMLPrim_Chimpanzee Loud screams_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-gorilla-2.mp3` | ANMLPrim_Chimpanzee Loud screams_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-anteater-1.mp3` | Grey Seal, iNaturalist observation 130967429 | Daniel Linzbauer | CC BY 4.0 | https://www.inaturalist.org/observations/130967429 |
+| `die-anteater-1.mp3` | Grey Seal, iNaturalist observation 130967382 | Daniel Linzbauer | CC BY 4.0 | https://www.inaturalist.org/observations/130967382 |
+| `hurt-armadillo-1.mp3` | Common Hedgehog, iNaturalist observation 125755330 | Tony L. Price | CC0 | https://www.inaturalist.org/observations/125755330 |
+| `die-armadillo-1.mp3` | Common Hedgehog, iNaturalist observation 125755330 | Tony L. Price | CC0 | https://www.inaturalist.org/observations/125755330 |
+| `hurt-armadillo-2.mp3` | Common Hedgehog, iNaturalist observation 125755330 | Tony L. Price | CC0 | https://www.inaturalist.org/observations/125755330 |
+| `die-armadillo-2.mp3` | Common Hedgehog, iNaturalist observation 125755330 | Tony L. Price | CC0 | https://www.inaturalist.org/observations/125755330 |
+| `hurt-capybara-1.mp3` | Capybara, iNaturalist observation 90187694 | Stan Rullman | CC BY 4.0 | https://www.inaturalist.org/observations/90187694 |
+| `die-capybara-1.mp3` | Coypu, iNaturalist observation 270828870 | Yves Bas | CC BY 4.0 | https://www.inaturalist.org/observations/270828870 |
+| `hurt-smilodon-1.mp3` | Quantitative analysis of vocalizations of captive Sumatran tigers, supplementary sound sm1557 | Shanna J. Rose, Drew Allen, Dan Noble, Jennifer A. Clarke | CC BY 4.0 | https://doi.org/10.6084/m9.figshare.4738078 |
+| `die-smilodon-1.mp3` | Quantitative analysis of vocalizations of captive Sumatran tigers, supplementary sound sm1557 | Shanna J. Rose, Drew Allen, Dan Noble, Jennifer A. Clarke | CC BY 4.0 | https://doi.org/10.6084/m9.figshare.4738078 |
+| `hurt-smilodon-2.mp3` | ANMLWcat_Two lions roaring; medium distance_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-smilodon-2.mp3` | ANMLWcat_Two lions roaring; medium distance_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-irishelk-1.mp3` | Elk bull and cows (YELLElkBullandCows20151018T012) | National Park Service | public domain | https://www.nps.gov/yell/learn/photosmultimedia/sounds-elk.htm |
+| `die-irishelk-1.mp3` | Elk bull and cows (YELLElkBullandCows20151018T012) | National Park Service | public domain | https://www.nps.gov/yell/learn/photosmultimedia/sounds-elk.htm |
+| `hurt-irishelk-2.mp3` | Western Roe Deer, iNaturalist observation 199970246 | Patrascu Lucian-Marius | CC0 | https://www.inaturalist.org/observations/199970246 |
+| `die-irishelk-2.mp3` | Western Roe Deer, iNaturalist observation 199970246 | Patrascu Lucian-Marius | CC0 | https://www.inaturalist.org/observations/199970246 |
+| `hurt-mammoth-1.mp3` | CREAMnstr_Elephant grunt and squeal slowed down to_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_CREATURES |
+| `die-mammoth-1.mp3` | CREAMnstr_Elephant grunt and squeal slowed down to_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_CREATURES |
+| `hurt-daeodon-1.mp3` | R01-56-Pig Snorts and Squeals | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Farm |
+| `die-daeodon-1.mp3` | R01-56-Pig Snorts and Squeals | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Farm |
+| `hurt-daeodon-2.mp3` | Peccaries, iNaturalist observation 258162169 | Jan Ebr & Ivana Ebrová | CC BY 4.0 | https://www.inaturalist.org/observations/258162169 |
+| `die-daeodon-2.mp3` | Peccaries, iNaturalist observation 258162169 | Jan Ebr & Ivana Ebrová | CC BY 4.0 | https://www.inaturalist.org/observations/258162169 |
+| `hurt-gigantopithecus-1.mp3` | ANMLPrim_Gibbon squeals_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-gigantopithecus-1.mp3` | Siamang, iNaturalist observation 231544356 | Huey | CC BY 4.0 | https://www.inaturalist.org/observations/231544356 |
+| `hurt-gigantopithecus-2.mp3` | ANMLPrim_Gibbon squeals_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `die-gigantopithecus-2.mp3` | ANMLPrim_Gibbon squeals_CS_USC | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_ANIMALS |
+| `hurt-megatherium-1.mp3` | S4 Audio, male giant panda bark | Charlton BD, Owen MA, Zhou X, Zhang H, Swaisgood RR | CC BY 4.0 | https://doi.org/10.1371/journal.pone.0225772 |
+| `die-megatherium-1.mp3` | S3 Audio, male giant panda moan | Charlton BD, Owen MA, Zhou X, Zhang H, Swaisgood RR | CC BY 4.0 | https://doi.org/10.1371/journal.pone.0225772 |

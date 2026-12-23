@@ -1,7 +1,8 @@
 import { MARGIN } from './loops.ts';
 import type { Tune } from './tracks.ts';
 import { VOICE_NAMES } from './voices.ts';
-import type { Cue, VoiceName } from './voices.ts';
+import type { Cue } from './voices.ts';
+import { picked, soundFile } from './picks.ts';
 
 // The only part that touches the browser's sound. Browsers stay silent until the first press, so it wakes up then.
 const LOUDNESS = { sounds: 0.45, music: 0.35 };
@@ -17,7 +18,7 @@ const startOf = (buffer: AudioBuffer): number => Math.max(0, buffer.getChannelDa
 export class Speaker {
   private context: AudioContext | null = null;
   private taps: Readonly<Record<Channel, GainNode>> | null = null; // everything heard runs through one of the two
-  private readonly sounds = new Map<VoiceName, Sound>();
+  private readonly sounds = new Map<string, Sound>();
   private playing: (Tune & { readonly source: AudioBufferSourceNode; readonly gain: GainNode }) | null = null;
   private wanted: Tune | null = null;
   private loading = '';
@@ -59,12 +60,12 @@ export class Speaker {
   play(cues: readonly Cue[]): void {
     const { context, taps } = this;
     if (context === null || taps === null || this.hushed.sound) return;
-    for (const { voice, pitch, late = 0 } of cues) {
+    for (const { voice, pitch, late = 0, loud = 1 } of cues) {
       const sound = this.sounds.get(voice);
       if (sound === undefined) continue; // not here yet
       const source = context.createBufferSource();
       const gain = context.createGain();
-      gain.gain.value = LOUDNESS.sounds;
+      gain.gain.value = LOUDNESS.sounds * loud;
       source.buffer = sound.buffer;
       source.playbackRate.value = pitch;
       source.connect(gain).connect(taps.sound);
@@ -77,8 +78,8 @@ export class Speaker {
   }
 
   private async fetchSounds(context: AudioContext): Promise<void> {
-    await Promise.all(VOICE_NAMES.map(async (voice) => {
-      const buffer = await this.read(context, `sounds/${voice}.mp3`);
+    await Promise.all([...new Set([...VOICE_NAMES, ...picked])].map(async (voice) => {
+      const buffer = await this.read(context, soundFile(voice));
       if (buffer !== null) this.sounds.set(voice, { buffer, from: startOf(buffer) });
     }));
   }

@@ -166,7 +166,7 @@ check('nothing under the enemy says what is coming', () => {
 });
 const settings = (desk: Choice['desk'], quiet = { sound: false, music: false }) => cardsIn(pageFor(hunting(1, 'dog'), { ...UNDECIDED, desk }, { ...STILL, player: 'Mo', quiet }).widgets).map(({ title, note, press }) => [title, note, press]);
 check('the settings hold the sound, the music, the player and starting over, and ask before anything is lost', () => {
-  assert.deepEqual(settings('open'), [['sound', 'on', { kind: 'sound' }], ['music', 'on', { kind: 'music' }], ['Mo', '', { kind: 'who' }], ['rename', '', { kind: 'desk', to: 'rename' }], ['delete', '', { kind: 'desk', to: 'forget' }], ['restart', '', { kind: 'desk', to: 'sure' }], ['how to play', '', { kind: 'desk', to: 'howto' }], ['back', '', { kind: 'desk', to: 'shut' }]]);
+  assert.deepEqual(settings('open'), [['sound', 'on', { kind: 'sound' }], ['music', 'on', { kind: 'music' }], ['Mo', '', { kind: 'who' }], ['rename', '', { kind: 'desk', to: 'rename' }], ['delete', '', { kind: 'desk', to: 'forget' }], ['restart', '', { kind: 'desk', to: 'sure' }], ['how to play', '', { kind: 'desk', to: 'howto' }], ['credits', '', { kind: 'credits' }], ['back', '', { kind: 'desk', to: 'shut' }]]);
   assert.deepEqual(settings('open', { sound: true, music: false }).slice(0, 2).map(([, note]) => note), ['off', 'on']);
   assert.deepEqual(settings('sure'), [['restart', '', { kind: 'restart' }], ['back', '', { kind: 'desk', to: 'open' }]]);
   assert.deepEqual(settings('forget'), [['delete', '', { kind: 'forget' }], ['back', '', { kind: 'desk', to: 'open' }]]);
