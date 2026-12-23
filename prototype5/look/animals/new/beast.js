@@ -311,6 +311,7 @@ export function draw(g, pose = {}) {
   if (M.includes('lights')) for (let i = 0; i < 7; i++) { const [x, y, R] = back(.08 + i * .14); out.stamp(tube([[x, y + R * (i % 2 ? .75 : 1.1), i % 2 ? 2.4 : 3.6], [x + 1, y + R * (i % 2 ? .75 : 1.1), i % 2 ? 2.4 : 3.6]], { hatch: 0, add: (i + ((p.tick || 0) >> 2)) % 3 ? 1 : 3 }), 'glow', { line: false }); }
   g.look?.body?.(kit);
   out.leg = true; hind(-4, 0, kick(p.rear)); if (g.look?.sever) g.look.sever(kit, lift => fore(-3, 0, lift), stride(p.paw)); else fore(-3, 0, stride(p.paw)); out.leg = false;
+  if (B.seat) { const T = tube([a3(b(hx - hr * .8, hy - hr * .35), hr * .42), a3(b(hx - hr * .7, hy + hr * .35), hr * .5), a3(b(hx - hr * .5, hy + hr * 1.05), hr * .3)], { hatch: 0 }); filled(T, i => { T[i] = out.t[i] < 1 ? -1 : T[i] > 2 ? 5 : 4; }); out.stamp(T, g.coat, { line: false }); } // a white seat, over the hip and the thigh
   shag(); // the coat hangs over the tops of the legs
   for (const [P, coat, fur] of g.skirt || []) out.stamp(tube(P.map(([x, y, r]) => a3(b(x, y), r)), { fur, belly: 2, mark: MARKS.shaggy }), coat, { line: false }); // long hair hanging over the tops of the legs
   for (const { line, n, len, w, coat, tones } of g.drape || []) { // rows of loose locks hanging from the flank, each its own length

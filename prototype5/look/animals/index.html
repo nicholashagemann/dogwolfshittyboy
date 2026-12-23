@@ -16,7 +16,7 @@ canvas{width:100%;image-rendering:pixelated;display:block}
 <h1>The animals against the real ones</h1>
 <p id="intro"></p><main></main><p id="said" role="status"></p>
 <script type="module">
-import { ROUND, ANIMALS } from './list.js';
+const two = new URLSearchParams(location.search).get('round') === '2', { ROUND, ANIMALS } = await import(two ? './list2.js' : './list.js');
 const load = async d => import(`${d}/beast.js`), SETS = await Promise.all([load('../..'), load('./first'), load('./new')]), TITLES = ['In the game', 'First try', 'New'], [now] = SETS, { W, H } = now;
 const POSES = [{ tick: 4 }, null, { tick: 4, dy: 1, tilt: .08, head: .05, hx: 6, jaw: .75 }, { tick: 4, tilt: -.42, head: .15, paw: [14, -56], far: [12, -46], jaw: .45 }, { tick: 4, tilt: .28, head: .05, hy: 6, tail: .75, rear: [-42, -40, 1.45], rearFar: [-37, -34, 1.35] }], WHAT = ['standing', 'shadow', 'biting', 'rearing', 'kicking'];
 const main = document.querySelector('main'), make = (tag, text = '', more = {}) => Object.assign(document.createElement(tag), { textContent: text }, more);
@@ -29,7 +29,7 @@ const hand = async () => { const lines = ANIMALS.filter(([id]) => kept[id]?.pick
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* it is still handed in */ } clearTimeout(soon); soon = setTimeout(hand, 1500); };
 const [game, first, latest] = SETS.map(E => id => E.BEASTS[id]), OTHER = { wolf: { titles: ['In the game', 'Old hind legs', 'New hind legs'], picks: ['As in the game', 'Old hind legs', 'New hind legs'], genes: [[SETS[0], game], [SETS[2], latest], [SETS[2], id => ({ ...latest(id), bodyData: { ...SETS[2].BODY[id], fold: 1 } })]] } };
 for (const [id, page, real, changed] of ANIMALS) {
-  const other = OTHER[id], titles = other?.titles ?? TITLES, rowsOf = other?.genes ?? [[SETS[0], game], [SETS[1], first], [SETS[2], latest]];
+  const other = OTHER[id], titles = other?.titles ?? (two ? ['In the game', 'New'] : TITLES), rowsOf = other?.genes ?? [[SETS[0], game], ...(two ? [] : [[SETS[1], first]]), [SETS[2], latest]];
   const el = make('section', '', { id }), rows = make('div', '', { className: 'rows' }), mine = kept[id] ??= {}, sets = rowsOf.map(([E, gene]) => POSES.map(p => E.draw(gene(id), p ?? POSES[0]))), boxes = POSES.map((_, i) => box(sets.map(s => s[i])));
   sets.forEach((s, n) => { const row = make('div', '', { className: 'row' }); row.append(make('b', titles[n]), ...s.map((p, i) => paint(p, boxes[i], POSES[i] === null, `${names[id]}, ${titles[n].toLowerCase()}, ${WHAT[i]}`))); rows.append(row); });
   const line = make('p', `The real one: ${real} `); line.append(make('a', 'Photos', { href: `https://en.wikipedia.org/wiki/${page}`, target: '_blank', rel: 'noopener' }));

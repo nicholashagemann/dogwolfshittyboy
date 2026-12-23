@@ -52,7 +52,7 @@ export const MARKS_B = {
 };
 export const BODIES_B = {
   hippo: { hip: [-31, -41, 21], mid: [-4, -40, 23.5], chest: [23, -43, 22], leg: 1.6, belly: .62, fur: 0, paw: 'pad', hindX: -32, foreX: 24, hock: [0, -12], seg: [13, 12, 15, 14], shin: 1.2, apart: 17, farTop: 2, edge: 0, reach: [1.5, .5] },
-  zebra: { hip: [-29, -58, 14.5], mid: [-5, -56, 14], chest: [19, -59, 15.5], leg: .98, belly: 2, fur: 0, paw: 'hoof', hindX: -34, foreX: 20, hock: [-5, -22], seg: [22, 20, 23, 24], shin: .88 },
+  zebra: { hip: [-29, -59, 15], mid: [-6, -57.5, 15.5], chest: [18, -60, 16.5], leg: .98, belly: 2, fur: 0, paw: 'hoof', hindX: -34, foreX: 20, hock: [-5, -22], seg: [22, 20, 23, 24], shin: .88 },
   porcupine: { hip: [-22, -24, 14], mid: [-4, -26, 14.5], chest: [15, -23, 11.5], leg: 1, belly: 2, fur: 1.4, paw: 'dog', reach: [1.35, .5], hindX: -23, foreX: 15, hock: [-3, -7], seg: [10, 9, 8, 8], apart: 17, farTop: 2, edge: 0, quills: 'quill' },
   opossum: { hip: [-23, -27, 12.5], mid: [-5, -28, 12.5], chest: [14, -26, 11.5], leg: .9, belly: 2, fur: 2.4, paw: 'dog', reach: [1.3, .55], hindX: -26, foreX: 15, hock: [-3, -9], seg: [12, 11, 10, 9], apart: 17, farTop: 2, edge: 0 },
   wombat: { hip: [-23, -27, 16.5], mid: [-4, -28, 17.5], chest: [15, -27, 16], leg: 1.2, belly: 2, fur: 3, paw: 'bear', reach: [1.3, .5], hindX: -26, foreX: 17, hock: [-2, -8], seg: [10, 9, 9, 8], edge: 0 },
@@ -88,7 +88,7 @@ export const HEADS_B = {
     headMark: [[1, [[25, 1], [26.4, 1], [26.4, 2.4], [25, 2.4]]], [1, [[29, 4], [30.4, 4], [30.4, 5.4], [29, 5.4]]], [1, [[34, 4], [35.4, 4], [35.4, 5.4], [34, 5.4]]]],
     nose: [[33, -9], [37, -8], [37, -6], [34, -6]], lip: [[44, 8], [39, 12], [30, 12], [20, 9], [13, 9]], fangs: [[38, 6, 4], [33, 2, 2], [30, 3, 3]], lipY: 11,
     jaw: { at: [4, 12], rest: .14, tone: 2, p: [[-5, -2], [10, 0], [24, -1], [34, -2], [37, 1], [36, 6], [27, 8], [10, 8], [-3, 6]], teeth: [[33, 8, 4]] } },
-  zebra: { neck: [12.6, 8], flow: 1, slim: .9, at: [46, -89], earGap: 4, eye: [4, -4], eyeMap: 'bead', iris: ['#5a3a28', '#33211a'], flat: [26, 21], comb: { coat: 'zebra', r: 4.6, mark: 'zebraMane' },
+  zebra: { neck: [14.6, 8.4], flow: 1, slim: .92, at: [43, -95], earGap: 4, eye: [4, -4], eyeMap: 'bead', iris: ['#5a3a28', '#33211a'], flat: [26, 21], comb: { coat: 'zebra', r: 4.6, mark: 'zebraMane' },
     earShape: [[[-7, -8], [-9, -18], [-6, -23], [-2, -18], [0, -10]], [[-6, -10], [-7, -17], [-5, -19], [-3, -11]]], earPlanes: [[0, [[-9, -18], [-6, -23], [-2, -18]]]],
     shape: [[-10, -1], [-7, -10], [0, -12], [8, -9], [17, -5], [25, 0], [30, 4], [31, 9], [27, 12], [18, 10], [11, 11], [5, 14], [-4, 14], [-11, 7]],
     planes: [[2, [[-10, 3], [0, 6], [12, 6], [18, 10], [11, 11], [5, 14], [-4, 14], [-11, 7]]]],
@@ -249,5 +249,5 @@ export function shell({ out, tube, b, B }, coat, mark) {
   out.stamp(T, coat, { edge: 0 });
 }
 export function humps({ out, tube, b, B }, coat) {
-  for (const [dx, dy, r] of B.humps) { const [x, y] = b(B.mid[0] + dx, B.mid[1] + dy); out.stamp(tube([[x + 1, y + 14, r * 1.4], [x, y + 3, r], [x - 1, y - 4, r * .8]], { fur: 1.4 }), coat, { line: false }); }
+  for (const [dx, dy, r] of B.humps) { const [x, y] = b(B.mid[0] + dx, B.mid[1] + dy); out.stamp(tube([[x + 2, y + 13, r * 1.35], [x, y + 3, r * .95], [x - 2, y - 5, r * .62], [x - 4.5, y - 11, r * .3]], { fur: 1.2 }), coat, { line: false }); }
 }
