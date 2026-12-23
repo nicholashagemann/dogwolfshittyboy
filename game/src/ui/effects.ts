@@ -12,11 +12,11 @@ type Spot = { readonly x: number; readonly y: number; readonly d: number; readon
 type Words = { readonly on: Side; readonly words: string; readonly x: number; readonly y: number; readonly life: number }; // on: whose it is
 export type Mark = Exclude<Gesture, 'bite'>; // a bite needs no mark: the mouth is there
 export type Effect =
-  | (Spot & { readonly kind: Mark | 'spark' | 'dust' | 'whiff'; readonly life: number })
+  | (Spot & { readonly kind: Mark | 'spark' | 'dust' | 'whiff' | 'crack'; readonly life: number })
   | { readonly kind: 'mood'; readonly status: Status; readonly x: number; readonly y: number; readonly life: number }
   | (Words & { readonly kind: 'number' })
   | (Words & { readonly kind: 'said'; readonly tone: Tone; readonly span: readonly [from: number, to: number] }); // this one is placed on the screen, not in the world
-export const LIFE: Readonly<Record<Mark | 'whiff', number>> = { whiff: 5, claw: 7, slam: 8, howl: 11, guard: 10 };
+export const LIFE: Readonly<Record<Mark | 'whiff' | 'crack', number>> = { crack: 18, whiff: 5, claw: 7, slam: 8, howl: 11, guard: 10 };
 type Rects = Pick<Brush, 'rect'>;
 
 const claw = (brush: Rects, { x, y, d }: Spot, life: number): void => {
@@ -86,12 +86,25 @@ const whiff = (brush: Rects, { x, y, d }: Spot, life: number): void => {
 // The same mark, drawn larger around its own middle.
 const larger = (brush: Rects, { x, y, size = 1 }: Spot): Rects => (size === 1 ? brush : { rect: (left, top, w, h, colour) => { brush.rect(x + (left - x) * size, y + (top - y) * size, Math.ceil(w * size), Math.ceil(h * size), colour); } });
 
-const PAINTERS = { whiff, claw, slam, howl, guard, spark, dust } as const;
+// The ground splits: jagged lines run away from the blow, and close again.
+const crack = (brush: Rects, { x, y, size = 1 }: Spot, life: number): void => {
+  const age = LIFE.crack - life;
+  for (const [way, slope, long] of [[1, 0.1, 62], [-1, 0.16, 50], [1, 0.42, 34], [-1, 0.5, 30], [1, -0.06, 40]] as const) {
+    const [from, to] = [Math.max(0, age - 9) * 7, Math.min(long * size, 8 + age * 16)];
+    for (let q = from; q < to; q += 2) {
+      const [jag, wide] = [[0, 2, 3, 1, -2, -3, -1][Math.floor(q / 4) % 7] ?? 0, q < to * 0.45 ? 3 : 2];
+      brush.rect(x + way * q, y + 2 + q * slope + jag, 2, wide, '#1f2c4a');
+      brush.rect(x + way * q, y + 2 + q * slope + jag + wide, 2, 1, '#e6f6ff');
+    }
+  }
+};
+
+const PAINTERS = { crack, whiff, claw, slam, howl, guard, spark, dust } as const;
 
 export const paintEffect = (brush: Brush, effect: Effect): void => {
   if ('words' in effect) return; // letters belong to the sharp layer on top
   if (effect.kind === 'mood') paintBurst(brush, effect.status, effect.x, effect.y, effect.life);
-  else PAINTERS[effect.kind](larger(brush, effect), effect, effect.life);
+  else PAINTERS[effect.kind](effect.kind === 'crack' ? brush : larger(brush, effect), effect, effect.life);
 };
 // Letters: how long there is to read them, and one colour for each kind of news.
 export const SAID = 24; // two seconds

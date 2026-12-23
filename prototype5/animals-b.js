@@ -247,6 +247,19 @@ export function shell({ out, tube, b, B }, coat, mark) {
   for (let i = 0; i < T.length; i++) if (!T[i]) T[i] = -1; // below the rim there is no shell
   out.stamp(T, coat, { edge: 0 });
 }
+// The same animal rolled up: hard plates all round, bands over the back, the tail closing the gap beside the head.
+export function ball({ out, tube, b, B, zx, zy, wx, wy }, g, marks) {
+  const R = B.ball, at = (a, r) => b(Math.cos(a) * r, -44 + Math.sin(a) * r), [ox, oy] = b(0, -44), turn = Math.atan2(at(0, 9)[1] - oy, at(0, 9)[0] - ox), cx = wx(zx(ox)), cy = wy(zy(oy)), size = wx(zx(ox + R)) - cx;
+  const plates = (x, y, v, t, n) => { // seen from the side the plates meet in the middle, like the slices of an orange
+    const a = (Math.atan2(y - cy, x - cx) - turn + 9 * Math.PI) % (2 * Math.PI) / (2 * Math.PI), r = Math.hypot(x - cx, y - cy) / size; // 0: behind
+    if (r < .2) return 1;
+    if (a > .1 && a < .56) return ((a - .1) * 13) % 1 < .24 ? 1 : v;
+    return x % 4 === 0 && y % 3 === 0 ? Math.max(1, v - 1) : v;
+  };
+  out.stamp(tube([[ox - .4, oy, R], [ox + .4, oy, R]], { hatch: 0, mark: plates }), g.coat);
+  const w = Math.min(4.6, Math.max(2.6, (g.tailShape?.[0]?.[2] ?? 4) * .9)), T = [2.9, 2.55, 2.2, 1.85, 1.5].map((a, i) => [...at(a, R - w * .3), w * (1 - i * .19)]);
+  out.stamp(tube(T, { hatch: 0, mark: marks[g.tailMark] }), g.tailCoat || g.coat);
+}
 export function humps({ out, tube, b, B }, coat) {
   for (const [dx, dy, r] of B.humps) { const [x, y] = b(B.mid[0] + dx, B.mid[1] + dy); out.stamp(tube([[x + 1, y + 14, r * 1.4], [x, y + 3, r], [x - 1, y - 4, r * .8]], { fur: 1.4 }), coat, { line: false }); }
 }

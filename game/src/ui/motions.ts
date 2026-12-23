@@ -7,13 +7,13 @@ import { growthOf, ripeOf } from '../rules/creature.ts';
 import { SPECIAL_MOTIONS } from './specials.ts';
 
 // Every way an animal can move, as key poses at twelve frames a second. The first pose is the tell: what it holds while it threatens, and where the attack starts.
-export type Amount = 'over' | 'hold' | 'shut' | 'off' | 'rise' | 'dy' | 'tilt' | 'head' | 'hx' | 'hy' | 'jaw' | 'tail' | 'turn' | 'glare' | 'quake' | 'fade';
+export type Amount = 'over' | 'hold' | 'shut' | 'off' | 'rise' | 'dy' | 'tilt' | 'head' | 'hx' | 'hy' | 'jaw' | 'tail' | 'turn' | 'glare' | 'quake' | 'fade' | 'ball' | 'trunk' | 'swell' | 'sink' | 'wet';
 export type Limb = 'paw' | 'far' | 'rear' | 'rearFar'; // near and far front foot, near and far hind foot
 export type Change = Partial<Record<Amount, number>> & Partial<Record<Limb, readonly number[]>>; // a foot moves x, y and turns
 type Key = readonly [frame: number, pose: Change];
 export type Gesture = 'bite' | 'claw' | 'slam' | 'howl' | 'guard'; // what the hit looks like
 export type Keys = readonly Key[];
-export type Motion = { readonly gesture: Gesture; readonly hit: number; readonly first?: number; readonly eyes?: readonly [on: number, off: number]; readonly keys: readonly Key[]; readonly them?: readonly Key[] }; // first: when it hits the other part, if it hurts two; eyes: the frames its hands lie over the enemy's eyes; them: what it does to the enemy meanwhile, if it lands
+export type Motion = { readonly gesture: Gesture; readonly hit: number; readonly first?: number; readonly by?: 'trunk'; readonly eyes?: readonly [on: number, off: number]; readonly keys: readonly Key[]; readonly them?: readonly Key[] }; // first: when it hits the other part, if it hurts two; by: what it holds them with, if not its paws; eyes: the frames its hands lie over the enemy's eyes; them: what it does to the enemy meanwhile, if it lands
 
 const BITING = { off: 72, dy: 1, tilt: 0.08, head: 0.05, hx: 6 };
 const BUTTING = { off: 78, dy: 3, tilt: 0.14, head: 0.95, hx: 12, hy: 13 };
@@ -172,12 +172,12 @@ const BODIES: Choices = {
   ...all('rump', 'porcupine', 'wombat'),
 };
 const SPECIALS: Choices = {
-  ...all('charge', 'moose'), ...all('hook', 'elephant', 'giraffe'),
+  ...all('charge', 'moose'), giraffe: 'flail', elephant: 'toss', lion: 'bellow', hyena: 'worry', hippo: 'surge', polarbear: 'icebreak', arcticfox: 'dive',
   bull: 'sweep', boar: 'jerk', bighorn: 'ram', bison: 'trample', snowleopard: 'leap', rhino: 'drive',
-  ...all('chomp', 'hyena', 'hippo'), ...all('hamstring', 'wolf'), ...all('spray', 'skunk'), ...all('beat', 'gorilla'), ...all('roar', 'lion'),
-  ...all('butt', 'armadillo'), ...all('stomp', 'polarbear'), ...all('rampage', 'grizzly'), ...all('vanish', 'lynx'),
+  ...all('hamstring', 'wolf'), ...all('spray', 'skunk'), ...all('beat', 'gorilla'),
+  armadillo: 'roll', ...all('rampage', 'grizzly'), ...all('vanish', 'lynx'),
   gigantopithecus: 'grab', smilodon: 'stab', irishelk: 'rake', mammoth: 'tusks', daeodon: 'crush', megatherium: 'cleave', // the extinct animals' signature moves
-  ...all('pounce', 'cougar', 'cheetah', 'arcticfox'), spidermonkey: 'slap',
+  ...all('pounce', 'cougar', 'cheetah'), spidermonkey: 'slap',
 };
 const BY_PART: Readonly<Record<Part, MotionName>> = { head: 'bite', legs: 'swipe', body: 'slam', tail: 'rump' };
 
@@ -187,7 +187,7 @@ const trick = (id: SpeciesId): MotionName => {
 };
 
 // A signature move, and a special with a motion of its own, shows more at full charge.
-const AT_FULL: Readonly<Partial<Record<MotionName, MotionName>>> = { grab: 'grabbed', stab: 'stabbed', rake: 'raked', tusks: 'tusked', crush: 'crushed', cleave: 'cleaved', sweep: 'swept', jerk: 'jerked', leap: 'plunge', ram: 'rammed', trample: 'trampled', drive: 'driven', slap: 'peekaboo' };
+const AT_FULL: Readonly<Partial<Record<MotionName, MotionName>>> = { grab: 'grabbed', stab: 'stabbed', rake: 'raked', tusks: 'tusked', crush: 'crushed', cleave: 'cleaved', sweep: 'swept', jerk: 'jerked', leap: 'plunge', ram: 'rammed', trample: 'trampled', drive: 'driven', roll: 'bowled', flail: 'windmill', toss: 'hurl', bellow: 'thunder', worry: 'savage', surge: 'engulf', icebreak: 'shatter', dive: 'deepdive', slap: 'peekaboo' };
 // A bison runs out of the picture on one side and comes back in on the other. Nobody else may step back out of it.
 export const fromBehind = (name: MotionName): boolean => name === 'trample' || name === 'trampled';
 export const runsOn = (name: MotionName): boolean => name === 'trample' || name === 'drive';

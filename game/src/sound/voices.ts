@@ -30,7 +30,7 @@ const CALLS: Readonly<Record<SpeciesId, VoiceName>> = {
 };
 const MADE_BY: Readonly<Record<MotionName, VoiceName | 'own'>> = {
   bite: 'bite', snap: 'bite', hamstring: 'bite', chomp: 'chomp', nip: 'nip', swipe: 'claw', flurry: 'claw', maul: 'maul', grabbed: 'maul', grab: 'maul', cleaved: 'maul', cleave: 'claw', stabbed: 'chomp', stab: 'bite', crushed: 'chomp', crush: 'chomp', raked: 'gore', rake: 'gore', tusked: 'gore', tusks: 'gore', rampage: 'maul', vanish: 'vanish',
-  sweep: 'gore', swept: 'gore', jerk: 'gore', jerked: 'gore', leap: 'pounce', plunge: 'maul', ram: 'butt', rammed: 'butt', trample: 'slam', trampled: 'slam', drive: 'gore', driven: 'gore',
+  sweep: 'gore', swept: 'gore', jerk: 'gore', jerked: 'gore', leap: 'pounce', plunge: 'maul', ram: 'butt', rammed: 'butt', trample: 'slam', trampled: 'slam', drive: 'gore', driven: 'gore', roll: 'slam', bowled: 'slam', bellow: 'own', thunder: 'own', worry: 'bite', savage: 'chomp', flail: 'gore', windmill: 'gore', icebreak: 'stomp', shatter: 'stomp', dive: 'pounce', deepdive: 'pounce', surge: 'chomp', engulf: 'chomp', toss: 'slam', hurl: 'maul',
   punch: 'punch', peekaboo: 'punch', slap: 'punch', buck: 'kick', chop: 'kick', stomp: 'stomp', slam: 'slam', crash: 'slam', rump: 'slam', butt: 'butt', pounce: 'pounce', hook: 'gore', charge: 'gore',
   beat: 'drum', spray: 'spray', guard: 'guard', howl: 'own', moonsong: 'own', roar: 'own', growl: 'own', glare: 'own',
 };

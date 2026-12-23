@@ -10,11 +10,15 @@ export type Stage = Readonly<Record<'tick' | 'dy' | 'tilt' | 'head' | 'hx' | 'hy
   readonly turned: boolean; readonly glare: boolean; readonly quake: number;
   readonly fade: number; // 0 solid to 1 gone
   readonly over: boolean; // upside down
+  readonly ball: boolean; // rolled up
+  readonly trunk: number; readonly swell: number; // where an elephant points its trunk, and how far a lion's mane stands out
+  readonly sink: number; readonly wet: boolean; // how deep it is in the ground: at 1 only its eyes look out, at 2 it is gone; in water or in snow
   readonly hold: number; // 0 on its own feet to 1 between the attacker's front paws
   readonly shed?: number; // its antlers on their way down: 0 on its head, 1 on the ground
 };
 // aim: the part it goes for; sink: how far that goes down under the blow; past: how far a miss carries it on, or a guard keeps it off; gathered: 0 to 1, for a full charge
-export type Strike = { readonly aim: Part; readonly sink: number; readonly past: number; readonly gathered: number };
+// curled: it goes for someone who is rolled up
+export type Strike = { readonly aim: Part; readonly curled?: boolean; readonly sink: number; readonly past: number; readonly gathered: number };
 export type Doing =
   | { readonly kind: 'waiting' }
   | { readonly kind: 'threatening'; readonly motion: MotionName }
@@ -25,7 +29,7 @@ export type Doing =
   | { readonly kind: 'fallen' };
 
 const WEARY: Change = { dy: 3, head: 0.16, hy: 3 };
-const AMOUNTS: readonly Amount[] = ['off', 'rise', 'dy', 'tilt', 'head', 'hx', 'hy', 'jaw', 'tail', 'turn', 'glare', 'quake', 'fade', 'over', 'hold', 'shut'];
+const AMOUNTS: readonly Amount[] = ['off', 'rise', 'dy', 'tilt', 'head', 'hx', 'hy', 'jaw', 'tail', 'turn', 'glare', 'quake', 'fade', 'over', 'hold', 'shut', 'ball', 'trunk', 'swell', 'sink', 'wet'];
 const LIMBS: readonly Limb[] = ['paw', 'far', 'rear', 'rearFar'];
 const ease = (t: number): number => t * t * (3 - 2 * t);
 
@@ -70,6 +74,6 @@ export const poseFor = (doing: Doing, hp: number, tick: number, phase: number): 
   return {
     tick, off: sum('off'), rise: sum('rise'), dy: sum('dy'), tilt: sum('tilt'), head: sum('head'), hx: sum('hx'), hy: sum('hy'), jaw: sum('jaw'), tail: sum('tail'),
     paw: reach('paw'), far: reach('far'), rear: reach('rear'), rearFar: reach('rearFar'),
-    turned: sum('turn') >= 0.5, glare: sum('glare') >= 0.5, quake: sum('quake'), fade: sum('fade'), over: sum('over') >= 0.5, hold: sum('hold'), blink: doing.kind === 'hurt' || sum('shut') >= 0.5 || (tick + phase) % 47 < 2,
+    turned: sum('turn') >= 0.5, glare: sum('glare') >= 0.5, quake: sum('quake'), fade: sum('fade'), over: sum('over') >= 0.5, ball: sum('ball') >= 0.5, trunk: sum('trunk'), swell: sum('swell'), sink: sum('sink'), wet: sum('wet') >= 0.5, hold: sum('hold'), blink: doing.kind === 'hurt' || sum('shut') >= 0.5 || (tick + phase) % 47 < 2,
   };
 };

@@ -5,7 +5,7 @@ export type Anchors = { eye?: readonly [number, number]; mouth?: readonly [numbe
 export type Pose = {
   readonly tick?: number; readonly dy?: number; readonly tilt?: number; readonly head?: number; readonly hx?: number; readonly hy?: number; readonly jaw?: number; readonly tail?: number;
   readonly paw?: readonly number[]; readonly far?: readonly number[]; readonly rear?: readonly number[]; readonly rearFar?: readonly number[];
-  readonly turn?: number; readonly lick?: number; readonly blink?: boolean; readonly glare?: boolean; readonly flip?: boolean; readonly shift?: number; readonly drop?: number; readonly fallen?: boolean;
+  readonly turn?: number; readonly lick?: number; readonly blink?: boolean; readonly ball?: boolean; readonly trunk?: number; readonly swell?: number; readonly glare?: boolean; readonly flip?: boolean; readonly shift?: number; readonly drop?: number; readonly fallen?: boolean;
   readonly shed?: number; readonly stay?: number; readonly about?: number; readonly lift?: number; readonly out?: Anchors;
 };
 export const W: number;

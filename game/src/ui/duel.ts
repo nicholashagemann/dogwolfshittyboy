@@ -1,5 +1,4 @@
 import { geneOf, woundsOf } from '../art/animal.ts';
-import type { Gene } from '../art/animal.ts';
 import { moveOf, movesOf, perk, statOf, titleOf } from '../rules/creature.ts';
 import { canAim } from '../rules/aim.ts';
 import { isCalm } from '../rules/mind.ts';
@@ -13,18 +12,17 @@ import { PARTS, TELLS } from '../rules/moves.ts';
 import type { MoveId, Part } from '../rules/moves.ts';
 import { abilityOf } from './ability.ts';
 import type { Beast } from './beast.ts';
-import { heldBy, reaching, walkUp } from './grip.ts';
-import type { Grip } from './grip.ts';
-import { FIELD, pivot, roomBehind, standFor, toScreen, zoomFor } from './camera.ts';
+import { placeOf } from './placing.ts';
+import { FIELD, pivot, standFor, toScreen, zoomFor } from './camera.ts';
 import type { Stand } from './camera.ts';
 import { brewOf } from './brew.ts';
 import { tagsOf } from './tags.ts';
 import { livesSpots } from './lives.ts';
 import { WORLD } from '../places/plot.ts';
 import { poseFor } from './motion.ts';
-import type { Doing, Stage } from './motion.ts';
-import { carry, hides } from './reach.ts';
-import { fromBehind, motionAt } from './motions.ts';
+import type { Doing } from './motion.ts';
+import { hides } from './reach.ts';
+import { motionAt } from './motions.ts';
 import { oddsOf } from '../rules/aim.ts';
 import { effectsFor, hintFor, killsFor, levelShown, oddsIn, powerOf } from './facts.ts';
 import type { Effect } from './facts.ts';
@@ -135,14 +133,6 @@ const NIGHT = { you: { colour: [70, 20, 26], amount: 0.55 }, foe: { colour: [12,
 // Fear shows as a tremble of one pixel, only while it stands waiting, so it is never mistaken for a stance.
 const tremble = (fear: number, { doing, calm, tick }: Showing): number => Number(fear > 0 && doing === null && !calm && tick % 4 === 0);
 const other = (side: Side): Side => (side === 'you' ? 'foe' : 'you');
-type Placing = { readonly does: Doing; readonly plain: Stage; readonly gripOf: (by: Side) => Grip; readonly side: Side; readonly target: Gene };
-const placed = ({ does, plain, gripOf, side, target }: Placing): Stage & { readonly shift: number } => {
-  if (does.kind === 'taking') return { ...plain, ...heldBy(gripOf(other(side)), does.motion, does.t) };
-  if (does.kind !== 'acting') return { ...plain, shift: 0 };
-  const { ahead, stage } = carry({ ...gripOf(side), target, ...(does.blow ?? { aim: 'body' }) }, does.motion, does.t, plain);
-  const over = walkUp(gripOf(side), does.motion, does.t);
-  return { ...reaching(stage, over), shift: over.step + ahead * (side === 'you' ? 1 : -1) };
-};
 // Whoever strikes is in front, unless it would hide the other.
 const inOrder = (fight: Fight, stand: Stand, doing: Cast['doing']): readonly Side[] => {
   const by = doing.you.kind === 'acting' ? 'you' : 'foe';
@@ -150,19 +140,14 @@ const inOrder = (fight: Fight, stand: Stand, doing: Cast['doing']): readonly Sid
   const hidden = does.kind === 'acting' && does.blow !== undefined && hides({ stand, by, gene: geneOf(fight[by].creature), target: geneOf(fight[other(by)].creature), ...does.blow }, does.motion);
   return hidden ? [by, other(by)] : [other(by), by];
 };
-const LOOSE: ReadonlySet<Doing['kind']> = new Set(['taking', 'leaving']);
-const isLoose = (does: Doing): boolean => LOOSE.has(does.kind) || (does.kind === 'acting' && fromBehind(does.motion));
 const beastsIn = (fight: Fight, { stand, doing, marks, glint, dark = 0 }: Cast, showing: Showing): Beast[] =>
   inOrder(fight, stand, doing).map((side) => {
-    const { x, growth } = stand[side];
-    const does = doing[side];
-    const gripOf = (by: Side): Grip => ({ stand, by, gene: geneOf(fight[by].creature) });
+    const { growth } = stand[side];
     const { tick, flash } = showing;
-    const { creature, hp, status } = fight[side];
-    const { shift, ...free } = placed({ does, plain: poseFor(does, hp, tick, side === 'you' ? 3 : 8), gripOf, side, target: geneOf(fight[other(side)].creature) });
-    const stage = isLoose(does) ? free : { ...free, off: Math.max(free.off, -roomBehind(stand, side)) }; // nobody steps back out of the picture
+    const { creature, status } = fight[side];
+    const { x, stage } = placeOf({ fight, stand, doing, tick }, side);
     return {
-      x: x + shift + tremble(status.fear, showing), growth, creature, broken: woundsOf(fight[side]), lunge: stand.lunge, flip: side === 'foe', flash: flash === side,
+      x: x + tremble(status.fear, showing), growth, creature, broken: woundsOf(fight[side]), lunge: stand.lunge, flip: side === 'foe', flash: flash === side,
       stage: { ...stage, shed: showing.shed?.[side] ?? 1 }, mark: marks[side], glint: glint && side === 'foe',
       down: doing[side].kind === 'fallen', moods: dark === 0 && STILL.has(doing[side].kind) ? shownMoods(status, tick) : [], shade: dark > 0 ? { ...NIGHT[side], amount: NIGHT[side].amount * dark } : null,
     };

@@ -1,4 +1,4 @@
-import { handsOf } from '../art/animal.ts';
+import { handsOf, pointsOf } from '../art/animal.ts';
 import type { Gene } from '../art/animal.ts';
 import type { Side } from '../rules/fight.ts';
 import { pivot } from './camera.ts';
@@ -17,6 +17,7 @@ const CLEAR = 36; // though not before it is well off the ground
 const TOO_BIG = 1.7; // this many times taller than the attacker, and it only gets a yank
 const YANK = 16;
 const tall = ({ reach, growth }: Standing): number => reach.top * growth;
+export const isTooBig = (me: Standing, it: Standing): boolean => tall(it) > tall(me) * TOO_BIG;
 const sidesOf = ({ stand, by }: Grip): readonly [me: Standing, it: Standing, d: number] => (by === 'you' ? [stand.you, stand.foe, 1] : [stand.foe, stand.you, -1]);
 
 // The frame in which the paws close, or -1 if this motion holds nobody.
@@ -49,7 +50,7 @@ type Paws = { readonly along: number; readonly up: number; readonly off: number 
 const pawsAt = ({ stand, gene, ...grip }: Grip, name: MotionName, t: number): Paws => {
   const [me] = sidesOf({ stand, gene, ...grip });
   const pose = poseFor({ kind: 'acting', motion: name, t }, 1, 0, 0);
-  const [along, up] = handsOf(gene, pose);
+  const [along, up] = motion(name).by === 'trunk' ? pointsOf(gene, pose).mouth : handsOf(gene, pose);
   return { along: pose.off * (pose.off > 0 ? stand.lunge : 1) + (pose.turned ? pivot(me.reach, me.growth) : 0) + along * me.growth, up: up * me.growth, off: pose.off };
 };
 
@@ -87,7 +88,7 @@ export const heldBy = (grip: Grip, name: MotionName, t: number): Held => {
   const [me, it, d] = sidesOf(grip);
   if (closed < 0) return { shift: 0, rise: rise * liftOf(me, it), over: turned };
   if (t < closed) return { shift: 0, rise: 0, over: false };
-  if (tall(it) > tall(me) * TOO_BIG) return { shift: -YANK * hold * Math.min(1, (t - closed) / 2) * d, rise: 0, over: false };
+  if (isTooBig(me, it)) return { shift: -YANK * hold * Math.min(1, (t - closed) / 2) * d, rise: 0, over: false };
   const [then, now] = [pawsAt(grip, name, closed), pawsAt(grip, name, t)];
   const up = now.up - then.up;
   const over = turned || (up > CLEAR && up + tall(it) > CEILING);

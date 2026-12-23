@@ -267,6 +267,7 @@ export const MUTANTS = {
   },
   // Reflexes
   skin: { belly: k => { // a soft, creased belly that hangs a little low
+    if (k.B.ball) return; // rolled up, there is no belly to see
     const { out, tube, g, tick } = k, w = wave(tick, .3) * .5;
     loop(4, i => { const [x, y, r] = flank(k, .24 + i * .15, .78), sag = r * .12 + 1.5 + (i % 2) * 1.5; out.stamp(tube([[x - 4, y - 1, r * .26], [x + w, y + sag, r * .3], [x + 4, y - 1, r * .26]], { hatch: 0, mark: (X, Y, v) => clamp(v, 2, 3) }), g.coat); });
     loop(5, i => { const [x, y, r] = flank(k, .2 + i * .14, .3); crease(k, [[x + 2, y], [x - 2, y + r * .22], [x + 1, y + r * .44]], -1); });

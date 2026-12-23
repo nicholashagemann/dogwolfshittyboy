@@ -6,6 +6,7 @@ import type { Part, Status } from '../rules/moves.ts';
 import { makeCanvas } from './brush.ts';
 import type { Brush } from './brush.ts';
 import { FIELD, leftEdge, pivot } from './camera.ts';
+import { crumbs, hole } from './burrow.ts';
 import type { Around } from './moods.ts';
 import type { Stage } from './motion.ts';
 
@@ -68,6 +69,13 @@ const sheet = makeCanvas(SHEET.w, SHEET.h);
 const onSheet = sheet.getContext('2d', { willReadFrequently: true });
 // Shed antlers stay where they fell while the animal lunges, jumps or turns around.
 const left = ({ x, flip, stage }: Beast, at: number, facing: number): Pick<Pose, 'stay' | 'about' | 'lift'> => ({ stay: (x - at) * facing, about: facing * (flip ? -1 : 1), lift: Math.round(stage.rise) });
+// What is in the ground is not seen.
+const hideBelow = (context: Brush['context'], at: number, { sink }: Stage): void => {
+  if (sink <= 0) return;
+  context.beginPath();
+  context.rect(at - SHEET.w, WORLD.floor - SHEET.h * 2, SHEET.w * 2, SHEET.h * 2 + 1);
+  context.clip();
+};
 const stamp = ({ context }: Brush, beast: Beast, at: number, facing: number, { shift, drop }: Sheet): Anchors => {
   const { creature, broken, growth, stage, flash, down, shade } = beast;
   const out: Anchors = {};
@@ -81,6 +89,7 @@ const stamp = ({ context }: Brush, beast: Beast, at: number, facing: number, { s
   context.save();
   const up = SHEET.y + drop;
   const ground = WORLD.floor - Math.round(stage.rise);
+  hideBelow(context, at, stage);
   context.translate(at - (SHEET.x + shift) * facing, stage.over ? ground + up - Math.round(reachOf(gene).top * growth) : ground - up);
   context.scale(facing, stage.over ? -1 : 1);
   context.drawImage(sheet, trim, trim, w, h, trim, trim, w, h);
@@ -100,9 +109,12 @@ export const paintBeast = (brush: Brush, beast: Beast, zoom: number): Around => 
   const reach = reachOf(geneOf(creature));
   const { front, back, spots } = reach;
   const { at, facing } = pose(beast, reach);
-  if (stage.fade < 0.9) shadow(brush, at, (front + back) * 0.36 * growth, Math.max(0, -Math.round(stage.rise)));
+  const middle = at + ((front - back) / 2) * growth * facing;
+  if (stage.sink > 0) hole(brush, middle, (front + back) * 0.52 * growth, stage);
+  else if (stage.fade < 0.9) shadow(brush, at, (front + back) * 0.36 * growth, Math.max(0, -Math.round(stage.rise)));
   const sheets = sheetsFor(reach, growth, at, facing, zoom);
   const [found] = sheets.map((each) => ({ each, out: stamp(brush, beast, at, facing, each) }));
+  if (stage.sink > 0) crumbs(brush, middle, (front + back) * 0.52 * growth, stage);
   const where = (part: 'eye' | 'head' | 'body'): readonly [number, number] => {
     const [x, y] = found?.out[part] ?? [SHEET.x, SHEET.y - 40];
     const { shift, drop } = found?.each ?? { shift: 0, drop: 0 };

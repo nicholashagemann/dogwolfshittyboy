@@ -10,14 +10,14 @@ import { lengthOf, motion } from './motions.ts';
 import type { MotionName } from './motions.ts';
 
 // A blow has to touch. The motions say how an animal strikes; this carries it as far, as high and as low as whoever it strikes at.
-export type Lunge = Grip & { readonly target: Gene; readonly aim: Part; readonly sink?: number; readonly past?: number };
+export type Lunge = Grip & { readonly target: Gene; readonly aim: Part; readonly curled?: boolean; readonly sink?: number; readonly past?: number };
 type Tool = 'jaws' | 'skull' | 'chest' | 'rump' | 'paw' | 'hind' | 'toes'; // what it strikes with
 type Point = readonly [ahead: number, up: number];
 const TOOLS: Readonly<Partial<Record<MotionName, Tool>>> = {
   bite: 'jaws', snap: 'jaws', hamstring: 'jaws', chomp: 'jaws', nip: 'jaws',
   swipe: 'paw', flurry: 'paw', maul: 'paw', rampage: 'paw', punch: 'paw', slap: 'paw', chop: 'paw', stomp: 'paw', vanish: 'paw', buck: 'hind',
   sweep: 'skull', swept: 'skull', jerk: 'skull', jerked: 'skull', ram: 'skull', rammed: 'skull', trample: 'skull', trampled: 'skull', drive: 'skull', driven: 'skull', leap: 'toes', plunge: 'toes',
-  slam: 'chest', crash: 'chest', pounce: 'chest', rump: 'rump', butt: 'skull', hook: 'skull', charge: 'skull',
+  slam: 'chest', crash: 'chest', roll: 'chest', bowled: 'chest', dive: 'chest', deepdive: 'chest', worry: 'jaws', savage: 'jaws', surge: 'jaws', engulf: 'jaws', flail: 'skull', windmill: 'skull', icebreak: 'paw', shatter: 'paw', pounce: 'chest', rump: 'rump', butt: 'skull', hook: 'skull', charge: 'skull',
 };
 const TOP = 105; // the highest that is still in the picture, on a hogzilla
 const NEARER = 7; // pixels: whoever runs along someone's side to its tail is on our side of it
@@ -30,6 +30,12 @@ const clamp = (low: number, value: number, high: number): number => Math.min(hig
 type Goal = { readonly ahead: number; readonly low: number; readonly high: number; readonly foot: number; readonly shin: number }; // foot, shin: how far ahead the front of its legs is on the ground, and up at the shoulder
 const at = (ahead: number): Pick<Goal, 'ahead' | 'foot' | 'shin'> => ({ ahead, foot: ahead, shin: ahead });
 export const isOnTop = (name: MotionName): boolean => TOOLS[name] === 'toes';
+// A ball has no head or tail to go for: every blow lands on its front, or on top.
+const goalOnBall = (target: Gene, name: MotionName): Goal => {
+  const { chest: [front, middle], size } = pointsOf(target, { ball: true });
+  const top = middle * 2 - 4 * size;
+  return isOnTop(name) ? { ...at(0), low: top, high: top } : { ...at(front - 3 * size), low: middle * 0.6, high: middle * 1.4 };
+};
 const goalOn = (target: Gene, aim: Part, name: MotionName): Goal => {
   const { lip, skull, chest, rump, toes, shoulder, size } = pointsOf(target, {});
   const [foot, shin] = [toes[0], shoulder[0]];
@@ -96,6 +102,7 @@ const placeOf = ({ stand: { lunge } }: Lunge, me: Standing, pose: Stage, [ahead,
   [pose.off * (pose.off > 0 ? lunge : 1) + (pose.turned ? pivot(me.reach, me.growth) - ahead * me.growth : ahead * me.growth), up * me.growth + pose.rise];
 // How far its nose, its lower jaw or the beard on it would be in the ground.
 const sunk = (gene: Gene, pose: Stage, growth: number): number => {
+  if (pose.sink > 0) return 0; // it means to go down there
   const { low, lip } = pointsOf(gene, pose);
   return Math.max(0, 4 - Math.min(low[1], lip[1]) * growth - pose.rise);
 };
@@ -123,11 +130,11 @@ const inAir = (rise: number): number => clamp(0, rise / STRETCH, 1);
 const REARED = 0.24;
 export const aimed = (blow: Lunge, name: MotionName): Aimed | null => {
   const tool = TOOLS[name];
-  const { stand, by, target, aim, sink = 0, past = 0 } = blow;
+  const { stand, by, target, aim, curled = false, sink = 0, past = 0 } = blow;
   const [me, it] = by === 'you' ? [stand.you, stand.foe] : [stand.foe, stand.you];
   if (tool === undefined) return null;
   const pose = poseFor({ kind: 'acting', motion: name, t: motion(name).hit }, 1, 0, 0);
-  const goal = under(goalOn(target, aim, name), sink * pointsOf(target, {}).size);
+  const goal = under(curled ? goalOnBall(target, name) : goalOn(target, aim, name), sink * pointsOf(target, {}).size);
   const plain = attempt({ blow, me, it, pose, tool, goal });
   const tilt = pose.turned ? 0 : -REARED * inAir(plain.rise);
   const final = tilt === 0 ? plain : attempt({ blow, me, it, pose: { ...pose, tilt: pose.tilt + tilt }, tool, goal });
@@ -207,7 +214,7 @@ const legsAt = ({ speed, gone, high }: Going, rise: number, past: number): Legs 
 };
 
 const BUSY: Readonly<Partial<Record<Tool, ReadonlySet<(typeof LIMBS)[number]>>>> = { paw: new Set(['paw', 'far']), hind: new Set(['rear', 'rearFar']) }; // feet that are striking
-const BOTH: ReadonlySet<MotionName> = new Set(['stomp', 'maul']); // with both front feet
+const BOTH: ReadonlySet<MotionName> = new Set(['stomp', 'maul', 'icebreak', 'shatter']); // with both front feet
 type Carried = { readonly ahead: number; readonly stage: Stage };
 export const carry = (blow: Lunge, name: MotionName, t: number, stage: Stage): Carried => {
   const to = aimed(blow, name);

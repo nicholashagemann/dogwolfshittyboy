@@ -16,6 +16,43 @@ const CROUCHED: Change = { dy: 13, head: 0.08, hy: 9, tail: 0.5, off: -4 };
 const FALLING: Change = { off: 92, tilt: 0.75, head: 0.2, paw: [12, 8], far: [16, 6], rear: [-14, -8, 0.7], rearFar: [-10, -5, 0.7], tail: -0.9 };
 const AIMED: Change = { head: 0.42, hy: 9, hx: 3, dy: 3, tilt: 0.04 }; // the horn points at them
 const TOSSED: Change = { head: -0.3, hy: -5, hx: 3, tilt: -0.09, paw: [4, -8], jaw: 0.2 }; // so heavy a head does not go as high
+const INHALING: Change = { off: -9, tilt: -0.16, head: -0.4, hx: -9, hy: -6, jaw: 0.22, swell: 1 };
+const ROARING: Change = { off: 10, dy: 5, tilt: 0.07, head: 0.04, hx: 13, hy: 3, jaw: 1, swell: 0.7, quake: 0.6 };
+const BLOWN: Change = { tilt: -0.1, dy: 5, head: -0.36, hx: -6, tail: 0.9, shut: 1, jaw: 0.2, paw: [10, 0], far: [7, 0], rear: [-3, 0] }; // leans into it and slides
+const CLAMPED: Change = { off: 82, dy: 5, tilt: 0.09, head: 0.16, hx: 7, hy: 6, paw: [12, 0], far: [9, 0], tail: 0.5 };
+const TUGGED: Change = { ...CLAMPED, off: 76, tilt: -0.05, head: -0.02, hy: 0, hx: 2 };
+const WRENCHED: Change = { ...CLAMPED, off: 84, dy: 7, tilt: 0.13, head: 0.52, hy: 12, hx: 9 };
+const HEAVED: Change = { tilt: -0.56, head: 0.22, hx: -5, hy: -4, paw: [25, -46], far: [22, -42], jaw: 0.3 };
+const DROPPED: Change = { off: 74, dy: 7, tilt: 0.1, head: 0.26, hx: -7, hy: 5, paw: [26, -2], far: [23, 0], rear: [-5, 0] };
+const DIVING: Change = { tilt: 1.1, head: 0.2, paw: [10, -6], far: [12, -4], rear: [-16, -8, 0.8], rearFar: [-13, -6, 0.8], tail: -0.8 };
+const UNDER: Change = { off: 30, sink: 2.2 };
+const BURSTING: Change = { off: 84, tilt: -0.75, head: 0.1, paw: [16, -26], far: [18, -20], rear: [-8, -2, 0.6], rearFar: [-6, 0, 0.6], tail: 0.6, jaw: 0.6 };
+const LURKING: Change = { sink: 1, wet: 1, head: -0.06 };
+const AGAPE: Change = { off: 84, tilt: -0.16, head: -0.24, hx: 5, jaw: 1, wet: 1 };
+const SHUTTING: Change = { off: 88, dy: 5, tilt: 0.07, head: 0.2, hx: 7, hy: 8, wet: 1 };
+const WRAPPED: Change = { off: 70, dy: 4, tilt: 0.07, head: 0.12, hx: 4, hy: 12, trunk: 0.75 };
+const HELD_UP: Change = { tilt: -0.12, head: -0.25, trunk: 2, jaw: 0.4 };
+const WATCHING: Change = { off: 40, tilt: -0.08, head: -0.5, trunk: 2.6, jaw: 0.3 }; // where did they go?
+const DANGLING: Change = { jaw: 0.8, head: -0.2, paw: [6, -10], far: [9, -7], rear: [-6, -5, 0.3], rearFar: [-4, -3, 0.3] };
+// Back and forth, a frame each way.
+const shaking = ([start, end]: readonly [number, number], one: Change, two: Change): Motion['keys'] => Array.from({ length: end - start }, (_, i) => [start + i, i % 4 < 2 ? one : two]);
+// A long neck that points somewhere else but stays as long as it is: degrees from straight up, forward.
+const LONG = 76;
+const LEANS = 26;
+const neck = (degrees: number): Change => {
+  const turn = (degrees * Math.PI) / 180;
+  const head = ((((degrees - LEANS + 180) % 360) + 360) % 360) - 180;
+  return { hx: Math.sin(turn) * LONG - 33, hy: 68 - Math.cos(turn) * LONG, head: (head * Math.PI) / 180 };
+};
+const round = ([start, end]: readonly [number, number], [from, to]: readonly [number, number]): Motion['keys'] =>
+  Array.from({ length: end - start }, (_, i) => { const t = (i / (end - start)) ** 1.5; return [start + i, { ...neck(from + (to - from) * t), dy: 7, off: -8 - 6 * t, paw: [8, 0], rear: [-6, 0] }]; });
+const TUCKED: Change = { dy: 8, head: 0.95, hy: 13, hx: -9, tail: -0.5, off: -3 }; // nose between its front feet
+const BALL: Change = { ball: 1 };
+// A ball does not slow down where it touches the ground, so every frame of a hop is a pose of its own.
+const hop = ([start, from]: readonly [number, number], [end, to]: readonly [number, number], high: number): Motion['keys'] =>
+  Array.from({ length: end - start }, (_, i) => { const t = i / (end - start); return [start + i, { ...BALL, off: from + (to - from) * t, rise: high * 4 * t * (1 - t) }]; });
+const spin = (start: number, end: number, turns: number, [from, to]: readonly [number, number]): Motion['keys'] =>
+  Array.from({ length: end - start }, (_, i) => { const t = i / (end - start); return [start + i, { ...BALL, off: from + (to - from) * t, tilt: turns * Math.PI * 2 * t * t }]; });
 const [OUT, IN, UP] = [420, -300, 330]; // past the edge of the picture in front, behind and above
 
 export const SPECIAL_MOTIONS = {
@@ -63,4 +100,56 @@ export const SPECIAL_MOTIONS = {
   driven: { gesture: 'slam', hit: 13,
     keys: [[0, { ...AIMED, paw: [5, -12], glare: 1 }], [3, { ...AIMED, off: 4, quake: 0.5, far: [5, -12], glare: 1 }], [6, { ...AIMED, off: 14, quake: 0.5, paw: [10, -10], glare: 1 }], [8, { ...AIMED, ...REACH, off: 28, rise: 2 }], [9, { ...AIMED, ...FOLD, off: 40 }], [11, { ...AIMED, ...REACH, off: 62, rise: 3 }], [13, { ...AIMED, off: 84, quake: 1 }], [15, { ...AIMED, ...FOLD, off: 98, rise: 0 }], [17, { ...AIMED, ...REACH, off: 106, rise: 0, quake: 0.5 }], [18, { ...AIMED, off: 108, head: 0.6, hy: 13 }], [19, { ...TOSSED, off: 108 }], [22, { ...TOSSED, off: 106 }], [30, {}]],
     them: [[0, {}], [12, {}], [13, { off: -4, tilt: -0.05, head: 0.2, jaw: 0.6 }], [15, { off: -18, tilt: -0.08, head: 0.35, jaw: 0.6, paw: [10, 0], rear: [8, 0] }], [17, { off: -26, tilt: -0.08, head: 0.35, jaw: 0.6 }], [18, { off: -28, tilt: -0.05, head: 0.3, jaw: 0.6 }], [20, { off: -32, rise: 50, tilt: -0.36, head: -0.4, paw: [8, -12], far: [12, -8], rear: [-6, -6, 0.3], jaw: 0.9 }], [23, { off: -30, dy: 13, tilt: 0.1, head: 0.35, jaw: 0.7 }], [30, {}]] },
+  // Roll up: a ball that bounces into them once, rolls home and stays rolled up.
+  roll: { gesture: 'slam', hit: 9,
+    keys: [[0, TUCKED], [2, { ...TUCKED, dy: 12, off: -8 }], ...hop([3, -10], [5, 14], 0), ...hop([5, 14], [9, 80], 26), ...hop([9, 80], [13, 34], 24), ...hop([13, 34], [16, 8], 9), ...hop([16, 8], [18, 0], 0), [18, BALL], [19, {}]] },
+  // At full charge it spins on the spot first, and every bounce is higher than the last.
+  bowled: { gesture: 'slam', hit: 20,
+    keys: [[0, { ...TUCKED, glare: 1 }], [3, { ...TUCKED, dy: 13, off: -8 }], ...spin(4, 11, 3, [-10, -26]), ...hop([11, -26], [13, 2], 14), ...hop([13, 2], [16, 36], 30), ...hop([16, 36], [20, 82], 54), [20, { ...BALL, off: 82, quake: 1 }], ...hop([21, 80], [25, 36], 34), ...hop([25, 36], [28, 10], 14), ...hop([28, 10], [30, 0], 0), [30, BALL], [31, {}]],
+    them: [[0, {}], [19, {}], [20, { off: -6, dy: 12, tilt: 0.08, head: 0.35, jaw: 0.8, shut: 1 }], [21, { off: -8, dy: 12, tilt: 0.08, head: 0.35, jaw: 0.8, shut: 1 }], [23, { off: -26, rise: 9, tilt: -0.2, head: -0.35, paw: [6, -10], far: [9, -7], jaw: 0.8 }], [25, { off: -34, dy: 8, tilt: 0.05, head: 0.2, jaw: 0.5 }], [31, {}]] },
+  // Mighty roar: a deep breath that swells its mane, and then everything is blown back.
+  bellow: { gesture: 'howl', hit: 8,
+    keys: [[0, { ...INHALING, swell: 0.4, off: 0 }], [6, INHALING], [8, ROARING], [10, { ...ROARING, hx: 11, jaw: 0.85 }], [12, ROARING], [14, { ...ROARING, hx: 11, jaw: 0.85 }], [16, { ...ROARING, jaw: 0.9 }], [21, {}]],
+    them: [[0, {}], [8, {}], [10, { ...BLOWN, off: -12 }], [12, { ...BLOWN, off: -15, head: -0.42 }], [14, { ...BLOWN, off: -18 }], [16, { ...BLOWN, off: -18, head: -0.42 }], [21, {}]] },
+  thunder: { gesture: 'howl', hit: 12,
+    keys: [[0, { ...INHALING, swell: 0.4, off: 0, glare: 1 }], [5, INHALING], [9, { ...INHALING, off: -13, tilt: -0.24, head: -0.55, swell: 1.5 }], [10, { ...INHALING, off: -13, tilt: -0.24, head: -0.55, swell: 1.5 }], [12, { ...ROARING, off: 20, swell: 1.3, quake: 1 }], ...shaking([13, 25], { ...ROARING, off: 22, swell: 1.3, quake: 1 }, { ...ROARING, off: 22, hx: 9, hy: 5, swell: 1, jaw: 0.86, quake: 1 }), [25, { ...ROARING, off: 18, jaw: 0.7 }], [31, {}]],
+    them: [[0, {}], [12, {}], [14, { ...BLOWN, off: -14 }], ...shaking([15, 25], { ...BLOWN, off: -23, dy: 7 }, { ...BLOWN, off: -25, dy: 8, head: -0.46, tail: 0.7 }), [25, { ...BLOWN, off: -25 }], [31, {}]] },
+  // Easy pickings: gets its teeth in, braces its front feet and shakes until something cracks.
+  worry: { gesture: 'bite', hit: 13,
+    keys: [[0, { head: 0.3, hy: 16, hx: 5, jaw: 0.35, dy: 5, tilt: 0.07, tail: 0.4 }], [3, { off: -10, dy: 8, tilt: 0.06, head: 0.2, hy: 14, jaw: 0.85, tail: 0.5 }], [6, { ...CLAMPED, off: 70, dy: 1, jaw: 0.85 }], [7, CLAMPED], [8, CLAMPED], ...shaking([9, 13], TUGGED, WRENCHED), [13, { ...WRENCHED, quake: 0.5 }], [15, WRENCHED], [20, {}]],
+    them: [[0, {}], [6, {}], [7, { off: 2, head: 0.1, jaw: 0.4 }], ...shaking([9, 13], { off: 5, tilt: 0.05, head: 0.2, jaw: 0.5 }, { off: -3, tilt: -0.04, head: -0.15, jaw: 0.6 }), [13, { dy: 9, tilt: 0.07, head: 0.4, jaw: 0.9 }], [15, { dy: 9, tilt: 0.07, head: 0.35, jaw: 0.7 }], [20, {}]] },
+  savage: { gesture: 'bite', hit: 21,
+    keys: [[0, { head: 0.3, hy: 16, hx: 5, jaw: 0.35, dy: 5, tilt: 0.07, tail: 0.4, glare: 1 }], [3, { off: -14, dy: 10, tilt: 0.06, head: 0.2, hy: 14, jaw: 0.95, tail: 0.6, glare: 1 }], [6, { ...CLAMPED, off: 70, dy: 1, jaw: 0.95 }], [7, CLAMPED], [9, CLAMPED], ...shaking([10, 19], TUGGED, WRENCHED), [19, { ...TUGGED, off: 76, tilt: -0.14, head: -0.12 }], [21, { ...WRENCHED, head: 0.8, hy: 18, dy: 9, quake: 1 }], [24, { ...WRENCHED, head: 0.8, hy: 18, dy: 9 }], [30, {}]],
+    them: [[0, {}], [6, {}], [7, { off: 2, head: 0.1, jaw: 0.5, shut: 1 }], ...shaking([10, 19], { off: 8, tilt: 0.08, head: 0.25, jaw: 0.6 }, { off: -5, tilt: -0.07, head: -0.2, jaw: 0.8, paw: [5, -5] }), [19, { off: 7, tilt: 0.05, head: -0.1, jaw: 0.6 }], [21, { dy: 16, tilt: 0.12, head: 0.55, jaw: 1, shut: 1 }], [24, { dy: 15, tilt: 0.1, head: 0.5, jaw: 0.7, shut: 1 }], [30, {}]] },
+  // Neck swing: plants its feet, and the whole neck comes over like a hammer. At full charge it goes round once first.
+  flail: { gesture: 'slam', hit: 9,
+    keys: [[0, { ...neck(-8), dy: 3 }], [4, { ...neck(-62), dy: 6, off: -6, paw: [8, 0], rear: [-6, 0] }], [5, { ...neck(-66), dy: 6, off: -8, paw: [8, 0], rear: [-6, 0] }], [7, { ...neck(5), off: 40 }], [8, { ...neck(52), off: 66 }], [9, { ...neck(82), off: 80, dy: 5, tilt: 0.06 }], [11, { ...neck(98), off: 80, dy: 7, tilt: 0.07 }], [18, {}]] },
+  windmill: { gesture: 'slam', hit: 18,
+    keys: [[0, { ...neck(-8), dy: 3, glare: 1 }], [3, { ...neck(-40), dy: 5, off: -6, paw: [8, 0], rear: [-6, 0], glare: 1 }], ...round([4, 14], [-40, 320]), [14, { ...neck(-40), dy: 7, off: -14, paw: [8, 0], rear: [-6, 0] }], [15, { ...neck(-15), off: 14 }], [16, { ...neck(18), off: 44 }], [17, { ...neck(55), off: 70 }], [18, { ...neck(84), off: 82, dy: 6, tilt: 0.07, quake: 1 }], [21, { ...neck(104), off: 82, dy: 9, tilt: 0.08 }], [29, {}]],
+    them: [[0, {}], [17, {}], [18, { off: -5, dy: 12, tilt: 0.1, head: 0.5, jaw: 0.8, shut: 1 }], [20, { off: -18, dy: 8, tilt: -0.12, head: -0.4, jaw: 0.8, paw: [6, -8], shut: 1 }], [23, { off: -24, dy: 9, tilt: 0.05, head: 0.25, jaw: 0.5, shut: 1 }], [29, {}]] },
+  // Ice breaker: up slowly on its hind legs, both front feet together, and its whole weight down on them. The ground cracks.
+  icebreak: { gesture: 'slam', hit: 10,
+    keys: [[0, { ...HEAVED, tilt: -0.12, paw: [6, -18], far: [5, -14], jaw: 0 }], [5, { ...HEAVED, off: 4 }], [7, { ...HEAVED, off: 22, tilt: -0.5 }], [8, { ...HEAVED, off: 44, tilt: -0.36, paw: [28, -48], far: [26, -44] }], [10, { ...DROPPED, quake: 0.6 }], [13, DROPPED], [18, {}]] },
+  shatter: { gesture: 'slam', hit: 15,
+    keys: [[0, { ...HEAVED, tilt: -0.12, paw: [6, -18], far: [5, -14], jaw: 0, glare: 1 }], [7, { ...HEAVED, off: -4, tilt: -0.64, glare: 1 }], [10, { ...HEAVED, off: 6, tilt: -0.72, jaw: 0.9, glare: 1 }], [11, { ...HEAVED, off: 14, tilt: -0.72, jaw: 0.9, glare: 1 }], [13, { ...HEAVED, off: 48, rise: 16, tilt: -0.4, paw: [28, -50], far: [26, -46] }], [15, { ...DROPPED, dy: 9, quake: 1 }], [16, { ...DROPPED, dy: 11, quake: 1 }], [20, { ...DROPPED, quake: 0.6 }], [27, {}]],
+    them: [[0, {}], [14, {}], [15, { dy: 16, tilt: 0.08, head: 0.45, jaw: 0.9, paw: [14, 0], far: [10, 0], rear: [-10, 0], rearFar: [-7, 0], shut: 1 }], [20, { dy: 15, tilt: 0.08, head: 0.4, jaw: 0.7, paw: [14, 0], far: [10, 0], rear: [-10, 0], rearFar: [-7, 0], shut: 1 }], [27, {}]] },
+  // Snow dive: listens, jumps, goes in nose first, and comes up right under them.
+  dive: { gesture: 'claw', hit: 14,
+    keys: [[0, { head: 0.42, hy: 3, hx: 2, tilt: -0.03 }], [2, { dy: 10, head: 0.3, hy: 8, off: -4 }], [4, { ...FLUNG, off: 8, rise: 52, tilt: -0.3 }], [6, { ...DIVING, off: 18, rise: 40 }], [7, { ...DIVING, off: 21, rise: 14 }], [8, { ...DIVING, off: 24, sink: 0.6 }], [9, { ...DIVING, off: 27, sink: 1.4 }], [10, UNDER], [12, { ...UNDER, off: 76 }], [13, { ...BURSTING, sink: 0.7 }], [14, BURSTING], [15, { ...BURSTING, rise: 34 }], [17, { ...FLUNG, off: 50, rise: 34, tilt: 0.1 }], [19, { off: 8, dy: 9, hy: 6 }], [22, {}]] },
+  deepdive: { gesture: 'claw', hit: 20,
+    keys: [[0, { head: 0.42, hy: 3, hx: 2, tilt: -0.03, glare: 1 }], [3, { dy: 12, head: 0.3, hy: 9, off: -6, glare: 1 }], [5, { ...FLUNG, off: 6, rise: 96, tilt: -0.5 }], [7, { ...DIVING, off: 14, rise: 104, tilt: 0.7 }], [8, { ...DIVING, off: 19, rise: 60 }], [9, { ...DIVING, off: 22, rise: 14 }], [10, { ...DIVING, off: 25, sink: 0.6 }], [11, { ...DIVING, off: 28, sink: 1.4 }], [12, UNDER], [17, { ...UNDER, off: 76 }], [18, { ...UNDER, off: 80, quake: 0.6 }], [19, { ...BURSTING, sink: 0.7, quake: 1 }], [20, { ...BURSTING, rise: 10, quake: 1 }], [22, { ...BURSTING, rise: 74 }], [24, { ...FLUNG, off: 44, rise: 50, tilt: 0.1 }], [26, { off: 8, dy: 10, hy: 6 }], [30, {}]],
+    them: [[0, {}], [15, {}], [17, { head: 0.5, hy: 8, dy: 3 }], [19, { head: 0.55, hy: 9, dy: 3 }], [20, { rise: 18, tilt: -0.14, head: -0.35, jaw: 0.8, paw: [8, -10], far: [10, -7] }], [22, { off: -10, rise: 40, tilt: -0.34, head: -0.4, paw: [8, -14], far: [12, -10], rear: [-6, -6, 0.3], jaw: 0.9 }], [25, { off: -16, dy: 12, tilt: 0.08, head: 0.3, jaw: 0.6 }], [30, {}]] },
+  // River jaws: sinks until only its eyes and ears look out of the water, drifts closer, and bursts out with its mouth wide open.
+  surge: { gesture: 'bite', hit: 12,
+    keys: [[0, { ...LURKING, sink: 0.3 }], [3, LURKING], [8, { ...LURKING, off: 44 }], [9, { ...LURKING, off: 48 }], [11, { ...AGAPE, off: 70, sink: 0.25 }], [12, AGAPE], [13, SHUTTING], [16, SHUTTING], [22, {}]] },
+  engulf: { gesture: 'bite', hit: 16,
+    keys: [[0, { ...LURKING, sink: 0.3, glare: 1 }], [3, LURKING], [6, { ...LURKING, off: 20 }], [11, { ...LURKING, off: 54 }], [12, { ...LURKING, off: 56, sink: 1.15 }], [14, { ...AGAPE, off: 78, rise: 10, sink: 0.01, tilt: -0.3 }], [15, { ...AGAPE, off: 88, rise: 6 }], [16, { ...SHUTTING, off: 98, quake: 1 }], [18, { ...SHUTTING, off: 98 }], ...shaking([19, 25], { ...SHUTTING, off: 96, head: 0.05, hy: 2 }, { ...SHUTTING, off: 98, head: 0.4, hy: 14 }), [25, { ...SHUTTING, off: 92 }], [32, {}]],
+    them: [[0, {}], [12, {}], [14, { off: -4, head: -0.4, jaw: 0.6 }], [16, { dy: 12, tilt: 0.1, head: 0.3, jaw: 0.2, shut: 1 }], ...shaking([19, 25], { rise: 7, tilt: -0.06, head: 0.1, shut: 1, paw: [5, -7], rear: [-4, -4] }, { dy: 11, tilt: 0.09, head: 0.35, shut: 1 }), [25, { off: -8, dy: 9, head: 0.2, jaw: 0.5, shut: 1 }], [32, {}]] },
+  // Trunk throw: the trunk goes round them, up, and down they come. At full charge it lets go at the top, and waits.
+  toss: { gesture: 'slam', hit: 14, by: 'trunk',
+    keys: [[0, { trunk: 0.9, head: -0.1, tilt: -0.03, jaw: 0.1 }], [3, { trunk: 1.5, head: -0.2, tilt: -0.07, off: -6 }], [6, WRAPPED], [8, WRAPPED], [11, { ...HELD_UP, off: 62, trunk: 1.5, head: -0.15 }], [12, { ...HELD_UP, off: 62, trunk: 1.5, head: -0.15 }], [14, { ...WRAPPED, off: 74, dy: 6, quake: 0.6 }], [16, { ...WRAPPED, off: 74, dy: 6 }], [22, {}]],
+    them: [[0, {}], [5, {}], [6, { hold: 1, jaw: 0.4 }], [8, { hold: 1, jaw: 0.5 }], [11, { hold: 1, tilt: -0.12, ...DANGLING }], [12, { hold: 1, tilt: -0.12, ...DANGLING }], [14, { hold: 1, dy: 10, jaw: 0.8 }], [16, { hold: 0.7, dy: 9, jaw: 0.6 }], [22, {}]] },
+  hurl: { gesture: 'slam', hit: 22, by: 'trunk',
+    keys: [[0, { trunk: 0.9, head: -0.1, tilt: -0.03, jaw: 0.1, glare: 1 }], [3, { trunk: 1.6, head: -0.25, tilt: -0.1, off: -8, jaw: 0.5, glare: 1 }], [6, WRAPPED], [8, { ...WRAPPED, dy: 8, trunk: 0.6 }], [10, { ...HELD_UP, off: 60 }], [11, { ...HELD_UP, off: 58, trunk: 2.7, tilt: -0.24, head: -0.5 }], [13, WATCHING], [16, { ...WATCHING, off: 26 }], [19, { ...WATCHING, off: 10, dy: 2 }], [21, { off: 4, head: -0.3 }], [22, { off: 4, dy: 4, head: 0.1, hy: 4, quake: 1 }], [23, { off: 4, dy: 4, head: 0.1, hy: 4, quake: 1 }], [26, { off: 2, head: 0.05 }], [33, {}]],
+    them: [[0, {}], [5, {}], [6, { hold: 1, jaw: 0.4 }], [8, { hold: 1, dy: 6, jaw: 0.5 }], [10, { hold: 1, tilt: -0.12, ...DANGLING }], [11, { hold: 1, rise: 40, tilt: -0.2, ...DANGLING }], [12, { hold: 0.4, rise: 200, tilt: -0.3, ...DANGLING }], [13, { rise: UP, ...DANGLING }], [19, { rise: UP, over: 1, ...DANGLING }], [21, { rise: 110, over: 1, ...DANGLING }], [22, { over: 1, jaw: 1, shut: 1 }], [23, { over: 1, jaw: 1, shut: 1 }], [24, { rise: 13, over: 1, jaw: 0.8, shut: 1 }], [26, { over: 1, jaw: 0.6, shut: 1 }], [28, { over: 1, jaw: 0.6, shut: 1 }], [29, { rise: 8, dy: 8, jaw: 0.4 }], [33, {}]] },
 } as const satisfies Record<string, Motion>;

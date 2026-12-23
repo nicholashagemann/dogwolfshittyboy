@@ -1,7 +1,7 @@
 // Beasts are drawn from jointed parts straight onto the pixel grid, once per pose.
 // Nothing is ever rotated or scaled as an image, so every frame is clean pixel art.
 import { COATS, BODIES, HEADS, EYES, MARKS, ANIMALS } from './animals.js';
-import { COATS_B, BODIES_B, HEADS_B, EYES_B, MARKS_B, ANIMALS_B, PAWS_B, quills, shell, humps } from './animals-b.js';
+import { COATS_B, BODIES_B, HEADS_B, EYES_B, MARKS_B, ANIMALS_B, PAWS_B, quills, shell, ball, humps } from './animals-b.js';
 Object.assign(MARKS, MARKS_B);
 // Sprite canvas, the point on the ground under the body, and how tall an animal may stand. The offsets keep the fur texture on the pixels it had in test four.
 export const FINE = 1; // how many pixels one step of the drawing takes: 1.5 gives smaller pixels and the same animal
@@ -148,7 +148,7 @@ export const HEAD = {
 };
 
 const LX = L[0], LY = Math.sign(L[1]);
-const REST = { dx: 0, dy: 0, tilt: 0, head: 0, hx: 0, hy: 0, jaw: 0, tail: 0, paw: [0, 0], far: [0, 0], rear: [0, 0, 0], rearFar: [0, 0, 0], brow: 0, blink: 0, turn: 1, lick: 0 }; // turn -1 looks back over its shoulder, and what lies between is the head on its way round
+const REST = { dx: 0, dy: 0, tilt: 0, head: 0, hx: 0, hy: 0, jaw: 0, tail: 0, paw: [0, 0], far: [0, 0], rear: [0, 0, 0], rearFar: [0, 0, 0], brow: 0, blink: 0, turn: 1, lick: 0, trunk: 0, swell: 0 }; // turn -1 looks back over its shoulder, and what lies between is the head on its way round
 // Beaten: flat on the ground with crossed-out eyes, exactly as it lies at the feast.
 export const flat = foe => {
   const B = foe.bodyData || BODY[foe.body], D = foe.headData || HEAD[foe.head], dy = 1 - Math.max(...[B.hip, B.mid, B.chest].map(v => v[1] + v[2])), chin = Math.max(...D.shape.map(v => v[1]), ...(D.trunk && D.tusks ? D.tusks.flat().map(v => v[1] + v[2]) : [])); // big tusks prop the head up
@@ -166,9 +166,26 @@ const kicked = (B, hip, [x, y], a) => {
   const [u, v] = B.hock, dx = x + u * Math.cos(a) - v * Math.sin(a) - hip[0], dy = y + u * Math.sin(a) + v * Math.cos(a) - hip[1], over = 1 - Math.min(1, (B.seg[0] + B.seg[1] - .5) / Math.hypot(dx, dy));
   return [x - dx * over, y - dy * over];
 };
+// The trunk hangs from the brow and swings up as the mouth opens. p.trunk aims it, whatever the head does: 0 lets it hang, then from straight down (.01) forward and up (3.1) and over its back.
+const trunkOf = (D, p) => {
+  const u = Math.min(1, p.jaw * 1.6), P = D.trunk.map(([x, y, q], i) => [x + i * i * 1.6 * u, y - i * i * 3.2 * u, q]);
+  if (!p.trunk) return P;
+  const much = Math.min(1, p.trunk / .6), out = [P[0]];
+  for (let i = 1; i < P.length; i++) {
+    const [dx, dy] = [P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]], long = Math.hypot(dx, dy) * (1 + .3 * much), hangs = Math.atan2(dx, dy), goes = p.trunk + p.head + p.tilt + (i - 2.2) * .28; // it curls toward the tip
+    const a = hangs + (goes - hangs) * much; out.push([out[i - 1][0] + Math.sin(a) * long, out[i - 1][1] + Math.cos(a) * long, P[i][2]]);
+  }
+  return out;
+};
+// Rolled up it is one ball, and leaning turns the whole of it. The head is tucked in at the front, eyes shut.
+const balled = (B, D, p) => {
+  if (!p.ball) return [B, D, p];
+  const R = Math.max(B.hip[2], B.mid[2], B.chest[2]) + (B.shell || 0);
+  return [{ ...B, hip: [-1, -44, R], mid: [0, -44, R], chest: [1, -44, R], ball: R }, { ...D, at: [R * .5, -44 + R * .34], bow: null, rise: 0 }, { ...p, dy: p.dy + 44 - R, head: 2.3, hx: 0, hy: 0, jaw: 0, turn: 1, blink: true }];
+};
 // Where everything it strikes with is in this pose, without drawing it: how far ahead of the point it stands on, and how high.
 export const pointsOf = (g, pose = {}) => {
-  const p = { ...REST, ...pose, ...g.look?.pose?.({ ...REST, ...pose }) }, B = { hindX: -35, foreX: 21, hock: [-4, -15], seg: [19, 17, 17, 17], ...(g.bodyData || BODY[g.body]) }, D = g.headData || HEAD[g.head], c = Math.cos(p.tilt), s = Math.sin(p.tilt), size = (g.size || 1) * FINE;
+  const [B, D, p] = balled({ hindX: -35, foreX: 21, hock: [-4, -15], seg: [19, 17, 17, 17], ...(g.bodyData || BODY[g.body]) }, g.headData || HEAD[g.head], { ...REST, ...pose, ...g.look?.pose?.({ ...REST, ...pose }) }), c = Math.cos(p.tilt), s = Math.sin(p.tilt), size = (g.size || 1) * FINE;
   const b = (x, y) => [p.dx + x * c - (y + 44) * s, p.dy - 44 + x * s + (y + 44) * c], at = ([x, y]) => [x * size, -y * size];
   const [wide, low] = B.reach || [1, 1], up = B.paw === 'hoof' || B.paw === 'pad' ? Math.min(1, Math.max(0, -p.tilt / .3)) : 0, step = low + (1 - low) * up, long = (B.seg[0] + B.seg[1]) / 36;
   const [cx, cy, cr] = B.chest, [hx, hy, hr] = B.hip, neck = b(cx + 4, cy - 5), nape = b(...D.at), a = p.head + p.tilt; nape[0] += p.hx; nape[1] += p.hy;
@@ -177,13 +194,24 @@ export const pointsOf = (g, pose = {}) => {
   const J = D.jaw, open = Math.min(1, Math.max(0, p.jaw) / .3), ja = J.rest * open + p.jaw, j = ([x, y]) => h([J.at[0] + x * Math.cos(ja) - y * Math.sin(ja), J.at[1] - (D.shut ?? 3) * (1 - open) + x * Math.sin(ja) + y * Math.cos(ja)]);
   const [lip, chin, hinge] = [h(D.lip[0]), j(J.p[2]), h(J.at)], jaws = [0, 1].map(i => (lip[i] + chin[i]) * .35 + hinge[i] * .3);
   const kick = kicked(B, b(hx - 1, hy + 3), [B.hindX - 4 + p.rear[0] * long, p.rear[1] * long], p.rear[2] || 0), toes = B.foreX + 4 + Math.max(-3, (B.apart ?? 13) - 1);
-  return { size, step, long, toes: at([toes, -2]), shoulder: at(b(cx + 9, cy + 4)), arm: at(b(cx + 2, cy + 7)), chin: at(chin), low: at(g.beard ? j([1, 23]) : chin), jaws: at(jaws), neck: at(neck), nape: at(nape), mouth: at(h(D.trunk ? D.trunk.at(-1) : D.lip[0])), lip: at(h(D.lip[0])), skull: at(h([12, -6])), chest: at(b(cx + cr, cy)), rump: at(b(hx - hr, hy)), paw: at([B.foreX + 5 + p.paw[0] * wide, p.paw[1] * step - 3]), hip: at(b(hx - 1, hy + 3)), hind: at([kick[0], kick[1] - 3]) };
+  const points = { size, step, long, toes: at([toes, -2]), shoulder: at(b(cx + 9, cy + 4)), arm: at(b(cx + 2, cy + 7)), chin: at(chin), low: at(g.beard ? j([1, 23]) : chin), jaws: at(jaws), neck: at(neck), nape: at(nape), mouth: at(h(D.trunk ? trunkOf(D, p).at(-1) : D.lip[0])), lip: at(h(D.lip[0])), skull: at(h([12, -6])), chest: at(b(cx + cr, cy)), rump: at(b(hx - hr, hy)), paw: at([B.foreX + 5 + p.paw[0] * wide, p.paw[1] * step - 3]), hip: at(b(hx - 1, hy + 3)), hind: at([kick[0], kick[1] - 3]) };
+  return B.ball ? { ...points, ...Object.fromEntries(['low', 'lip', 'chin'].map(name => [name, [points[name][0], Math.max(12 * size, points[name][1])]])) } : points; // it rolls over its own nose, not into the ground
+};
+// A ball with horns or ears rolls over them: whatever sticks out lifts it off the ground. It is drawn in the air and set down.
+const ALOFT = 70, HIGHEST = 34; // enormous antlers sink into the ground a little
+const landed = (px, floor, out) => {
+  const any = y => px.subarray(y * W * 4, (y + 1) * W * 4).some(v => v);
+  let low = H - 1; while (low > 0 && !any(low)) low--;
+  const down = Math.max(floor - low, ALOFT - HIGHEST), row = W * 4, moved = new Uint8ClampedArray(px.length);
+  moved.set(px.subarray(Math.max(0, -down) * row, Math.min(H, H - down) * row), Math.max(0, down) * row); moved.fill(0, (floor + 1) * row);
+  for (const spot of Object.values(out || {})) if (Array.isArray(spot)) spot[1] += down;
+  return moved;
 };
 export function draw(g, pose = {}) {
   if (pose.fallen) return fallen(g, pose);
   L = [pose.flip ? -LX : LX, Math.abs(L[1]) * LY, L[2]];   // keep the sun on the left when the sprite is mirrored
-  Z = (g.size || 1) * FINE; OX = pose.shift || 0; OY = pose.drop || 0;
-  const p = { ...REST, ...pose, ...g.look?.pose?.({ ...REST, ...pose }) }, B = { hindX: -35, foreX: 21, hock: [-4, -15], seg: [19, 17, 17, 17], shin: 1, ...(g.bodyData || BODY[g.body]) }, D = g.headData || HEAD[g.head], out = new Layer(), k = B.leg, c = Math.cos(p.tilt), s = Math.sin(p.tilt);
+  Z = (g.size || 1) * FINE; OX = pose.shift || 0; OY = (pose.drop || 0) - (pose.ball ? ALOFT : 0);
+  const [B, D, p] = balled({ hindX: -35, foreX: 21, hock: [-4, -15], seg: [19, 17, 17, 17], shin: 1, ...(g.bodyData || BODY[g.body]) }, g.headData || HEAD[g.head], { ...REST, ...pose, ...g.look?.pose?.({ ...REST, ...pose }) }), out = new Layer(), k = B.leg, c = Math.cos(p.tilt), s = Math.sin(p.tilt);
   const b = (x, y) => [GX + p.dx + x * c - (y + 44) * s, GY + p.dy - 44 + x * s + (y + 44) * c];
   const a3 = (v, r) => [...v, r];
   const [hx, hy, hr] = B.hip, [mx, my, mr] = B.mid, [cx, cy, cr] = B.chest;
@@ -264,21 +292,21 @@ export function draw(g, pose = {}) {
   };
   // Mutations grow out of the body, so they follow every pose.
   const M = g.mut || [], glow = Math.sin((p.tick || 0) * .35) > 0 ? 0 : 1;
-  const back = t => { const S = spline([a3(b(hx, hy), hr), a3(b(mx, my), mr), a3(b(cx, cy), cr)]), q = S[Math.round(t * (S.length - 1))]; return [q[0], q[1] - q[2], q[2]]; };
-  const kit = { out, tube, poly, blank, spline, b, back, a3, p, B, D, g, zx, zy, limbs: [], memo: {}, tick: p.tick || 0 }; // what a mutation's look draws with
+  const back = t => { if (B.ball) { const [x, y] = b(Math.cos(3.6 + t * 2.6) * B.ball, -44 + Math.sin(3.6 + t * 2.6) * B.ball); return [x, y, B.ball]; } const S = spline([a3(b(hx, hy), hr), a3(b(mx, my), mr), a3(b(cx, cy), cr)]), q = S[Math.round(t * (S.length - 1))]; return [q[0], q[1] - q[2], q[2]]; };
+  const kit = { out, tube, poly, blank, spline, b, back, a3, p, B, D, g, zx, zy, wx, wy, limbs: [], memo: {}, tick: p.tick || 0 }; // what a mutation's look draws with
   g.look?.rear?.(kit); // behind even the tail
   if (g.look?.tail) g.look.tail(kit); else if (M.includes('stinger')) {
     const [x, y] = b(hx - hr + 4, hy - 4), w = p.tail, P = [[x, y, 5.5], [x - 14, y - 6, 5], [x - 21, y - 21, 4.6], [x - 16 + w * 12, y - 36, 4.2], [x - 2 + w * 30, y - 44 + w * 8, 3.6]], S = spline(P, 40);
     for (let i = 0; i < S.length; i += 15) out.stamp(tube([[S[i][0], S[i][1], S[i][2]], [S[Math.min(i + 5, S.length - 1)][0], S[Math.min(i + 5, S.length - 1)][1], S[i][2] - .4]], { hatch: 0 }), 'chitin');
     const e = P[4]; out.stamp(tube([[e[0] + 3, e[1], 4.4], [e[0] + 8, e[1] + 2, 3.6]], { hatch: 0, add: glow }), 'venom');
     out.stamp(poly(blank(), [[e[0] + 9, e[1] - 2], [e[0] + 19, e[1] + 8], [e[0] + 8, e[1] + 5]], 5), 'bone');
-  } else tail();
+  } else if (!B.ball) tail();
   g.look?.cut?.(kit, b(hx - hr + 3, hy - 5));
   if (M.includes('spines')) for (let i = 0; i < 8; i++) { const [x, y] = back(.06 + i * .125), n = 9 + 7 * Math.sin((i + 1) / 9 * Math.PI); out.stamp(poly(poly(blank(), [[x - 3, y + 5], [x - 6, y - n], [x + 4, y + 5]], 3), [[x - 3, y + 5], [x - 6, y - n], [x - 1, y + 5]], 5), 'bone'); }
   g.look?.behind?.(kit);
   const apart = B.apart ?? 13, farTone = B.farTone ?? 1; // how far the far legs stand off, and how much darker they are
   const [wide, low] = B.reach || [1, 1], up = B.paw === 'hoof' || B.paw === 'pad' ? Math.min(1, Math.max(0, -p.tilt / .3)) : 0, stride = P => [P[0] * wide, P[1] * (low + (1 - low) * up)], kick = ([x, y, a]) => { const long = (B.seg[0] + B.seg[1]) / 36; return [x * long, y * long, a]; }; // short animals strike low, under the chin, unless they rear up
-  out.leg = true; hind(apart, farTone, kick(p.rearFar)); fore(apart - 1, farTone, stride(p.far)); out.leg = false;
+  if (!B.ball) { out.leg = true; hind(apart, farTone, kick(p.rearFar)); fore(apart - 1, farTone, stride(p.far)); out.leg = false; }
   if (B.humps) humps(kit, g.coat);
   const trunk = tube([a3(b(hx, hy), hr), a3(b(mx, my), mr), a3(b(cx, cy), cr)], { belly: B.belly, fur: B.fur, mark: MARKS[g.mark] || (g.saddle ? (x, y, v, t, n) => n < -.35 + ((x * 3 + y) % 5) * .05 ? Math.max(1, v - 1) : v : null) });
   out.stamp(trunk, g.coat);
@@ -289,7 +317,7 @@ export function draw(g, pose = {}) {
   if (M.includes('venom')) for (const V of [[[-24, -47], [-14, -41], [-8, -45], [4, -39], [14, -44]], [[-12, -41], [-6, -34], [3, -33]]]) { const T = blank(); spline(V.map(v => [...b(...v), 1])).forEach(q => { const i = (zy(q[1]) | 0) * W + (zx(q[0]) | 0); T[i] = 3 + glow; }); out.stamp(T, 'venom', { line: false }); }
   if (M.includes('lights')) for (let i = 0; i < 7; i++) { const [x, y, R] = back(.08 + i * .14); out.stamp(tube([[x, y + R * (i % 2 ? .75 : 1.1), i % 2 ? 2.4 : 3.6], [x + 1, y + R * (i % 2 ? .75 : 1.1), i % 2 ? 2.4 : 3.6]], { hatch: 0, add: (i + ((p.tick || 0) >> 2)) % 3 ? 1 : 3 }), 'glow', { line: false }); }
   g.look?.body?.(kit);
-  out.leg = true; hind(-4, 0, kick(p.rear)); if (g.look?.sever) g.look.sever(kit, lift => fore(-3, 0, lift), stride(p.paw)); else fore(-3, 0, stride(p.paw)); out.leg = false;
+  if (B.ball) { /* the legs are folded away inside */ ball(kit, g, MARKS); for (const front of [false, true]) { const x = B.ball * (front ? .45 : -.45), q = i => b(x * (1 - i * .25), -44 + B.ball * .2 * i); kit.limbs.push({ top: q(0), bend: q(1), low: q(2), foot: q(3), far: 0, front }); } } else { out.leg = true; hind(-4, 0, kick(p.rear)); if (g.look?.sever) g.look.sever(kit, lift => fore(-3, 0, lift), stride(p.paw)); else fore(-3, 0, stride(p.paw)); out.leg = false; }
   for (const [P, coat, fur] of g.skirt || []) out.stamp(tube(P.map(([x, y, r]) => a3(b(x, y), r)), { fur, belly: 2, mark: MARKS.shaggy }), coat, { line: false }); // long hair hanging over the tops of the legs
   for (const { line, n, len, w, coat, tones } of g.drape || []) { // rows of loose locks hanging from the flank, each its own length
     const S = spline(line.map(([x, y]) => a3(b(x, y), 1)), 20), sway = Math.sin((p.tick || 0) * .2) * .6;
@@ -297,7 +325,7 @@ export function draw(g, pose = {}) {
   }
 
   if (B.quills) quills(kit, B.quills);
-  if (B.shell) shell(kit, g.coat, MARKS.shell);
+  if (B.shell && !B.ball) shell(kit, g.coat, MARKS.shell);
   g.look?.over?.(kit);
   // neck and head
   const [ax, ay] = D.at, N = b(cx + 4, cy - 5), A = b(ax, ay), [bowX, bowY] = D.bow || [0, 0]; A[0] += p.hx; A[1] += p.hy;
@@ -318,9 +346,9 @@ export function draw(g, pose = {}) {
   }
   const hc = Math.cos(p.head + p.tilt), hs = Math.sin(p.head + p.tilt), h = ([x, y]) => [A[0] + (x * hc - y * hs) * p.turn, A[1] + x * hs + y * hc];
   if (p.out) { const spot = ([x, y]) => [zx(x), zy(y)]; Object.assign(p.out, { head: spot(h([4, 0])), eye: spot(h(D.eye)), body: spot(b(mx, my)), legs: spot([GX + B.foreX - 3, GY - 14]), tail: spot(b(hx - hr - 5, hy)) }); }
-  if (p.out) p.out.mouth = h(D.trunk ? D.trunk.at(-1) : D.lip[0]).map((v, i) => (i ? zy : zx)(v)); // tells a scene where the mouth is
+  if (p.out) p.out.mouth = h(D.trunk ? trunkOf(D, p).at(-1) : D.lip[0]).map((v, i) => (i ? zy : zx)(v)); // tells a scene where the mouth is
   if (/Mane(>|$)/.test(g.mane)) {
-    const ring = (R, n, tone, ox, oy, depth, turn) => { const P = []; for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * Math.PI * 2 + turn, r = i % 2 ? R - depth : R * (1 + .08 * Math.sin(i * 2.4)); P.push(h([ox + Math.cos(a) * r * .92, oy + Math.sin(a) * r * 1.08])); } return [P, tone]; };
+    const ring = (R0, n, tone, ox, oy, depth, turn) => { const P = [], R = R0 * (1 + .28 * p.swell); for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * Math.PI * 2 + turn, r = i % 2 ? R - depth : R * (1 + .08 * Math.sin(i * 2.4)); P.push(h([ox + Math.cos(a) * r * .92, oy + Math.sin(a) * r * 1.08])); } return [P, tone]; };
     const T = blank(); for (const [P, t] of [ring(29, 15, 1, -11, 7, 6, .1), ring(25, 14, 2, -11, 5, 6, .3), ring(20, 12, 3, -10, 2, 5, .0), ring(15, 11, 4, -9, -2, 5, .2)]) poly(T, P, t);
     out.stamp(T, g.mane);
   }
@@ -370,8 +398,8 @@ export function draw(g, pose = {}) {
   for (const [x, y, dx, dy, w] of D.bristles || []) out.stamp(poly(blank(), [[x - w, y + 1], [x + dx, y + dy], [x + w, y]].map(h), 4), 'bone', { line: false }); // short quills over the brow
   if (D.crown) out.stamp(tube(D.crown.map(([x, y, q]) => a3(h([x, y]), q)), { fur: 2.4 }), g.mane);
   if (D.crown) horns(0);
-  if (D.trunk) { // the trunk hangs from the brow and swings up as the mouth opens
-    const u = Math.min(1, p.jaw * 1.6), P = D.trunk.map(([x, y, q], i) => a3(h([x + i * i * 1.6 * u, y - i * i * 3.2 * u]), q));
+  if (D.trunk) {
+    const P = trunkOf(D, p).map(([x, y, q]) => a3(h([x, y]), q));
     for (const q of P) q[1] = Math.min(q[1], GY - q[2] - 1); // never through the floor
     if (D.farTusks) { out.rim = true; for (const Q of D.farTusks) out.stamp(tube(Q.map(([x, y, q]) => a3(h([x, y]), q)), { hatch: 0, add: 1 }), 'bone', { far: 1 }); out.rim = false; } // the far tusk is behind the trunk
     out.stamp(tube(P, { hatch: 0, mark: MARKS.wrinkles }), g.headCoat || g.coat);
@@ -389,12 +417,13 @@ export function draw(g, pose = {}) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!solid(x, y) && (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1))) put(x, y, ink);
   const eye0 = h(D.eye), ex = zx(eye0[0]), ey = zy(eye0[1]), E = EYE[D.eyeMap], col = { K: hex('#120d1c'), A: hex((g.iris || D.iris)[0]), D: hex((g.iris || D.iris)[1]), P: hex('#120d1c'), W: hex('#fffbe8') };
   if (p.dead) for (let i = -3 * FINE; i <= 3 * FINE; i++) for (const s of [1, -1]) for (const w of [0, 1]) put(ex + i + w, ey + i * s, col.K);
+  else if (B.ball) for (let i = -3 * FINE; i <= 3 * FINE; i++) { const sag = (1 - (i / FINE / 3) ** 2) * 1.4 * FINE; for (const w of [0, .5]) put(ex + i * hc - (sag + w) * hs, ey + i * hs + (sag + w) * hc, col.K); } // a shut eye
   else for (let y = -7 * FINE | 0; y <= 7 * FINE; y++) for (let x = -9 * FINE | 0; x <= 9 * FINE; x++) {
     const X = Math.round(ex) + x, Y = Math.round(ey) + y, m = x * (p.turn < 0 ? -1 : 1), u = Math.round((m * hc + y * hs) / FINE) + 5, v = Math.round((-m * hs + y * hc) / FINE) + 3, q = E[v]?.[u];
     if (q && q !== '.') put(X, Y, q !== 'K' && (p.blink || (p.glare && !/[^.K]/.test(E[v - 1] || ''))) ? col.K : col[q]); // a glare lowers the lid
   }
   g.look?.paint?.({ ...kit, h, px, zx, zy, put, hex, solid });
-  return px;
+  return B.ball ? landed(px, GY + (pose.drop || 0), p.out) : px;
 }
 const EXTRA = { rim: Array(6).fill('#0d0910'), venom: ['#12302c', '#1c5a43', '#2f9150', '#6ccb4f', '#bdf06a', '#f3ffc0'], chitin: ['#1d1426', '#3d2440', '#6a3a55', '#985a66', '#c98a7c', '#efc6a4'], glow: ['#10284a', '#1b5c8c', '#2aa3c4', '#5fe0e0', '#b4fff0', '#ffffff'], mouth: ['#2a0d1e', '#4d1530', '#8d2741', '#cf5462', '#ee8d86', '#ffc4b0'], bone: ['#3a3048', '#6b6072', '#a89ca0', '#d8cec2', '#f2ecdc', '#fffbee'] };
 EXTRA.hoof = ['#120e18', '#241c28', '#3a2f38', '#584a4e', '#7a6a68', '#a08f86']; EXTRA.horn = ['#231a20', '#4a3a38', '#7a6450', '#a68c68', '#cdb68a', '#ecdcb4']; EXTRA.antler = ['#2c1f22', '#5a4338', '#8a6a4c', '#b89468', '#dcc08e', '#f4e4ba'];

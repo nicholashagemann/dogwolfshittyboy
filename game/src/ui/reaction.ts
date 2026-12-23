@@ -27,7 +27,7 @@ const WAYS: Readonly<Record<Way, { readonly at: Change; readonly after: Change }
   press: { at: { dy: 9, tilt: 0.04, head: 0.3, paw: [7, 0], rear: [-6, 0] }, after: { off: -3 } },
   lift: { at: { tilt: -0.1, head: -0.15 }, after: { off: -9, rise: 12, tilt: -0.08 } },
 };
-const GOES: Readonly<Partial<Record<MotionName, Way>>> = { stomp: 'press', chop: 'press', maul: 'press', rampage: 'press', hook: 'lift', sweep: 'lift', jerk: 'lift', leap: 'press', ram: 'press' };
+const GOES: Readonly<Partial<Record<MotionName, Way>>> = { stomp: 'press', chop: 'press', maul: 'press', rampage: 'press', hook: 'lift', sweep: 'lift', jerk: 'lift', leap: 'press', ram: 'press', icebreak: 'press', surge: 'press', dive: 'lift' };
 const SCALE = [0, 0.6, 1, 1.5] as const;
 const LASTS = [0, 5, 7, 10] as const; // frames, after everything stood still
 const FLATTEST = 16; // it cannot be pressed lower
@@ -83,7 +83,7 @@ const hurt = (event: Moved, name: MotionName, hit: number): Reaction => {
 };
 export const reactionTo = (event: Moved, name: MotionName, target: Gene): Reaction | null => {
   const { gesture } = motion(name);
-  if (gesture === 'howl' || gesture === 'guard') return null;
+  if ((gesture === 'howl' && event.move.power === 0) || gesture === 'guard') return null;
   const { wind } = timingOf(event, name);
   const [meets, hit] = [contact(name) + wind, motion(name).hit + wind];
   if (event.result === 'dodged') {
