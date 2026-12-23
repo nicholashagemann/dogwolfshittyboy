@@ -7,7 +7,7 @@ import type { Fighter } from '../rules/fight.ts';
 import type { Action } from '../rules/game.ts';
 import type { MoveId, MutationId, Part } from '../rules/moves.ts';
 import type { AreaId, SpeciesId, Stat } from '../rules/species.ts';
-import { CREAM, GOLD, INK } from './brush.ts';
+import { CREAM, GOLD, INK, STAGE } from './brush.ts';
 import type { Effect } from './facts.ts';
 import type { CoverId } from './covers.ts';
 import { pictureOf, rgbOf } from './dots.ts';
@@ -143,13 +143,19 @@ const paintField = (pen: Pen, { box: [x, y, w, h], words, blink }: Of<'field'>):
   if (blink) pen.slab([middle + (words === '' ? 0 : Math.min(w - 24, pen.width(words, { size: 1.8 })) / 2 + 2), y + h / 2 - 7, 1.5, 14], GOLD, 0.75);
 };
 
-const paintWords = (pen: Pen, { x, y, words }: Of<'words'>): void => {
-  if (words === '') return;
-  const lines = linesIn(words, CAPTION, (part) => pen.width(part)); // long ones take a second line, above the first, before they get smaller
+// Long ones take a second line, above the first, before they get smaller. The further from the middle of the screen, the less room there is.
+export const layWords = ({ x, y, words }: Pick<Of<'words'>, 'x' | 'y' | 'words'>, widthOf: (words: string) => number): { readonly lines: readonly string[]; readonly room: number; readonly box: Box } => {
+  const room = Math.min(CAPTION, 2 * Math.min(x, STAGE.w - x) - 24);
+  const lines = linesIn(words, room, widthOf);
   const more = (lines.length - 1) * 9;
-  const width = Math.min(360, Math.max(...lines.map((line) => pen.width(line))) + 16);
-  pen.slab([x - width / 2, y - more, width, 15 + more], INK, 5);
-  for (const [i, line] of lines.entries()) pen.text(line, x, y + 4 - more + i * 9, CREAM, { align: 'middle', room: CAPTION, raw: i > 0 });
+  const width = Math.min(room, Math.max(...lines.map(widthOf))) + 16;
+  return { lines, room, box: [x - width / 2, y - more, width, 15 + more] };
+};
+const paintWords = (pen: Pen, widget: Of<'words'>): void => {
+  if (widget.words === '') return;
+  const { lines, room, box } = layWords(widget, (part) => pen.width(part));
+  pen.slab(box, INK, 5);
+  for (const [i, line] of lines.entries()) pen.text(line, widget.x, box[1] + 4 + i * 9, CREAM, { align: 'middle', room, raw: i > 0 });
 };
 
 type InLab = Of<'pod' | 'sign' | 'part' | 'sum' | 'gift' | 'between' | 'cross' | 'board'>;
