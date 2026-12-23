@@ -9,6 +9,8 @@ Purebred animals that change: moose (no prong on the brow), zebra (banded tail),
 
 - Round two: legs keep their own coat to the top and their pattern climbs the haunch and shoulder (`climbs`); furry heads run into the neck in tufts (`tufted`); patterns shrink where coats meet (`thinned`); a raised round foot turns with its leg; longer tail fades.
 
-Checked: all 7,056 allowed crosses draw, standing, rearing and crouching; 14,124 drawings with wounds and mutations, nothing cut at the edge. `npm run check` with these sprites: 511 of 513. The two red tests are about the new sprites' heights, not this round (round one fails the elephant test too), and need the builder when the sprites go in:
-- `peekaboo.test.ts`, monkey legs: a capybara jumps to 259, limit 252. Looks fine.
-- `duck.test.ts`, elephant: the new horse stands 147 high (was 131), so `grip.ts` turns it over early and the elephant lifts it 7 pixels instead of 23.
+Checked: all 7,056 allowed crosses draw, standing, rearing and crouching; 14,124 drawings with wounds and mutations, nothing cut at the edge. With both patches on today's game (builder, 22 Dec, late): 522 tests pass, one is red.
+- `peekaboo.test.ts`, monkey legs: the drawings are fine. The rule behind the test is off in today's game too, and the builder is fixing it.
+- The elephant and the taller horse: solved, already live in `grip.ts`.
+
+`heights.patch` in this folder: do not apply. Its elephant half is live, its capybara half was wrong.

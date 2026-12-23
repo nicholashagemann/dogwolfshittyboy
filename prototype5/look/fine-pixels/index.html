@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finer pixels</title>
+<style>
+body{margin:0;background:#7a9480;color:#17201a;font:17px/1.4 ui-rounded,system-ui,sans-serif;padding:20px}
+main{max-width:1240px}h1{font-size:26px;margin:0 0 4px}h2{font-size:22px;margin:0 0 4px}p{margin:0 0 6px;max-width:75ch}
+button,textarea{font:inherit;color:#17201a;background:#f1ead6;border:2px solid #17201a;border-radius:8px;min-height:44px}
+button{padding:8px 16px;cursor:pointer}button[aria-pressed=true]{background:#17201a;color:#f1ead6}
+textarea{display:block;width:min(100%,60ch);min-height:48px;box-sizing:border-box;padding:8px 10px;margin:4px 0 0}
+:is(button,textarea):focus-visible{outline:3px solid #fff;outline-offset:2px}
+section{border-top:2px solid #17201a;margin-top:34px;padding-top:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:end;margin:10px 0 12px}figure{margin:0;min-width:0}canvas{display:block;max-width:100%;image-rendering:pixelated}
+#said{position:sticky;bottom:0;background:#7a9480;padding:6px 0;margin:0}#said:empty{display:none}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Finer pixels</h1>
+<p>For the setting you asked for: low or higher pixels, low by default. Same animals, dots half the size, real fur.</p>
+<div id="list"></div><p id="said" role="status"></p></main>
+<script type="module">
+const SETS = [['Low', await import('./low/beast.js')], ['Higher', await import('./low/fine/beast.js')]];
+const LIST = [['All of them', null, 'Shall I do every animal this way?'], ['Longhorn', 'bull'], ['Elephant', 'elephant'], ['Cat', 'cat'], ['Skunk', 'skunk'], ['Tiger', 'tiger'], ['Grizzly', 'grizzly'], ['Bison', 'bison'], ['Gorilla', 'gorilla'], ['Arctic fox', 'arcticfox'], ['Wolf', 'wolf', 'You called this one perfect. Low keeps it as it is.']];
+const make = (tag, text = '', more = {}) => Object.assign(document.createElement(tag), { textContent: text }, more), said = document.getElementById('said'), list = document.getElementById('list');
+const LOOP = 42, pose = t => ({ tick: t, dy: Math.sin(t / 21 * 2 * Math.PI) * .8, tail: Math.sin(t / 42 * 2 * Math.PI) * .25, blink: t > 39, jaw: t > 26 && t < 36 ? .3 : 0 });
+const KEY = 'dogwolf-fine-pixels', kept = (() => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } })(); let soon;
+const hand = async () => { const lines = Object.entries(kept).filter(([, v]) => v.pick || v.note).map(([k, v]) => `${k}: ${v.pick || '-'}${v.note ? ` (${v.note})` : ''}`); if (!lines.length || (navigator.webdriver && !location.search.includes('hand'))) return; try { said.textContent = (await fetch('/answers', { method: 'POST', body: `Finer pixels\n${lines.join('\n')}` })).ok ? 'Saved.' : 'Not saved. Tell the game manager instead.'; } catch { said.textContent = 'Not saved. Tell the game manager instead.'; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* it is still handed in */ } clearTimeout(soon); soon = setTimeout(hand, 1500); };
+const ask = (el, name) => {
+  const mine = kept[name] ??= {}, picks = make('p'), buttons = ['Good', 'Not yet'].map(t => make('button', t)), show = () => buttons.forEach(b => b.setAttribute('aria-pressed', b.textContent === mine.pick));
+  buttons.forEach(b => { b.onclick = () => { mine.pick = mine.pick === b.textContent ? '' : b.textContent; show(); save(); }; picks.append(b, ' '); }); show();
+  const note = make('textarea', '', { value: mine.note ?? '' }), label = make('label', 'What looks wrong?'); note.oninput = () => { mine.note = note.value.trim(); save(); }; label.append(note); el.append(picks, label);
+};
+const live = [], seen = new IntersectionObserver(all => { for (const { target, isIntersecting } of all) live.find(l => l.c === target).on = isIntersecting; }, { rootMargin: '200px' });
+const extent = E => id => { const px = E.draw(E.BEASTS[id], pose(0)); let [l, r, t] = [E.W, 0, E.H]; for (let i = 3; i < px.length; i += 4) if (px[i]) { const x = (i >> 2) % E.W, y = (i >> 2) / E.W | 0; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); } return [l - 8, t - 6, r - l + 17, E.GY - t + 10]; };
+for (const [name, id, line] of LIST) {
+  const el = make('section'); el.append(make('h2', name)); if (line) el.append(make('p', line)); list.append(el);
+  if (id) {
+    const pair = make('div', '', { className: 'pair' }), room = extent(SETS[0][1])(id); el.append(pair);
+    for (const [title, E] of SETS) {
+      const f = make('figure'), F = E.W / SETS[0][1].W, [x, y, w, h] = room.map(v => v * F), c = make('canvas', '', { width: w, height: h }); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${name}, ${title.toLowerCase()} pixels`);
+      f.append(make('figcaption', title), c); pair.append(f); const frames = [], g = c.getContext('2d');
+      const paint = t => { frames[t] ??= new ImageData(new Uint8ClampedArray(E.draw(E.BEASTS[id], pose(t))), E.W, E.H); g.clearRect(0, 0, w, h); g.putImageData(frames[t], -x, -y); }; // each frame is drawn once
+      live.push({ c, w: room[2], paint, on: false }); seen.observe(c); paint(0);
+    }
+  }
+  ask(el, name);
+}
+const fit = () => { const r = devicePixelRatio || 1; for (const { c, w } of live) c.style.width = `${Math.max(1, Math.min(4 * r, Math.floor(c.parentElement.clientWidth * r / w / 2) * 2)) * w / r}px`; }; fit(); addEventListener('resize', fit); // whole screen dots for every dot
+let t = 0; if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !location.search.includes('still')) setInterval(() => { if (document.hidden) return; t = (t + 1) % LOOP; for (const l of live) if (l.on) l.paint(t); }, 1000 / 12);
+document.body.dataset.ready = 1;
+</script></body></html>

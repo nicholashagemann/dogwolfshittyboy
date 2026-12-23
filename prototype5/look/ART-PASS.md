@@ -16,7 +16,15 @@ Nick, 22 Dec: "art pass: a way back to the first version, player can pick low or
 - Speed, one drawing in a browser, Low then Higher: wolf 7.6 and 2.9 ms, elephant 14.8 and 8.6, elephant with hexagon hide 24.5 and 28.4. A game frame has 83 ms.
 - Giants, as the game's own camera shows them against a giraffe (four sheets, outside the browser, other programs running, so rough): hogzilla at 3.4x takes 247 ms in Low and 118 in Higher; with hexagon hide 231 and 239; at 6x with hexagon hide 312 and 323. Too slow in both.
 - The faster engine also draws Low (`FINE = 1`): of 957 drawings only the smoke of ghost saber, juggernaut, reaper and stink bomb, a broken leg and one single dot differ. The same giants: 31 ms, 78 and 158. Not in the game; needs Nick's yes. In Higher, a giant can then fall back to these bigger dots when it would be too slow.
-- Work: every later change to an animal's look is made twice, or Nick says Low stays as it is for good.
+- Work: every later change to an animal's look is made twice, unless one engine draws both (below).
+
+## Where it is (22 Dec, late)
+Stages 1 and 2 are done on the new sprites and crosses, waiting for Nick: `fine-pixels/` (ten animals, low next to higher). The files are `fine-pixels/low/` (the new sprites) and `fine-pixels/low/fine/` (higher). `prototype5/fine/` is still the old trial; the new set replaces it only after the new sprites are in the game, because both share `animals*.js`.
+- New: fur in locks that follow the body, its length from the parent each part came from; smooth light; thin creases on thick legs; round spots and stripes; wounds and mutations.
+- Checked: 1,036 drawings (animals, crosses, wounds, mutations, special crosses), no errors, same size as Low.
+- Speed outside the browser, Low then Higher: wolf 16 and 18 ms, elephant 23 and 28, bison 15 and 36, elephant with hexagon hide 33 and 45. Giants not measured again.
+- One engine for both (`FINE = 1` or `2`): recommended. Of 640 drawings in Low, 614 are identical; the rest is the smoke of some special crosses on an elephant (up to 825 dots) and a few dots elsewhere. Needs Nick's yes.
+- Still missing in Higher: shed antlers (`shed.js`); in the game, portraits, eating and the other screens (builder). Rolling into a ball, the swelling mane and the remains do draw, but nobody has looked at them closely yet.
 
 ## Stages, each only in Higher. Nick's yes after 1, 2 and 3.
 1. Small dots, nothing else, and fast enough. Frame times before and after, on the elephant and a giant.
