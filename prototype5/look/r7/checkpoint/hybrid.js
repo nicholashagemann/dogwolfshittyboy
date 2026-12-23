@@ -60,7 +60,7 @@ const carries = (B, D) => Math.hypot(D.at[0] - B.chest[0], D.at[1] - B.chest[1])
 // Front legs from one parent and hind legs from another: these hind legs, sized to this body.
 export const withHind = (g, id) => {
   const B = g.bodyData || BODY[g.body], own = BEASTS[id], L = { ...LEGS, ...BODY[own.body] }, tall = B.hip[1] / L.hip[1];
-  return { ...g, bodyData: { ...B, hindLeg: { paw: L.paw, whole: L.whole, kick: L.kick, shin: L.shin, leg: L.leg * (B.hip[2] / L.hip[2]) ** .6, hock: at(L.hock, tall), seg: at(L.seg, tall), pawSize: L.pawSize, fold: L.fold, blunt: L.blunt, claws: L.claws, clawsOut: L.clawsOut } } };
+  return { ...g, bodyData: { ...B, hindLeg: { paw: L.paw, whole: L.whole, kick: L.kick, flick: L.flick, shin: L.shin, leg: L.leg * (B.hip[2] / L.hip[2]) ** .6, hock: at(L.hock, tall), seg: at(L.seg, tall), pawSize: L.pawSize, fold: L.fold, blunt: L.blunt, claws: L.claws, clawsOut: L.clawsOut } } };
 };
 const BOLD = new Set(['zebraLeg', 'giraffeLeg', 'tigerThigh']); // legs everybody knows by their pattern
 const SAME = { leg: .72, marked: .5, tail: .7, fur: .8, face: .68, hair: .75, skin: .45 }; // how far each borrowed coat goes toward the body's: enough left to tell the parents apart
@@ -78,7 +78,7 @@ export function hybrid({ head, body, legs, tail }, mixed = 0) {
   const kl = body === legs ? 1 : grow(Bl, gl, ordinary && stand > 1 ? .75 : .55), kh = body === head ? 1 : grow(Bh, gh) ** .8;
   const lift = clearance(Bl) * kl - clearance(Bb), up = ([x, y, r]) => [x, y - lift, r]; // the body rides as high as its legs
   const tall = (-Bb.hip[1] + lift) / -Bl.hip[1];
-  const B = { ...Bb, hip: up(Bb.hip), mid: up(Bb.mid), chest: up(Bb.chest), leg: Bl.leg * kl, paw: Bl.paw, whole: Bl.whole, kick: Bl.kick, shin: Bl.shin, hock: at(Bl.hock, tall), seg: at(Bl.seg, tall),
+  const B = { ...Bb, hip: up(Bb.hip), mid: up(Bb.mid), chest: up(Bb.chest), leg: Bl.leg * kl, paw: Bl.paw, whole: Bl.whole, kick: Bl.kick, flick: Bl.flick, stretch: Bl.stretch, shin: Bl.shin, hock: at(Bl.hock, tall), seg: at(Bl.seg, tall),
     apart: Bb.apart ?? (Bl.apart && Math.min(Bl.apart, 15)), edge: Bl.edge, farTop: Bl.farTop, farTone: Bl.farTone, reach: Bl.reach, blunt: Bl.blunt, claws: Bl.claws };
   if (legs !== body) { B.hindX = (Bb.hindX ?? LEGS.hindX); B.foreX = (Bb.foreX ?? LEGS.foreX); }
   const D0 = HEAD[gh.head], D = kh === 1 ? { ...D0 } : resizeHead(D0, kh);

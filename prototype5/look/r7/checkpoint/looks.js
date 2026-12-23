@@ -290,17 +290,17 @@ const wakeRoot = ({ out, poly, blank, h, D, g, zx, zy }, u) => {
 // A house cat's face on whichever head it is given, this big: a heavy lid, and the corner of the mouth turned up.
 const smugCat = ({ at, neck }, k, small) => {
   const C = HEAD.housecat, near = P => P.map(([x, y, ...r]) => [x > 7 ? 7 + (x - 7) * .78 : x, y - (x > 8 && x < 12 && y < -5 ? .7 : 0), ...r]), all = L => L.map(([t, P]) => [t, near(P)]); // a kitten-short muzzle under a round brow
-  return { ...resizeHead({ ...C, eyeMap: 'smug', shape: near(C.shape), planes: all(C.planes), nose: near(C.nose), fangs: near(C.fangs), jaw: { ...C.jaw, p: near(C.jaw.p), teeth: near(C.jaw.teeth) }, lip: [[13.2, 1.8], [11, 3.4], [8, 3.9], [5.4, 3.3], [4, 1.9]], whiskers: [[9, -.6], [10.4, .4], [8.6, 1.2]], feelers: [[8.4, -.2, -11, -2.8], [8, .9, -12, -.6]] }, k), shut: HEAD.housecat.shut * k, at: small ? [at[0] + 5, at[1] - 2] : at, neck };
+  return { ...resizeHead({ ...C, eyeMap: 'smug', shape: near(C.shape), planes: all(C.planes), nose: near(C.nose), fangs: near(C.fangs), jaw: { ...C.jaw, p: near(C.jaw.p), teeth: near(C.jaw.teeth) }, lip: [[13.2, 1.8], [11, 3.4], [8, 3.9], [5.4, 3.3], [4, 1.9]], whiskers: [[9, -.6], [10.4, .4], [8.6, 1.2]], feelers: [[8.4, -.2, -11, -2.8], [8, .9, -12, -.6]] }, k), shut: HEAD.housecat.shut * k, at: small ? [at[0] + 2, at[1] - 2] : at, neck };
 };
 // A lion's mane round a cat's face: rows of loose locks, short over the brow and long behind and at the throat. They hang back and down, dark in the outer rows and underneath, light towards the face and on top.
 const bigMane = ({ out, poly, blank, h, p, tick }, s, coat) => {
   const swell = s * (1 + .15 * (p.swell || 0)), on = (x, y) => { const [X, Y] = h([x * swell, y * swell]); return [X, Math.min(Y, GY - 2)]; }, reach = a => 25 - 12 * ((1 + Math.cos(a)) / 2) ** (Math.sin(a) < 0 ? 4.5 : 1.8) + 1.5 * Math.max(0, Math.sin(a));
   [[1, 21, 1.4, 9], [.82, 19, 2.2, 9], [.65, 16, 2.9, 8.5], [.49, 13, 3.4, 7.5]].forEach(([q, n, base, long], row) => {
-    const T = blank(), ox = -1.5 - (3 - row) * .6, oy = -.5 + (3 - row) * .9, rim = a => reach(a) * q, lit = a => base - (Math.cos(a) * .45 + Math.sin(a) * .75) * .8;
+    const T = blank(), ox = 2 - (3 - row) * .7, oy = -.5 + (3 - row) * .9, rim = a => reach(a) * q, lit = a => base - (Math.cos(a) * .45 + Math.sin(a) * .75) * .8;
     loop(24, i => { const a = i / 24 * Math.PI * 2, b = a + .3; poly(T, [[ox, oy], [ox + Math.cos(a) * (rim(a) - 4), oy + Math.sin(a) * (rim(a) - 4)], [ox + Math.cos(b) * (rim(b) - 4), oy + Math.sin(b) * (rim(b) - 4)]].map(v => on(...v)), Math.max(0, Math.round(lit(a) - 1))); }); // the shade between the locks
     loop(n, k => {
       const i = k * 8 % n, r = chance(i * 3 + row * 17), a = (i + r * .7) / n * Math.PI * 2, c = Math.cos(a), d = Math.sin(a), R = rim(a) * (.94 + r * .12), L = long * (.85 + chance(i + row * 9) * .4), sway = Math.sin(tick * .12 + i) * .4;
-      if (c > (d < 0 ? .62 : .72)) return; // none before the nose
+      if (c > (d < 0 ? .74 : .84)) return; // none before the nose
       let ux = c - .38, uy = d + .3; const m = Math.hypot(ux, uy) || 1; ux /= m; uy /= m; const w = R * Math.PI / n * 1.25, X = ox + c * R, Y = oy + d * R, P = (u, v) => on(X + ux * u - uy * v + (u > 0 ? sway : 0), Y + uy * u + ux * v), up = ux > 0 ? -1 : 1, t = Math.max(1, Math.min(4, Math.round(lit(a) + (r - .5) * .9)));
       poly(T, [P(-L, -w * .7), P(-L * .3, -w), P(L * .2, -w * .65), P(L * .7, up * -w * .3), P(L * .2, w * .65), P(-L * .3, w), P(-L, w * .7)], t);
       poly(T, [P(-L * .8, -up * w * .5), P(-L * .2, -up * w), P(L * .2, -up * w * .7), P(L * .7, -up * w * .3), P(0, -up * w * .4)], t - 1);
@@ -458,7 +458,7 @@ export const LOOKS = {
   // A body made of night, with stripes of light moving through it.
   phantom: g => { const D = g.headData, cat = g.head === 'tiger', { tailGene, ...rest } = recoat(g, 'voidglow'); return { ...rest, headCoat: 'void', face: 'void', pawCoat: 'void', mark: 'glowBody', neckMark: 'glowNeck', legMark: 'glowLeg', hindMark: 'glowHind', headData: { ...D, coat: 'fur', headMark: [], whiskers: undefined, comb: D.comb && { ...D.comb, coat: 'void', mark: undefined }, ...(cat ? {} : { tucked: 1, shut: 3.4 }) }, iris: ['#ffffff', '#9ff6ff'], tailGene: { ...tailGene, tailMark: 'glowTail', mane: tailGene.mane && 'void' }, mane: g.mane && 'void', look: {
     limb: ({ out, poly, blank, B }, { foot: [x, y], far, spin = 0 }) => { // hair of the leg grows down over the top of the hoof
-      if (B.paw !== 'hoof') return; const T = blank(), w = Math.max(2.6, 3.1 * B.leg * B.shin + .4), c = Math.cos(spin), s = Math.sin(spin); loop(4, i => { const u = -w - .2 + i * (w * 2 + .6) / 4, n = [2.6, 1.4, 2.2, 1.2][i]; poly(T, [[u, -7.6], [u + w * .6, -7.6], [u + w * .3, -5.4 + n]].map(([a, d]) => [x + a * c - d * s, y + a * s + d * c]), i % 2 ? 3 : 2); }); out.stamp(T, 'void', { line: false, far }); },
+      if (B.paw !== 'hoof') return; const T = blank(), w = Math.max(2, 3.1 * B.leg * B.shin - .5), c = Math.cos(spin), s = Math.sin(spin); loop(4, i => { const u = -w + i * w / 2, n = [2.6, 1.4, 2.2, 1.2][i]; poly(T, [[u, -7.6], [u + w * .6, -7.6], [u + w * .3, -5.4 + n]].map(([a, d]) => [x + a * c - d * s, y + a * s + d * c]), i % 2 ? 3 : 2); }); out.stamp(T, 'void', { line: false, far }); },
     head: kit => { const { out, poly, blank, h, tooth, D: E, g: { head } } = kit;
       reshade(kit, E.shape, h, 'void', g.size || 1, (u, v, t) => (Math.hypot(u - E.eye[0] * (g.size || 1), v - E.eye[1] * (g.size || 1)) < 5 ? t : combed(u, v, t)));
       if (cat) { // its own stripes: thin, curved round the cheek and the brow, open towards the neck
@@ -472,9 +472,9 @@ export const LOOKS = {
       const lit = hex('#c9f6ff'), low = hex('#6fc4ec'), brown = hex('#6b4a3a'), night = hex('#120c2c'); for (let i = 0; i < px.length; i += 4) if (px[i + 3] && px[i] === brown[0] && px[i + 1] === brown[1] && px[i + 2] === brown[2]) { px[i] = night[0]; px[i + 1] = night[1]; px[i + 2] = night[2]; } // the whiskers' shadow is night, not a tiger's brown
       for (let i = 0; i < px.length; i += 4) if (px[i + 3] && px[i] === lit[0] && px[i + 1] === lit[1] && px[i + 2] === lit[2] && Math.sin((i / 4 % W - OX) * .05 - tick * .12) < .35) { px[i] = low[0]; px[i + 1] = low[1]; px[i + 2] = low[2]; } // the light runs along them
     } } }; },
-  // Nothing bothers it. There is an orange on its head.
-  zen: g => ({ ...g, headData: { ...thinner(g.headData, .82, .8), at: [g.headData.at[0] + (g.head === 'capybara' ? 23 : 0), g.headData.at[1] - (g.head === 'capybara' ? 6 : 0)], eyeMap: 'sleepy', bow: g.head === 'capybara' ? [-5, 5.5] : g.headData.bow, bare: g.head === 'capybara' ? 1 : g.headData.bare }, iris: ['#3a2620', '#1c1218'], look: {
-    pose: p => ({ ...p, head: p.head * .55, jaw: p.jaw * .7, brow: 0, glare: 0, wince: false }), // whatever happens, it hardly stirs: head up, eyes half shut
+  // Nothing bothers it. There is an orange on its head. It always stands on a capybara's legs, with a camel's tail.
+  zen: (raw, own = hybrid({ head: raw.head, body: raw.body, legs: 'capybara', tail: 'camel' }, 0), g = { ...own, headData: own.headData || HEAD[own.head] }) => ({ ...g, stands: 7, headData: { ...thinner(g.head === 'capybara' ? { ...g.headData, planes: g.headData.planes.slice(0, -1) } : g.headData, .82, .8), at: [g.headData.at[0] + (g.head === 'capybara' ? 23 : 0), g.headData.at[1] - (g.head === 'capybara' ? 6 : 0)], eyeMap: 'sleepy', bow: g.head === 'capybara' ? [-5, 5.5] : g.headData.bow, bare: g.head === 'capybara' ? 1 : g.headData.bare }, iris: ['#3a2620', '#1c1218'], look: {
+    pose: p => ({ ...p, dy: p.dy - 7, head: p.head * .55, jaw: p.jaw * .7, brow: 0, glare: 0, wince: false }), // whatever happens, it hardly stirs: head up, eyes half shut
     body: ({ out, poly, blank, back, b, B }) => { for (const [dx, , r] of B.humps || []) { const T = blank(), x0 = b(B.mid[0] + dx, 0)[0]; loop(41, i => { const [x, y] = back(i / 40), up = 2.4 * (1 - ((x - x0) / r / 1.45) ** 2); if (up > 0) poly(T, [[x - 1.6, y - up], [x + 1.6, y - up], [x + 1, y + 3 + i % 3], [x - 1, y + 3 + i % 3]], 4); }); const [hx, hy, hr] = B.hip; if (dx < 0) loop(12, i => { const q = i * .1, [x, y] = b(hx - Math.sin(q) * hr, hy - Math.cos(q) * hr); poly(T, [[x - .6, y - .8], [x + 1.6, y - .8], [x + 1.6, y + 3], [x - .2, y + 3]], 4); }); out.stamp(T, 'camel', { line: false }); } }, // the humps grow out of the back, with no seam
     head: ({ out, tube, poly, blank, h, j, p, g: { head }, D }) => {
       if (head === 'capybara' && p.jaw > .1) { const s = D.flat[0] / 25, wide = p.jaw > .3; out.rim = true; for (const [to, x, y, n] of [...(wide ? [[j, 16.5, 1, -4], [j, 19.5, 1, -4]] : []), [h, 21, 14, wide ? 6 : 4.5], [h, 24.2, 13.5, wide ? 6 : 4.5]]) out.stamp(poly(blank(), [[x - 1.6, y], [x + 1.6, y], [x + 1.4, y + n], [x - 1.4, y + n]].map(([x, y]) => to([x * s, y * s])), 5), 'bone'); out.rim = false; } // two big front teeth above, two below
@@ -486,7 +486,7 @@ export const LOOKS = {
   fortress: raw0 => { // always the mammoth's body and legs, whoever gave them: nothing smaller could carry it
     const own = hybrid({ head: raw0.head, body: 'mammoth', legs: 'mammoth', tail: (raw0.tailGene || raw0).body }), raw = { ...own, headData: own.headData || HEAD[own.head] };
     const g = oneCoat(recoat(raw, 'armadillo'), 'armadillo', null), D = g.headData, small = raw.head === 'armadillo', q = small ? 1.45 : 1, big = small ? resizeHead(D, q) : D, k = sizeOf(raw) * q, B = g.bodyData || BODY[g.body], R = B.mid[2], leg = { R: 11 * B.leg ** .5, wide: R * .42 };
-    const ivory = [[15, 4, 2.3], [16.5, 10, 2.5], [22, 14, 2.4], [29, 13, 1.9], [34, 6, 1.1], [35, 2, .4]].map(P => P.map(n => n * k));
+    const ivory = [[7, 5, 2.4], [9, 11, 2.7], [15, 16, 2.6], [23, 16, 2.1], [29.5, 10, 1.3], [31.5, 4, .4]].map(P => P.map(n => n * k));
     const bare = ({ out }, i) => out.t[i] > 0 && !['bone', 'rim', 'mouth'].includes(out.ramps[out.r[i]]);
     return { ...g, tufts: undefined, skirt: undefined, shag: undefined, mane: undefined, drape: undefined, scaled: 1, bodyData: { ...B, fur: 0, neckFur: 0, shell: undefined }, size: BEAST_SIZE,
       headData: { ...big, coat: 'hide', crown: undefined, nod: D.nod || [.14, .45, .7, 8], at: [D.at[0] + (small ? 4 : 0), D.at[1] + (small ? 6 : 0)], ...(small && { tusks: [ivory], farTusks: undefined, underLip: 1 }) }, look: {
@@ -496,7 +496,7 @@ export const LOOKS = {
         const { b, p, D, out } = kit; if (kit.B.ball) return; const A = kit.nape(), a = p.head + p.tilt, rear = Math.min(...D.shape.map(v => v[0])), N = [A[0] + rear * .1 * Math.cos(a) * p.turn, A[1] + rear * .1 * Math.sin(a)], C = b(B.chest[0], B.chest[1]), M = b(...B.mid), r = D.neck[1] + 3, way = Math.atan2(C[1] - M[1], C[0] - M[0]), to = Math.atan2(N[1] - C[1], N[0] - C[0]), turn = way + (to - way) * .4, long = Math.hypot(N[0] - C[0], N[1] - C[1]), E = [C[0] + Math.cos(turn) * long, C[1] + Math.sin(turn) * long]; // half the bend of the neck, so the rows stay whole where it turns
         armour(kit, kit.spline([[...b(...B.hip), B.hip[2]], [...M, R], [...C, B.chest[2]], [(C[0] + E[0]) / 2, (C[1] + E[1]) / 2, (B.chest[2] + r) / 2], [...E, r]].map(v => v.slice(-3)), 12), { R, wide: R * .5, grow: .16, tip: [-.6, .8], reach: 1.9, allow: (X, Y, i) => !out.legs[i] && bare(kit, i) });
       },
-      nape: kit => { if (small) { const { out, tube, h } = kit; out.rim = true; out.stamp(tube(ivory.map(([x, y, r]) => { const [X, Y] = h([x + 5 * k, y - .4 * k + (x < 16 * k ? 2.4 * k : 0)]); return [X, Math.min(Y, GY - r - 1), r * .85]; }), { hatch: 0, add: 1 }), 'bone', { far: 1 }); out.rim = false; } }, // the far tusk, behind the jaw
+      nape: kit => { if (small) { const { out, tube, h } = kit; out.rim = true; out.stamp(tube(ivory.map(([x, y, r]) => { const [X, Y] = h([x + 5 * k, y - .4 * k + (x < 8.5 * k ? 2.4 * k : 0)]); return [X, Math.min(Y, GY - r - 1), r * .85]; }), { hatch: 0, add: 1 }), 'bone', { far: 1 }); out.rim = false; } }, // the far tusk, behind the jaw
       head: kit => {
         const { h, D, out, p, poly, blank, zx, zy } = kit; if (kit.B.ball) { const q = kit.B.ball, S = [-2, 0, 2].map(x => [...kit.b(x, -44), q]); out.t.fill(-1); out.stamp(kit.tube(S, { hatch: 0 }), g.coat); armour(kit, S, { R: q, wide: R * .5, tip: [-.6, .8], reach: 1.02 }); return; } // rolled up, nothing sticks out
         const X = D.shape.map(v => v[0]), rear = Math.min(...X), long = Math.max(...X) - rear, ears = blank(), [ex, ey] = h(D.eye), clear = 2.1 * k; if (D.earShape) { for (const gap of D.earOver ? [0] : [0, D.earGap ?? 7]) poly(ears, D.earShape[0].map(([x, y]) => h([x + gap, y])), 3); if (!D.earOver) poly(ears, D.shape.map(h), -1); } // ears stay bare skin, and the skull has scales right up to them
@@ -576,7 +576,7 @@ export const LOOKS = {
     } }),
     body: ({ out, blank, B, b, spline, poly }) => { const { mid: [mx, my, mr], chest: [cx, cy, cr], hip: [hx, hy, hr] } = B; for (const P of [[[hx - 2, hy - hr * .7], [hx + 5, hy - hr * .1], [hx + 1, hy + hr * .5]], [[mx - 6, my - mr * .8], [mx + 1, my - mr * .3], [mx - 4, my + mr * .1], [mx + 3, my + mr * .7]], [[mx + 1, my - mr * .3], [mx + 11, my - mr * .2]], [[cx - 6, cy - cr * .8], [cx - 1, cy - cr * .2], [cx - 8, cy + cr * .3]], [[cx - 1, cy - cr * .2], [cx + 8, cy + cr * .1]]]) for (const [r, tone, coat] of [[1.5, 1, 'stone'], [.8, 4, 'ember']]) { const T = blank(), S = spline(P.map(v => [...v, 1]), 20); S.forEach(([x, y], i) => { const [X, Y] = b(x + Math.sin(i * .9) * .5, y), w = r * (1 - .5 * i / S.length); poly(T, [[X - w, Y - w], [X + w, Y - w], [X + w, Y + w], [X - w, Y + w]], tone); }); out.stamp(T, coat, { line: false }); } },
     head: ({ out, tube, h, a3, D }) => { if ((D.horns || []).length) return; const top = topOf(D), k = -top / 22, P = [[10, 11, 7], [16, 4, 5.8], [22, -6, 4.2], [24, -17, 2.7], [21, -29, .8]].map(([x, y, r]) => a3(h([x * k, top + y * k]), r * k)); out.stamp(tube(P, { hatch: 0, mark: (x, y, v, t) => (t > .12 && t < .8 && (t * 9) % 1 < .2 ? Math.max(1, v - 1) : v) }), 'horn'); out.stamp(tube([a3(h([7 * k, top + 11.5 * k]), 6 * k), a3(h([12.5 * k, top + 12 * k]), 5 * k)], { hatch: 0 }), 'stone', { line: false }); },
-    paint: k => drift(k, 8, ['#e4e6e2', '#959aa0', '#6d727b'], { rise: -26, wide: 4, big: 1 }),
+    paint: k => drift(k, 8, ['#959aa0', '#6d727b', '#545a64'], { rise: -26, wide: 4, big: 1 }),
   } }),
   // Black, red-eyed, horns smoking.
   devil: g => ({ ...recoat(g, 'devil'), iris: ['#ff3a2a', '#b0121a'], headData: { ...g.headData, horns: undefined }, look: {
@@ -617,7 +617,7 @@ export const LOOKS = {
     } };
   },
   // One tail for every trick.
-  ninetails: g => ({ ...recoat(g, 'arctic'), bodyData: { ...(g.bodyData || BODY[g.body]), belly: 2 }, mark: 'strands', neckMark: 'strands', legMark: null, hindMark: null, headData: { ...g.headData, coat: 'fur', at: [g.headData.at[0] + 8, g.headData.at[1] - 15] }, iris: ['#7fe8ff', '#2a8fd0'], tailGene: { ...(g.tailGene || g), tailMark: null, tailShape: [] }, look: {
+  ninetails: g => ({ ...recoat(g, 'arctic'), bodyData: { ...(g.bodyData || BODY[g.body]), belly: 2 }, mark: 'strands', neckMark: 'strands', legMark: null, hindMark: null, headData: { ...g.headData, coat: 'fur', at: [g.headData.at[0] + 8, g.headData.at[1] - 15], lifts: 0 }, iris: ['#7fe8ff', '#2a8fd0'], tailGene: { ...(g.tailGene || g), tailMark: null, tailShape: [] }, look: {
     rear: ({ out, tube, B, b, p, tick }) => { const [hx, hy, hr] = B.hip, [x, y] = b(hx - hr + 5, hy - 4); loop(9, i => { const k = i % 2 ? 8 - (i >> 1) : i >> 1, a = Math.PI * (.93 + k * .066) + Math.sin(tick * .14 + k * .8) * .07 + p.tail * .4, n = 74 + 8 * Math.sin(k * 1.4), at = (d, bow, r) => [x + Math.cos(a) * d - Math.sin(a) * bow, y + Math.sin(a) * d + Math.cos(a) * bow, r]; out.stamp(tube([at(0, 0, 3), at(n * .3, 5, 4.6), at(n * .68, 4, 7.4), at(n, -8, 1.6)], { fur: 2, hatch: .1 }), 'arctic', { far: k % 2 ? 1 : 0 }); out.stamp(tube([at(n * .82, 0, 4.8), at(n, -8, 1.6)], { fur: 1.4, hatch: 0, add: 2 }), 'arctic', { line: false }); }); },
     over: kit => { napeLocks(kit, 'arctic', 9, 6, [3, 4]); ruff(kit, 'arctic', sizeOf(g)); },
     paint: ({ B, b, zx, zy, put, hex, tick }) => { const [hx, hy] = B.hip, [x, y] = b(hx - 26, hy - 26); loop(5, i => { const a = tick * .05 + i * 1.257, X = zx(x) + Math.cos(a) * 34, Y = zy(y) + Math.sin(a) * 20; loop(9, q => put(X + q % 3 - 1, Y + Math.floor(q / 3) - 1, hex(q === 4 ? '#ffffff' : '#5fe0e0'))); }); },
@@ -652,12 +652,11 @@ export const LOOKS = {
     ear: (kit, ox, far) => wakeEar(kit, k, far),
     head: kit => wakeRoot(kit, k),
     paint: k => {
-      const { h, D, p, put, hex, zx, zy, tick, back } = k, up = p.jaw > .2 || Math.abs(p.head) > .2 || Math.abs(p.tilt) > .06, [ink, lid, red, gold] = ['#120d1c', RAMP[g.headCoat || g.coat][2], '#ff5a2a', '#ffd05a'].map(hex), s = 1 / (g.size || 1);
+      const { h, D, p, put, hex, zx, zy, tick } = k, up = p.jaw > .2 || Math.abs(p.head) > .2 || Math.abs(p.tilt) > .06, [ink, lid, red, gold] = ['#120d1c', RAMP[g.headCoat || g.coat][2], '#ff5a2a', '#ffd05a'].map(hex), s = 1 / (g.size || 1);
       onHead(k, D.eye, 5 * s, (a, b) => { const u = a / s, v = b / s, d = u * u / 25 + v * v / 16; return d > 1 ? null : !up ? (Math.abs(v - 1) < .6 ? ink : lid) : d > .72 || (Math.abs(u) < 1.6 && Math.abs(v) < 1.6) ? ink : d > .42 ? red : gold; });
       const [nx, ny] = h([D.nose[0]?.[0] ?? D.fangs[0][0], (D.nose[0]?.[1] ?? 0) + 3]), hot = up ? 26 : 12;
       loop(hot, i => { const t = (tick * (up ? .07 : .03) + chance(i)) % 1, s = t < .3 ? 1 : 2, c = hex(['#ffffff', '#e6edf2', '#c2cedb'][Math.floor(t * 3)]), x = zx(nx) + 4 + t * (up ? 26 : 13), y = zy(ny) + Math.sin(i * 3 + tick * .1) * 3 * t + (up ? 4 * t : -10 * t); loop(s * s, q => put(x + q % s, y + Math.floor(q / s), c)); });
       if (!up) loop(2, i => { const t = (tick * .025 + i * .5) % 1, [x, y] = h([-3, Math.min(...D.shape.map(v => v[1])) - 8]), n = 3 + i * 2, c = hex('#ffffff'), ox = zx(x) + 8 * t + i * 5, oy = zy(y) - 16 * t; loop(n, q => { put(ox + q, oy, c); put(ox + q, oy + n - 1, c); put(ox + n - 1 - q, oy + q, c); }); });
-      else loop(4, i => { const [x, y] = back(.2 + i * .2); loop(5, q => put(zx(x) - q % 2, zy(y) - 3 - q - (tick + i) % 3, hex('#ff8a3a'))); });
     },
   } }; },
   // You hear it before you see the rest of them.

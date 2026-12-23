@@ -125,7 +125,7 @@ const bend = (a, b, l1, l2, side) => {           // two-bone joint between a and
 // ---- species, as swappable genes ----
 export const BODY = {
   wolf: { fold: 0, hip: [-29, -45, 12], mid: [-5, -43, 11.5], chest: [19, -45, 16], leg: 1, belly: .5, fur: 1.6, paw: 'dog' },
-  lion: { hip: [-32, -44, 14], mid: [-5, -42, 13.5], chest: [20, -45, 17.5], leg: 1.28, belly: .58, fur: 0, paw: 'cat' },
+  lion: { hip: [-32, -44, 14], mid: [-5, -42, 13.5], chest: [20, -45, 17.5], leg: 1.28, belly: .58, fur: 0, paw: 'cat', under: 10 },
   ...BODIES, ...BODIES_B,
 };
 // Eyes are tiny pixel maps: K rim, A iris, D iris in shade, P pupil, W glint.
@@ -167,7 +167,7 @@ export const flat = foe => {
   const B = foe.bodyData || BODY[foe.body], D = foe.headData || HEAD[foe.head], dy = 1 - Math.max(...[B.hip, B.mid, B.chest].map(v => v[1] + v[2])), chin = Math.max(...D.shape.map(v => v[1]), ...(D.trunk && D.tusks ? D.tusks.flat().map(v => v[1] + v[2]) : [])); // big tusks prop the head up
   return { dead: 1, dy, hy: -1 - chin - D.at[1] - dy, hx: 5, head: .08, jaw: .3, tail: -.3, tick: 3, paw: [26, 0], far: [16, 0], rear: [-14, 0, 0], rearFar: [-20, 0, 0] };
 };
-const fallen = (g, { shift, drop = 0, flip, out }) => { const px = draw(g, { ...flat(g), lying: true, shift, drop, flip, out }); px.fill(0, Math.min(H, GY + drop + 1) * W * 4); return px; }; // nothing sinks into the floor
+const fallen = (g, { shift, drop = 0, flip, out, shed, tusks }) => { const px = draw(g, { ...flat(g), lying: true, shift, drop, flip, out, shed, tusks }); px.fill(0, Math.min(H, GY + drop + 1) * W * 4); return px; }; // nothing sinks into the floor
 // Halfway between its front paws in this pose, from the point it stands on. Everything held in them hangs there.
 export const handsOf = (g, { paw = [0, 0], far = [0, 0], tilt = 0 } = {}) => {
   const B = g.bodyData || BODY[g.body], [wide, low] = B.reach || [1, 1], up = B.paw === 'hoof' || B.paw === 'pad' ? Math.min(1, Math.max(0, -tilt / .3)) : 0, size = (g.size || 1) * FINE;
@@ -175,17 +175,22 @@ export const handsOf = (g, { paw = [0, 0], far = [0, 0], tilt = 0 } = {}) => {
 };
 // A striking front paw goes no further than the arm is long, bones and a good stretch. Not for apes, nor for two paws closing around something.
 const ARM = 1.24;
+const braced = (B, p) => B.high && p.paw[0] < 0 && p.far[0] > 0 && p.paw[1] > -6 && p.far[1] > -6; // then its far foot stays behind its beard
 // How low an animal on paws stands: 1 with the shoulder of a wolverine or lower, 0 from a cat up. A low one strikes from the shoulder forward, under its own jaw, and no further than its real arm.
 const lowly = B => (B.paw === 'hoof' || B.paw === 'pad' || PAWS_B[B.paw]?.arm ? 0 : Math.min(1, Math.max(0, (39 + B.chest[1]) / 3)));
+// `under`: how much lower than the others it strikes with one paw, so that its arm stays clear of its chin. The head goes up a little too.
 // So it rears a little and holds its head up and forward over the arm, instead of pulling it back into the body.
+// `high`: how much higher a heavy bearded head is held while a hoof is up in front of it, so that the leg can be followed from the shoulder.
 const overArm = (B, p) => {
+  if (B.high && !p.dead && !p.wince) { const q = Math.min(1, Math.max(0, (-p.paw[1] - 6) / 8)); p = { ...p, hy: p.hy - B.high * q, head: p.head * (1 - .5 * q), hx: braced(B, p) ? p.hx + 4 : p.hx }; }
+  if (B.under && !p.dead && !p.wince && p.hx < 0) { const [x, y] = p.paw, q = Math.min(1, Math.max(0, (p.far[1] + 20) / 8)) * Math.min(1, -p.hx / 2) * Math.min(1, Math.max(0, (Math.hypot(Math.max(0, x), y) - 12) / 12)), down = B.under * q * Math.min(1, Math.max(0, x / 24)) * Math.min(1, Math.max(0, (-y - 6) / 12)); p = { ...p, paw: [x, y + down, ...p.paw.slice(2)], hy: p.hy - 6 * q, head: p.head - .08 * q, jaw: p.jaw * (1 - .35 * q) }; }
   const w = p.dead || p.hx >= 0 ? 0 : lowly(B) * Math.min(1, -p.hx / 2) * Math.min(1, Math.max(0, (Math.max(...[p.paw, p.far].map(([x, y]) => Math.hypot(Math.max(0, x), y))) - 12) / 12));
   return w ? { ...p, tilt: Math.min(p.tilt, Math.max(-.2, p.tilt - .1 * w)), hx: p.hx + (1 - p.hx) * w, hy: p.hy - 7 * w, jaw: p.jaw * (1 - .35 * w) } : p;
 };
 const struck = (B, [sx, sy], [x, y], far, much = 1) => {
   const low = lowly(B), air = y < -6; if (low && air) y += (Math.max(y, sy + 11) - y) * low; // not above the shoulder
   if (PAWS_B[B.paw]?.arm || y > -6 + 4 * low || ((B.paw === 'bear' || B.paw === 'hoof') && far[1] < -6)) return [x, y];
-  const [dx, dy] = [B.foreX + x - 1 - sx, y - 8 - sy], long = Math.hypot(dx, dy), most = (low ? (B.seg[2] + B.seg[3]) * ARM : Math.max((B.seg[2] + B.seg[3]) * ARM, -B.chest[1] * .95)) * much, k = Math.min(1, most / long);
+  const [dx, dy] = [B.foreX + x - 1 - sx, y - 8 - sy], long = Math.hypot(dx, dy), most = (low ? (B.seg[2] + B.seg[3]) * ARM : Math.max((B.seg[2] + B.seg[3]) * ARM, -B.chest[1] * .95)) * much * (B.stretch || 1), k = Math.min(1, most / long);
   return [sx + dx * k + 1 - B.foreX, Math.min(low && air ? -7 : -3, sy + dy * k + 8)];
 };
 // A kicking foot goes no further than the leg is long.
@@ -216,8 +221,10 @@ const nods = (B, D, p) => {
   return much <= 0 || !short ? p : { ...p, head: p.head - much * .7 * short, hy: p.hy > 0 ? p.hy * (1 - .6 * short * Math.min(1, much / .2)) : p.hy, hx: p.hx + long * .5 * much * short };
 };
 const nodded = (B, D, p) => {
+  if (p.wince && !p.dead && p.head < 0) { const L = Math.min(.4, D.lifts ?? .4); return { ...p, head: p.head * (.5 + .5 * L), hy: p.hy * L, hx: Math.max(-1, p.hx) - 9 * p.head * (1 - L) }; } // in pain the face goes back, not the neck: that leans forward, or it would stand up like a post
   if (D.lifts !== undefined && !p.dead && p.head < 0) return { ...p, head: p.head * (.55 + .45 * D.lifts), hy: p.hy * D.lifts, hx: p.hx - 5 * p.head * (1 - D.lifts) }; // a short neck does not stand up like a post: the face tips back and comes forward
   if (p.dead || p.head <= 0) return p;
+  if (D.duck && p.paw[0] < 0 && p.far[0] > 0 && p.far[1] > -6) p = { ...p, hy: p.hy + D.duck * Math.min(1, Math.max(0, p.dy) / 6) }; // a head held high comes down when it braces
   if (!D.nod) return nods(B, D, p);
   const [from, left, drop, out] = D.nod;
   return { ...p, head: Math.min(p.head, from) + Math.max(0, p.head - from) * left, hy: p.hy > 0 ? p.hy * drop : p.hy, hx: p.hx + out * p.head };
@@ -246,8 +253,8 @@ export const pointsOf = (g, pose = {}) => {
   // The mouth: the tip of the lower jaw, and the spot between the jaws that they close on.
   const J = D.jaw, open = Math.min(1, Math.max(0, p.jaw) / .3), ja = J.rest * open + p.jaw, j = ([x, y]) => h([J.at[0] + x * Math.cos(ja) - y * Math.sin(ja), J.at[1] - (D.shut ?? 3) * (1 - open) + x * Math.sin(ja) + y * Math.cos(ja)]);
   const [lip, chin, hinge] = [h(D.lip[0]), j(J.p[2]), h(J.at)], jaws = [0, 1].map(i => (lip[i] + chin[i]) * .35 + hinge[i] * .3);
-  const kick = kicked(R, b(hx - 1, hy + 3), [B.hindX - 4 + tuckOf(R) + p.rear[0] * long * (p.rear[2] > 0 && R.kick || 1), p.rear[1] * long], p.rear[2] || 0), toes = B.foreX + 4 + Math.max(-3, (B.apart ?? 13) - 1);
-  const points = { size, step, long, toes: at([toes, -2]), shoulder: at(b(cx + 9, cy + 4)), arm: at(b(cx + 2, cy + 7)), chin: at(chin), low: at(g.beard ? j((D.beardAt || BEARD).at(-1)) : chin), jaws: at(jaws), neck: at(neck), nape: at(nape), mouth: at(h(D.trunk ? trunkOf(D, p).at(-1) : D.lip[0])), lip: at(h(D.lip[0])), skull: at(h([12, -6])), chest: at(b(cx + cr, cy)), rump: at(b(hx - hr, hy)), paw: at((([x, y]) => [B.foreX + 5 + x, y - 3])(struck(B, b(cx + 2, cy + 7), [p.paw[0] * wide, p.paw[1] * step], p.far))), hip: at(b(hx - 1, hy + 3)), hind: at([kick[0], kick[1] - 3]) };
+  const kick = kicked(R, b(hx - 1, hy + 3), [B.hindX - 4 + tuckOf(R) + p.rear[0] * long * (p.rear[2] > 0 && R.kick || 1), p.rear[1] * long], (p.rear[2] || 0) * (R.flick || 1)), toes = B.foreX + 4 + Math.max(-3, (B.apart ?? 13) - 1);
+  const points = { size, step, long, toes: at([toes, -2]), shoulder: at(b(cx + 9, cy + 4)), arm: at(b(cx + 2, cy + 7)), chin: at(chin), low: at(g.beard ? j((D.beardAt || BEARD).at(-1)) : chin), jaws: at(jaws), neck: at(neck), nape: at(nape), mouth: at(h(D.trunk ? trunkOf(D, p).at(-1) : D.lip[0])), lip: at(h(D.lip[0])), skull: at(h([12, -6])), chest: at(b(cx + cr, cy)), rump: at(b(hx - hr, hy)), paw: at((([x, y]) => [B.foreX + 5 + x, y - 3])(struck(B, b(cx + 2, cy + 7), [p.paw[0] * wide, p.paw[1] * step], p.far))), hip: at(b(hx - 1, hy + 3)), hind: at([kick[0] + (R.flick ? Math.min(0, 11 * Math.cos((p.rear[2] || 0) * R.flick)) : 0), kick[1] - 3]) };
   return B.ball ? { ...points, ...Object.fromEntries(['low', 'lip', 'chin'].map(name => [name, [points[name][0], Math.max(12 * size, points[name][1])]])) } : points; // it rolls over its own nose, not into the ground
 };
 // A ball with horns or ears rolls over them: whatever sticks out lifts it off the ground. It is drawn in the air and set down.
@@ -262,13 +269,13 @@ const landed = (px, floor, out) => {
 };
 // The neck swings from the shoulder when the head goes up or down, and takes the head along; the rest of the turn happens at the skull.
 // It can stretch a little but never shrinks: a head pulled back swings with it instead of sinking into the body. And no nose goes into the ground.
-const SWING = .45, swung = p => SWING * Math.tanh(p.head * .75 / SWING), still = p => p.dead || p.turn !== 1 || Math.abs(p.head) < .02 && Math.abs(p.hx) + Math.abs(p.hy) <= 1.5;
+const SWING = .45, swung = p => (p.wince && p.head < 0 ? -p.tilt * .9 : SWING * Math.tanh(p.head * .75 / SWING)), still = p => p.dead || p.turn !== 1 || Math.abs(p.head) < .02 && Math.abs(p.hx) + Math.abs(p.hy) <= 1.5;
 const carried = (b, B, D, p, g) => {
   const A = b(...D.at); if (still(p)) return [A[0] + p.hx, A[1] + p.hy];
-  const S = b(...B.chest), x = A[0] - S[0], y = A[1] - S[1], c = Math.cos(swung(p)), s = Math.sin(swung(p)), long = Math.hypot(x, y), to = [x * c - y * s + p.hx, x * s + y * c + p.hy], much = Math.max(1, Math.min(long * .8, long - 14) / (Math.hypot(...to) || 1));
+  const S = b(...B.chest), x = A[0] - S[0], y = A[1] - S[1], c = Math.cos(swung(p)), s = Math.sin(swung(p)), long = Math.hypot(x, y), to = [x * c - y * s + p.hx, x * s + y * c + p.hy], much = Math.max(1, Math.min(long * .8, long - 14) / (Math.hypot(...to) || 1)), paws = Math.max(p.wince || p.head <= 0 ? 0 : 8 * Math.max(0, 1 - 2 * (D.chinLow || 0)) * lowly(B) * Math.min(1, Math.max(0, 1 + p.paw[1] / 6)), 9 * (1 - (D.chinLow || 0)) * Math.min(1, Math.max(0, -p.paw[0] / 5)) * Math.min(1, Math.max(0, p.far[0] / 7)) * Math.min(1, Math.max(0, p.dy))); // braced, with a front paw under the chin, it holds its chin clear of the claws, and a low animal does so whenever it stands on them
   const a = p.head + p.tilt, floor = b(0, -44)[1] + 44 - p.dy, at = [S[0] + to[0] * much, S[1] + to[1] * much], J = D.jaw, open = Math.min(1, Math.max(0, p.jaw) / .3), ja = J.rest * open + p.jaw, jaw = ([u, v]) => [J.at[0] + u * Math.cos(ja) - v * Math.sin(ja), J.at[1] - (D.shut ?? 3) * (1 - open) + u * Math.sin(ja) + v * Math.cos(ja)];
   const low = Math.max(...[...D.shape, jaw(J.p[2]), ...(g.beard ? [jaw((D.beardAt || BEARD).at(-1))] : [])].map(([u, v]) => u * Math.sin(a) + v * Math.cos(a)));
-  return [at[0], B.ball ? at[1] : Math.min(at[1], Math.max(floor - 4.2 - (g.mane?.endsWith('Mane') ? 9 : 0) - Math.max(0, -(p.rise || 0)) / (g.size || 1) - low, A[1] - Math.max(0, p.dy)))];
+  return [at[0], B.ball ? at[1] : Math.min(at[1], Math.max(floor - 4.2 - paws - (g.mane?.endsWith('Mane') ? 9 : 0) - Math.max(0, -(p.rise || 0)) / (g.size || 1) - low, A[1] - Math.max(0, p.dy)))];
 };
 // It leaves the shoulder the way it always does and meets the skull the way the skull points, so it arches in between: how far, at each step along it. The deeper it goes, the more it simply hangs.
 const necksCurve = (b, B, D, p, start, end, now) => {
@@ -283,6 +290,8 @@ const COATED = { scales: [0, 1, 0], hexes: [0, 1, 0], fur: [5, 1.5, .2, 5, .11, 
 COATED.craggy = COATED.hide; // the juggernaut's
 const dice = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 const SLEEK = new Set(['silver', 'dusk', 'mantle', 'skunk', 'folds', 'black', 'maned']); // coats without single hairs
+const BANDS = new Set(['skunk', 'mantle', 'mantleNeck']);
+const FLECKED = new Set(['flecksLeg', 'rosetteLeg', 'hyenaLeg']); // a raised forearm shows its flat side: the spots run on down to the paw
 const SPOTTED = new Set(['flecks', 'dots', 'smudges', 'cheetah', 'spots', 'hyena']);
 // Every head wears the coat of its own animal: long hair, short hair or thick skin. A head that was drawn with a coat of its own keeps that one.
 const coatOf = (g, D) => { if (D.coat) return D.coat; const own = BEASTS[g.head] || g, B = BODY[own.body] || {}; return own.legMark === 'creases' || own.head === 'armadillo' ? 'hide' : COATED[own.mark] ? own.mark : (B.fur || 0) < 1 ? 'short' : 'fur'; };
@@ -345,29 +354,31 @@ export function draw(g, pose = {}) {
     rx *= a > 0 && B.kick || 1; const tuck = tuckOf(B), h = b(hx - 1 + (far ? ox * .6 : 0), hy + 3), F = kicked(B, h, [GX + B.hindX + tuck + ox + rx, GY + ry], a), [ux, uy] = spun(B.hock, a), [vx, vy] = spun([-1, -4], a), hock = [F[0] + ux, F[1] + uy], air = ry < -6;
     const size = (family && fold) || air ? length(h, hock, Math.hypot(hx - 1 - B.hindX - tuck + 4 - B.hock[0], hy + 3 - B.hock[1]), family ? family[0] : 1.12, B.seg[0] + B.seg[1], air) : 1, kn = bend(h, hock, B.seg[0] * size, B.seg[1] * size, -1);
     const shade = m => far && B.farTop ? (x, y, v, t, n) => Math.min(m ? m(x, y, v, t, n) : v, B.farTop) : m;
-    const legOf = (h, kn, hock, foot) => [a3(h, 11 * k ** .5), a3(kn, 6.6 * k), a3(hock, 3.3 * k * B.shin), a3(foot, 2.9 * k * B.shin)], h0 = [GX + hx - 1 + (far ? ox * .6 : 0), GY + hy + 3], F0 = [GX + B.hindX + tuck + ox, GY], k0 = [F0[0] + B.hock[0], F0[1] + B.hock[1]];
+    const plump = a > 0 && B.ankle || 1, legOf = (h, kn, hock, foot) => [a3(h, 11 * k ** .5), a3(kn, 6.6 * k), a3(hock, 3.3 * k * B.shin * plump), a3(foot, 2.9 * k * B.shin * plump)], h0 = [GX + hx - 1 + (far ? ox * .6 : 0), GY + hy + 3], F0 = [GX + B.hindX + tuck + ox, GY], k0 = [F0[0] + B.hock[0], F0[1] + B.hock[1]];
     const size0 = family && fold ? length(h0, k0, Math.hypot(hx - 1 - B.hindX - tuck + 4 - B.hock[0], hy + 3 - B.hock[1]), family[0], B.seg[0] + B.seg[1], false) : 1, now = legOf(h, kn, hock, [F[0] + vx, F[1] + vy]), stood = legOf(h0, bend(h0, k0, B.seg[0] * size0, B.seg[1] * size0, -1), k0, [F0[0] - 1, F0[1] - 4]);
     const L = leg(now, { fur: B.fur * .5, even: B.even, inside: far ? null : hide, near: hr * .5, hold: strides(now, stood), mark: shade(legWorn(MARKS[g.hindMark || g.legMark])) }, flat && (ry < -6 ? GY : F[1]));
     out.stamp(L, g.hindCoat || g.legCoat || g.coat, { far, edge: B.edge, join: far ? null : grown(hr * .5) }); settle(L, far, h, kn);
     foot(F, far, false, false, a, L);
     limb({ top: h, bend: kn, low: hock, foot: F, far, spin: a });
   };
+  // A hoof in the air is the same hoof, turned until it stands square on the forearm.
+  const hung = (sh, F, y) => { let a = 0; for (let n = 0; n < 4; n++) { const [u, v] = spun([-1, -8], a), wr = [F[0] + u, F[1] + v], size = length(sh, wr, Math.hypot(cx + 6 - B.foreX, cy + 15), family ? family[1] : 1.03, B.seg[2] + B.seg[3], true), el = bend(sh, wr, B.seg[2] * size, B.seg[3] * size, 1); a = -Math.max(-1.35, Math.min(1.9, Math.atan2(wr[0] - el[0], wr[1] - el[1]))); } return a * Math.min(1, (-y - 6) / 4); };
   const fore = (ox, far, lift) => {
-    const k = B.leg * (own?.arm || 1), F = [GX + B.foreX + ox + lift[0], GY + lift[1]], sh = b(cx + 2 + (far ? ox * .6 : 0), cy + 7), air = lift[1] < -6, swing = air && (B.paw === 'hoof' || B.paw === 'pad') ? -Math.max(-1.35, Math.min(1.35, Math.atan2(F[0] - sh[0], Math.max(1, F[1] - sh[1])))) * .85 * Math.min(1, (-lift[1] - 6) / 12) : 0, ankle = v => { const [x, y] = spun(v, swing); return [F[0] + x, F[1] + y]; }, wr = ankle(air && lowly(B) ? [-4, -5.5] : [-1, -8]); // a hoof in the air hangs on in line with its leg
+    const k = B.leg * (own?.arm || 1), F = [GX + B.foreX + ox + lift[0], GY + lift[1]], sh = b(cx + 2 + (far ? ox * .6 : 0), cy + 7), air = lift[1] < -6, swing = air && B.paw === 'hoof' ? hung(sh, F, lift[1]) : air && B.paw === 'pad' ? -Math.max(-1.35, Math.min(1.35, Math.atan2(F[0] - sh[0], Math.max(1, F[1] - sh[1])))) * .85 * Math.min(1, (-lift[1] - 6) / 12) : 0, ankle = v => { const [x, y] = spun(v, swing); return [F[0] + x, F[1] + y]; }, wr = ankle(air && lowly(B) ? [-4, -5.5] : [-1, -8]); // a hoof in the air hangs on in line with its leg
     const size = own?.arm ? 1 : length(sh, wr, Math.hypot(cx + 6 - B.foreX, cy + 15), family ? family[1] : 1.03, B.seg[2] + B.seg[3], air), el = bend(sh, wr, B.seg[2] * size, B.seg[3] * size, 1);
     const shade = m => far && B.farTop ? (x, y, v, t, n) => Math.min(m ? m(x, y, v, t, n) : v, B.farTop) : m;
     const legOf = (sh, el, wr, foot) => [a3(sh, 8.5 * k ** .5), a3(el, 5 * k), a3(wr, 3.3 * k * B.shin), a3(foot, 3 * k * B.shin)], s0 = [GX + cx + 2 + (far ? ox * .6 : 0), GY + cy + 7], F0 = [GX + B.foreX + ox, GY], w0 = [F0[0] - 1, F0[1] - 8];
     const size0 = own?.arm ? 1 : length(s0, w0, Math.hypot(cx + 6 - B.foreX, cy + 15), family ? family[1] : 1.03, B.seg[2] + B.seg[3], false), now = legOf(sh, el, wr, ankle([0, -4])), stood = legOf(s0, bend(s0, w0, B.seg[2] * size0, B.seg[3] * size0, 1), w0, [F0[0], F0[1] - 4]);
-    const L = leg(now, { fur: B.fur * .3, even: B.even, inside: far ? null : hide, near: cr * .55, hold: strides(now, stood), mark: shade(legWorn(MARKS[g.legMark])) }, flat && (lift[1] < -6 ? GY : F[1]));
-    out.stamp(L, g.legCoat || g.coat, { far, edge: B.edge, join: far ? null : grown(cr * .55) }); settle(L, far, sh, el);
+    const L = leg(now, { fur: B.fur * .3, even: B.even, inside: far ? null : hide, near: cr * (air && B.armOut || .55), hold: strides(now, stood), mark: shade(legWorn(air && FLECKED.has(g.legMark) ? (x, y, v, t, n) => { const m = MARKS[g.legMark], u = t * .72, w = m(x, y, v, u, n); return w === v && u > .3 ? m(x + 40, y + 43, v, Math.max(.36, u), n) : w; } : MARKS[g.legMark])) }, flat && (lift[1] < -6 ? GY : F[1]));
+    out.stamp(L, g.legCoat || g.coat, { far, edge: B.edge, join: far ? null : grown(cr * (air && B.armOut || .55)) }); settle(L, far, sh, el);
     foot(F, far, lift[1] < -6, true, swing, L, (el[0] - wr[0]) / Math.max(4, wr[1] - el[1]));
-    limb({ top: sh, bend: el, low: wr, foot: F, far, front: true });
+    limb({ top: sh, bend: el, low: wr, foot: F, far, spin: swing, front: true });
   };
   // Toes and claws. Dogs: narrow foot, dark blunt nails. Cats: broad round foot, pale hooks that shoot out to strike.
   const foot = (...where) => { out.rim = true; paw(...where); out.rim = false; };
   const paw = (F, far, striking, front, a = 0, L, lean = 0) => {
     const B = front ? foreB : rearB, own = PAWS_B[B.paw], at = P => P.map(v => spun(v, a)).map(([x, y]) => [F[0] + x, F[1] + y]), coat = !front && g.hindCoat || g.legCoat || g.coat;
-    if (own) { const turned = (T, P, tone) => poly(T, a ? P.map(([x, y]) => { const [u, v] = spun([x - F[0], y - F[1]], a); return [F[0] + u, F[1] + v]; }) : P, tone); own.draw({ out, poly: turned, blank, above: a ? T => T : above, coat: g.pawCoat || coat, bare: front && g.look?.scythes }, F, far, striking, front); return; }
+    if (own) { const turned = (T, P, tone) => poly(T, a ? P.map(([x, y]) => { const [u, v] = spun([x - F[0], y - F[1]], a); return [F[0] + u, F[1] + v]; }) : P, tone); own.draw({ out, poly: turned, blank, above: a ? T => T : above, coat: g.pawCoat || coat, raised: a > 0, bare: front && g.look?.scythes }, F, far, striking, front); return; }
     if (B.paw === 'hoof') { // the ankle runs into it: its top edge is measured on the leg itself, falls toward the heel, and only the ground edge is a little wider
       const toe = Math.min(2.4, (B.seg[2] + B.seg[3]) * .075), tall = Math.max(4, Math.min(7, (B.seg[0] + B.seg[1]) * .19)), mid = front ? -.4 : -1.3, r = 2.95 * B.leg * B.shin, side = (d, y) => { let q = 0; while (q < r + 1 && L[(([x, y]) => Math.floor(zy(y)) * W + Math.floor(zx(x)))(at([[mid + d * (q + .25), y]])[0])] >= 0) q += .25; return mid + d * Math.max(r * .8, q); };
       const heel = side(-1, -tall * .75), brow = side(1, -tall), cleft = brow - r * .55, T = poly(poly(blank(), at([[heel, -tall * .75], [brow, -tall], [brow + toe, 0], [heel - .5, 0]]), 2), at([[heel + 1, -tall * .75], [brow - .8, -tall], [brow + toe - 2, -1], [heel + .8, -1]]), 3);
@@ -413,7 +424,7 @@ export function draw(g, pose = {}) {
   };
   const tail = (own = g) => { // a hybrid's tail keeps its own parent's coat, resized to fit; what reaches the ground lies along it
     const g = own.tailGene || own, q = g.tailScale || 1, [x, y] = b(hx - hr + 3, hy - 5), w = p.tail, tube = (P, o) => { const Q = P.map(([X, Y, R]) => [x + (X - x) * q, Math.min(y + (Y - y) * q, GY - R * q), R * q]); kit.tailLine ||= Q; const T = solidTube(Q, o); kit.tailRoot ||= T; return T; }; // the first tube is the tail's own line, for hide that grows along it
-    if (g.tailShape) { if (g.tailShape.length) out.stamp(tube(g.tailShape.map(([dx, dy, r, sx = 0, sy = 0]) => [x + dx + sx * w, y + dy + sy * w, r]), { hatch: 0, fur: g.tailFur, even: g.tailEven, hold, mark: MARKS[g.tailMark] }), g.tailCoat || g.coat); return; } // any other tail: points, thickness and sway
+    if (g.tailShape) { if (g.tailShape.length) out.stamp(tube(g.tailShape.map(([dx, dy, r, sx = 0, sy = 0]) => [x + dx + sx * w + Math.min(0, w) * (g.tailBack || 0) * dy / 30, y + dy + sy * w, r]), { hatch: 0, fur: g.tailFur, even: g.tailEven, hold, mark: MARKS[g.tailMark] }), g.tailCoat || g.coat); return; } // any other tail: points, thickness and sway
     if (g.tail === 'cat') { out.stamp(tube([[x + 1, y, 3.6], [x - 14, y + 12 - w * 10, 3], [x - 27, y + 12 - w * 22, 2.8], [x - 33 + w * 6, y - 2 - w * 34, 2.6], [x - 28 + w * 8, y - 13 - w * 36, 2.2]], { hatch: 0, mark: MARKS[g.tailMark] }), g.coat); return; }
     if (g.tail === 'stub') { out.stamp(tube([[x + 3, y - 1, 4], [x - 3, y + 2 - w * 8, 4], [x - 6, y + 6 - w * 12, 2]], { fur: 1.5 }), g.tailCoat || g.coat); return; }
     if (g.tail === 'cord') { const e = [x - 9 + w * 4, y + 27 - w * 26]; out.stamp(tube([[x + 2, y, 2.6], [x - 6, y + 12 - w * 10, 1.8], a3(e, 1.6)], { hatch: 0, mark: MARKS[g.tailMark] }), g.coat); out.stamp(tube([a3(e, 1.8), [e[0] - 1, e[1] + 5, 2.6], [e[0] - 2, e[1] + 10, .8]], { fur: 1 }), g.mane || g.coat); return; }
@@ -447,10 +458,10 @@ export function draw(g, pose = {}) {
   if (M.includes('spines')) for (let i = 0; i < 8; i++) { const [x, y] = back(.06 + i * .125), n = 9 + 7 * Math.sin((i + 1) / 9 * Math.PI); out.stamp(poly(poly(blank(), [[x - 3, y + 5], [x - 6, y - n], [x + 4, y + 5]], 3), [[x - 3, y + 5], [x - 6, y - n], [x - 1, y + 5]], 5), 'bone'); }
   g.look?.behind?.(kit);
   const apart = B.apart ?? 13, farTone = B.farTone ?? 1; // how far the far legs stand off, and how much darker they are
-  const [wide, low] = B.reach || [1, 1], up = B.paw === 'hoof' || B.paw === 'pad' ? Math.min(1, Math.max(0, -p.tilt / .3)) : 0, stride = P => [P[0] * wide, P[1] * (low + (1 - low) * up)], kick = ([x, y, a]) => { const long = (rearB.seg[0] + rearB.seg[1]) / 36; return [x * long, y * long, a]; }; // short animals strike low, under the chin, unless they rear up
+  const [wide, low] = B.reach || [1, 1], up = B.paw === 'hoof' || B.paw === 'pad' ? Math.min(1, Math.max(0, -p.tilt / .3)) : 0, stride = P => [P[0] * wide, P[1] * (low + (1 - low) * up)], kick = ([x, y, a = 0]) => { const long = (rearB.seg[0] + rearB.seg[1]) / 36; return [x * long, y * long, a * (rearB.flick || 1)]; }; // short animals strike low, under the chin, unless they rear up
   const reached = (P, much) => { const [x, y] = b(cx + 2, cy + 7), s = stride(P); return [...struck(B, [x - GX, y - GY], s, p.far, much), ...P.slice(2)]; };
   // two hooves strike side by side, the far one a little lower, clear of the mouth
-  if (!B.ball) { out.leg = true; hind(apart, farTone, kick(p.rearFar)); fore(apart - 1, farTone, B.paw === 'hoof' && p.paw[1] < -6 && p.far[1] < -6 ? (([x, y, ...a]) => [x * .92, y * .7, ...a])(stride(p.far)) : reached(p.far, .9)); out.leg = false; }
+  if (!B.ball) { out.leg = true; hind(apart, farTone, kick(rearB.flick && p.rearFar[2] > 0 ? [p.rearFar[0], p.rearFar[1] * .66, p.rearFar[2]] : p.rearFar)); fore(apart - 1, farTone, B.paw === 'hoof' && p.paw[1] < -6 && p.far[1] < -6 ? (([x, y, ...a]) => [x * .92, y * .7, ...a])(stride(p.far)) : reached(braced(B, p) ? [-2, 0] : p.far, .9)); out.leg = false; }
   if (B.humps) humps(kit, g.coat);
   const saddle = g.saddle ? (x, y, v, t, n) => n < -.35 + ((x * 3 + y) % 5) * .05 ? Math.max(1, v - 1) : v : null; // a darker back
   const trunk = tube([a3(b(hx, hy), hr), a3(b(mx, my), mr), a3(b(cx, cy), cr)], { belly: B.belly, fur: B.fur, even: B.evenBack, hold, mark: MARKS[g.mark] || saddle });
@@ -459,7 +470,7 @@ export function draw(g, pose = {}) {
   const torso = D.flow && g.neckMark !== 'shaggy' ? hide : null; // how near the body is, so a smooth neck can grow out of it
   // And it climbs onto the body: over the haunch and the shoulder its colour and its pattern thin out into the body's.
   const climbs = ([x0, y0], r, long, m) => {
-    const R = g.legFade.map(c => out.ramp(c)), X = zx(x0), Y = zy(y0), bare = m && g.mark ? tube([a3(b(hx, hy), hr), a3(b(mx, my), mr), a3(b(cx, cy), cr)], { belly: B.belly, fur: B.fur }) : null;
+    const R = g.legFade.map(c => out.ramp(c)), X = zx(x0), Y = zy(y0), bare = m && g.mark ? tube([a3(b(hx, hy), hr), a3(b(mx, my), mr), a3(b(cx, cy), cr)], { belly: B.belly, fur: B.fur, even: B.evenBack }) : null;
     let far = 0; const worn = m && thinned(m, () => 1.45 - 1.25 * far), low = Y + r * .75 * Z, top = Math.max(0, Math.floor(Y - r * Z)), end = Math.min(H, Math.ceil(Y + r * Z));
     for (let y = top; y < end; y++) for (let x = Math.max(0, Math.floor(X - r * Z)); x < Math.min(W, X + r * Z); x++) {
       const i = y * W + x; if (trunk[i] < 0) continue;
@@ -490,8 +501,9 @@ export function draw(g, pose = {}) {
   }), a3(end, most)];
   if (D.comb) { const T = tube(spine.slice(1).map(([x, y, q], i, S) => { const [x0, y0] = S[Math.max(0, i - 1)], [x1, y1] = S[Math.min(S.length - 1, i + 1)], m = Math.hypot(x1 - x0, y1 - y0) || 1; return [x + (y1 - y0) / m * q, y - (x1 - x0) / m * q, D.comb.r * (i ? 1 : .4)]; }), { fur: 1.2, mark: his && D.comb.mark === 'black' ? (x, y, v, t, n) => his(x, y, Math.min(v, 3), Math.max(0, (t - .2) / .8), 0) : MARKS[D.comb.mark] }); filled(T, i => { if (trunk[i] >= 0) T[i] = -1; }); out.stamp(T, g.comb || D.comb.coat, { line: false }); if (g.combFade) out.fade(T, g.combFade, [start, end].map(([x, y]) => [zx(x), zy(y)]), 0); } // a mane standing up along the neck, from the withers on
   const from = 1 / (spine.length - 1), along = t => (t - from) / (1 - from); // what lies before the chest is body, and already drawn
-  const throat = tube(spine, { from, inside: torso, fur: (g.mane && !g.neck) || (D.flow && !B.fur) ? 0 : B.neckFur || Math.min(2.2, B.fur || 2.2), belly: 2, hold, mark: nape && ((x, y, v, t, n) => nape(x, y, v, along(t), SPOTTED.has(g.neckMark) ? n * .6 : n)) });
-  if (D.lit && !nape) for (let x = 0; x < W; x++) { let top = -1, low = -1; for (let y = 0; y < H; y++) if (throat[y * W + x] >= 0) { if (top < 0) top = y; low = y; } for (let y = top; top >= 0 && y < low; y++) { const i = y * W + x; if (throat[i] === 3 && (y - top) / (low - top) < .32 + ((wx(x) * 2 + wy(y) * 3) % 7) / 70) throat[i] = 4; } } // the light along the back runs on over a lowered neck into the forehead
+  const swings = still(p) ? 0 : Math.min(0, Math.atan2(A[1] - start[1], A[0] - start[0]) - Math.atan2(b(...D.at)[1] - start[1], b(...D.at)[0] - start[0])), banded = BANDS.has(g.neckMark) ? (x, y, t, dx, dy) => [...hold(x, y), dy * Math.cos(swings) - dx * Math.sin(swings)] : hold; // a band along the nape turns with a raised neck
+  const throat = tube(spine, { from, inside: torso, fur: (g.mane && !g.neck) || (D.flow && !B.fur) ? 0 : B.neckFur || Math.min(2.2, B.fur || 2.2), even: B.evenBack > 1, belly: 2, hold: banded, mark: nape && ((x, y, v, t, n) => nape(x, y, v, along(t), SPOTTED.has(g.neckMark) ? n * .6 : n)) });
+  if (D.lit && !nape) for (let x = 0; x < W; x++) { let top = -1, low = -1; for (let y = 0; y < H; y++) if (throat[y * W + x] >= 0) { if (top < 0) top = y; low = y; } for (let y = top; top >= 0 && y < low; y++) { const i = y * W + x; const q = (y - top) / (low - top) - ((wx(x) * 2 + wy(y) * 3) % 7) / 70; if (throat[i] === 2 && q < .5) throat[i] = 3; if (throat[i] === 3 && q < .32) throat[i] = 4; } } // the light along the back runs on over a lowered neck into the forehead
   if (p.turn > 0) filled(throat, i => { const x = i % W, dx = (x - zx(end[0])) / Z, dy = ((i - x) / W - zy(end[1])) / Z; if (dx * hc + dy * hs > 0 && (p.turn < .9 || dy * hc - dx * hs < most * .6) && dx * dx + dy * dy < (most + 7) ** 2) throat[i] = -1; }); // it stops inside the skull
   out.stamp(throat, g.neck || g.coat, { line: false });
   if (g.neckFade) out.fade(throat, g.neckFade, [start, end].map(([x, y]) => [zx(x), zy(y)]), 0); // a borrowed neck starts in the body's colour
@@ -513,8 +525,14 @@ export function draw(g, pose = {}) {
     for (let i = 0; i < n; i++) { const q = i * 7 % n, u = q / (n - 1), r = Math.abs(Math.sin(q * 12.9898) * 43758.5) % 1, [x, y] = S[Math.round(u * (S.length - 1))], rise = 2 + (r * 97 % 1) * len * .55, long = rise + len * (.72 + r * .5) * (1 - .35 * (2 * u - 1) ** 2), W2 = w * (.8 + r * .4), end = Math.min(GY - 3 - 7 * Math.min(1, Math.max(0, p.dy) / 8), y + long - rise); out.stamp(poly(poly(blank(), [[x, y - rise], [x + W2, y + len * .2], [x + W2 * .7, y + len * .5], [x - W2 * .3 + sway, end], [x - W2 * .8, y + len * .45], [x - W2 * .7, y + len * .1]], tones[q % tones.length]), [[x, y - rise], [x + W2 * .3, y + len * .15], [x - W2 * .3, y + len * .7], [x - W2 * .6, y + len * .2]], Math.min(5, tones[q % tones.length] + 1)), coat, { line: false }); }
   }
 
+  const maned = g.shag && !g.look?.sever && !B.ball && p.paw[1] < -12 && [out.t.slice(), out.r.slice()];
   // Long hair hides a leg that strikes or a leg that is broken: both show in front of it.
   if (!B.ball && (g.look?.sever ? g.drape || g.skirt || g.shag : g.shag && p.paw[1] < -12)) { const n = kit.limbs.length, w = kit.memo?.wounds?.length; out.leg = true; if (g.look?.sever) g.look.sever(kit, lift => fore(-3, 0, lift), reached(p.paw)); else fore(-3, 0, reached(p.paw)); out.leg = false; kit.limbs.length = n; if (w) kit.memo.wounds.length = w; }
+  if (maned) { // but the mane falls over the shoulder and the upper arm: only what is below its ragged ends shows
+    const { top: [x0, y0], bend: [x1, y1] } = kit.limbs.at(-1), long = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / long, uy = (y1 - y0) / long;
+    filled(out.t, i => { const x = (i % W - zx(x0)) / Z, y = ((i - i % W) / W - zy(y0)) / Z, tuft = [0, 5, 2, 7, 3, 6][((Math.floor((x * uy - y * ux) / 1.5) % 6) + 6) % 6]; if (maned[0][i] >= 0 && x * ux + y * uy < long * .8 + tuft) { out.t[i] = maned[0][i]; out.r[i] = maned[1][i]; } });
+    maned.leg = out.t.map((t, i) => (t !== maned[0][i] || out.r[i] !== maned[1][i] ? 1 : 0));
+  }
   if (B.quills) quills(kit, B.quills);
   if (B.shell && !B.ball) shell(kit, g.coat, MARKS.shell);
   g.look?.over?.(kit);
@@ -523,7 +541,7 @@ export function draw(g, pose = {}) {
     S.forEach(([x, y], i) => { const r = Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1; if (r < .3 || i > S.length * .72) return; const n = 4 + r * 5, up = 1 + r * 3.4; out.stamp(poly(poly(blank(), [[x - 3.4, y + 2], [x - n - 1, y - up - .6], [x - 1, y - .6], [x + 2, y + 1.4]], 4), [[x - 4 - r * 2, y + 6 + r * 9], [x - 1.4, y + .6], [x + .4, y + .6]], r > .6 ? 2 : 3), g.neck || g.coat, { line: false }); });
   }
   if (g.crest) { // hair lying back along the shoulders and neck: short overlapping strands
-    const P = (g.crestAt || [.5, .72, .9]).map(back), sinks = still(p) ? 0 : Math.max(0, Math.atan2(A[1] - start[1], A[0] - start[0]) - Math.atan2(b(...D.at)[1] - start[1], b(...D.at)[0] - start[0])), up = [[N[0] - 7 - start[0], N[1] - 11 - start[1]]].map(([x, y]) => [start[0] + x * Math.cos(sinks) - y * Math.sin(sinks), start[1] + x * Math.sin(sinks) + y * Math.cos(sinks)])[0], top = g.crestTop ? [A[0] + g.crestTop[0], A[1] + g.crestTop[1]] : [A[0] - 13, A[1] - 6], ridgeOf = [3, 4, 5].map(i => { const [x, y, q] = spine[i], [x0, y0] = spine[i - 1], [x1, y1] = spine[Math.min(5, i + 1)], m = Math.hypot(x1 - x0, y1 - y0) || 1; return [x + (y1 - y0) / m * q * .92, y - (x1 - x0) / m * q * .92, 1]; }), S = spline(g.crestShade ? [...P, ...ridgeOf] : [...P, a3(up, 1), a3(top, 1)], g.crestFine || (g.crestShade ? 7 : 8)); // a full mane keeps to the top of the neck wherever the head goes
+    const P = (g.crestAt || [.5, .72, .9]).map(back), sinks = still(p) ? 0 : Math.max(0, Math.atan2(A[1] - start[1], A[0] - start[0]) - Math.atan2(b(...D.at)[1] - start[1], b(...D.at)[0] - start[0])), up = [[N[0] - 7 - start[0], N[1] - 11 - start[1]]].map(([x, y]) => [start[0] + x * Math.cos(sinks) - y * Math.sin(sinks), start[1] + x * Math.sin(sinks) + y * Math.cos(sinks)])[0], top = g.crestTop ? [A[0] + g.crestTop[0], A[1] + g.crestTop[1]] : [A[0] - 13, A[1] - 6], ridgeOf = [3, 4, 5].map(i => { const [x, y, q] = spine[i], [x0, y0] = spine[i - 1], [x1, y1] = spine[Math.min(5, i + 1)], m = Math.hypot(x1 - x0, y1 - y0) || 1; return [x + (y1 - y0) / m * q * .92, y - (x1 - x0) / m * q * .92, 1]; }), thrown = still(p) || !g.crestFull ? 0 : Math.min(1, Math.max(0, -p.head / .3)), along = [0, 1].map(i => lerp(up[i], ridgeOf[0][i], thrown)), S = spline(g.crestShade ? [...P, ...ridgeOf] : [...P, a3(along, 1), a3(top, 1)], g.crestFine || (g.crestShade ? 7 : 8)); // a full mane keeps to the top of the neck wherever the head goes
     const at0 = b(...D.at), leans = p.dead ? 0 : Math.atan2(A[1] - start[1], A[0] - start[0]) - Math.atan2(at0[1] - start[1], at0[0] - start[0]), lies = (x, y, i, [dx, dy]) => { const a = leans * Math.min(1, Math.max(0, i / S.length * 2 - (leans > 0 ? 1.1 : .7))); return [x + dx * Math.cos(a) - dy * Math.sin(a), y + dx * Math.sin(a) + dy * Math.cos(a)]; }; // hair on the neck turns with the neck
     S.forEach(([x, y], i) => { const n = 6 + (i * 5) % 4 + (g.crestFull || 0) * Math.sin(Math.min(1, i / S.length * 1.15) * Math.PI), m = Math.min(1, (i + 2) / (g.ridge ? 14 : 5)), root = g.ridge ? m : 1; out.stamp(poly(blank(), [[-2, 4 * root], [-n * m - 2, -1.5 * m], [-n * m * .4, -(2 + (i * 7) % 3 + (g.crestUp || 0) * i / S.length) * m], [4, root]].map(v => lies(x, y, i, v)), i % 4 ? 2 : 3), g.crest, { line: false }); });
     if (g.crestShade) S.forEach(([x, y], i) => { const n = 6 + (i * 5) % 4, m = Math.min(1, (i + 2) / 5), q = (i * 3) % 5; if (q < 3) out.stamp(poly(blank(), [[0, q ? 3 : 0], [-n * m * .8, -(q ? .4 : 1.6) * m], [-n * m * .3, -(q ? 1 : 2.4) * m], [1.6, q ? 1.4 : -.6]].map(v => lies(x, y, i, v)), q ? 1 : 4), g.crest, { line: false }); }); // dark between the locks, light along their tops
@@ -535,7 +553,9 @@ export function draw(g, pose = {}) {
     const T = blank(); for (const [P, t] of [ring(29, 15, 1, -11, 7, 6, .1), ring(25, 14, 2, -11, 5, 6, .3), ring(20, 12, 3, -10, 2, 5, .0), ring(15, 11, 4, -9, -2, 5, .2)]) poly(T, P, t);
     out.stamp(T, g.mane);
   }
-  const horns = far => { for (const { ramp, tubes, shift, farTubes, dim = 1 } of D.horns || []) for (const P of (far && farTubes) || tubes) out.stamp(tube(P.map(([x, y, q]) => a3(h([x + (far ? shift[0] : 0), y + (far ? shift[1] : 0)]), q)), { hatch: 0, mark: ramp === 'horn' ? MARKS.rings : null }), ramp, { far: far * dim }); };
+  // A horn grows out of the skin: its foot has no line, and skin or hair comes up over it unevenly.
+  const hornRoot = ([[x0, y0, q], [x1, y1]]) => (i, X, Y) => { const [u, v] = inHead(X, Y), long = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / long, uy = (y1 - y0) / long, up = (u - x0) * ux + (v - y0) * uy, side = Math.floor(((v - y0) * ux - (u - x0) * uy) * (g.size || 1) / 1.5); return out.t[i] < 0 ? 0 : up < D.hornRoot * [.1, .7, .3, 1, 0, .5][((side % 6) + 6) % 6] ? 2 : up < q * .9 ? 1 : 0; };
+  const horns = far => { for (const { ramp, tubes, shift, farTubes, dim = 1 } of D.horns || []) for (const P of (far && farTubes) || tubes) out.stamp(tube(P.map(([x, y, q]) => a3(h([x + (far ? shift[0] : 0), y + (far ? shift[1] : 0)]), q)), { hatch: 0, mark: ramp !== 'horn' ? null : D.crown && !far ? (x, y, v, t, n) => Math.max(1, MARKS.rings(x, y, v, t, n) - (t < .14 ? 2 : t < .3 ? 1 : 0)) : MARKS.rings }), ramp, { far: far * dim, join: D.hornRoot && !far ? hornRoot(P) : null }); };
   const palm = far => { if (!D.palm) return; const T = blank(); for (const [t, P] of far ? D.palm.far : D.palm.near) poly(T, P.map(h), t); out.stamp(T, 'antler', { far }); };
   const inHead = (X, Y) => { const dx = (X - zx(A[0])) / Z * p.turn, dy = (Y - zy(A[1])) / Z; return [dx * hc + dy * hs, dy * hc - dx * hs]; };
   // An ear grows out of the head: at its root there is no line, and the hair of the head comes up over it in tufts.
@@ -567,10 +587,12 @@ export function draw(g, pose = {}) {
   const chops = poly(blank(), J.p.map(j).map(([x, y]) => [x, Math.min(y, GY - 1)]), J.tone), shaggyJaw = BEASTS[g.head]?.mark === 'strands' && !p.dead;
   if (shaggyJaw) { const [ox, oy] = j([0, 0]), a = p.head + p.tilt + ja, c = Math.cos(a), s = Math.sin(a), dot = Z / FINE; filled(chops, i => { const X = i % W, dx = (X - zx(ox)) / Z * p.turn, dy = ((i - X) / W - zy(oy)) / Z; if (chops[i] > 0) chops[i] = MARKS.strands(Math.round((dx * c + dy * s) * dot) + 400, Math.round((dy * c - dx * s) * dot) + 400, chops[i]); }); } // long hair does not stop at the jaw
   out.stamp(chops, g.face || g.coat);
+  const unbearded = maned && [out.t.slice(), out.r.slice()];
   if (g.beard) { // it hangs from the chin, straight down whatever the jaw does, swinging a little
     const hair = D.beardAt || BEARD, [rx, ry] = j(hair[0]), [ox, oy] = hair[0];
     out.stamp(tube(hair.map(([x, y, q]) => { const [hx, hy] = j([x, y]); return a3([hx * .25 + (rx + x - ox) * .75, Math.min(GY - q - 2, hy * .25 + (ry + y - oy) * .75)], q); }), { fur: 2, mark: shaggyJaw && MARKS.strands }), g.beard, { join: (i, X, Y) => { const [tx, ty] = j(hair.at(-1)), [a, c] = [zx(rx), zy(ry)], [ex, ey] = [zx(tx), zy(ty)], far = Math.hypot(ex - a, ey - c) || 1, up = ((X - a) * (ex - a) + (Y - c) * (ey - c)) / far / far, side = Math.floor(((X - a) * (ey - c) - (Y - c) * (ex - a)) / far / 1.5 / FINE), lock = (((side * 5) % 7) + 7) % 7; return up < lock * .06 - .12 || up > 1.05 - lock * .07 ? 2 : 1; } }); // its roots and its ends are ragged, and no line cuts it from the chin
   }
+  if (maned) filled(out.t, i => { if (maned.leg[i]) { out.t[i] = unbearded[0][i]; out.r[i] = unbearded[1][i]; } }); // a raised near leg is in front of the beard
   if (open > .3 && !D.flat && !D.bare && !D.underLip) [[J.teeth[0][0], 5.5, 3], [J.teeth[0][0] - 5, 2.6, 1.4], [J.teeth[0][0] - 9, 2.6, 1.4]].filter(([x]) => x > (D.gum ?? -99)).forEach(([x, len, w]) => tooth(j, x, 0, -len, w));
   const tusks = () => { out.rim = true; for (const [set, add] of [[D.underLip && D.farTusks, 0], [D.tusks, 2]]) for (const P of set || []) { const T = tube(P.map(([x, y, q]) => { const [X, Y] = h([x, y]); return [X, Math.min(Y, GY - q - 1), q]; }), { hatch: 0, add }); if (D.tuskLip) filled(T, i => { const X = i % W, [u, v] = inHead(X, (i - X) / W); if (u < P[1][0] && v < D.tuskLip[0] + D.tuskLip[1] * [0, .7, .2, 1, .4][((Math.floor(u / 1.5) % 5) + 5) % 5]) T[i] = -1; }); out.stamp(T, 'bone'); } /* tuskLip: the lip, or its hair, hangs over the root */ out.rim = false; };
   if (D.farTusks && !D.trunk && !D.underLip) { out.rim = true; for (const Q of D.farTusks) out.stamp(tube(Q.map(([x, y, q]) => a3(h([x, y]), q)), { hatch: 0, add: 1 }), 'bone', { far: 1 }); out.rim = false; } // the far tusk is behind the snout
@@ -592,10 +614,10 @@ export function draw(g, pose = {}) {
     const i = spot(from); if (T[i] < 1 || out.t[i] < 1) continue;
     for (let u = 0, long = [7, 2.5, 5, 1.5, 6, 3, 4][lock]; u < long; u += .5 / Z) { const q = spot(from - 1.5 - u); if (throat[q] >= 0 && out.t[q] > 0) { out.t[q] = T[i]; out.r[q] = out.r[i]; } }
   }
-  if (D.skin) { const T = blank(); for (const [t, P] of D.skin[1]) poly(T, P.map(h), t); if (g.head !== 'boar' && !p.dead) { const S = T.slice(), size = Z / FINE; filled(T, i => { const X = i % W, [u, v] = inHead(X, (i - X) / W), lock = [0, 2.6, 1, 3.6, .4, 1.8][((Math.floor((u * .5 + v) * size / 1.5) % 6) + 6) % 6] / size, [x, y] = h([u - lock, v - lock * .5]); if (u < D.eye[0] && S[Math.round(zy(y)) * W + Math.round(zx(x))] < 0) T[i] = -1; }); } out.stamp(T, D.skin[0], { line: false }); } // bare skin on a furry head
+  if (D.skin) { const T = blank(); for (const [t, P] of D.skin[1]) poly(T, P.map(h), t); if (D.skinSoft && !p.dead) { const S = T.slice(), size = Z / FINE, edge = Math.min(...D.skin[1].flatMap(([, P]) => P.map(q => q[0]))) - 2; for (let i = 0; i < T.length; i++) { if (out.t[i] < 1) continue; const X = i % W, [u, v] = inHead(X, (i - X) / W); if (Math.abs(u - edge) > 16 || Math.abs(v) > 22) continue; const o = [-1.3, .9, -.2, 1.5, -.8, .4, 1.1][((Math.floor((u * .3 + v) * size / 1.2) % 7) + 7) % 7], [x, y] = h([u + o, v + o * .3]); T[i] = S[Math.round(zy(y)) * W + Math.round(zx(x))]; } } /* its shades run into each other in short hairs */ if (g.head !== 'boar' && !p.dead) { const S = T.slice(), size = Z / FINE; filled(T, i => { const X = i % W, [u, v] = inHead(X, (i - X) / W), lock = [0, 2.6, 1, 3.6, .4, 1.8][((Math.floor((u * .5 + v) * size / (D.skinHair || 1.5)) % 6) + 6) % 6] * (D.skinHair || 1) / size, [x, y] = h([u - lock, v - lock * .5]); if (u < D.eye[0] && S[Math.round(zy(y)) * W + Math.round(zx(x))] < 0) T[i] = -1; }); } out.stamp(T, D.skin[0], { line: false }); } // bare skin on a furry head
   const dots = (P, tone) => { const T = blank(); for (const [x, y] of P) T[(zy(y) | 0) * W + (zx(x) | 0)] = tone; out.stamp(T, g.headCoat || g.coat, { line: false }); };
   dots(spline(D.lip.map(v => [...h(v), 1])), 0);
-  if (D.bare) { /* a mutation brings its own teeth */ } else if (D.flat) { out.rim = true; if (open > .3) for (const [to, x, y, n] of [[h, D.flat[0], D.lipY, 3], [h, D.flat[0] - 3, D.lipY, 3], [j, D.flat[1], 1, -3], [j, D.flat[1] - 3, 1, -3]]) { const T = poly(blank(), [to([x - 1.4, y]), to([x + 1.4, y]), to([x + 1.4, y + n]), to([x - 1.4, y + n])], 4); if (D.inMouth && to === j) continue; if (D.inMouth) { const R = out.ramp('mouth'); filled(T, i => { if (out.r[i] !== R) T[i] = -1; }); } out.stamp(T, 'bone'); } } /* inMouth: they show only inside the open mouth */
+  if (D.bare) { /* a mutation brings its own teeth */ } else if (D.flat) { out.rim = true; if (open > .3) for (const [to, x, y, n] of [[h, D.flat[0], D.lipY, 3], [h, D.flat[0] - 3, D.lipY, 3], [j, D.flat[1], 1, -3], [j, D.flat[1] - 3, 1, -3]]) { if (D.inMouth && to === j) continue; const y0 = D.inMouth ? across(D.shape, x)[1] - 1 : y, T = poly(blank(), [to([x - 1.4, y0]), to([x + 1.4, y0]), to([x + 1.4, y0 + n + (D.inMouth ? 1 : 0)]), to([x - 1.4, y0 + n + (D.inMouth ? 1 : 0)])], D.inMouth ? 5 : 4); if (D.inMouth) { const R = out.ramp('mouth'); filled(T, i => { if (out.r[i] !== R) T[i] = -1; }); } out.stamp(T, 'bone', { line: !D.inMouth }); } } /* inMouth: they show only inside the open mouth */
   else if (D.underLip) { /* the sabers are its only teeth */ } else if (open > .3) { const f = D.fangs[0][0]; for (const [x, len, w] of [[f - 1, 8.5, 3.6], [f - 6, 3, 1.5], [f - 10, 3.4, 1.5], [f - 14, 2.6, 1.4]].filter(([x]) => x > (D.gum ?? -99))) tooth(h, x, D.lipY, len, w); }
   else if (!D.tucked) { tooth(h, D.fangs[0][0] - 2, D.lipY, 4.5, 3.4); tooth(h, D.fangs[2][0] - 1, D.lipY, 2, 2.2); }
   out.rim = false;
@@ -609,12 +631,15 @@ export function draw(g, pose = {}) {
   if (D.lock) { const T = blank(); for (const [t, P] of D.lock) poly(T, P.map(h), t); out.stamp(T, g.mane); } // a forelock
   for (const [x, y, dx, dy, w] of D.bristles || []) out.stamp(poly(blank(), [[x - w, y + 1], [x + dx, y + dy], [x + w, y]].map(h), 4), 'bone', { line: false }); // short quills over the brow
   if (D.crown) out.stamp(tube(D.crown.map(([x, y, q]) => a3(h([x, y]), q)), { fur: 2.4 }), g.mane);
-  if (D.crown) horns(0);
+  if (D.crown) {
+    horns(0);
+    if (D.hornRoot) for (const { tubes } of D.horns || []) for (const [[x, y, q], [x1, y1]] of tubes) { const m = Math.hypot(x1 - x, y1 - y) || 1, u = (x1 - x) / m, v = (y1 - y) / m; out.stamp(tube([[-q * 1.1, q * 1.05], [q * .15, q * .95], [q * .9, q * .5]].map(([d, w]) => a3(h([x + u * d, y + v * d]), w)), { fur: 3, add: -1 }), g.mane, { line: false }); } // the wool closes over its root
+  }
   if (D.trunk) {
     const P = trunkOf(D, p).map(([x, y, q]) => a3(h([x, y]), q));
     for (const q of P) q[1] = Math.min(q[1], GY - q[2] - 1); // never through the floor
     if (D.farTusks) { out.rim = true; for (const Q of D.farTusks) out.stamp(tube(Q.map(([x, y, q]) => a3(h([x, y]), q)), { hatch: 0, add: 1 }), 'bone', { far: 1 }); out.rim = false; } // the far tusk is behind the trunk
-    out.stamp(tube(P, { mark: (x, y, v, t, n) => (t < .12 ? v : MARKS.wrinkles(x, y, v, t, n)) }), g.headCoat || g.coat, { join: (i, X, Y) => { const [u, v] = inHead(X, Y), away = Math.hypot(u - D.trunk[0][0], v - D.trunk[0][1]) / D.trunk[0][2]; return out.t[i] >= 0 && away < 2.6 ? 1 : 0; } }); // it grows out of the face: no line around its root
+    out.stamp(tube(P, { mark: (x, y, v, t, n) => (t < .12 ? Math.min(v, 3) : MARKS.wrinkles(x, y, t < .3 ? Math.min(v, 3) : v, t, n)) }), g.headCoat || g.coat, { join: (i, X, Y) => { const [u, v] = inHead(X, Y), away = Math.hypot(u - D.trunk[0][0], v - D.trunk[0][1]) / D.trunk[0][2]; return out.t[i] >= 0 && away < 2.6 ? 1 : 0; } }); // it grows out of the face: no line around its root
   }
   if (!D.underLip) tusks();
   if (D.earOver || D.earFront) ear(0, 0);
@@ -630,13 +655,15 @@ export function draw(g, pose = {}) {
   const eye0 = h(D.eye), ex = zx(eye0[0]), ey = zy(eye0[1]), E = EYE[D.eyeMap], col = { K: hex('#120d1c'), A: hex((g.iris || D.iris)[0]), D: hex((g.iris || D.iris)[1]), P: hex('#120d1c'), W: hex('#fffbe8') }, lid = get(out.ramps[out.r[Math.round(ey - 5 * FINE) * W + Math.round(ex)]] || g.coat)[2];
   const cells = E.flatMap((row, v) => [...row].flatMap((q, u) => (q === '.' ? [] : [[u, v]]))), broad = cells.length ? Math.max(...cells.map(c => c[0])) - Math.min(...cells.map(c => c[0])) + 1 : 3;
   const squeezed = () => { // in pain: pressed shut to one sharp ">", two thin strokes that meet at the front, on a patch of plain fur
-    const ys = D.shape.map(v => v[1]), n = Math.min(10, Math.max(6, broad * .9, (Math.max(...ys) - Math.min(...ys)) * Z / FINE * .22)) * FINE, light = c => c[0] * .3 + c[1] * .59 + c[2] * .11, tones = {}, bald = ['mouth', 'bone', 'horn', 'antler', 'rim', 'hoof'];
+    const ys = D.shape.map(v => v[1]), n = Math.min(11, Math.max(7, broad * .95, (Math.max(...ys) - Math.min(...ys)) * Z / FINE * .25)) * FINE, light = c => c[0] * .3 + c[1] * .59 + c[2] * .11, tones = {}, bald = ['mouth', 'bone', 'horn', 'antler', 'rim', 'hoof'];
     const around = (reach, each) => { for (let y = -Math.ceil(n * reach); y <= n * reach; y++) for (let x = -Math.ceil(n * reach); x <= n * reach; x++) { const X = Math.round(ex) + x, Y = Math.round(ey) + y, i = Y * W + X, r = Math.hypot(x / .95, y / .85) / n; if (r < reach && solid(X, Y) && !bald.includes(out.ramps[out.r[i]])) each(i, r, X, Y); } };
     around(1.5, (i, r) => { if (r > .8 && out.t[i] > 1) (tones[out.r[i]] ||= []).push(out.t[i]); });
-    const [coat, all] = Object.entries(tones).sort((a, b) => b[1].length - a[1].length)[0] || [out.ramp(g.coat), [3]], fur = get(out.ramps[coat]); let tone = all.sort((a, b) => a - b)[all.length >> 1];
-    while (tone < 5 && light(fur[tone]) < 92) tone++; // a dark face gets a lighter lid
-    around(1, (i, r, X, Y) => { if (r < .84 + (X + Y * 2) % 3 * .07) put(X, Y, fur[tone]); });
-    const ink = light(fur[tone]) < 70 ? hex('#e8dcc8') : col.K, a = Math.atan2(hs, hc) * .3, at = (x, y) => put(ex + (x * Math.cos(a) - y * Math.sin(a)) * (p.turn < 0 ? -1 : 1), ey + x * Math.sin(a) + y * Math.cos(a), ink); // it hardly turns with the head, or it reads as a 7
+    const [coat, all] = Object.entries(tones).sort((a, b) => b[1].length - a[1].length)[0] || [out.ramp(g.coat), [3]], fur = get(out.ramps[coat]); all.sort((a, b) => a - b); let tone = all[all.length >> 1]; const striped = light(fur[all[all.length * .85 | 0]]) - light(fur[all[all.length * .15 | 0]]) > 120; const black = striped && g.head === 'skunk'; if (black) tone = all[0]; if (striped && !black) tone = all[all.length * .85 | 0]; const plain = tone; // a black face with a white stripe stays black
+    while (!black && tone < 5 && light(fur[tone]) < 92) tone++; // a dark face gets a lighter lid
+    around(1.25, (i, r, X, Y) => { if (r < 1.02 + (X + Y * 2) % 3 * .08) put(X, Y, fur[r > .72 + (X * 3 + Y) % 4 * .06 ? Math.max(plain, tone - 1) : tone]); });
+    const pale = (!striped || black) && light(fur[tone]) < 118 && fur[tone].map((c, i) => Math.round(c + ([236, 220, 196][i] - c) * (black ? .7 : .42))); // on a dark face the strokes get a pale rim
+    const ink = col.K, a = Math.atan2(hs, hc) * .3, at = (x, y, c = ink) => put(ex + (x * Math.cos(a) - y * Math.sin(a)) * (p.turn < 0 ? -1 : 1), ey + x * Math.sin(a) + y * Math.cos(a), c); // it hardly turns with the head, or it reads as a 7
+    if (pale) for (let q = 0; q <= n * 3; q++) { const u = q / n / 3; for (const s of [-1, 1]) for (const [i, j] of [[1.6, 0], [-2, 0], [0, 1.8], [0, -1.8]]) at(n * (.5 - u) + i, s * u * n * .5 + j, pale); }
     for (let q = 0; q <= n * 3; q++) { const u = q / n / 3; for (const s of [-1, 1]) { at(n * (.5 - u), s * u * n * .5); at(n * (.5 - u) - 1, s * u * n * .5); if (n > 7.4 * FINE && u > .2 && u < .8) at(n * (.5 - u), s * (u * n * .5 + 1)); } }
   };
   if (p.dead) for (let i = -3 * FINE; i <= 3 * FINE; i++) for (const s of [1, -1]) for (const w of [0, 1]) put(ex + i + w, ey + i * s, col.K);
