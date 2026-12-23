@@ -1,0 +1,122 @@
+diff -ruN -x look -x fine -x .* a/prototype5/beast.js b/prototype5/beast.js
+--- a/prototype5/beast.js	2026-12-22 21:19:42
++++ b/prototype5/beast.js	2026-12-22 21:38:09
+@@ -234,11 +234,16 @@
+   // How a leg folds: on the ground it stays as long as it needs to be, down to `least` of its standing length, and only then bends. In the air it swings nearly straight.
+   const family = FAMILY[B.paw], fold = B.fold ?? 1;
+   const length = (from, to, standing, slack, bones, air) => (d => Math.min(1.3, Math.max(air ? .6 : standing * slack * .84 / bones, d * (air ? 1.12 : slack) / bones)))(Math.hypot(to[0] - from[0], to[1] - from[1]));
++  // A borrowed leg starts as body: the body's spots or stripes run down onto it, and its own begin lower, in patches.
++  const onLeg = g.legFade && RUNS.has(g.mark) ? MARKS[g.mark] : null, clump = (x, y) => Math.abs(Math.sin((x >> 2) * 12.9 + (y >> 2) * 78.2));
++  const legWorn = m => !g.legFade || (!m && !onLeg) ? m : (x, y, v, t, n) => (t < .12 + clump(x, y) * .3 ? (onLeg ? onLeg(x, y, v, t, n) : v) : m ? m(x, y, v, t, n) : v);
+   const hind = (ox, far, [rx, ry, a = 0]) => {
+     const tuck = tuckOf(B), h = b(hx - 1 + (far ? ox * .6 : 0), hy + 3), F = kicked(B, h, [GX + B.hindX + tuck + ox + rx, GY + ry], a), [ux, uy] = spun(B.hock, a), [vx, vy] = spun([-1, -4], a), hock = [F[0] + ux, F[1] + uy], air = ry < -6;
+     const size = (family && fold) || air ? length(h, hock, Math.hypot(hx - 1 - B.hindX - tuck + 4 - B.hock[0], hy + 3 - B.hock[1]), family ? family[0] : 1.12, B.seg[0] + B.seg[1], air) : 1, kn = bend(h, hock, B.seg[0] * size, B.seg[1] * size, -1);
+     const shade = m => far && B.farTop ? (x, y, v, t, n) => Math.min(m ? m(x, y, v, t, n) : v, B.farTop) : m;
+-    out.stamp(leg([a3(h, 11 * k ** .5), a3(kn, 6.6 * k), a3(hock, 3.3 * k * B.shin), a3([F[0] + vx, F[1] + vy], 2.9 * k * B.shin)], { fur: B.fur * .5, even: B.even, inside: far ? null : hide, near: hr * .5, mark: shade(MARKS[g.hindMark || g.legMark]) }, flat && (ry < -6 ? GY : F[1])), g.legCoat || g.coat, { far, edge: B.edge, join: far ? null : grown(hr * .5) });
++    const L = leg([a3(h, 11 * k ** .5), a3(kn, 6.6 * k), a3(hock, 3.3 * k * B.shin), a3([F[0] + vx, F[1] + vy], 2.9 * k * B.shin)], { fur: B.fur * .5, even: B.even, inside: far ? null : hide, near: hr * .5, mark: shade(legWorn(MARKS[g.hindMark || g.legMark])) }, flat && (ry < -6 ? GY : F[1]));
++    out.stamp(L, g.legCoat || g.coat, { far, edge: B.edge, join: far ? null : grown(hr * .5) });
++    if (g.legFade) out.fade(L, g.legFade, [h, kn].map(([x, y]) => [zx(x), zy(y)]), 0);
+     foot(F, far, false, false, a);
+     limb({ top: h, bend: kn, low: hock, foot: F, far, spin: a });
+   };
+@@ -246,7 +251,9 @@
+     const k = B.leg * (own?.arm || 1), F = [GX + B.foreX + ox + lift[0], GY + lift[1]], sh = b(cx + 2 + (far ? ox * .6 : 0), cy + 7), wr = [F[0] - 1, F[1] - 8], air = lift[1] < -6;
+     const size = own?.arm ? 1 : length(sh, wr, Math.hypot(cx + 6 - B.foreX, cy + 15), family ? family[1] : 1.03, B.seg[2] + B.seg[3], air), el = bend(sh, wr, B.seg[2] * size, B.seg[3] * size, 1);
+     const shade = m => far && B.farTop ? (x, y, v, t, n) => Math.min(m ? m(x, y, v, t, n) : v, B.farTop) : m;
+-    out.stamp(leg([a3(sh, 8.5 * k ** .5), a3(el, 5 * k), a3(wr, 3.3 * k * B.shin), a3([F[0], F[1] - 4], 3 * k * B.shin)], { fur: B.fur * .3, even: B.even, inside: far ? null : hide, near: cr * .55, mark: shade(MARKS[g.legMark]) }, flat && (lift[1] < -6 ? GY : F[1])), g.legCoat || g.coat, { far, edge: B.edge, join: far ? null : grown(cr * .55) });
++    const L = leg([a3(sh, 8.5 * k ** .5), a3(el, 5 * k), a3(wr, 3.3 * k * B.shin), a3([F[0], F[1] - 4], 3 * k * B.shin)], { fur: B.fur * .3, even: B.even, inside: far ? null : hide, near: cr * .55, mark: shade(legWorn(MARKS[g.legMark])) }, flat && (lift[1] < -6 ? GY : F[1]));
++    out.stamp(L, g.legCoat || g.coat, { far, edge: B.edge, join: far ? null : grown(cr * .55) });
++    if (g.legFade) out.fade(L, g.legFade, [sh, el].map(([x, y]) => [zx(x), zy(y)]), 0);
+     foot(F, far, lift[1] < -6, true);
+     limb({ top: sh, bend: el, low: wr, foot: F, far, front: true });
+   };
+@@ -295,7 +302,7 @@
+     });
+   };
+   const tail = (own = g) => { // a hybrid's tail keeps its own parent's coat, resized to fit; what reaches the ground lies along it
+-    const g = own.tailGene || own, q = g.tailScale || 1, [x, y] = b(hx - hr + 3, hy - 5), w = p.tail, tube = (P, o) => { const Q = P.map(([X, Y, R]) => [x + (X - x) * q, Math.min(y + (Y - y) * q, GY - R * q), R * q]); kit.tailLine ||= Q; return solidTube(Q, o); }; // the first tube is the tail's own line, for hide that grows along it
++    const g = own.tailGene || own, q = g.tailScale || 1, [x, y] = b(hx - hr + 3, hy - 5), w = p.tail, tube = (P, o) => { const Q = P.map(([X, Y, R]) => [x + (X - x) * q, Math.min(y + (Y - y) * q, GY - R * q), R * q]); kit.tailLine ||= Q; const T = solidTube(Q, o); kit.tailRoot ||= T; return T; }; // the first tube is the tail's own line, for hide that grows along it
+     if (g.tailShape) { if (g.tailShape.length) out.stamp(tube(g.tailShape.map(([dx, dy, r, sx = 0, sy = 0]) => [x + dx + sx * w, y + dy + sy * w, r]), { hatch: 0, fur: g.tailFur, even: g.tailEven, mark: MARKS[g.tailMark] }), g.tailCoat || g.coat); return; } // any other tail: points, thickness and sway
+     if (g.tail === 'cat') { out.stamp(tube([[x + 1, y, 3.6], [x - 14, y + 12 - w * 10, 3], [x - 27, y + 12 - w * 22, 2.8], [x - 33 + w * 6, y - 2 - w * 34, 2.6], [x - 28 + w * 8, y - 13 - w * 36, 2.2]], { hatch: 0, mark: MARKS[g.tailMark] }), g.coat); return; }
+     if (g.tail === 'stub') { out.stamp(tube([[x + 3, y - 1, 4], [x - 3, y + 2 - w * 8, 4], [x - 6, y + 6 - w * 12, 2]], { fur: 1.5 }), g.tailCoat || g.coat); return; }
+@@ -318,7 +325,14 @@
+     for (let i = 0; i < S.length; i += 15) out.stamp(tube([[S[i][0], S[i][1], S[i][2]], [S[Math.min(i + 5, S.length - 1)][0], S[Math.min(i + 5, S.length - 1)][1], S[i][2] - .4]], { hatch: 0 }), 'chitin');
+     const e = P[4]; out.stamp(tube([[e[0] + 3, e[1], 4.4], [e[0] + 8, e[1] + 2, 3.6]], { hatch: 0, add: glow }), 'venom');
+     out.stamp(poly(blank(), [[e[0] + 9, e[1] - 2], [e[0] + 19, e[1] + 8], [e[0] + 8, e[1] + 5]], 5), 'bone');
+-  } else if (!B.ball) tail();
++  } else if (!B.ball) {
++    tail();
++    if (g.tailFade && kit.tailRoot) { // the root of a borrowed tail is still the body's colour
++      const [[x0, y0], [x1, y1]] = kit.tailLine, [X, Y] = [zx(x0), zy(y0)], far = (Math.hypot(x1 - x0, y1 - y0) * Z * 1.3) ** 2;
++      filled(kit.tailRoot, i => { const x = i % W; if ((x - X) ** 2 + ((i - x) / W - Y) ** 2 > far) kit.tailRoot[i] = -1; });
++      out.fade(kit.tailRoot, g.tailFade, [[X, Y], [zx(x1), zy(y1)]], 0);
++    }
++  }
+   g.look?.cut?.(kit, b(hx - hr + 3, hy - 5));
+   if (M.includes('spines')) for (let i = 0; i < 8; i++) { const [x, y] = back(.06 + i * .125), n = 9 + 7 * Math.sin((i + 1) / 9 * Math.PI); out.stamp(poly(poly(blank(), [[x - 3, y + 5], [x - 6, y - n], [x + 4, y + 5]], 3), [[x - 3, y + 5], [x - 6, y - n], [x - 1, y + 5]], 5), 'bone'); }
+   g.look?.behind?.(kit);
+@@ -348,7 +362,7 @@
+     const slim = sag * Math.sin(Math.PI * t), off = slim * (2 * share - 1), bow = 4 * t * (1 - t);
+     return [lerp(start[0], end[0], t) + bowX * bow + nx * off, lerp(start[1], end[1], t) + bowY * bow + ny * off, lerp(cr, most, t) - slim];
+   }), a3(end, most)];
+-  if (D.comb) out.stamp(tube(spine.slice(1).map(([x, y, q], i, S) => { const [x0, y0] = S[Math.max(0, i - 1)], [x1, y1] = S[Math.min(S.length - 1, i + 1)], m = Math.hypot(x1 - x0, y1 - y0) || 1; return [x + (y1 - y0) / m * q, y - (x1 - x0) / m * q, D.comb.r * (i ? 1 : .4)]; }), { fur: 1.2, mark: MARKS[D.comb.mark] }), g.comb || D.comb.coat, { line: false }); // a mane standing up along the neck
++  if (D.comb) { const T = tube(spine.slice(1).map(([x, y, q], i, S) => { const [x0, y0] = S[Math.max(0, i - 1)], [x1, y1] = S[Math.min(S.length - 1, i + 1)], m = Math.hypot(x1 - x0, y1 - y0) || 1; return [x + (y1 - y0) / m * q, y - (x1 - x0) / m * q, D.comb.r * (i ? 1 : .4)]; }), { fur: 1.2, mark: MARKS[D.comb.mark] }); filled(T, i => { if (trunk[i] >= 0) T[i] = -1; }); out.stamp(T, g.comb || D.comb.coat, { line: false }); } // a mane standing up along the neck, from the withers on
+   const from = 1 / (spine.length - 1), along = t => (t - from) / (1 - from); // what lies before the chest is body, and already drawn
+   const throat = tube(spine, { from, inside: torso, fur: (g.mane && !g.neck) || (D.flow && !B.fur) ? 0 : B.neckFur || Math.min(2.2, B.fur || 2.2), belly: 2, mark: nape && ((x, y, v, t, n) => nape(x, y, v, along(t), n)) });
+   if (p.turn > 0) filled(throat, i => { const x = i % W, dx = (x - zx(end[0])) / Z, dy = ((i - x) / W - zy(end[1])) / Z; if (dx * hc + dy * hs > 0 && (p.turn < .9 || dy * hc - dx * hs < most * .6) && dx * dx + dy * dy < (most + 7) ** 2) throat[i] = -1; }); // it stops inside the skull
+diff -ruN -x look -x fine -x .* a/prototype5/hybrid.js b/prototype5/hybrid.js
+--- a/prototype5/hybrid.js	2026-12-22 21:16:14
++++ b/prototype5/hybrid.js	2026-12-22 21:37:44
+@@ -42,6 +42,21 @@
+   return { ...g, coat: dye(g.coat), ...Object.fromEntries(['neck', 'face', 'mane', 'legCoat', 'tailCoat', 'crest', 'beard'].filter(k => g[k]).map(k => [k, dye(g[k])])), ...(g.skirt && { skirt: hair(g.skirt) }), ...(g.shag && { shag: hair(g.shag) }), ...(g.drape && { drape: g.drape.map(d => ({ ...d, coat: dye(d.coat) })) }) };
+ };
+ 
++// A cross's body takes part of its shape from the other parent: how deep the chest is next to the hips, and how the back slopes. Its bulk stays its own.
++const SHAPED = .35;
++const shaped = (B, O) => {
++  const k = bulk(B) / bulk(O), keys = ['hip', 'mid', 'chest'], thick = keys.map(key => B[key][2] ** (1 - SHAPED) * (O[key][2] * k) ** SHAPED), even = bulk(B) / mean(...thick);
++  const slope = ((O.chest[1] - O.hip[1]) * k - (B.chest[1] - B.hip[1])) * SHAPED / 2;
++  thick[1] = Math.max(thick[1], B.mid[2] / even * .97); // a big barrel never sags in the middle
++  return { ...B, ...Object.fromEntries(keys.map((key, i) => [key, [B[key][0], B[key][1] + slope * (i - 1), thick[i] * even]])) };
++};
++// Every real animal's neck fits its legs, or it could not drink: mostly around .6 of its shoulder height. A borrowed neck goes most of the way there when it is too short, and a little of the way when it is too long, because a giraffe has to stay a giraffe.
++const neckOf = ([dx, dy], high, fits) => {
++  const long = Math.hypot(dx, dy), k = fits * high / long, f = k > 1 ? k ** .6 : k ** .22, a = Math.atan2(-dy, dx), up = f > 1 && a < .95 ? a + (.95 - a) * Math.min(1, (f - 1) * .6) : a; // a longer one also stands steeper
++  return { f, by: [Math.cos(up) * long * f, -Math.sin(up) * long * f] };
++};
++const carries = (B, D) => Math.hypot(D.at[0] - B.chest[0], D.at[1] - B.chest[1]) / -B.chest[1];
++
+ const SAME = { fur: .8, face: .68, hair: .75, skin: .45 }; // how far each borrowed coat goes toward the body's: enough left to tell the parents apart
+ export const MIXED = .3; // enough to see both parents, not enough to turn muddy
+ export function hybrid({ head, body, legs, tail }, mixed = 0) {
+@@ -49,7 +64,7 @@
+   if (![gh, own, gl, gt].every(Boolean)) return null;
+   if (head === body && legs === body && tail === body) return own;
+   const gb = mixed ? steep(own, BEASTS[[head, legs, tail].find(id => id !== body)].coat, mixed) : own;
+-  const Bb = BODY[gb.body], Bl = { ...LEGS, ...BODY[gl.body] }, Bh = BODY[gh.body];
++  const other = [head, legs, tail].find(id => id !== body), Bb = mixed ? shaped(BODY[gb.body], BODY[BEASTS[other].body]) : BODY[gb.body], Bl = { ...LEGS, ...BODY[gl.body] }, Bh = BODY[gh.body];
+   // Nick's sizes for an ordinary cross: a body on smaller legs shrinks towards them; a body on bigger legs grows half as much, and the legs come down to it. Special crosses keep their body's own size.
+   const stand = bulk(Bl) * (gl.size || 1) / (bulk(Bb) * (gb.size || 1)), ordinary = mixed > 0 && legs !== body;
+   let size = (gb.size || 1) * (ordinary ? stand ** (stand < 1 ? 1 / 3 : 1 / 6) : 1);
+@@ -61,7 +76,10 @@
+     apart: Bb.apart ?? (Bl.apart && Math.min(Bl.apart, 15)), edge: Bl.edge, farTop: Bl.farTop, farTone: Bl.farTone, reach: Bl.reach, blunt: Bl.blunt, claws: Bl.claws };
+   if (legs !== body) { B.hindX = (Bb.hindX ?? LEGS.hindX); B.foreX = (Bb.foreX ?? LEGS.foreX); }
+   const D0 = HEAD[gh.head], D = kh === 1 ? { ...D0 } : resizeHead(D0, kh);
+-  D.at = [B.chest[0] + (D0.at[0] - Bh.chest[0]) * kh, B.chest[1] + (D0.at[1] - Bh.chest[1]) * kh];
++  const from = [(D0.at[0] - Bh.chest[0]) * kh, (D0.at[1] - Bh.chest[1]) * kh], fits = Math.min(.8, Math.max(.45, mean(carries(Bh, D0), carries(BODY[gb.body], HEAD[gb.head]))));
++  const { f, by } = mixed && !(D0.trunk && Math.hypot(...from) < fits * -B.chest[1]) ? neckOf(from, -B.chest[1], fits) : { f: 1, by: from }; // a trunk reaches the ground by itself
++  D.at = [B.chest[0] + by[0], B.chest[1] + by[1]];
++  if (D.bow) D.bow = at(D.bow, Math.min(1, B.chest[2] * .8 / D.bow[1])); // a curved neck never hangs below a small chest
+   const lowest = Math.max(...[...D.shape, ...(D.trunk || []), ...D.jaw.p.map(([x, y]) => [x, y + D.jaw.at[1]])].map(([, y, r = 0]) => y + r), gh.beard ? D.jaw.at[1] + 25 : 0); // a head hung low on short legs is lifted clear of the ground
+   D.at[1] = Math.min(D.at[1], -4 - lowest);
+   const highest = Math.min(...[D.shape, ...(D.horns || []).flatMap(h => [...h.tubes, ...(h.farTubes || [])]), ...(D.palm ? [...D.palm.near, ...D.palm.far].map(([, P]) => P) : []), ...(D.earShape || [])].flat().map(([, y, r = 0]) => y - r));
+@@ -73,6 +91,9 @@
+   if (head !== body) { g.headCoat = lean(gh.coat); g.neck = lean(gh.neck || gh.coat); g.face = lean(gh.face || gh.coat, gh.face ? 'face' : 'fur'); for (const k of ['mane', 'crest', 'beard']) if (g[k]) g[k] = lean(g[k], 'hair'); if (D.skin) D.skin = [lean(D.skin[0], 'skin'), D.skin[1]]; if (D.comb) D.comb = { ...D.comb, coat: lean(D.comb.coat) }; }
+   if (head !== body) g.neckFade = [1, .8, .6, .4, .2].map(t => blend(g.neck, coat, t));
+   g.legCoat = legs === body ? gb.legCoat : lean(gl.legCoat || gl.coat);
++  const fades = to => [1, .75, .5, .25].map(t => blend(to, coat, t));
++  if (mixed && legs !== body) g.legFade = fades(g.legCoat);
+   g.tailGene = { body: gt.body, ...take(gt, TAIL_KEYS), coat: tail === body ? coat : lean(gt.coat), tailCoat: tail === body ? gb.tailCoat : lean(gt.tailCoat || gt.coat), ...(gt.mane && { mane: tail === body ? gb.mane : lean(gt.mane, 'hair') }), tailScale: fitTail(gt, B, size, tail === body ? 1 : grow(BODY[gt.body], gt)) };
++  if (mixed && tail !== body) g.tailFade = fades(g.tailGene.tailShape ? g.tailGene.tailCoat : g.tailGene.coat);
+   return g;
+ }

@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crosses that look like real animals</title>
+<style>
+body{margin:0;background:#7a9480;color:#17201a;font:17px/1.4 ui-rounded,system-ui,sans-serif;padding:20px}
+main{max-width:1240px}h1{font-size:26px;margin:0 0 4px}h2{font-size:22px;margin:0 0 4px}p{margin:0 0 6px;max-width:75ch}a{color:inherit}ul{margin:0;padding-left:20px}
+button,textarea,select{font:inherit;color:#17201a;background:#f1ead6;border:2px solid #17201a;border-radius:8px;min-height:44px}
+button{padding:8px 16px;cursor:pointer}select{padding:0 10px}button[aria-pressed=true]{background:#17201a;color:#f1ead6}
+textarea{display:block;width:min(100%,60ch);min-height:48px;box-sizing:border-box;padding:8px 10px;margin:4px 0 0}
+:is(button,textarea,a,select):focus-visible{outline:3px solid #fff;outline-offset:2px}
+section{border-top:2px solid #17201a;margin-top:34px;padding-top:12px}
+.rows{display:grid;gap:10px;margin:10px 0 12px}
+.row{display:grid;grid-template-columns:90px repeat(4,minmax(0,1fr));gap:6px;align-items:end}.row b{align-self:center}
+canvas{width:100%;image-rendering:pixelated;display:block}.asks{display:flex;flex-wrap:wrap;gap:10px 16px}
+#said{position:sticky;bottom:0;background:#7a9480;padding:6px 0;margin:0}#said:empty{display:none}
+@media(max-width:700px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row b{grid-column:1/-1}}
+</style></head><body><main>
+<h1>Crosses that look like real animals</h1>
+<ul><li>The neck fits the legs: long legs get a longer neck, or it could not drink.</li><li>The body takes some of its shape from the other parent.</li><li>Borrowed legs and tails start in the body's own coat.</li></ul>
+<div id="list"></div>
+<section id="any"><h2>Try any two</h2><div class="asks"></div><div class="rows"></div></section>
+<p id="said" role="status"></p></main>
+<script type="module">
+const load = async d => ({ ...(await import(`${d}/beast.js`)), ...(await import(`${d}/hybrid.js`)) }), SETS = await Promise.all([load('../..'), load('./new')]), TITLES = ['In the game', 'New'], [now] = SETS, { W, H } = now;
+const POSES = [{ tick: 4 }, { tick: 4, dy: 1, tilt: .08, head: .05, hx: 6, jaw: .75 }, { tick: 4, tilt: -.42, head: .15, paw: [14, -56], far: [12, -46], jaw: .45 }, { tick: 4, tilt: .28, head: .05, hy: 6, tail: .75, rear: [-42, -40, 1.45], rearFar: [-37, -34, 1.35] }], WHAT = ['standing', 'biting', 'rearing', 'kicking'];
+const CROSSES = [ // head, body, legs, tail
+  ['Moose, zebra legs and tail', 'moose moose zebra zebra', 'An okapi has the same striped legs.', 'Okapi'],
+  ['Wolf head and tail on a horse', 'wolf horse horse wolf', 'A maned wolf stands on legs like these.', 'Maned_wolf'],
+  ['Lion, giraffe legs and tail', 'lion lion giraffe giraffe'],
+  ['Pig head and tail on a giraffe', 'pig giraffe giraffe pig'],
+  ['Giraffe head and tail on a hippo', 'giraffe hippo hippo giraffe'],
+  ['Anteater head and tail on a giraffe', 'anteater giraffe giraffe anteater'],
+  ['Camel head and legs, pig body and tail', 'camel pig camel pig'],
+  ['Pig, elephant legs and tail', 'pig pig elephant elephant'],
+];
+const make = (tag, text = '', more = {}) => Object.assign(document.createElement(tag), { textContent: text }, more), said = document.getElementById('said'), list = document.getElementById('list');
+const box = P => { let [l, r, t, b] = [W, 0, H, 0]; for (const p of P) for (let i = 3; i < p.length; i += 4) if (p[i]) { const x = (i >> 2) % W, y = (i >> 2) / W | 0; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); } return [l - 3, t - 3, r - l + 7, b - t + 7]; };
+const paint = (px, [l, t, w, h], label) => { const c = make('canvas', '', { width: w, height: h }); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px), W, H), -l, -t); c.setAttribute('role', 'img'); c.setAttribute('aria-label', label); return c; };
+const draw = (rows, parts, name) => {
+  const [head, body, legs, tail] = parts.split(' '), sets = SETS.map(E => POSES.map(p => E.draw(E.hybrid({ head, body, legs, tail }, E.MIXED), p))), boxes = POSES.map((_, i) => box(sets.map(s => s[i])));
+  rows.replaceChildren(...sets.map((s, n) => { const row = make('div', '', { className: 'row' }); row.append(make('b', TITLES[n]), ...s.map((p, i) => paint(p, boxes[i], `${name}, ${TITLES[n].toLowerCase()}, ${WHAT[i]}`))); return row; }));
+};
+const KEY = 'dogwolf-real-crosses', kept = (() => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } })(); let soon;
+const hand = async () => { const lines = Object.entries(kept).filter(([, v]) => v.pick || v.note).map(([k, v]) => `${k}: ${v.pick || '-'}${v.note ? ` (${v.note})` : ''}`); if (!lines.length || (navigator.webdriver && !location.search.includes('hand'))) return; try { said.textContent = (await fetch('/answers', { method: 'POST', body: `Crosses that look real\n${lines.join('\n')}` })).ok ? 'Saved.' : 'Not saved. Tell the game manager instead.'; } catch { said.textContent = 'Not saved. Tell the game manager instead.'; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* it is still handed in */ } clearTimeout(soon); soon = setTimeout(hand, 1500); };
+const ask = (el, name, picking = true) => {
+  const mine = kept[name] ??= {}, picks = make('p'), buttons = (picking ? ['Good', 'Not yet', 'Old was better'] : []).map(t => make('button', t)), show = () => buttons.forEach(b => b.setAttribute('aria-pressed', b.textContent === mine.pick));
+  buttons.forEach(b => { b.onclick = () => { mine.pick = mine.pick === b.textContent ? '' : b.textContent; show(); save(); }; picks.append(b, ' '); }); show();
+  const note = make('textarea', '', { value: mine.note ?? '' }), label = make('label', picking ? 'What still looks wrong?' : 'Found one that looks wrong? Which, and what?'); note.oninput = () => { mine.note = note.value.trim(); save(); }; label.append(note); el.append(...(picking ? [picks] : []), label);
+};
+for (const [name, parts, like, page] of CROSSES) {
+  const el = make('section'), rows = make('div', '', { className: 'rows' }); el.append(make('h2', name));
+  if (like) { const p = make('p', `${like} `); p.append(make('a', 'Photos', { href: `https://en.wikipedia.org/wiki/${page}`, target: '_blank', rel: 'noopener' })); el.append(p); }
+  draw(rows, parts, name); el.append(rows); ask(el, name); list.append(el);
+}
+const any = document.getElementById('any'), IDS = Object.keys(now.BEASTS).filter(id => !/^(liowolf|venomwolf|stingwolf|glowlion)$/.test(id)), NAME = { gigantopithecus: 'giant ape', megatherium: 'giant sloth' }, nameOf = id => NAME[id] ?? now.BEASTS[id].name;
+const pick = (text, options, value) => { const s = make('select'), l = make('label', `${text} `); s.append(...options.map(([v, t]) => make('option', t, { value: v }))); s.value = value; l.append(s); any.querySelector('.asks').append(l); s.onchange = again; return s; };
+const animals = IDS.map(id => [id, nameOf(id)]).sort((a, b) => a[1].localeCompare(b[1]));
+const one = pick('First', animals, 'hyena'), two = pick('Second', animals, 'giraffe'), how = pick('The first gives', [['abba', 'head and tail'], ['aabb', 'head and body'], ['abab', 'head and legs']], 'abba');
+function again() { draw(any.querySelector('.rows'), [...how.value].map(c => (c === 'a' ? one : two).value).join(' '), `${nameOf(one.value)} and ${nameOf(two.value)}`); }
+again(); ask(any, 'Any two', false); document.body.dataset.ready = 1;
+</script></body></html>
