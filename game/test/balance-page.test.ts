@@ -9,7 +9,7 @@ import type { Build, Dated, Results } from '../balance/results.ts';
 import { RULES } from '../src/rules/balance.ts';
 import { born, builds, purebred, statOf } from '../src/rules/creature.ts';
 import { mutation, MUTATION_IDS, STATUSES } from '../src/rules/moves.ts';
-import type { Perks } from '../src/rules/moves.ts';
+import type { Perks, Status } from '../src/rules/moves.ts';
 import { bossesOf } from '../src/rules/pack.ts';
 import { secret, SECRET_IDS } from '../src/rules/secrets.ts';
 import { area, AREA_IDS, species, STARTERS, STATS } from '../src/rules/species.ts';
@@ -56,6 +56,12 @@ check('every status is on it, with the charge it needs and how long it lasts', (
   for (const status of STATUSES) has(rowIn(page, `status-${status}`), `|${status === 'rage' ? RULES.specialCharge : RULES.ripe[status]}|`, status === 'poison' ? 'whole fight' : `|${RULES.lastsFor[status]} turn`);
   has(rowIn(page, 'status-bleed'), `${tidy(RULES.bleed * 100)}% health`);
   has(rowIn(page, 'status-poison'), `${tidy(RULES.poison * 100)}% health`);
+});
+const causes = (status: Status): string => rowIn(page, `status-${status}`);
+check('a status names everything that causes it: moves with a charge of their own, mutations and special crosses', () => {
+  has(causes('rage'), "hook 'em", 'adrenal glands', 'minotaur');
+  has(causes('blind'), 'peekaboo (from 4)', 'spray', 'stink bomb');
+  has(causes('stun'), 'unsuspecting', 'headbanger');
 });
 check('every special cross is on it, with its parents and its points', () => {
   for (const id of SECRET_IDS) {
@@ -116,6 +122,12 @@ const full = ([one, two]: readonly [number | null, number | null]): string => pa
   specials: undefined, lines: { date: BLANK.date, note: '', rows: SECRET_IDS.map((id, i) => ({ id, stats: LINE, ...rate(i < 2 ? [one, two][i] ?? null : 50) })) },
 }, NOW);
 const partOf = (html: string, id: string): string => plain(html.split('<details class="block"').find((each) => each.startsWith(` id="${id}"`)) ?? '');
+check('special crosses that are in the game are not called coming', () => {
+  const { lines } = results;
+  assert.ok(lines !== undefined);
+  assert.doesNotMatch(partOf(pageOf({ ...results, trial: undefined, lines: { ...lines, commit: 'abc1234' } }, NOW), 'crosses'), /not in the game yet/);
+  assert.match(partOf(pageOf({ ...results, trial: undefined, lines: { ...lines, commit: undefined } }, NOW), 'crosses'), /not in the game yet/);
+});
 check('every animal and every special cross shows how often it wins, or that nobody has measured it', () => {
   const [html, [animal, other], [cross, second]] = [full([91.2, null]), EVERYONE, SECRET_IDS];
   assert.ok(animal !== undefined && other !== undefined && cross !== undefined && second !== undefined);

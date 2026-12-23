@@ -191,15 +191,13 @@
         "id": "ragdoll",
         "duel": 16.6,
         "boss": 11.8,
-        "view": "fine",
-        "change": "halves the chance that its kind of attack hits (50% for all three)"
+        "view": "fine"
       },
       {
         "id": "trigger",
         "duel": 16.4,
         "boss": 12.1,
-        "view": "fine",
-        "change": "halves the chance that its kind of attack hits (50% for all three)"
+        "view": "fine"
       },
       {
         "id": "saw",
@@ -235,8 +233,7 @@
         "id": "skin",
         "duel": 14.3,
         "boss": 8.9,
-        "view": "fine",
-        "change": "halves the chance that its kind of attack hits (50% for all three)"
+        "view": "fine"
       },
       {
         "id": "hound",
@@ -248,8 +245,7 @@
         "id": "glow",
         "duel": 13.1,
         "boss": 9.7,
-        "view": "fine",
-        "change": "renamed Lantern skin"
+        "view": "fine"
       },
       {
         "id": "whip",

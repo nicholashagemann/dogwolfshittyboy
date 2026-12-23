@@ -1,6 +1,7 @@
 import { RULES } from '../src/rules/balance.ts';
 import { complete, mutation, MUTATION_IDS } from '../src/rules/moves.ts';
 import type { Move, MoveId, MutationId, Perks, Special, Status } from '../src/rules/moves.ts';
+import { secret, SECRET_IDS } from '../src/rules/secrets.ts';
 import { species, STATS } from '../src/rules/species.ts';
 import type { SpeciesId, Stat } from '../src/rules/species.ts';
 
@@ -154,7 +155,19 @@ export const lastsWords = (status: Status): string => {
   if (status === 'poison') return 'the whole fight';
   return RULES.lastsFor[status] === 1 ? '1 turn' : `${RULES.lastsFor[status]} turns`;
 };
-export const causesOf = (status: Status, everyone: readonly SpeciesId[]): string[] => [
-  ...everyone.map((id) => species(id).special).flatMap((special) => (special.kind === 'move' && [special.move.inflict, special.move.self].includes(status) ? [special.move.name] : [])),
-  ...MUTATION_IDS.map(mutation).flatMap(({ name, inflict = {}, ripe }) => (Object.values(inflict).includes(status) ? [`${name}${ripe === undefined ? '' : ` (from ${ripe})`}`] : [])),
-];
+// Abilities that cause a status without a move that says so.
+const BY_ABILITY: Readonly<Record<Status, readonly (keyof Perks)[]>> = { bleed: ['ghost saber'], poison: [], stun: ['unseen', 'headbanger'], blind: ['stinks'], fear: ['devil horns'], rage: ['glands', 'blood focus'] };
+const hasAny = (perks: Perks, wanted: readonly (keyof Perks)[]): boolean => wanted.some((name) => perks[name] !== undefined);
+const early = (name: string, ripe: number | undefined): string => `${name}${ripe === undefined ? '' : ` (from ${ripe})`}`;
+export const causesOf = (status: Status, everyone: readonly SpeciesId[]): string[] => {
+  const abilities = BY_ABILITY[status];
+  return [
+    ...everyone.map((id) => species(id).special).flatMap((special) => {
+      if (special.kind === 'trait') return hasAny(special.perks, abilities) ? [special.name] : [];
+      const { name, inflict, self, ripe } = special.move;
+      return inflict === status || self === status ? [early(name, ripe)] : [];
+    }),
+    ...MUTATION_IDS.map(mutation).flatMap(({ name, inflict = {}, perks = {}, ripe }) => (Object.values(inflict).includes(status) || hasAny(perks, abilities) ? [early(name, ripe)] : [])),
+    ...SECRET_IDS.map(secret).flatMap(({ name, perks }) => (hasAny(perks, abilities) ? [name] : [])),
+  ];
+};

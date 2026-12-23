@@ -146,7 +146,7 @@ export const crosses = (results: Results, history: History): Block => {
       ...(waiting ? [`<p>${pill('Proposed, not in the game yet', 'warn')} One fixed line of stats for each special cross, whatever parts it is built from. In the game, the stats still depend on the build.</p>`] : []),
       `<p>Two of the four body parts come from each animal. One gives its senses, the other its ability. A special cross has one fixed line of stats and only its own ability, whatever parts it got; an ordinary one holds at most ${RULES.cap} points.</p>`,
       `<p class="key">${lines === undefined ? 'Games won: by its best build. ' : ''}Press a name for its ability and its parents. ${SORTS}</p>`,
-      table('Special crosses', [{ title: 'Cross' }, lines === undefined ? { title: 'Games won', number: true } : TRIAL_COLUMN, ...STATS.map((stat) => ({ title: capital(stat), number: true })), { title: 'Points', number: true }], SECRET_IDS.map((id) => crossRow(id, results)).toSorted((a, b) => rank(b) - rank(a)), true),
+      table('Special crosses', [{ title: 'Cross' }, lines !== undefined && lines.commit === undefined ? TRIAL_COLUMN : { title: 'Games won', number: true }, ...STATS.map((stat) => ({ title: capital(stat), number: true })), { title: 'Points', number: true }], SECRET_IDS.map((id) => crossRow(id, results)).toSorted((a, b) => rank(b) - rank(a)), true),
       ...(measured === undefined ? [] : [stamp(measured, gamesEach(rates), history)]),
     ],
   };
