@@ -285,8 +285,8 @@ export const paintDie = (pen: Pen, [x, y]: Point, size: number, face: 1 | 3 | 6,
 };
 
 // ---------- one choice: play safe, or aim ----------
-export type Way = 'safe' | 'targeted';
-export const WAYS: readonly Way[] = ['safe', 'targeted'];
+export type Way = 'safe' | 'risky';
+export const WAYS: readonly Way[] = ['safe', 'risky'];
 const WAY = { w: 92, h: 21, gap: 25 } as const;
 export const wayBox = ([x, y]: Point, way: Way): Box => [x, y + WAYS.indexOf(way) * WAY.gap, WAY.w, WAY.h];
 const SHIELD = ['.#####.', '#+++++#', '#+++++#', '#+++++#', '.#+++#.', '..#+#..', '...#...'];
@@ -350,7 +350,7 @@ export const paintUsed = (pen: Pen, box: Box): void => {
 };
 
 // ---------- the best luck and the worst ----------
-// Only a targeted cross can have either. Both begin when the cross is there. t runs from 0 to 1 in FATE_TICKS; t = 1 stays, and is all there is in calm mode. Paint 'behind' before the cross and 'front' after it.
+// Only a risky cross can have either. Both begin when the cross is there. t runs from 0 to 1 in FATE_TICKS; t = 1 stays, and is all there is in calm mode. Paint 'behind' before the cross and 'front' after it.
 export type Fate = 'jackpot' | 'snake eyes';
 export const FATE_TICKS = 18;
 export type Fateful = { readonly fate: Fate; readonly t: number; readonly tick: number; readonly layer: 'behind' | 'front' };
