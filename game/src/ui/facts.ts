@@ -7,7 +7,7 @@ import { powerOf, rangeOf } from '../rules/force.ts';
 import type { FullMove, MoveId, Status } from '../rules/moves.ts';
 import { species, STATS } from '../rules/species.ts';
 import { shift } from '../rules/wounds.ts';
-import { points } from './points.ts';
+import { pointsLost } from './points.ts';
 import { pushed, signed } from './tags.ts';
 
 // What a move does besides damage: a word for its card and a few more for when you point at it. Both come from the move's own numbers, so they cannot drift from the rules.
@@ -49,7 +49,7 @@ const shifts = ({ you, foe }: Duel, { sap, lift }: FullMove, times: number): Fac
 // What a signature move does at full charge only.
 const atItsPeak = (move: FullMove): Fact[] => {
   const full: FullMove = { ...move, ...move.peak };
-  const harder = full.power > move.power ? [{ short: 'hits harder', words: 'hits harder at full charge', needs: RULES.full }] : [];
+  const harder = full.power > move.power ? [{ short: 'stronger', words: 'hits harder at full charge', needs: RULES.full }] : [];
   return [...harder, ...KNOBS.filter(({ when }) => when(full) && !when(move)).map(({ short, words }) => ({ short, words: `${words(full)} at full charge`, needs: RULES.full }))];
 };
 const factsOf = (duel: Duel, id: MoveId): Fact[] => {
@@ -85,11 +85,11 @@ export const oddsIn = (fight: Fight, plan: Plan): string => {
   const { hit, critical } = odds;
   return `${hit === 1 ? "can't be dodged" : `${percent(hit)} to hit`}, ${critical < 0.005 ? '' : `${percent(critical)} critical, `}`;
 };
-// What it takes from this enemy, aimed there, if it lands: from the least to the most.
+// What it takes from this enemy, aimed there, if it lands: from the least to the most, counted like the number that comes up.
 export const damageIn = (fight: Fight, plan: Plan): string => {
   const range = rangeOf(fight, plan);
   if (range === null) return '';
-  const [least, most] = [points(range.least), points(range.most)];
+  const [least, most] = [pointsLost(fight.foe.hp, range.least), pointsLost(fight.foe.hp, range.most)];
   return `${least === most ? least : `${least}-${most}`} damage, `;
 };
 export const hintFor = (duel: Duel, id: MoveId): string => plainly(duel.you.creature, id, factsOf(duel, id));

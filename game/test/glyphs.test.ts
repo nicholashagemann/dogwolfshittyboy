@@ -3,11 +3,12 @@ import { born, purebred } from '../src/rules/creature.ts';
 import { fighter } from '../src/rules/fight.ts';
 import { LADDERS, MUTATION_IDS, mutation, PARTS } from '../src/rules/moves.ts';
 import { area, AREA_IDS, species, STARTERS } from '../src/rules/species.ts';
-import { noteIn, pictureFor } from '../src/ui/attack.ts';
+import { noteIn, noteOn, pictureFor } from '../src/ui/attack.ts';
 import { COVER_IDS, coloursOf } from '../src/ui/covers.ts';
 import data from '../src/ui/dots.json' with { type: 'json' };
 import { drawPicture, rgbOf, sizeOf } from '../src/ui/dots.ts';
 import type { PictureId } from '../src/ui/dots.ts';
+import { effectsFor } from '../src/ui/facts.ts';
 import { fitting, hasLetter, roleFor, wideIn } from '../src/ui/glyphs.ts';
 import type { Role } from '../src/ui/glyphs.ts';
 import { homeSkin } from '../src/ui/homes.ts';
@@ -99,4 +100,9 @@ check('the animal that walks away has the colours of the one you play', () => {
   const coats = (['cat', 'skunk', 'pig', 'elephant'] as const).map((id) => coloursFrom(fighter(born(purebred(id)), 'player')));
   for (const { coat, tail } of coats) assert.match(coat + tail, /^(#[\da-f]{6}){2}$/);
   assert.equal(new Set(coats.map(({ coat }) => coat)).size, coats.length);
+});
+check('a bone crusher says on its card that it breaks parts, beside what a full charge adds', () => {
+  const effects = effectsFor({ you: fighter(born(purebred('daeodon')), 'player'), foe: fighter(born(purebred('wolf')), 'prey') }, 'special');
+  assert.ok(effects.some(({ needs }) => needs > 0)); // there is a flag it has to share the line with
+  assert.equal(noteOn({ effects, level: 3 }, (words, size) => width(spoken(words), size)).said, 'Breaks parts');
 });

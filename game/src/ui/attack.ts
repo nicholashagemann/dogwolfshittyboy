@@ -85,11 +85,12 @@ export const flagsOf = (effects: readonly Effect[]): Flag[] => {
 const FLAG = { y: 19.5, h: 5.5, tip: 1.5, side: 4 };
 type Stood = { readonly flag: Flag; readonly said: string; readonly left: number; readonly w: number };
 // Each stands over its own mark. Next to a note, or to another flag, it moves aside as far as its point allows.
-const stand = (pen: Pen, flags: readonly Flag[], noted: boolean): Stood[] => {
+type Width = (words: string, size: number) => number;
+const stand = (width: Width, flags: readonly Flag[], noted: boolean): Stood[] => {
   let end = RIGHT + 1;
   return flags.toSorted((a, b) => b.needs - a.needs).map((flag) => {
     const said = flag.words.join(', ');
-    const w = pen.width(said, { size: TINY }) + 4;
+    const w = width(said, TINY) + 4;
     const middle = pipX(flag.needs - 1) + PIP.w / 2;
     const left = Math.max(PIP.x - 2, Math.min(end - w, noted && flags.length === 1 ? middle - FLAG.side : middle - w / 2));
     end = left - 1;
@@ -103,7 +104,7 @@ const paintFlag = (pen: Pen, { flag: { needs, tint }, said, left, w }: Stood, li
   say(pen, said, [x + left + w / 2, y + 22.1], ink, { size: TINY, align: 'middle' });
 };
 // Whatever has no charge of its own to wait for. What does not fit is still told when you point at the button.
-export const noteIn = (words: readonly string[], room: number, width: (words: string, size: number) => number): { readonly said: string; readonly size: number } => {
+export const noteIn = (words: readonly string[], room: number, width: Width): { readonly said: string; readonly size: number } => {
   for (let many = words.length; many > 0; many--) {
     const said = words.slice(0, many).map((word, i) => (i === 0 ? spoken(word) : word)).join(', ');
     const size = [SMALL, TINY].find((each) => width(said, each) <= room);
@@ -111,12 +112,17 @@ export const noteIn = (words: readonly string[], room: number, width: (words: st
   }
   return { said: '', size: SMALL };
 };
-const paintNote = (pen: Pen, { effects, level }: Card, flags: readonly Stood[], { ink, edge }: { readonly ink: string; readonly edge: string }, [x, y]: Box): void => {
-  const from = level > 0 ? LEFT + 1 : LEFT;
-  const end = level > 0 ? Math.min(RIGHT, ...flags.map(({ left }) => left - 2)) : RIGHT;
-  const { said, size } = noteIn(effects.filter(({ needs }) => needs === 0).map(({ word }) => word), end - from, (words, each) => pen.width(words, { size: each }));
-  const high = flags.length === 0 ? 18.5 : 14.5; // a call has no level, so its note can make way for the flag
-  say(pen, said, [x + from, y + (level > 0 ? 22 : high)], ink, { size, edge });
+// What the card says beside its flags.
+export const noteOn = ({ effects, level }: Pick<Card, 'effects' | 'level'>, width: Width): ReturnType<typeof noteIn> => {
+  const now = effects.filter(({ needs }) => needs === 0).map(({ word }) => word);
+  const flags = stand(width, flagsOf(effects), now.length > 0);
+  const [from, end] = level > 0 ? [LEFT + 1, Math.min(RIGHT, ...flags.map(({ left }) => left - 2))] : [LEFT, RIGHT];
+  return noteIn(now, end - from, width);
+};
+const paintNote = (pen: Pen, card: Card, width: Width, { ink, edge }: { readonly ink: string; readonly edge: string }, [x, y]: Box): void => {
+  const { said, size } = noteOn(card, width);
+  const high = card.effects.some(({ needs }) => needs > 0) ? 14.5 : 18.5; // a call has no level, so its note can make way for the flag
+  say(pen, said, [x + (card.level > 0 ? LEFT + 1 : LEFT), y + (card.level > 0 ? 22 : high)], ink, { size, edge });
 };
 
 export const paintAttack = (pen: Pen, card: Card, box: Box, look: Skin): void => {
@@ -124,14 +130,15 @@ export const paintAttack = (pen: Pen, card: Card, box: Box, look: Skin): void =>
   const { ink } = look;
   const { title, note, effects, pips: [full, , extra = 0] } = card;
   const edge = edgeOf(look);
-  const flags = stand(pen, flagsOf(effects), effects.some(({ needs }) => needs === 0));
+  const width: Width = (words, size) => pen.width(words, { size });
+  const flags = stand(width, flagsOf(effects), effects.some(({ needs }) => needs === 0));
   paintSign(pen, card, look, box);
   paintLevel(pen, card, box);
   say(pen, title, [x + LEFT, y + 7.3], ink, { edge, room: RIGHT - LEFT - (note === '' ? 0 : pen.width(note) + 3) });
   say(pen, note, [x + RIGHT, y + 7.3], ink, { align: 'right', edge });
   paintKills(pen, card, ink, box);
   paintOdds(pen, card, edge, box);
-  paintNote(pen, card, flags, { ink, edge }, box);
+  paintNote(pen, card, width, { ink, edge }, box);
   paintPips(pen, card, ink, box);
   for (const stood of flags) paintFlag(pen, stood, card.press !== null && full + extra >= stood.flag.needs, box);
 };

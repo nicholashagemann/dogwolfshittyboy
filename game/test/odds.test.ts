@@ -14,8 +14,9 @@ import { damageIn, effectsFor, hintFor, oddsIn } from '../src/ui/facts.ts';
 import { DOT } from '../src/ui/dots.ts';
 import { roleFor, wideIn } from '../src/ui/glyphs.ts';
 import { CAPTION, linesIn } from '../src/ui/pen.ts';
-import { points } from '../src/ui/points.ts';
-import { at, check, hunting, SEEDS } from './arena.ts';
+import { effectsOf } from '../src/ui/playback.ts';
+import type { Plan } from '../src/rules/fight.ts';
+import { at, check, hunting } from './arena.ts';
 
 const widthOf = (words: string): number => wideIn(roleFor(1), words) * DOT;
 const STILL = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' };
@@ -65,17 +66,27 @@ check('the card of an attack says it, and it still fits', () => {
     }
   }
 });
-check('it says the least and the most damage a blow can do, and every blow that lands stays inside that', () => {
-  const plan = { move: 'bite', aim: 'body', focus: false } as const;
-  const [least = 0, most = 0] = (/^(\d+)-(\d+) damage, $/.exec(damageIn(ready(), plan)) ?? []).slice(1).map(Number);
-  assert.ok(least > 0 && least < most);
-  const seen = SEEDS.flatMap((seed) => {
-    const fight = ready();
-    fight.intent = { move: 'call', shown: 'call', aim: 'body', focus: false };
-    return takeTurn({ seed }, fight, plan).flatMap((event) => (event.kind === 'move' && event.by === 'you' && event.result === 'hit' && !event.critical ? [points(event.damage)] : []));
+// The number that comes up over the enemy, for every plain hit on these seeds.
+const comesUp = (prepare: (fight: Fight) => void, plan: Plan): number[] => Array.from({ length: 400 }, (_, seed) => seed * 7919 + 1).flatMap((seed) => {
+  const fight = ready(prepare);
+  fight.intent = { move: 'call', shown: 'call', aim: 'body', focus: false };
+  const before = structuredClone(fight);
+  return takeTurn({ seed }, fight, plan).flatMap((event) => {
+    if (event.kind !== 'move' || event.by !== 'you' || event.result !== 'hit' || event.critical) return [];
+    return effectsOf(event, before).flatMap((effect) => (effect.kind === 'number' && effect.on === 'foe' ? [Number(effect.words)] : []));
   });
-  assert.ok(seen.length > 20 && seen.every((damage) => damage >= least && damage <= most));
-  assert.deepEqual([Math.min(...seen), Math.max(...seen)], [least, most]);
+});
+check('it says the least and the most damage a blow can do, and every number that comes up stays inside that', () => {
+  const plan = { move: 'bite', aim: 'body', focus: false } as const;
+  for (const [you, hp] of [['dog', 1], ['wolf', 1], ['cat', 1], ['wolf', 0.734], ['tiger', 0.5]] as const) {
+    const prepare = (fight: Fight): void => { Object.assign(fight.you, { creature: born(purebred(you)) }); fight.foe.hp = hp; };
+    const [least = 0, most = 0] = (/^(\d+)-(\d+) damage, $/.exec(damageIn(ready(prepare), plan)) ?? []).slice(1).map(Number);
+    const seen = comesUp(prepare, plan);
+    const [low, high] = [Math.min(...seen), Math.max(...seen)];
+    assert.ok(least > 0 && least < most && seen.length > 100, `${you}: ${seen.length} hits`);
+    assert.ok(low >= least && high <= most, `${you} at ${hp}: the card says ${least}-${most}, ${low} to ${high} came up`);
+    assert.ok(low <= least + 1 && high >= most - 1, `${you} at ${hp}: the card says ${least}-${most}, only ${low} to ${high} came up`); // the very ends can be rare
+  }
   assert.equal(damageIn(ready(), { ...plan, move: 'guard' }), '');
 });
 check('pointing at a name on the hexagon says what that number is for', () => {
