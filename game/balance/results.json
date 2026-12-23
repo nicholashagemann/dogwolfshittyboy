@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "caps": {
     "soft": 90,
     "hard": 95
@@ -23,15 +23,15 @@
     ]
   },
   "winRates": {
-    "date": "2026-12-22",
-    "commit": "3532cf3",
-    "note": "Measured on the rules as they are in the game now. Share of whole games won by a scripted player that reads the enemy's stance. Crosses: ten good ordinary ones. Specials: all 24, with any of the twelve ways to build them. The caps are Nick's; the ranges are the game manager's reading of what Nick asked for.",
+    "date": "2026-12-23",
+    "commit": "0fc00f1",
+    "note": "A first, quick measurement of the rules without stomp and with the damage range. Crosses: still from before those rules. Share of whole games won by a scripted player that reads the enemy's stance. Crosses: ten good ordinary ones. Specials: all 24, with any of the twelve ways to build them. The caps are Nick's; the ranges are the game manager's reading of what Nick asked for.",
     "rows": [
       {
         "kind": "starters",
-        "percent": 4.2,
-        "plusMinus": 0.5,
-        "lives": 7200,
+        "percent": 2.6,
+        "plusMinus": 1.1,
+        "lives": 3120,
         "aim": [
           1,
           8
@@ -40,15 +40,15 @@
       },
       {
         "kind": "wild",
-        "percent": 22.7,
-        "plusMinus": 0.6,
-        "lives": 18840
+        "percent": 18.4,
+        "plusMinus": 2.5,
+        "lives": 1024
       },
       {
         "kind": "extinct",
-        "percent": 41.2,
-        "plusMinus": 1.6,
-        "lives": 3480,
+        "percent": 31.1,
+        "plusMinus": 6.8,
+        "lives": 624,
         "aim": [
           35,
           50
@@ -68,9 +68,9 @@
       },
       {
         "kind": "specials",
-        "percent": 67.7,
-        "plusMinus": 0.7,
-        "lives": 15360,
+        "percent": 61.8,
+        "plusMinus": 2.2,
+        "lives": 3712,
         "aim": [
           55,
           80
@@ -288,7 +288,7 @@
   "animals": {
     "date": "2026-12-22",
     "commit": "3532cf3",
-    "note": "Measured on the rules as they are in the game now. Whole games won by each animal on its own, uncrossed, taking mutations as they are offered.",
+    "note": "From before stomp went and the damage range came; every animal is being played again. Whole games won by each animal on its own, uncrossed, taking mutations as they are offered.",
     "rows": [
       {
         "id": "megatherium",
@@ -581,8 +581,8 @@
     ]
   },
   "lines": {
-    "date": "2026-12-22",
-    "note": "Measured on the rules as they are in the game now. Each cross with any of the twelve ways to build it.",
+    "date": "2026-12-23",
+    "note": "A first, quick measurement of the rules without stomp and with the damage range. Each cross with any of the twelve ways to build it.",
     "rows": [
       {
         "id": "dogwolf",
@@ -594,9 +594,9 @@
           "dodge": 3,
           "senses": 4
         },
-        "percent": 64.0,
-        "plusMinus": 4.3,
-        "lives": 480
+        "percent": 58.3,
+        "plusMinus": 13.9,
+        "lives": 48
       },
       {
         "id": "stink",
@@ -608,9 +608,9 @@
           "dodge": 3,
           "senses": 4
         },
-        "percent": 80.7,
-        "plusMinus": 2.0,
-        "lives": 1440
+        "percent": 73.1,
+        "plusMinus": 6.0,
+        "lives": 208
       },
       {
         "id": "blur",
@@ -622,9 +622,9 @@
           "dodge": 6,
           "senses": 4
         },
-        "percent": 61.3,
-        "plusMinus": 4.4,
-        "lives": 480
+        "percent": 56.2,
+        "plusMinus": 14.0,
+        "lives": 48
       },
       {
         "id": "undying",
@@ -636,9 +636,9 @@
           "dodge": 2,
           "senses": 4
         },
-        "percent": 66.9,
-        "plusMinus": 4.2,
-        "lives": 480
+        "percent": 66.8,
+        "plusMinus": 6.4,
+        "lives": 208
       },
       {
         "id": "phantom",
@@ -650,9 +650,9 @@
           "dodge": 6,
           "senses": 3
         },
-        "percent": 54.1,
-        "plusMinus": 2.6,
-        "lives": 1440
+        "percent": 33.3,
+        "plusMinus": 13.3,
+        "lives": 48
       },
       {
         "id": "zen",
@@ -664,9 +664,9 @@
           "dodge": 2,
           "senses": 5
         },
-        "percent": 74.2,
-        "plusMinus": 3.9,
-        "lives": 480
+        "percent": 67.8,
+        "plusMinus": 6.4,
+        "lives": 208
       },
       {
         "id": "fortress",
@@ -678,9 +678,9 @@
           "dodge": 0,
           "senses": 3
         },
-        "percent": 80.2,
-        "plusMinus": 3.6,
-        "lives": 480
+        "percent": 73.6,
+        "plusMinus": 6.0,
+        "lives": 208
       },
       {
         "id": "ghost",
@@ -692,9 +692,9 @@
           "dodge": 4,
           "senses": 4
         },
-        "percent": 69.4,
-        "plusMinus": 4.1,
-        "lives": 480
+        "percent": 67.8,
+        "plusMinus": 6.3,
+        "lives": 208
       },
       {
         "id": "bone",
@@ -706,9 +706,9 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": 67.7,
-        "plusMinus": 4.2,
-        "lives": 480
+        "percent": 58.3,
+        "plusMinus": 13.9,
+        "lives": 48
       },
       {
         "id": "eyes",
@@ -720,9 +720,9 @@
           "dodge": 3,
           "senses": 6
         },
-        "percent": 59.4,
-        "plusMinus": 4.4,
-        "lives": 480
+        "percent": 56.2,
+        "plusMinus": 14.0,
+        "lives": 48
       },
       {
         "id": "minotaur",
@@ -734,9 +734,9 @@
           "dodge": 1,
           "senses": 2
         },
-        "percent": 65.2,
-        "plusMinus": 4.3,
-        "lives": 480
+        "percent": 52.1,
+        "plusMinus": 14.1,
+        "lives": 48
       },
       {
         "id": "reaper",
@@ -748,9 +748,9 @@
           "dodge": 1,
           "senses": 4
         },
-        "percent": 70.0,
-        "plusMinus": 4.1,
-        "lives": 480
+        "percent": 69.7,
+        "plusMinus": 6.2,
+        "lives": 208
       },
       {
         "id": "evergreen",
@@ -762,9 +762,9 @@
           "dodge": 2,
           "senses": 3
         },
-        "percent": 62.3,
-        "plusMinus": 4.3,
-        "lives": 480
+        "percent": 60.4,
+        "plusMinus": 13.8,
+        "lives": 48
       },
       {
         "id": "juggernaut",
@@ -776,9 +776,9 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": 65.6,
-        "plusMinus": 4.2,
-        "lives": 480
+        "percent": 50.0,
+        "plusMinus": 14.1,
+        "lives": 48
       },
       {
         "id": "devil",
@@ -790,9 +790,9 @@
           "dodge": 3,
           "senses": 3
         },
-        "percent": 52.7,
-        "plusMinus": 2.6,
-        "lives": 1440
+        "percent": 60.6,
+        "plusMinus": 6.6,
+        "lives": 208
       },
       {
         "id": "ego",
@@ -804,9 +804,9 @@
           "dodge": 4,
           "senses": 3
         },
-        "percent": 60.6,
-        "plusMinus": 4.4,
-        "lives": 480
+        "percent": 58.3,
+        "plusMinus": 13.9,
+        "lives": 48
       },
       {
         "id": "headbanger",
@@ -818,9 +818,9 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": 72.7,
-        "plusMinus": 4.0,
-        "lives": 480
+        "percent": 68.3,
+        "plusMinus": 6.3,
+        "lives": 208
       },
       {
         "id": "highhorse",
@@ -832,9 +832,9 @@
           "dodge": 2,
           "senses": 4
         },
-        "percent": 63.7,
-        "plusMinus": 4.3,
-        "lives": 480
+        "percent": 54.2,
+        "plusMinus": 14.1,
+        "lives": 48
       },
       {
         "id": "loudmouth",
@@ -846,9 +846,9 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": 62.3,
-        "plusMinus": 4.3,
-        "lives": 480
+        "percent": 56.2,
+        "plusMinus": 14.0,
+        "lives": 48
       },
       {
         "id": "ninetails",
@@ -860,9 +860,9 @@
           "dodge": 4,
           "senses": 5
         },
-        "percent": 75.6,
+        "percent": 73.1,
         "plusMinus": 3.8,
-        "lives": 480
+        "lives": 528
       },
       {
         "id": "unbreakable",
@@ -874,9 +874,9 @@
           "dodge": 2,
           "senses": 5
         },
-        "percent": 84.3,
-        "plusMinus": 1.9,
-        "lives": 1440
+        "percent": 82.2,
+        "plusMinus": 3.3,
+        "lives": 528
       },
       {
         "id": "hogzilla",
@@ -888,9 +888,9 @@
           "dodge": 2,
           "senses": 4
         },
-        "percent": 67.3,
-        "plusMinus": 4.2,
-        "lives": 480
+        "percent": 52.1,
+        "plusMinus": 14.1,
+        "lives": 48
       },
       {
         "id": "awakening",
@@ -902,9 +902,9 @@
           "dodge": 1,
           "senses": 3
         },
-        "percent": 79.2,
-        "plusMinus": 3.6,
-        "lives": 480
+        "percent": 75.5,
+        "plusMinus": 5.8,
+        "lives": 208
       },
       {
         "id": "stampede",
@@ -916,12 +916,12 @@
           "dodge": 2,
           "senses": 3
         },
-        "percent": 65.2,
-        "plusMinus": 4.3,
-        "lives": 480
+        "percent": 60.1,
+        "plusMinus": 6.7,
+        "lives": 208
       }
     ],
-    "commit": "3532cf3"
+    "commit": "0fc00f1"
   },
   "testing": [
     {
