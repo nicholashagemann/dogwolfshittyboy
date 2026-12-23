@@ -1,6 +1,6 @@
 diff -ruN a/game/src/sound/voices.ts b/game/src/sound/voices.ts
---- a/game/src/sound/voices.ts	2026-12-22 20:50:34
-+++ b/game/src/sound/voices.ts	2026-12-22 20:50:34
+--- a/game/src/sound/voices.ts	2026-12-22 21:40:00
++++ b/game/src/sound/voices.ts	2026-12-22 21:40:00
 @@ -30,6 +30,7 @@
  };
  const MADE_BY: Readonly<Record<MotionName, VoiceName | 'own'>> = {
@@ -10,8 +10,8 @@ diff -ruN a/game/src/sound/voices.ts b/game/src/sound/voices.ts
    beat: 'drum', spray: 'spray', guard: 'guard', howl: 'own', moonsong: 'own', roar: 'own', growl: 'own', glare: 'own',
  };
 diff -ruN a/game/src/ui/blow.ts b/game/src/ui/blow.ts
---- a/game/src/ui/blow.ts	2026-12-22 20:50:34
-+++ b/game/src/ui/blow.ts	2026-12-22 20:50:34
+--- a/game/src/ui/blow.ts	2026-12-22 21:40:00
++++ b/game/src/ui/blow.ts	2026-12-22 21:40:00
 @@ -9,10 +9,10 @@
  import { gathered, markSize, timingOf } from './impact.ts';
  import type { Moved } from './impact.ts';
@@ -21,7 +21,7 @@ diff -ruN a/game/src/ui/blow.ts b/game/src/ui/blow.ts
  import type { MotionName } from './motions.ts';
  import { pointsLost } from './points.ts';
 -import { aimed, edgeAt } from './reach.ts';
-+import { aimed, edgeAt, isOnTop } from './reach.ts';
++import { aimed, edgeAt, isOnTop, riderAt } from './reach.ts';
  import type { Lunge } from './reach.ts';
  import { pastFor, sinkOf, steppedBack } from './reaction.ts';
  
@@ -33,25 +33,40 @@ diff -ruN a/game/src/ui/blow.ts b/game/src/ui/blow.ts
    return full && result === 'hit' ? atFull(name) : name; // nobody lifts what got away
  };
  
-@@ -70,10 +71,13 @@
+@@ -61,19 +62,27 @@
+ // Whoever calls out moves its head into the words over it.
+ export const besideCall = (stand: Stand, by: Side): number => overBackX(stand[by], FACING[by]);
+ const ASIDE = 32;
++const ABOVE = 58; // from the middle of its body to clear of its back
++const SITTING = 38; // and of whoever sits on it
++const seatedAt = ({ reach, growth }: Standing): number => (reach.spots.body[1] + ABOVE) * growth + SITTING;
++// How much higher the words go for whoever sits there.
++export const raised = (event: Moved): number => (isOnTop(motionIn(event)) ? SITTING : 0);
+ export const overhead = (event: Moved, stand: Stand): number => {
+   const [name, on, d] = [motionIn(event), other(event.by), FACING[event.by]];
+   const [me, them] = [stand[event.by], stand[on]];
+   const back = event.result === 'dodged' ? steppedBack(event, name, geneOf(event.after[on].creature), roomBehind(stand, on)) : 0;
++  const rider = isOnTop(name) ? riderAt(lungeOf(event, stand), name) : null; // words keep off the face of whoever sits on its back
++  if (rider !== null) return me.x + d * (them.reach.spots.head[1] * them.growth > seatedAt(them) ? rider.nose + ASIDE : rider.back);
+   const head = (hangsAt(them, -d) - me.x) * d + back;
+   const edge = me.reach.top * me.growth > them.reach.top * them.growth * 0.8 ? edgeAt(lungeOf(event, stand), name) : null;
    return me.x + d * Math.max(head, Math.min((edge ?? 0) + ASIDE, (them.x - me.x) * d + them.reach.back * them.growth));
  };
- const ABOVE = 58; // from the middle of its body to clear of its back
+-const ABOVE = 58; // from the middle of its body to clear of its back
 +// Whoever is thrown up does not fly through its number, and whoever sits on its back does not hide behind it.
-+const SITTING = 38;
 +const thrown = (name: MotionName): number => Math.max(isOnTop(name) ? SITTING : 0, ...(motion(name).them ?? []).map(([, { rise = 0 }]) => rise));
  const lostOf = (event: Moved, stand: Stand, was: Fighter): Effect => {
 -  const on = other(event.by);
 +  const [on, name] = [other(event.by), motionIn(event)];
    const { reach, growth } = stand[on];
 -  return { kind: 'number', on, x: overhead(event, stand), y: WORLD.floor - (overBack(stand[on]) ? Math.min(BACKROOM, (reach.spots.body[1] + ABOVE) * growth) : Math.min(ROOM, reach.top * growth + 8)), life: 13, words: String(pointsLost(was.hp, event.damage)) };
-+  return { kind: 'number', on, x: overhead(event, stand), y: WORLD.floor - (overBack(stand[on]) ? Math.min(BACKROOM, (reach.spots.body[1] + ABOVE) * growth + (isOnTop(name) ? SITTING : 0)) : Math.min(ROOM, reach.top * growth + 8 + thrown(name))), life: 13, words: String(pointsLost(was.hp, event.damage)) };
++  return { kind: 'number', on, x: overhead(event, stand), y: WORLD.floor - (overBack(stand[on]) ? Math.min(BACKROOM, seatedAt(stand[on]) - (isOnTop(name) ? 0 : SITTING)) : Math.min(ROOM, reach.top * growth + 8 + thrown(name))), life: 13, words: String(pointsLost(was.hp, event.damage)) };
  };
  const markOf = (event: Moved, spot: { readonly x: number; readonly y: number; readonly d: number }): Effect[] => {
    const { gesture } = motion(motionIn(event));
 diff -ruN a/game/src/ui/duel.ts b/game/src/ui/duel.ts
---- a/game/src/ui/duel.ts	2026-12-22 20:50:34
-+++ b/game/src/ui/duel.ts	2026-12-22 20:50:34
+--- a/game/src/ui/duel.ts	2026-12-22 21:40:00
++++ b/game/src/ui/duel.ts	2026-12-22 21:40:00
 @@ -24,7 +24,7 @@
  import { poseFor } from './motion.ts';
  import type { Doing, Stage } from './motion.ts';
@@ -79,8 +94,8 @@ diff -ruN a/game/src/ui/duel.ts b/game/src/ui/duel.ts
        x: x + shift + tremble(status.fear, showing), growth, creature, broken: woundsOf(fight[side]), lunge: stand.lunge, flip: side === 'foe', flash: flash === side,
        stage: { ...stage, shed: showing.shed?.[side] ?? 1 }, mark: marks[side], glint: glint && side === 'foe',
 diff -ruN a/game/src/ui/effects.ts b/game/src/ui/effects.ts
---- a/game/src/ui/effects.ts	2026-12-22 20:50:34
-+++ b/game/src/ui/effects.ts	2026-12-22 20:50:34
+--- a/game/src/ui/effects.ts	2026-12-22 21:40:00
++++ b/game/src/ui/effects.ts	2026-12-22 21:40:00
 @@ -100,14 +100,13 @@
  export const TONES: Readonly<Record<Tone, string>> = {
    up: '#a5ecb4', down: '#ff9a8c', status: '#dcb3ff', guard: '#a5e3f0', dodge: '#ffffff', part: '#ffb056', focus: '#ffe98a', charge: '#ff9fd6', over: '#cbc3d8', stand: '#ffd35c',
@@ -99,8 +114,8 @@ diff -ruN a/game/src/ui/effects.ts b/game/src/ui/effects.ts
    if (effect.kind !== 'number') return;
    const [x, y] = toScreen([effect.x, effect.y], zoom);
 diff -ruN a/game/src/ui/grip.ts b/game/src/ui/grip.ts
---- a/game/src/ui/grip.ts	2026-12-22 20:50:34
-+++ b/game/src/ui/grip.ts	2026-12-22 20:50:34
+--- a/game/src/ui/grip.ts	2026-12-22 21:40:00
++++ b/game/src/ui/grip.ts	2026-12-22 21:40:00
 @@ -40,11 +40,15 @@
    return (goal - there.along) * d * Math.max(0, pawsAt(grip, name, t).off / there.off);
  };
@@ -119,8 +134,8 @@ diff -ruN a/game/src/ui/grip.ts b/game/src/ui/grip.ts
    if (tall(it) > tall(me) * TOO_BIG) return { shift: -YANK * hold * Math.min(1, (t - closed) / 2) * d, rise: 0, over: false };
    const [then, now] = [pawsAt(grip, name, closed), pawsAt(grip, name, t)];
 diff -ruN a/game/src/ui/impact.ts b/game/src/ui/impact.ts
---- a/game/src/ui/impact.ts	2026-12-22 20:50:34
-+++ b/game/src/ui/impact.ts	2026-12-22 20:50:34
+--- a/game/src/ui/impact.ts	2026-12-22 21:40:00
++++ b/game/src/ui/impact.ts	2026-12-22 21:40:00
 @@ -39,7 +39,7 @@
  export const gathered = ({ wind }: Timing, name: MotionName, t: number): number => {
    const back = windUp(name);
@@ -131,8 +146,8 @@ diff -ruN a/game/src/ui/impact.ts b/game/src/ui/impact.ts
  
  const SHAKES = [2, 3, 4, 5] as const; // the first for what gets past a guard
 diff -ruN a/game/src/ui/motions.ts b/game/src/ui/motions.ts
---- a/game/src/ui/motions.ts	2026-12-22 20:50:34
-+++ b/game/src/ui/motions.ts	2026-12-22 20:50:34
+--- a/game/src/ui/motions.ts	2026-12-22 21:40:00
++++ b/game/src/ui/motions.ts	2026-12-22 21:40:00
 @@ -3,6 +3,7 @@
  import type { Creature } from '../rules/creature.ts';
  import type { MoveId, Part } from '../rules/moves.ts';
@@ -189,8 +204,8 @@ diff -ruN a/game/src/ui/motions.ts b/game/src/ui/motions.ts
  
  // Each part moves the way its own parent moves it.
 diff -ruN a/game/src/ui/playback.ts b/game/src/ui/playback.ts
---- a/game/src/ui/playback.ts	2026-12-22 20:50:34
-+++ b/game/src/ui/playback.ts	2026-12-22 20:50:34
+--- a/game/src/ui/playback.ts	2026-12-22 21:40:00
++++ b/game/src/ui/playback.ts	2026-12-22 21:40:00
 @@ -24,7 +24,7 @@
  
  const NOTE = 9; // frames spent on anything that is not an attack
@@ -201,8 +216,8 @@ diff -ruN a/game/src/ui/playback.ts b/game/src/ui/playback.ts
  const STANDING = { length: 18, hit: 1 }; // time to read it
  const LEAVING = { length: 16, hit: 1 };
 diff -ruN a/game/src/ui/reach.ts b/game/src/ui/reach.ts
---- a/game/src/ui/reach.ts	2026-12-22 20:50:34
-+++ b/game/src/ui/reach.ts	2026-12-22 20:50:34
+--- a/game/src/ui/reach.ts	2026-12-22 21:40:00
++++ b/game/src/ui/reach.ts	2026-12-22 21:40:00
 @@ -11,11 +11,12 @@
  
  // A blow has to touch. The motions say how an animal strikes; this carries it as far, as high and as low as whoever it strikes at.
@@ -230,7 +245,25 @@ diff -ruN a/game/src/ui/reach.ts b/game/src/ui/reach.ts
    if (aim === 'head') return { ...at((lip[0] + skull[0]) / 2), low: Math.min(lip[1], skull[1]), high: skull[1] + 6 * size };
    if (aim === 'legs') return { ahead: shin, foot, shin, low: 4, high: breast * 0.5 };
    if (aim === 'tail') return { ...at(rump[0] + 14 * size), low: rump[1] * 0.7, high: rump[1] };
-@@ -211,5 +214,6 @@
+@@ -139,6 +142,17 @@
+   return turned ? to.touch[0] : Math.max(to.touch[0], off * blow.stand.lunge + to.further + me.reach.front * me.growth);
+ };
+ 
++// Where the nose and the middle of the back are of someone who lands on top.
++export const riderAt = (blow: Lunge, name: MotionName): { readonly nose: number; readonly back: number } | null => {
++  const to = aimed(blow, name);
++  if (to === null) return null;
++  const pose = plus(poseFor({ kind: 'acting', motion: name, t: motion(name).hit }, 1, 0, 0), to.fix);
++  const { lip, rump } = pointsOf(blow.gene, pose);
++  const { growth } = blow.stand[blow.by];
++  const from = pose.off * blow.stand.lunge + to.further;
++  return { nose: from + lip[0] * growth, back: from + (rump[0] + (lip[0] - rump[0]) * 0.3) * growth };
++};
++
+ // Whoever strikes is in front, unless a much bigger one would then hide more than half of the other.
+ export const hides = (blow: Lunge, name: MotionName): boolean => {
+   const to = aimed(blow, name);
+@@ -211,5 +225,6 @@
      return [x + right, y + down, spin + turn];
    };
    const feet = { paw: foot('paw'), far: foot('far'), rear: foot('rear'), rearFar: foot('rearFar') };
@@ -239,8 +272,8 @@ diff -ruN a/game/src/ui/reach.ts b/game/src/ui/reach.ts
 +  return { ahead: much * to.further, stage: lifted(blow, moving) }; // no head goes into the ground, on the way there or back
  };
 diff -ruN a/game/src/ui/reaction.ts b/game/src/ui/reaction.ts
---- a/game/src/ui/reaction.ts	2026-12-22 20:50:34
-+++ b/game/src/ui/reaction.ts	2026-12-22 20:50:34
+--- a/game/src/ui/reaction.ts	2026-12-22 21:40:00
++++ b/game/src/ui/reaction.ts	2026-12-22 21:40:00
 @@ -27,7 +27,7 @@
    press: { at: { dy: 9, tilt: 0.04, head: 0.3, paw: [7, 0], rear: [-6, 0] }, after: { off: -3 } },
    lift: { at: { tilt: -0.1, head: -0.15 }, after: { off: -9, rise: 12, tilt: -0.08 } },
@@ -251,8 +284,8 @@ diff -ruN a/game/src/ui/reaction.ts b/game/src/ui/reaction.ts
  const LASTS = [0, 5, 7, 10] as const; // frames, after everything stood still
  const FLATTEST = 16; // it cannot be pressed lower
 diff -ruN a/game/src/ui/specials.ts b/game/src/ui/specials.ts
---- a/game/src/ui/specials.ts	1969-12-31 17:00:00
-+++ b/game/src/ui/specials.ts	2026-12-22 20:50:34
+--- a/game/src/ui/specials.ts	2026-12-22 21:40:00
++++ b/game/src/ui/specials.ts	2026-12-22 21:40:00
 @@ -0,0 +1,66 @@
 +import type { Change, Motion } from './motions.ts';
 +
@@ -320,9 +353,49 @@ diff -ruN a/game/src/ui/specials.ts b/game/src/ui/specials.ts
 +    keys: [[0, { ...AIMED, paw: [5, -12], glare: 1 }], [3, { ...AIMED, off: 4, quake: 0.5, far: [5, -12], glare: 1 }], [6, { ...AIMED, off: 14, quake: 0.5, paw: [10, -10], glare: 1 }], [8, { ...AIMED, ...REACH, off: 28, rise: 2 }], [9, { ...AIMED, ...FOLD, off: 40 }], [11, { ...AIMED, ...REACH, off: 62, rise: 3 }], [13, { ...AIMED, off: 84, quake: 1 }], [15, { ...AIMED, ...FOLD, off: 98, rise: 0 }], [17, { ...AIMED, ...REACH, off: 106, rise: 0, quake: 0.5 }], [18, { ...AIMED, off: 108, head: 0.6, hy: 13 }], [19, { ...TOSSED, off: 108 }], [22, { ...TOSSED, off: 106 }], [30, {}]],
 +    them: [[0, {}], [12, {}], [13, { off: -4, tilt: -0.05, head: 0.2, jaw: 0.6 }], [15, { off: -18, tilt: -0.08, head: 0.35, jaw: 0.6, paw: [10, 0], rear: [8, 0] }], [17, { off: -26, tilt: -0.08, head: 0.35, jaw: 0.6 }], [18, { off: -28, tilt: -0.05, head: 0.3, jaw: 0.6 }], [20, { off: -32, rise: 50, tilt: -0.36, head: -0.4, paw: [8, -12], far: [12, -8], rear: [-6, -6, 0.3], jaw: 0.9 }], [23, { off: -30, dy: 13, tilt: 0.1, head: 0.35, jaw: 0.7 }], [30, {}]] },
 +} as const satisfies Record<string, Motion>;
+diff -ruN a/game/src/ui/stack.ts b/game/src/ui/stack.ts
+--- a/game/src/ui/stack.ts	2026-12-22 21:40:00
++++ b/game/src/ui/stack.ts	2026-12-22 21:40:00
+@@ -5,7 +5,7 @@
+ import type { Effect } from './effects.ts';
+ import { endLetters, focusLetters, lettersFor, partLetters } from './letters.ts';
+ import type { Letter } from './letters.ts';
+-import { besideCall, hangsAt, overhead, partEffects, spotOn } from './blow.ts';
++import { besideCall, hangsAt, overhead, raised, partEffects, spotOn } from './blow.ts';
+ import { effectsOf, fightIn, lastEffects } from './playback.ts';
+ import type { Frame, Playback } from './playback.ts';
+ 
+@@ -50,14 +50,14 @@
+   const [split] = toScreen([(mine + theirs) / 2, 0], zoom);
+   return { you: [FIELD.x + INSIDE, split - 2], foe: [split + 2, FIELD.x + FIELD.w - INSIDE] };
+ };
+-type Over = Readonly<Partial<Record<Side, number>>>; // where the letters of someone who is being struck go
++type Over = Readonly<Partial<Record<Side, { readonly x: number; readonly up: number }>>>; // where the letters of someone who is being struck go
+ export const stack = (effects: readonly Effect[], letters: readonly Letter[], fight: Fight, zoom: number, over: Over = {}): Effect[] => {
+   const sides = sidesOf(fight, zoom);
+   const stand = standFor(fight);
+   const all = [...effects];
+   for (const { on, words, tone } of letters) {
+     const spot = spotOn(stand[on], on === 'you' ? 1 : -1, 'head');
+-    const [x, head] = toScreen([over[on] ?? hangsAt(stand[on], on === 'you' ? 1 : -1), spot.y], zoom);
++    const [x, head] = toScreen([over[on]?.x ?? hangsAt(stand[on], on === 'you' ? 1 : -1), spot.y - (over[on]?.up ?? 0)], zoom);
+     const height = tallOf(tone);
+     const y = freeRow(head - 34 / zoom - (height - HEIGHT.plain), height, rowsOn(all, on, zoom));
+     all.push({ kind: 'said', on, words, tone, x, y, span: sides[on], life: tone === 'stand' ? STAND : SAID });
+@@ -76,8 +76,8 @@
+ const overIn = (landed: FightEvent): Over => {
+   if (landed.kind !== 'move' || landed.result === 'stunned' || landed.result === 'broken') return {};
+   const stand = standFor(landed.after);
+-  if (landed.result === 'done') return { [landed.by]: besideCall(stand, landed.by) };
+-  return { [landed.by === 'you' ? 'foe' : 'you']: overhead(landed, stand) };
++  if (landed.result === 'done') return { [landed.by]: { x: besideCall(stand, landed.by), up: 0 } };
++  return { [landed.by === 'you' ? 'foe' : 'you']: { x: overhead(landed, stand), up: raised(landed) } };
+ };
+ 
+ // Everything that appears at this step of a turn, on top of what is still there.
 diff -ruN a/game/test/blow.test.ts b/game/test/blow.test.ts
---- a/game/test/blow.test.ts	2026-12-22 20:50:34
-+++ b/game/test/blow.test.ts	2026-12-22 20:50:34
+--- a/game/test/blow.test.ts	2026-12-22 21:40:00
++++ b/game/test/blow.test.ts	2026-12-22 21:40:00
 @@ -11,7 +11,7 @@
  import { WORLD } from '../src/places/plot.ts';
  import { UNDECIDED } from '../src/ui/page.ts';
@@ -346,9 +419,9 @@ diff -ruN a/game/test/blow.test.ts b/game/test/blow.test.ts
    assert.deepEqual([hushed({}), hushed({ critical: true }), hushed({}, 0), hushed({ result: 'dodged', critical: true })], [false, true, true, false]);
 -});
 -
+-const width = (words: string, { size = 1 }: { readonly size?: number } = {}): number => words.length * 5 * size;
 -check('every word and number stays whole and well inside the picture, however near the edge it belongs', () => {
 -  const drawn: { readonly words: string; readonly from: number; readonly to: number }[] = [];
--  const width = (words: string, { size = 1 }: { readonly size?: number } = {}): number => words.length * 5 * size;
 -  const pen = { width, text: (words: string, x: number, _: number, __: string, look: { readonly size?: number } = {}): void => { drawn.push({ words, from: x - width(words, look) / 2, to: x + width(words, look) / 2 }); } };
 -  for (const by of ['you', 'foe'] as const) for (const x of [-400, 0, 400]) {
 -    paintLetters(pen, { kind: 'number', on: by, x: WORLD.middle + x, y: 100, life: 13, words: '148' }, 1);
@@ -356,18 +429,18 @@ diff -ruN a/game/test/blow.test.ts b/game/test/blow.test.ts
 -    const game = { ...hunting(), scene: { ...at(hunting(), 'fight'), fight: before } };
 -    for (const effect of appearing([], { playing: { game, events: [event], t: 0 }, landed: event, playback: { game, events: [], t: 0 }, game, dots: 3 })) paintLetters(pen, effect, 1);
 -  }
--  assert.ok(drawn.some(({ words }) => words === 'Critical!') && drawn.length > 6);
+-  assert.ok(drawn.some(({ words }) => words.toLowerCase() === 'critical!') && drawn.length > 6);
 -  for (const { words, from, to } of drawn) assert.ok(from >= FIELD.x + 8 && to <= FIELD.x + FIELD.w - 8, `${words}: ${from} to ${to}`);
 -});
 -check('a full charge creeps further back in every frame of its wind-up', () => {
--  const { event } = blow(plain('longhorn'), 'special', plain('dog'), { full: true });
--  const name = motionOf(plain('longhorn'), 'special');
+-  const { event } = blow(plain('bull'), 'special', plain('dog'), { full: true });
+-  const name = motionOf(plain('bull'), 'special');
 -  const back = [0, 1, 2, 3, 4, 5].map((t) => gathered(timingOf(event, name), name, t));
 -  assert.ok(back.every((now, i) => i === 0 || now > (back[i - 1] ?? 1)), back.join(' '));
  });
 diff -ruN a/game/test/motion.test.ts b/game/test/motion.test.ts
---- a/game/test/motion.test.ts	2026-12-22 20:50:34
-+++ b/game/test/motion.test.ts	2026-12-22 20:50:34
+--- a/game/test/motion.test.ts	2026-12-22 21:40:00
++++ b/game/test/motion.test.ts	2026-12-22 21:40:00
 @@ -30,6 +30,6 @@
    }
  });
@@ -378,8 +451,8 @@ diff -ruN a/game/test/motion.test.ts b/game/test/motion.test.ts
 +  assert.deepEqual([named('horse', 'leg'), named('bull', 'leg'), named('bull', 'special'), named('cat', 'body'), named('horse', 'body')], ['buck', 'stomp', 'sweep', 'butt', 'crash']);
  });
 diff -ruN a/game/test/signature-motions.test.ts b/game/test/signature-motions.test.ts
---- a/game/test/signature-motions.test.ts	2026-12-22 20:50:34
-+++ b/game/test/signature-motions.test.ts	2026-12-22 20:50:34
+--- a/game/test/signature-motions.test.ts	2026-12-22 21:40:00
++++ b/game/test/signature-motions.test.ts	2026-12-22 21:40:00
 @@ -25,7 +25,7 @@
    for (const id of EVERYONE) for (const move of ['bite', 'leg', 'body', 'call', 'special'] as const) {
      if (move === 'special' && BOSSES.includes(id)) continue;
@@ -390,9 +463,9 @@ diff -ruN a/game/test/signature-motions.test.ts b/game/test/signature-motions.te
  });
  
 diff -ruN a/game/test/specials.test.ts b/game/test/specials.test.ts
---- a/game/test/specials.test.ts	1969-12-31 17:00:00
-+++ b/game/test/specials.test.ts	2026-12-22 20:50:34
-@@ -0,0 +1,84 @@
+--- a/game/test/specials.test.ts	2026-12-22 21:40:00
++++ b/game/test/specials.test.ts	2026-12-22 21:40:00
+@@ -0,0 +1,100 @@
 +import assert from 'node:assert/strict';
 +import { geneOf, pointsOf } from '../src/art/animal.ts';
 +import { born, moveOf, purebred } from '../src/rules/creature.ts';
@@ -401,9 +474,10 @@ diff -ruN a/game/test/specials.test.ts b/game/test/specials.test.ts
 +import type { Part } from '../src/rules/moves.ts';
 +import { AREA_IDS, STARTERS, area, species } from '../src/rules/species.ts';
 +import type { SpeciesId } from '../src/rules/species.ts';
-+import { motionIn } from '../src/ui/blow.ts';
++import { motionIn, overhead, strikeOf } from '../src/ui/blow.ts';
 +import { standFor } from '../src/ui/camera.ts';
 +import { heldBy } from '../src/ui/grip.ts';
++import type { Moved } from '../src/ui/impact.ts';
 +import { poseFor } from '../src/ui/motion.ts';
 +import { atFull, fromBehind, lengthOf, motion, motionOf } from '../src/ui/motions.ts';
 +import type { MotionName } from '../src/ui/motions.ts';
@@ -457,14 +531,29 @@ diff -ruN a/game/test/specials.test.ts b/game/test/specials.test.ts
 +  assert.ok(highest('boar', 'wolf') > 34 && highest('boar', 'mammoth') < 12 && highest('rhino', 'mammoth') < 25);
 +});
 +
++const blowOf = (id: SpeciesId, them: SpeciesId, result: 'hit' | 'guarded' | 'dodged'): Moved => {
++  const [you, foe] = [fighter(born(purebred(id)), 'prey'), fighter(born(purebred(them)), 'prey')];
++  const move = moveOf(you.creature, 'special');
++  assert.ok(move !== null);
++  return { kind: 'move', by: 'you', id: 'special', move, aim: 'body', result, damage: 0.1, critical: false, full: true, after: { ...at(hunting(1, 'dog'), 'fight').fight, you, foe } };
++};
 +check('a guard stops the bison and the rhino: nobody runs on through it', () => {
 +  for (const id of ['bison', 'rhino'] as const) {
-+    const [you, foe] = [fighter(born(purebred(id)), 'prey'), fighter(born(purebred('wolf')), 'prey')];
-+    const move = moveOf(you.creature, 'special');
-+    assert.ok(move !== null);
-+    const blow = (result: 'hit' | 'guarded') => motionIn({ kind: 'move', by: 'you', id: 'special', move, aim: 'body', result, damage: 0.1, critical: false, full: true, after: { ...at(hunting(1, 'dog'), 'fight').fight, you, foe } });
-+    assert.equal(blow('guarded'), 'charge', id);
-+    assert.equal(blow('hit'), atFull(specialOf(id)), id);
++    assert.equal(motionIn(blowOf(id, 'wolf', 'guarded')), 'charge', id);
++    assert.equal(motionIn(blowOf(id, 'wolf', 'hit')), atFull(specialOf(id)), id);
++  }
++});
++
++check('no number and no word covers the face of a snow leopard on their back', () => {
++  for (const them of EVERYONE) for (const result of ['hit', 'guarded', 'dodged'] as const) {
++    const event = blowOf('snowleopard', them, result);
++    const [name, stand] = [motionIn(event), standFor(event.after)];
++    const { hit } = motion(name);
++    const blow = { stand, by: 'you' as const, ...strikeOf(event, name, hit), gene: geneOf(event.after.you.creature), target: geneOf(event.after.foe.creature) };
++    const { ahead, stage } = carry(blow, name, hit, poseFor({ kind: 'acting', motion: name, t: hit }, 1, 0, 0));
++    const face = stand.you.x + stage.off * stand.lunge + ahead + pointsOf(blow.gene, stage).lip[0] * stand.you.growth;
++    const apart = Math.abs(overhead(event, stand) - face) / Math.max(1, stand.need);
++    assert.ok(apart > 20, `${them}, ${result}: ${Math.round(apart)} from its nose`);
 +  }
 +});
 +
