@@ -4,10 +4,13 @@ import type { Game } from '../src/rules/game.ts';
 import { isOutdated, load, NOTHING, read, restart, write } from '../src/ui/save.ts';
 import type { Saved } from '../src/ui/save.ts';
 import { NO_RECORDS } from '../src/ui/records.ts';
+import { purebred } from '../src/rules/creature.ts';
+import { MUTATION_IDS } from '../src/rules/moves.ts';
+import { SECRET_IDS } from '../src/rules/secrets.ts';
 import { STARTERS } from '../src/rules/species.ts';
 import { at, check, finish, hunting } from './arena.ts';
 
-const EARNED: Saved['before'] = { mixing: true, found: ['stink', 'chair'], beaten: ['wolf', 'boar'], records: NO_RECORDS };
+const EARNED: Saved['before'] = { mixing: true, found: ['stink', 'chair'], grave: null, beaten: ['wolf', 'boar'], records: NO_RECORDS };
 const earned: Game = { ...newGame(9), mixing: true, found: ['stink', 'chair'], scene: { at: 'lab', parents: [...STARTERS, 'wolf', 'boar'] } };
 const played = (before: Saved['before'], steps: number): { readonly saved: Saved; readonly game: Game } => {
   let game: Game = before === NOTHING ? newGame(9) : { ...earned, found: [...before.found] };
@@ -43,6 +46,41 @@ check('when the rules change the run is lost, but nothing that was earned', () =
   assert.deepEqual([game.mixing, game.found], [true, ['stink', 'chair']]);
   assert.deepEqual(at(game, 'lab').parents, [...STARTERS, 'wolf', 'boar']);
 });
+// A body as odd as they come: a cross with mutations, broken parts and a secret.
+const BODY: NonNullable<Game['grave']> = { area: 'tundra', step: 2, killer: 'hare', genome: { ...purebred('dog'), head: 'boar', tail: 'wolf' }, secret: SECRET_IDS[1] ?? null, mutations: MUTATION_IDS.slice(0, 2), broken: ['head', 'tail'] };
+check('your last body lies where it fell when the rules change, through one change after another', () => {
+  for (const grave of [BODY, { ...BODY, secret: null, mutations: [], broken: [] }]) {
+    const { saved } = played(NOTHING, 20);
+    const once = back(otherRules(write(saved, { ...earned, grave })));
+    assert.deepEqual(once.grave, grave);
+    const kept = read(otherRules(write(saved, { ...earned, grave })));
+    assert.ok(kept !== null);
+    assert.deepEqual(back(write(kept, once)).grave, grave); // an ordinary reload after it
+    assert.deepEqual(back(otherRules(write(kept, once))).grave, grave); // and the next change
+    assert.deepEqual([once.mixing, once.found, at(once, 'lab').parents], [true, ['stink', 'chair'], [...STARTERS, 'wolf', 'boar']]);
+  }
+});
+check('a body that was kept is met once, and not after it was avenged', () => {
+  const kept: Saved = { seed: 9, before: { ...NOTHING, grave: { ...BODY, area: 'woods', step: 0 } }, picks: [] };
+  const start = load(kept);
+  const born = options(start).findIndex((action) => action.do === 'born');
+  const home = load({ ...kept, picks: [born] });
+  const there = options(home).findIndex((action) => action.do === 'hunt' && action.area === 'woods');
+  const fight = load({ ...kept, picks: [born, there] });
+  assert.equal(at(fight, 'fight').hunt.foes[0]?.creature.genome.body, BODY.killer);
+  assert.equal(finish(fight).grave, null);
+});
+check('a save from before bodies were kept is read as it always was, and a spoilt body is no body', () => {
+  const text = write({ seed: 9, before: NOTHING, picks: [] }, { ...earned, grave: BODY });
+  const bare = write({ seed: 9, before: NOTHING, picks: [] }, earned);
+  assert.ok(text.includes('|') && !bare.includes('|'));
+  assert.deepEqual({ ...back(otherRules(text)), grave: null }, back(otherRules(bare)));
+  for (const [good, bad] of [['tundra', 'moon'], ['hare', 'ghost'], ['boar', 'ghost']] as const) {
+    const [front = '', body = ''] = otherRules(text).split('|');
+    const game = back(`${front}|${body.replace(good, bad)}`);
+    assert.deepEqual([game.grave, game.found], [null, ['stink', 'chair']], bad);
+  }
+});
 check('animals beaten in a life that a change of rules cut short can still be chosen', () => {
   const alive = finish(hunting(1, 'dog'));
   const { trophies } = at(alive, 'spoils').run;
@@ -55,7 +93,7 @@ check('a save from before names is still played back, and rubbish is refused', (
   for (const text of ['', 'hello', '6', '6 x', '5 9 1', `${write(saved, newGame(9))} x`]) assert.equal(read(text), null, text);
 });
 check('restarting ends the life but keeps what was earned and every animal beaten, through a reload', () => {
-  const alive: Game = { ...finish(hunting(1, 'dog')), mixing: true, found: ['stink'] };
+  const alive: Game = { ...finish(hunting(1, 'dog')), mixing: true, found: ['stink'], grave: BODY };
   const { trophies } = at(alive, 'spoils').run;
   const again = restart(alive, 5, NO_RECORDS);
   const game = load(again);

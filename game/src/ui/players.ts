@@ -29,5 +29,5 @@ const isFree = (players: Players, name: string): boolean => name !== '' && !play
 export const rename = (players: Players, from: string, to: string): Players =>
   (isFree(players, to) ? players.map((player) => (player.name === from ? { ...player, name: to } : player)) : players);
 export const forget = (players: Players, name: string): Players => players.filter((player) => player.name !== name);
-export const keep = ([now, ...others]: Players, saved: Saved, game: Pick<Game, 'mixing' | 'found' | 'scene'>, records: Records): Players => (now === undefined ? [] : [{ name: now.name, save: write(saved, game, records) }, ...others]);
+export const keep = ([now, ...others]: Players, saved: Saved, game: Pick<Game, 'mixing' | 'found' | 'grave' | 'scene'>, records: Records): Players => (now === undefined ? [] : [{ name: now.name, save: write(saved, game, records) }, ...others]);
 export const savedOf = ([now]: Players): Saved | null => read(now?.save ?? '');

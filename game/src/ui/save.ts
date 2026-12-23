@@ -11,17 +11,17 @@ import { cutShort, givenUp, NO_RECORDS, tally } from './records.ts';
 import type { Best, Records } from './records.ts';
 
 // A save is a seed, which option was picked each time, and what had been earned for good before and after. Loading plays the picks back.
-// Played back under other rules they would tell another story, so then the run is dropped and only what was earned is kept.
+// Played back under other rules they would tell another story, so then the run is dropped, and only what was earned and your last body are kept.
 // `beaten`: the animals the next life can start as, besides the starters.
-type Earned = Pick<Game, 'mixing' | 'found'> & { readonly beaten: readonly SpeciesId[]; readonly records: Records };
+type Earned = Pick<Game, 'mixing' | 'found' | 'grave'> & { readonly beaten: readonly SpeciesId[]; readonly records: Records };
 export type Saved = { readonly seed: number; readonly before: Earned; readonly picks: readonly number[] };
-export const NOTHING: Earned = { mixing: false, found: [], beaten: [], records: NO_RECORDS };
-type Won = Pick<Game, 'mixing' | 'found' | 'scene'>;
+export const NOTHING: Earned = { mixing: false, found: [], grave: null, beaten: [], records: NO_RECORDS };
+type Won = Pick<Game, 'mixing' | 'found' | 'grave' | 'scene'>;
 const beatenIn = ({ scene }: Won): readonly SpeciesId[] => {
   if (scene.at === 'lab') return scene.parents.filter((id) => !STARTERS.includes(id));
   return scene.at === 'won' ? [] : scene.run.trophies;
 };
-const earnedIn = (game: Won, records: Records): Earned => ({ mixing: game.mixing, found: game.found, beaten: beatenIn(game), records });
+const earnedIn = (game: Won, records: Records): Earned => ({ mixing: game.mixing, found: game.found, grave: game.grave, beaten: beatenIn(game), records });
 
 // Changing any number in the rules changes this by itself. Raise FORMAT when the rules' code changes what a pick does.
 const FORMAT = 14;
@@ -36,15 +36,30 @@ const NAMELESS = '6'; // saves from before players had names
 // The records, in four pieces: how many, who killed you, how far the best run came, and what it was.
 const packRecords = ({ lives, fights, wins, best, killers }: Records): string => [
   [lives, fights, wins].join(','), killers.map(({ id, times }) => `${id}.${times}`).join(','),
-  ...(best === null ? [] : [best.areas, [...GENES.map((gene) => best.genome[gene]), ...best.mutations].join(',')]),
+  ...(best === null ? [] : [best.areas, packAnimal(best)]),
 ].join('/');
 const count = (text = ''): number => (/^\d{1,9}$/.test(text) ? Number(text) : 0);
 const animalsIn = (texts: readonly string[]): SpeciesId[] => texts.flatMap((text) => EVERYONE.filter((id) => id === text));
-const bestFrom = (areas: string | undefined, text = ''): Best | null => {
+// An animal: what each part of it is, and then its mutations.
+const packAnimal = ({ genome, mutations }: Pick<Best, 'genome' | 'mutations'>): string => [...GENES.map((gene) => genome[gene]), ...mutations].join(',');
+const animalFrom = (text = ''): Pick<Best, 'genome' | 'mutations'> | null => {
   const names = text.split(',');
   const [head, body, legs, tail, senses, special] = animalsIn(names.slice(0, GENES.length));
-  if (areas === undefined || head === undefined || body === undefined || legs === undefined || tail === undefined || senses === undefined || special === undefined) return null;
-  return { areas: count(areas), genome: { head, body, legs, tail, senses, special }, mutations: names.slice(GENES.length).flatMap((name) => MUTATION_IDS.filter((id) => id === name)) };
+  if (head === undefined || body === undefined || legs === undefined || tail === undefined || senses === undefined || special === undefined) return null;
+  return { genome: { head, body, legs, tail, senses, special }, mutations: names.slice(GENES.length).flatMap((name) => MUTATION_IDS.filter((id) => id === name)) };
+};
+const bestFrom = (areas: string | undefined, text?: string): Best | null => {
+  const animal = animalFrom(text);
+  return areas === undefined || animal === null ? null : { areas: count(areas), ...animal };
+};
+// Your last body: where it lies, what killed it, what it was and what was broken. A save from before bodies were kept has none.
+const packGrave = (grave: Game['grave']): string =>
+  (grave === null ? '' : `|${[grave.area, grave.step, grave.killer, grave.secret ?? '', packAnimal(grave), grave.broken.join(',')].join('/')}`);
+const graveFrom = (text = ''): Game['grave'] => {
+  const [place, step, by = '', hidden, animal, broken = ''] = text.split('/');
+  const [found, id, [killer]] = [animalFrom(animal), AREA_IDS.find((each) => each === place), animalsIn([by])];
+  if (found === null || id === undefined || killer === undefined) return null;
+  return { area: id, step: count(step), killer, secret: SECRET_IDS.find((each) => each === hidden) ?? null, ...found, broken: broken.split(',').flatMap((name) => PARTS.filter((part) => part === name)) };
 };
 // A save from before there were records has none of the pieces.
 const unpackRecords = ([counts = '', killers = '', areas, best]: readonly string[]): Records => {
@@ -58,11 +73,12 @@ const unpackRecords = ([counts = '', killers = '', areas, best]: readonly string
   };
 };
 
-const pack = ({ mixing, found, beaten, records }: Earned): string => `${[Number(mixing), ...found].join(',')}/${beaten.join(',')}/${packRecords(records)}`;
+const pack = ({ mixing, found, grave, beaten, records }: Earned): string => `${[Number(mixing), ...found].join(',')}/${beaten.join(',')}/${packRecords(records)}${packGrave(grave)}`;
 const unpack = (text = ''): Earned => {
-  const [won = '', animals = '', ...rest] = text.split('/');
+  const [earned = '', body] = text.split('|');
+  const [won = '', animals = '', ...rest] = earned.split('/');
   const [mixing, ...ids] = won.split(',');
-  return { mixing: mixing === '1', found: ids.flatMap((id): AchievementId[] => ACHIEVEMENT_IDS.filter((known) => known === id)), beaten: animalsIn(animals.split(',')), records: unpackRecords(rest) };
+  return { mixing: mixing === '1', grave: graveFrom(body), found: ids.flatMap((id): AchievementId[] => ACHIEVEMENT_IDS.filter((known) => known === id)), beaten: animalsIn(animals.split(',')), records: unpackRecords(rest) };
 };
 
 export const write = ({ seed, before, picks }: Saved, game: Won, records = NO_RECORDS): string =>
@@ -80,12 +96,12 @@ export const read = (text: string): Saved | null => {
 export const isOutdated = (text: string): boolean => /^\d+-\d+ /.test(text) && !text.startsWith(`${STAMP} `);
 
 // Giving up a life: back to the lab with everything earned and every animal beaten. No body is left, for nothing killed it. (P)
-export const restart = (game: Won, seed: number, records: Records): Saved => ({ seed, before: earnedIn(game, givenUp(records, game.scene)), picks: [] });
+export const restart = (game: Won, seed: number, records: Records): Saved => ({ seed, before: { ...earnedIn(game, givenUp(records, game.scene)), grave: null }, picks: [] });
 
 // The records before this seed, and everything counted once more on the way: a pick that is played back cannot count twice.
 export const relive = ({ seed, before, picks }: Saved): { readonly game: Game; readonly records: Records } => {
   let { records } = before;
-  let game: Game = { ...newGame(seed), mixing: before.mixing, found: [...before.found], scene: { at: 'lab', parents: [...STARTERS, ...before.beaten] } };
+  let game: Game = { ...newGame(seed), mixing: before.mixing, found: [...before.found], grave: before.grave, scene: { at: 'lab', parents: [...STARTERS, ...before.beaten] } };
   for (const index of picks) {
     const action = options(game)[index];
     if (action === undefined) continue;
