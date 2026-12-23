@@ -33,6 +33,14 @@ const MOVES: Record<string, Entry> = {
   bighorn: entry('Bighorn ram', 'Skull ram: backs off, rears up and drops on them; both see stars. Full charge: their legs wobble.', 'mountains', 'bighorn', ['skunk', 'camel']),
   bison: entry('Bison', 'In its prime: runs through them, out of the picture, and back in behind itself. Full charge: hits them again on the way.', 'mountains', 'bison', ['hare', 'horse']),
   snowleopard: entry('Snow leopard', 'Cliff pounce: lands on their back and jumps home off it. Full charge: out of the top of the picture, and down on them.', 'tundra', 'snowleopard', ['wombat', 'moose']),
+  armadillo: entry('Armadillo', 'Roll up: bounces into them as a ball, and stays one because it is guarding. Full charge: three bounces.', 'jungle', 'armadillo', ['moose', 'cat']),
+  lion: entry('Lion', 'Mighty roar: one deep breath, and the enemy is blown back. Full charge: the whole picture shakes.', 'savanna', 'lion', ['hare', 'elephant']),
+  hyena: entry('Hyena', 'Easy pickings: gets its teeth in and shakes. Full charge: shakes until something cracks.', 'savanna', 'hyena', ['cat', 'giraffe']),
+  giraffe: entry('Giraffe', 'Neck swing: the neck comes over like a hammer. Full charge: once round first.', 'savanna', 'giraffe', ['pig', 'hippo']),
+  polarbear: entry('Polar bear', 'Ice breaker: rears up and drops its whole weight on them. Full charge: the ground cracks wide open.', 'tundra', 'polarbear', ['goat', 'moose']),
+  arcticfox: entry('Arctic fox', 'Snow dive: listens, dives in nose first and comes up under them. Full charge: higher and longer.', 'tundra', 'arcticfox', ['pig', 'horse']),
+  hippo: entry('Hippo', 'River jaws: only its eyes look out, until it bursts out with its mouth open. Full charge: does not let go.', 'delta', 'hippo', ['cat', 'giraffe']),
+  elephant: entry('Elephant', 'Trunk throw: picks them up and drops them. Full charge: throws them out of the picture, and waits.', 'delta', 'elephant', ['dog', 'zebra']),
   rhino: entry('Rhino', 'Horn charge: starts slowly and does not stop when it hits. Full charge: drives them to the edge and tosses them.', 'delta', 'rhino', ['goat', 'giraffe']),
 };
 const chosen = (): Entry => MOVES[pick.move] ?? MOVES['longhorn']!;
@@ -59,7 +67,9 @@ const step = (): void => {
   after[them].hp = pick.end === 'kills' ? 0 : after[them].hp - damage; after[by].charge.special = 1; after.intent = { move: 'bite', shown: 'guard', aim: 'body', focus: false };
   const plain = moveOf(after[by].creature, 'special')!, move = goal === 6 ? { ...plain, ...plain.peak } : plain;
   const blow: FightEvent = { kind: 'move', by, id: 'special', move, aim: 'body', result, damage, critical: false, full: goal === 6, after };
-  playback = { game: gameWith(fight), events: [blow], t: 0 };
+  after[by].stance = move.stance;
+  const answer = structuredClone(after), bite = moveOf(after[them].creature, 'bite')!; // whoever guards as it strikes shows what that is good for
+  playback = { game: gameWith(fight), events: move.stance === 'rolled' && pick.end !== 'kills' ? [blow, { kind: 'move', by: them, id: 'bite', move: bite, aim: 'head', result: 'guarded', damage: 0, critical: false, full: false, after: answer }] : [blow], t: 0 };
 };
 const frame = (): void => {
   tick += 1; effects = effects.map((each) => ({ ...each, life: each.life - 1 })).filter(({ life }) => life > 0); shake = Math.max(0, shake - 1);
@@ -67,7 +77,7 @@ const frame = (): void => {
     const playing = playback, last = playing.events.at(-1)!.after, { playback: next, landed } = advance(playing);
     effects = appearing(effects, { playing, playback: next, landed, game: gameWith(playing.events[0]!.after), dots });
     if (landed?.kind === 'move' && landed.damage > 0 && !calm.matches) shake = 4;
-    playback = next; if (next === null) { fight = last; wait = pick.end === 'kills' ? 6 : 22; beat = 1; }
+    playback = next; if (next === null) { fight = structuredClone(last); fight[pick.side].stance = 'open'; wait = pick.end === 'kills' ? 6 : 22; beat = 1; }
   }
   render();
 };

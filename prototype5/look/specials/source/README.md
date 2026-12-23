@@ -1,10 +1,13 @@
-# The first six specials, each with a motion of its own
+# The 14 specials, each with a motion of its own
 
-Two patches, both checked against the live tree at commit 0c29ae7 (2026-12-22). They don't need each other, and go in either order. From the folder that holds `game/` and `prototype5/`:
+Checked against the live tree at commit 2eefe1c (2026-12-22). From the folder that holds `game/` and `prototype5/`, in this order:
 
-- `patch -p1 < specials.patch`: the six motions (`game/src/ui/specials.ts`), their tests, and some changes elsewhere in `game/src/ui` and in `sound/voices.ts`. No sprites.
-- `patch -p1 < sprites-joined.patch`: the necks and all the new animals, with both versions of `beast.js` joined. Waits for Nick's yes.
+1. `patch -p1 < specials.patch`: the first six (longhorn, boar, bighorn, bison, snow leopard, rhino). No sprites.
+2. `patch -p1 < specials-2.patch`: the other eight (armadillo, lion, hyena, giraffe, polar bear, arctic fox, hippo, elephant). It also teaches `beast.js` three things: rolling into a ball, aiming a trunk, swelling a mane. No animal looks any different when it doesn't use them.
+3. The necks and new animals, waiting for Nick's yes: `sprites-after-specials-2.patch`. If they go in before step 2, use `sprites-joined.patch` instead, and ask for step 2 to be cut again.
 
-`npm run check` passes (500 tests) with the motions alone.
+`npm run check` passes after step 1 (500 tests), after step 2 (505), and after step 3 (505, run before the new cries were added to `test/finds.test.ts`).
+
+New files in step 2: `ui/placing.ts` (where each of the two stands in a frame, moved out of `duel.ts`) and `ui/burrow.ts` (the hippo's water, the fox's snow).
 
 To rebuild the page: `specials.ts` goes in `game/demo/`, `specials.html` and `vite.demo.ts` in `game/`; run `npx vite build --config vite.demo.ts`; copy `out-demo/specials.html` to `index.html` and `out-demo/assets/` here.

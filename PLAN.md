@@ -109,7 +109,7 @@ Money, shop and items are gone. DNA is the only currency.
 Drawings:
 - **Necks**, second round: `prototype5/look/necks/`. Waiting for Nick's yes.
 - **All 48 animals against photos of the real ones** (Nick): `prototype5/look/animals/`. Waiting for Nick.
-- **Every special move gets a motion of its own** (Nick): the list is `prototype5/look/SPECIALS.md`, the first six (`prototype5/look/specials/`) go in next, the other eight are being drawn.
+- **Every special move gets a motion of its own** (Nick): the list is `prototype5/look/SPECIALS.md`, all 14 are drawn (`prototype5/look/specials/`) and go in once Nick has seen them.
 - Then how crosses are put together, so that a cross looks like one real animal (Nick).
 
 Later: two kinds of bite, "sharp teeth do more damage flat teeth have more of chance to hit" (Nick).
