@@ -43,9 +43,9 @@ check('what kills a cat costs it a life, where another animal has a last stand; 
   }
 });
 type Plain = Pick<Widget, 'kind'> & { readonly hint?: string };
-const hints = (page: { readonly widgets: readonly Plain[] }): string[] => page.widgets.flatMap(({ kind, hint }) => (kind === 'spot' && hint !== undefined && /li(fe|ves) left$/.test(hint) ? [hint] : []));
+const hints = (page: { readonly widgets: readonly Plain[] }): string[] => page.widgets.flatMap(({ kind, hint }) => (kind === 'spot' && hint !== undefined && /li(fe|ves) left/.test(hint) ? [hint] : []));
 check('a cat shows its lives in a fight, after it and at home, and no other animal has any', () => {
-  for (const [id, lives] of [['cat', [livesLeft(RULES.lives)]], ['dog', []]] as const) {
+  for (const [id, lives] of [['cat', [`${livesLeft(RULES.lives)}. Losing one costs you all your DNA`]], ['dog', []]] as const) {
     const fighting = hunting(1, id);
     const home = finish(hunting(1, id));
     for (const game of [fighting, home, choose(home, ({ do: verb }) => verb === 'leave')]) assert.deepEqual(hints(pageFor(game, UNDECIDED, STILL)), lives, `${id}, ${game.scene.at}`);
@@ -81,7 +81,7 @@ check('a lost life is seen: the cat drops, gets up as the letters say how many a
     const [last] = after.events.slice(-1);
     assert.ok(last !== undefined);
     assert.deepEqual(lettersFor(last, last.after, null), [{ on: 'you', tone: 'stand', words }]);
-    assert.deepEqual(hints(pageFor(after, UNDECIDED, STILL)), [words]);
+    assert.deepEqual(hints(pageFor(after, UNDECIDED, STILL)), [lives > 2 ? `${words}. Losing one costs you all your DNA` : words]); // the last one is not lost for DNA
   }
 });
 check('the button that begins says nine lives for a cat alone', () => {

@@ -2,8 +2,9 @@ import type { PodSide as Give } from '../places/lab.ts';
 import type { AreaPlace, PlaceId } from '../places/places.ts';
 import type { Creature } from '../rules/creature.ts';
 import type { Fighter, Side } from '../rules/fight.ts';
-import type { Action, Scene } from '../rules/game.ts';
+import type { Action, Run, Scene } from '../rules/game.ts';
 import type { MoveId, Part } from '../rules/moves.ts';
+import { lastNameOf } from '../rules/pack.ts';
 import { area, STARTERS } from '../rules/species.ts';
 import type { AreaId, SpeciesId } from '../rules/species.ts';
 import type { Quiet } from '../sound/speaker.ts';
@@ -86,13 +87,22 @@ export const chip = (box: readonly [number, number, number, number], text: ChipT
 
 // Places have names, so every word gets a capital.
 export const anOf = (name: string): string => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
-export const placeName = (id: AreaId, mutated: boolean): string => (mutated ? area(id).mutated : area(id).name).replaceAll(/\b[a-z]/g, (letter) => letter.toUpperCase());
+const titled = (words: string): string => words.replaceAll(/\b[a-z]/g, (letter) => letter.toUpperCase());
+// Once the areas have mutated, the one where the last boss waits is called after it.
+const lastPlace = (id: AreaId): string => {
+  const owner = titled(lastNameOf(id));
+  return `${owner}${owner.endsWith('s') ? "'" : "'s"} ${titled(area(id).mutated.split(' ').at(-1) ?? '')}`; // Broken Peaks: Ghost Saber's Peaks
+};
+export const placeName = (id: AreaId, mutated: boolean, { last }: Pick<Run, 'last'>): string => {
+  if (!mutated) return titled(area(id).name);
+  return id === last ? lastPlace(id) : titled(area(id).mutated);
+};
 // The second time round, every place has gone wrong and has a new name. An area you have just beaten stays as it was until you leave it.
 const isMutated = ({ at, run, hunt }: At<'fight'> | At<'spoils'>): boolean => run.beaten[hunt.area] - Number(at === 'spoils' && hunt.step === hunt.foes.length - 1) > 0;
 export const whereabouts = (scene: At<'fight'> | At<'spoils'>): Pick<Page, 'place' | 'scene' | 'step'> => {
   const { hunt } = scene;
   const bad = isMutated(scene);
-  return { step: hunt.step + 1, place: placeName(hunt.area, bad), scene: `${bad ? 'mutated' : 'wild'} ${hunt.area}` };
+  return { step: hunt.step + 1, place: placeName(hunt.area, bad, scene.run), scene: `${bad ? 'mutated' : 'wild'} ${hunt.area}` };
 };
 
 // One animal with nothing to do, somewhere between two edges of the screen.

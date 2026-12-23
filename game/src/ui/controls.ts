@@ -57,13 +57,14 @@ const paintOver = (pen: Pen, card: Of<'card'>, [x, row, w, h]: Box, { ink, ledge
   pen.text(title, from, row - up, ink, at);
   for (const [i, line] of lines.entries()) pen.text(line, from, row - up + 10 + i * 8, press === null ? ink : GOLD, { ...at, size: 0.85 });
 };
+export const MARGINS = 12; // what stays free beside the name of an area, left and right together
 const paintName = (pen: Pen, card: Of<'card'>, [x, y, w, h]: Box, { ink, ledge }: Skin): void => {
   const sign = signOn(card);
   if (sign !== null) pen.icon(sign, x + w / 2 - 5, y + 3.5, sign === 'bone' ? GOLD : ink, 10);
   const { title, note, cover, pips: [full, all] } = card;
   const row = y + h / 2 - 3.5 - (all > 0 ? 4 : 0) + (sign === null ? 0 : 5);
   if (cover !== null) paintOver(pen, card, [x, row, w, h], { ink, ledge });
-  else if (note === '') pen.text(title, x + w / 2, row, ink, { align: 'middle', room: w - 16, edge: edgeOf({ ledge, ink }) });
+  else if (note === '') pen.text(title, x + w / 2, row, ink, { align: 'middle', room: w - MARGINS, edge: edgeOf({ ledge, ink }) });
   else {
     pen.text(title, x + 10, row, ink, { room: w - 26 - pen.width(note), edge: edgeOf({ ledge, ink }) });
     pen.text(note, x + w - 10, row, ink, { align: 'right', edge: edgeOf({ ledge, ink }) });

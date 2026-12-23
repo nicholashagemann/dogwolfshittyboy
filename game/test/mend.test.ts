@@ -56,19 +56,19 @@ const healOf = (game: Game, self: { readonly hp: number; readonly parts?: Partia
 };
 check('the heal button says what it heals now, and what a broken part needs instead', () => {
   const game = hurt(5);
-  assert.deepEqual(healOf(game, { hp: 0.4 }), ['heal: 1 DNA', '+50 health', 'you will have 90 of 100 health', true]);
-  assert.deepEqual(healOf(game, { hp: 0.8, parts: { legs: 0.3, tail: 0.7 } }), ['heal: 1 DNA', '+20 health, +50% hurt parts', 'you will have 100 of 100 health. Your legs and tail heal by up to 50%', true]);
-  assert.deepEqual(healOf(game, { hp: 1, parts: { head: 0.6, legs: 0 } }), ['heal: 1 DNA', '+50% hurt parts', 'your head heals by up to 50%', true]);
+  assert.deepEqual(healOf(game, { hp: 0.4 }), ['heal: 1 DNA', '+50 health', 'you will have 90 of 100 health. The next heal costs 2 DNA', true]);
+  assert.deepEqual(healOf(game, { hp: 0.8, parts: { legs: 0.3, tail: 0.7 } }), ['heal: 1 DNA', '+20 health, +50% hurt parts', 'you will have 100 of 100 health. Your legs and tail heal by up to 50%. The next heal costs 2 DNA', true]);
+  assert.deepEqual(healOf(game, { hp: 1, parts: { head: 0.6, legs: 0 } }), ['heal: 1 DNA', '+50% hurt parts', 'your head heals by up to 50%. The next heal costs 2 DNA', true]);
   assert.deepEqual(healOf(game, { hp: 1, parts: { legs: 0 } }), ['heal: 1 DNA', 'broken parts need mending', 'only mending helps a broken part', false]);
   assert.deepEqual(healOf(game, { hp: 1 }), ['heal: 1 DNA', 'you are not hurt', '', false]);
-  assert.deepEqual(healOf(hurt(0), { hp: 0.4 }), ['heal: 0 of 1 DNA', '+50 health', 'you will have 90 of 100 health', false]);
+  assert.deepEqual(healOf(hurt(0), { hp: 0.4 }), ['heal: 0 of 1 DNA', '+50 health', 'you will have 90 of 100 health. The next heal costs 2 DNA', false]);
 });
 check('healing at home does what its button says, by the share the rules give', () => {
   for (const amount of [0.5, 0.2]) ruled({ heal: { ...RULES.heal, amount } }, () => {
     const game = hurt(5);
     const [, , promise] = healOf(game, { hp: 0.33, parts: { head: 0.2, legs: 0, tail: 0.9 } });
     const { self } = at(choose(game, (action) => action.do === 'heal'), 'map');
-    assert.equal(promise, `you will have ${points(self.hp)} of 100 health. Your head and tail heal by up to ${amount * 100}%`);
+    assert.equal(promise, `you will have ${points(self.hp)} of 100 health. Your head and tail heal by up to ${amount * 100}%. The next heal costs ${RULES.heal.cost + RULES.heal.more} DNA`);
     assert.deepEqual([self.parts.head, self.parts.legs, self.parts.tail], [0.2 + amount, 0, 1]);
   });
 });

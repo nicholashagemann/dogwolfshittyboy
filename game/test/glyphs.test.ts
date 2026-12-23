@@ -3,12 +3,14 @@ import { born, purebred } from '../src/rules/creature.ts';
 import { fighter } from '../src/rules/fight.ts';
 import { LADDERS, MUTATION_IDS, mutation, PARTS } from '../src/rules/moves.ts';
 import { area, AREA_IDS, species, STARTERS } from '../src/rules/species.ts';
+import type { AreaId } from '../src/rules/species.ts';
 import { noteIn, noteOn, pictureFor } from '../src/ui/attack.ts';
 import { COVER_IDS, coloursOf } from '../src/ui/covers.ts';
 import data from '../src/ui/dots.json' with { type: 'json' };
 import { drawPicture, rgbOf, sizeOf } from '../src/ui/dots.ts';
 import type { PictureId } from '../src/ui/dots.ts';
 import { effectsFor } from '../src/ui/facts.ts';
+import { MARGINS } from '../src/ui/controls.ts';
 import { fitting, hasLetter, roleFor, wideIn } from '../src/ui/glyphs.ts';
 import type { Role } from '../src/ui/glyphs.ts';
 import { homeSkin } from '../src/ui/homes.ts';
@@ -32,10 +34,12 @@ const fits = (words: string, size: number, room: number, least: Role): void => {
 };
 const ANIMALS = [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey.concat(area(id).boss))];
 const TITLES = [...Object.values(LADDERS).flat(), ...ANIMALS.flatMap((id) => { const { special } = species(id); return special.kind === 'move' ? [special.move.name] : []; }), 'howl', 'growl', 'glare', 'roar', 'guard'];
+// Wild, mutated, and with the last boss in it.
+const namesOf = (id: AreaId): string[] => [placeName(id, false, { last: id }), placeName(id, true, { last: id === 'delta' ? 'woods' : 'delta' }), placeName(id, true, { last: id })];
 
 check('every name in the game has its letters', () => {
   for (const words of [...TITLES, ...ANIMALS.map((id) => species(id).name), ...MUTATION_IDS.flatMap((id) => [mutation(id).name, mutation(id).text])]) reads(spoken(words));
-  for (const id of AREA_IDS) for (const mutated of [false, true]) reads(placeName(id, mutated));
+  for (const id of AREA_IDS) for (const place of namesOf(id)) reads(place);
   reads('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-%/.,:!?\''); // the names players type are made of these
   reads('Lv. 0123456789!', ['head', 'title', 'big']);
   reads('ExtinctApex', ['huge']); // the only two words of that size
@@ -45,7 +49,7 @@ check('every attack fits its card beside a power of three digits, and stays read
 });
 check('the title ends before the buttons of the header, and every area fits on its button', () => {
   assert.ok(6 + wideIn('name', 'dogwolfshittyboy') / 2 <= 102);
-  for (const id of AREA_IDS) for (const mutated of [false, true]) fits(placeName(id, mutated), 1, 77, 'name');
+  for (const id of AREA_IDS) for (const place of namesOf(id)) fits(place, 1, 93 - MARGINS, 'name'); // a card is 93 wide
 });
 const width = (words: string, size: number): number => wideIn(roleFor(size), words) / 2;
 check('a note leaves out what does not fit, and never cuts a word', () => {

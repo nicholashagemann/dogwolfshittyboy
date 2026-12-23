@@ -41,7 +41,7 @@ export const priceOf = (cost: number, { dna }: Pick<Run, 'dna'>): string => `${d
 export const healing = (winner: Winner): Told & { readonly title: string } => {
   const { gains, hint } = rested(winner, RULES.heal.amount);
   const title = `heal: ${priceOf(healCost(winner.run), winner.run)}`;
-  if (gains.length > 0) return { title, note: gains.join(', '), hint };
+  if (gains.length > 0) return { title, note: gains.join(', '), hint: `${hint}. The next heal costs ${healCost({ heals: winner.run.heals + 1 })} DNA` };
   return isBroken(winner) ? { title, note: 'broken parts need mending', hint: 'only mending helps a broken part' } : { title, note: 'you are not hurt', hint: '' };
 };
 export const gainOf = { lick, feast, stalk } as const;
