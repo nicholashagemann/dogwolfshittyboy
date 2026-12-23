@@ -30,7 +30,7 @@ const won = { scene: { at: 'won', self: { ...f.you }, parents: ['dog'], run: fig
 const best = { genome: purebred('wolf'), mutations: ['plates'], areas: 7 };
 const alone = (scene, widgets, place = 'Woods') => ({ place, step: 1, scene, zoom: 1, beasts: [], alt: '', widgets });
 const PAGES = {
-  settings: () => settings('open'), 'settings off': () => settings('open', { quiet: { sound: true, music: true } }),
+  settings: () => settings('open'), 'settings long': () => settings('open', { player: 'Bartholomew the Terrible' }), 'settings wide': () => settings('open', { player: 'WWWWWWWWWWWWWWWWWWWWWWWW' }), 'settings off': () => settings('open', { quiet: { sound: true, music: true } }),
   rename: () => settings('rename', { typed: 'Moss' }), 'rename new': () => settings('rename', { typed: 'Bella' }), sure: () => settings('sure'), forget: () => settings('forget'),
   who: () => whoPage({ names: STILL.names, name: 'Rex', typed: '' }, STILL),
   lab: () => pageFor(lab(BEATEN, true), { ...UNDECIDED, parents: ['wolf', 'hippo'] }, STILL),

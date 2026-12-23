@@ -1,6 +1,6 @@
 
 --- a/game/src/ui/controls.ts	2026-12-23 01:06:07
-+++ b/game/src/ui/controls.ts	2026-12-23 01:11:41
++++ b/game/src/ui/controls.ts	2026-12-23 01:37:06
 @@ -1,7 +1,7 @@
  import { paintAim } from './aim.ts';
  import { GOLD, INK } from './brush.ts';
@@ -30,7 +30,7 @@
  // A picture keeps the size of its pixels: it stands on the bottom of the button, and whatever is too high is cut off.
  const lay = (pen: Pen, picture: HTMLCanvasElement, [x, y, w, h]: Box): void => {
    const high = (picture.height * w) / picture.width;
-@@ -26,17 +30,24 @@
+@@ -26,17 +30,25 @@
  const layCover = (pen: Pen, cover: Cover, box: Box, shut: boolean): void => {
    const [x, y, w, h] = box;
    const high = Math.round(h / DOT);
@@ -51,14 +51,15 @@
    const edge = edgeOf({ ledge, ink });
    const [from, at] = start === null ? [x + w / 2, { align: 'middle', room: w - 16, edge } as const] : [x + start, { room: w - start - 6, edge }];
 +  if (typeof cover === 'string' && isLow(cover, high) && start !== null) { // one line is all there is room for
-+    pen.text(title, x + start, row, ink, { room: w - start - 8 - (note === '' ? 0 : pen.width(note) + 6), edge });
++    const room = w - start - 8 - (note === '' ? 0 : pen.width(note) + 6);
++    pen.text(pen.short(title, room), x + start, row, ink, { room, edge });
 +    pen.text(note, x + w - 10, row, press === null ? ink : GOLD, { align: 'right', edge });
 +    return;
 +  }
    const lines = note === '' ? [] : note.split('\n');
    const up = lines.length * 4;
    pen.text(title, from, row - up, ink, at);
-@@ -133,24 +144,27 @@
+@@ -133,24 +145,27 @@
    pen.rect(x + 14, y, w - 28, h, shut ? dull(face) : face);
  };
  // What lies on the face of a plain button, if anything does.
@@ -99,7 +100,7 @@
    if (meter >= 0) paintMeter(pen, meter, [x + 9, y + h - 3.6, w - 18, 1.8], on);
 
 --- a/game/src/ui/covers.ts	2026-12-22 14:48:18
-+++ b/game/src/ui/covers.ts	2026-12-23 01:11:41
++++ b/game/src/ui/covers.ts	2026-12-23 01:37:06
 @@ -1,17 +1,32 @@
 -import { dull, pictureOf } from './dots.ts';
 +import { dull, isPicture, pictureOf } from './dots.ts';
@@ -107,8 +108,8 @@
  
  // The pictures on the buttons that are not attacks or areas (Nick's choices, rounds four and five). `from`: where the name starts, if something else stands in the middle.
 -type Look = { readonly colours: readonly [face: string, ledge: string]; readonly from?: number };
-+// art: the drawing, if it is not called the same. low: the one for a button in a long list, and where its name starts.
-+type Look = { readonly colours: readonly [face: string, ledge: string]; readonly from?: number; readonly art?: PictureId; readonly low?: PictureId };
++// art: the drawing, if it is not called the same. low: the one for a button in a long list; its name starts at LOW.from, or at start.
++type Look = { readonly colours: readonly [face: string, ledge: string]; readonly from?: number; readonly art?: PictureId; readonly low?: PictureId; readonly start?: number };
 +const LOW = { high: 44, from: 36 } as const;
  const COVERS = {
    begin: { colours: ['#c2701f', '#74390a'] }, union: { colours: ['#3a2f6e', '#1f1844'] }, brags: { colours: ['#8a5f16', '#513506'] }, record: { colours: ['#4c5468', '#292e3c'] },
@@ -119,7 +120,7 @@
 +  back: { colours: ['#4a5a6e', '#28323f'], from: 50, low: 'plain back' }, heal: { colours: ['#1f6e46', '#103f27'] },
 +  sound: { colours: ['#1f6b6e', '#0f3f42'], low: 'plain sound' }, 'sound off': { colours: ['#1b4448', '#0f2a2d'], low: 'plain sound off' },
 +  music: { colours: ['#3579a6', '#1b4566'], low: 'plain music' }, 'music off': { colours: ['#2a3f58', '#172638'], low: 'plain music off' },
-+  player: { colours: ['#a8362f', '#5a1512'], low: 'plain player' }, credits: { colours: ['#a2603a', '#5a2f18'], low: 'plain credits' },
++  player: { colours: ['#a8362f', '#5a1512'], low: 'plain player', start: 19 }, credits: { colours: ['#a2603a', '#5a2f18'], low: 'plain credits' },
 +  rename: { colours: ['#5f5342', '#332b20'], from: 38, art: 'plain rename tall', low: 'plain rename' }, delete: { colours: ['#4a1416', '#22080a'], from: 36, art: 'plain delete tall', low: 'plain delete' },
 +  restart: { colours: ['#a8566a', '#5e2838'], from: 38, art: 'plain restart tall', low: 'plain restart' }, senses: { colours: ['#2b5f63', '#153538'], from: 38, art: 'plain senses tall', low: 'plain senses' },
 +  more: { colours: ['#8a5f16', '#513506'], art: 'plain more' }, skip: { colours: ['#4b7280', '#28414b'], from: 12, art: 'plain skip' },
@@ -136,7 +137,7 @@
 +  return art ?? (isPicture(id) ? id : 'back');
 +};
 +export const isLow = (id: CoverId, high: number): boolean => lookOf(id).low !== undefined && high <= LOW.high;
-+export const startOf = (id: CoverId, high: number): number | null => (isLow(id, high) ? LOW.from : lookOf(id).from ?? null);
++export const startOf = (id: CoverId, high: number): number | null => (isLow(id, high) ? lookOf(id).start ?? LOW.from : lookOf(id).from ?? null);
  
 -export const coverOf = (id: CoverId, high: number, shut: boolean): HTMLCanvasElement => (shut ? pictureOf(id, high, dull, 'shut') : pictureOf(id, high));
 +export const coverOf = (id: CoverId, high: number, shut: boolean): HTMLCanvasElement => (shut ? pictureOf(artOf(id, high), high, dull, 'shut') : pictureOf(artOf(id, high), high));
@@ -364,6 +365,23 @@
  
  export const pageFor = (game: Game, choice: Choice, showing: Showing): Page => {
 
+--- a/game/src/ui/pen.ts	2026-12-23 01:06:07
++++ b/game/src/ui/pen.ts	2026-12-23 01:37:06
+@@ -165,6 +165,13 @@
+     return wideIn(roleFor(size), raw ? words : spoken(words)) * DOT;
+   }
+ 
++  // A player's name can be too long even in the smallest letters: the end goes.
++  short(words: string, room: number): string {
++    let kept = words;
++    while (kept.length > 1 && this.width(kept, { size: 0.5 }) > room) kept = kept.slice(0, -1);
++    return kept.trimEnd();
++  }
++
+   text(words: string, x: number, y: number, colour: string, { size = 1, align = 'left', edge, room = Infinity, raw = false }: TextStyle = {}): void {
+     const said = raw ? words : spoken(words);
+     const role = fitting(roleFor(size), said, room / DOT);
+
 --- a/game/src/ui/pill.ts	2026-12-23 01:06:22
 +++ b/game/src/ui/pill.ts	2026-12-23 01:11:41
 @@ -5,7 +5,6 @@
@@ -391,7 +409,7 @@
  // A colour of its own, so a dark picture on the button cannot darken it.
 
 --- a/game/src/ui/plain.ts	1969-12-31 17:00:00
-+++ b/game/src/ui/plain.ts	2026-12-23 01:16:25
++++ b/game/src/ui/plain.ts	2026-12-23 01:37:06
 @@ -0,0 +1,74 @@
 +import { CREAM, INK } from './brush.ts';
 +import { DOT, dull, mix, pictureOf } from './dots.ts';
@@ -434,7 +452,7 @@
 +  });
 +  const [x, y, w, h] = face;
 +  if (from === undefined) return [face, look];
-+  if (from !== null) pen.text(title, x + from, y + h / 2 - 3.5, look.ink, { room: w - from - 6, edge: edgeOf(look) });
++  if (from !== null) pen.text(pen.short(title, w - from - 6), x + from, y + h / 2 - 3.5, look.ink, { room: w - from - 6, edge: edgeOf(look) });
 +  return [face, look];
 +};
 +
