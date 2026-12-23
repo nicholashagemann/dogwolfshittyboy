@@ -4,7 +4,7 @@ const PICTURES = import.meta.glob('./buttons/*.png', { eager: true, query: '?url
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
 // id, name, what it is, wide: today above proposed, not beside it
 const BUTTONS = [
-  ['settings', 'Settings', 'Frog and bird for sound and music, as at the top of the screen. A name tag for the player. A claw scratches the new name into bark. A meteor deletes, an egg starts again. Cave painters for the credits.'],
+  ['settings', 'Settings', 'Frog and bird for sound and music, as at the top of the screen. A name tag for the player (Rex is an example name). A claw scratches the new name into bark. A meteor deletes, an egg starts again. Cave painters for the credits.'],
   ['sure', 'Rename, restart, delete and again', 'The same pictures on the large buttons. Again, after you win, has the egg too.'],
   ['off', 'Sound and music off', 'The frog and the bird sleep in their own colours, not in purple.'],
   ['gear', 'Settings gear', 'Brass.'],
@@ -16,7 +16,7 @@ const BUTTONS = [
   ['pages', 'Arrows and Done in How to play', 'The same wood.', 1],
   ['older', 'Older, in the fight log', 'The same wood.'],
   ['close', 'Close', 'Crossed bones. For How to play, the fight log and the credits.'],
-  ['names', 'Player names', 'Collars with a tag. The gold one is playing.', 1],
+  ['names', 'Player names', 'Collars with a tag. The gold one is playing. These are example names.', 1],
   ['senses', 'Senses', 'A sniffing nose.'],
   ['more', 'More achievements', 'The rest of the cup shelf.'],
   ['inherit', 'A mutation from your old body', 'Your old bones, in the colour of the part it goes on.'],
