@@ -1,36 +1,53 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Necks</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Necks, second round</title>
 <style>
 body{margin:0;background:#7a9480;color:#17201a;font:17px/1.4 ui-rounded,system-ui,sans-serif;padding:20px}
-h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:28px 0 8px}p{margin:0 0 12px;max-width:60ch}
-nav{position:sticky;top:0;background:#7a9480;padding:8px 0;display:flex;gap:8px;z-index:1}
-button{font:inherit;padding:10px 16px;border:2px solid #17201a;border-radius:8px;background:#f1ead6;color:#17201a;cursor:pointer}
-button[aria-pressed=true]{background:#17201a;color:#f1ead6}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;align-items:end}
-figure{margin:0;text-align:center}canvas{width:100%;image-rendering:pixelated;display:block}
-</style>
-<h1>Slimmer necks, joined heads</h1>
-<p>Switch between the two and watch the shoulders. Any animal can also be tapped to flip just that one.</p>
-<nav><button data-to="new" aria-pressed="true">New</button><button data-to="old" aria-pressed="false">Now in the game</button><button id="mix">Other crosses</button></nav>
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:36px 0 8px}h3{font-size:17px;margin:0 0 6px}p{margin:0 0 12px;max-width:60ch}
+button,textarea{font:inherit;color:#17201a;background:#f1ead6;border:2px solid #17201a;border-radius:8px}
+button{padding:10px 16px;cursor:pointer}button[aria-pressed=true]{background:#17201a;color:#f1ead6}
+textarea{display:block;width:min(100%,60ch);min-height:90px;box-sizing:border-box;padding:10px;margin:0 0 12px}
+:is(button,textarea):focus-visible{outline:3px solid #fff;outline-offset:2px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:28px 32px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:15px;text-align:center}
+canvas{width:100%;image-rendering:pixelated;display:block}
+.near{grid-column:1/-1;max-width:1000px}
+#answer{border-top:2px solid #17201a;margin-top:36px;padding-top:4px}
+</style></head><body>
+<h1>Necks, second round</h1>
+<p>The neck is now one line with the back and the head, on crosses too. The shadows below show it best.</p>
 <main></main>
+<section id="answer"><h2>Shall these necks go into the game?</h2><p><button data-pick="Yes" aria-pressed="false">Yes</button> <button data-pick="Not yet" aria-pressed="false">Not yet</button></p>
+<h3><label for="note">What still looks wrong?</label></h3><textarea id="note"></textarea><p id="said" role="status"></p></section>
 <script type="module">
 const load = async d => ({ ...await import(`${d}/beast.js`), ...await import(`${d}/hybrid.js`), ...await import(`${d}/looks.js`) });
-const [old, fresh] = await Promise.all([load('../..'), load('./new')]), sets = { old, new: fresh };
+const SETS = await Promise.all([load('../..'), load('./first'), load('./new')]), TITLES = ['In the game', 'First try', 'New'], [now] = SETS, { W, H } = now;
 const PAIRS = {"dogwolf":["dogwolf","dog","wolf"],"stink":["stink bomb","skunk","porcupine"],"blur":["blur","hare","cheetah"],"undying":["undying","opossum","wolverine"],"phantom":["phantom stripes","zebra","tiger"],"zen":["zen","capybara","camel"],"fortress":["fortress","armadillo","mammoth"],"ghost":["ghost saber","snowleopard","smilodon"],"bone":["bone eater","hyena","daeodon"],"eyes":["dead eye","lynx","cougar"],"minotaur":["minotaur","bull","gigantopithecus"],"reaper":["reaper","anteater","megatherium"],"evergreen":["evergreen","irishelk","moose"],"juggernaut":["juggernaut","elephant","rhino"],"devil":["devil horns","goat","sable"],"ego":["big ego","cat","lion"],"headbanger":["headbanger","bighorn","muskox"],"highhorse":["high horse","horse","giraffe"],"loudmouth":["loudmouth","gorilla","hippo"],"ninetails":["nine tails","arcticfox","spidermonkey"],"unbreakable":["unbreakable","honeybadger","wombat"],"hogzilla":["hogzilla","pig","polarbear"],"awakening":["rude awakening","grizzly","buffalo"],"stampede":["stampede","bison","boar"]};
-const ids = Object.keys(old.BEASTS).filter(id => ["dog","cat","horse","bull","goat","pig","wolf","moose","skunk","porcupine","boar","opossum","irishelk","grizzly","cougar","bighorn","lynx","bison","wombat","smilodon","tiger","gorilla","anteater","armadillo","spidermonkey","capybara","gigantopithecus","lion","hyena","giraffe","cheetah","camel","elephant","daeodon","polarbear","muskox","wolverine","hare","arcticfox","snowleopard","mammoth","hippo","rhino","buffalo","honeybadger","sable","zebra","megatherium"].includes(id)), main = document.querySelector('main'); let shown = 'new', cards = [];
-const picture = (E, make) => E.draw(make(E), { tick: 4 });
-const card = (name, make) => {
-  const el = document.createElement('figure'), c = document.createElement('canvas'), t = document.createElement('figcaption'), pics = { old: picture(old, make), new: picture(fresh, make) }, { W, H } = old;
-  let [l, r, top, low] = [W, 0, H, 0]; for (const p of Object.values(pics)) for (let i = 3; i < p.length; i += 4) if (p[i]) { const q = i >> 2, x = q % W, y = q / W | 0; l = Math.min(l, x); r = Math.max(r, x); top = Math.min(top, y); low = Math.max(low, y); }
-  const wide = Math.max(300, r - l + 9); c.width = wide; c.height = low - top + 9; t.textContent = name; el.append(c, t); let side = shown;
-  const paint = to => { side = to; const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.putImageData(new ImageData(new Uint8ClampedArray(pics[to]), W, H), Math.round((wide - (r - l)) / 2) - l, 4 - top); };
-  c.onclick = () => paint(side === 'new' ? 'old' : 'new'); paint(shown); cards.push(paint); return el;
+const IDS = ["dog","cat","horse","bull","goat","pig","wolf","moose","skunk","porcupine","boar","opossum","irishelk","grizzly","cougar","bighorn","lynx","bison","wombat","smilodon","tiger","gorilla","anteater","armadillo","spidermonkey","capybara","gigantopithecus","lion","hyena","giraffe","cheetah","camel","elephant","daeodon","polarbear","muskox","wolverine","hare","arcticfox","snowleopard","mammoth","hippo","rhino","buffalo","honeybadger","sable","zebra","megatherium"];
+const WORST = ['giraffe', 'horse', 'camel', 'irishelk', 'bison', 'mammoth', 'grizzly', 'polarbear', 'tiger', 'wolf'];
+const HARD = [['hare', 'mammoth'], ['mammoth', 'hare'], ['giraffe', 'hippo'], ['hippo', 'giraffe'], ['zebra', 'tiger'], ['tiger', 'zebra'], ['cat', 'bison'], ['bison', 'cat'], ['wolf', 'bull'], ['horse', 'pig']];
+const BOSSES = [['irishelk', 'moose'], ['smilodon', 'grizzly'], ['gigantopithecus', 'tiger'], ['daeodon', 'elephant'], ['mammoth', 'polarbear'], ['megatherium', 'rhino']];
+const main = document.querySelector('main'), make = (tag, text = '') => { const e = document.createElement(tag); e.textContent = text; return e; }, name = id => now.BEASTS[id].name;
+const pure = id => [name(id), E => E.BEASTS[id]], cross = ([a, b]) => [`${name(a)} head, ${name(b)} body`, E => E.hybrid({ head: a, body: b, legs: b, tail: a }, .3)];
+const special = ([id, [title, x, y]]) => [title, E => E.dress(E.hybrid({ head: x, body: y, legs: y, tail: x }, 0), id)];
+const paint = (px, [l, t, w, h], dark) => { const c = make('canvas'), g = c.getContext('2d'), copy = new Uint8ClampedArray(px); if (dark) for (let i = 0; i < copy.length; i += 4) if (copy[i + 3]) copy.set([24, 18, 34, 255], i); c.width = w; c.height = h; g.putImageData(new ImageData(copy, W, H), -l, -t); return c; };
+const card = ([title, genes], near) => {
+  const el = make('section'), grid = make('div'), out = {}, pics = SETS.map(E => E.draw(genes(E), { tick: 4 })); let [l, r, t, b] = [W, 0, H, 0];
+  now.draw(genes(now), { tick: 4, out });
+  for (const p of pics) for (let i = 3; i < p.length; i += 4) if (p[i]) { const x = (i >> 2) % W, y = (i >> 2) / W | 0; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); }
+  const wide = Math.max(150, r - l + 9), box = near ? [Math.round(out.head[0]) - 72, Math.round(out.head[1]) - 38, 110, 100] : [l - ((wide - (r - l)) >> 1), t - 4, wide, b - t + 9];
+  grid.className = 'three'; el.className = near ? 'near' : ''; grid.append(...TITLES.map(x => make('div', x)));
+  for (const dark of [false, true]) pics.forEach((p, i) => { const c = paint(p, box, dark); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${title}, ${TITLES[i]}${dark ? ', shadow' : ''}`); grid.append(c); });
+  el.append(make('h3', title[0].toUpperCase() + title.slice(1)), grid); return el;
 };
-const part = title => { const h = document.createElement('h2'), d = document.createElement('div'); h.textContent = title; d.className = 'grid'; main.append(h, d); return d; };
-const mixed = part('Crosses'), pure = part('Animals'), special = part('Special crosses');
-const pick = () => ids[Math.random() * ids.length | 0], mix = () => { cards = cards.filter(p => !p.mix); mixed.replaceChildren(); for (let i = 0; i < 9; i++) { const a = pick(); let b = pick(); while (b === a) b = pick(); mixed.append(card(`${old.BEASTS[a].name} head, ${old.BEASTS[b].name} body`, E => E.hybrid({ head: a, body: b, legs: b, tail: a }, .3))); cards.at(-1).mix = 1; } };
-mix(); document.getElementById('mix').onclick = mix;
-for (const id of ids) { pure.append(card(old.BEASTS[id].name, E => E.BEASTS[id])); if (cards.length % 8 === 0) await new Promise(r => setTimeout(r)); }
-for (const [id, [name, x, y]] of Object.entries(PAIRS)) special.append(card(name, E => E.dress(E.hybrid({ head: x, body: y, legs: y, tail: x }, 0), id)));
-for (const b of document.querySelectorAll('[data-to]')) b.onclick = () => { shown = b.dataset.to; for (const o of document.querySelectorAll('[data-to]')) o.setAttribute('aria-pressed', o === b); cards.forEach(p => p(shown)); };
+const part = async (title, list, near) => { const d = make('div'); d.className = 'list'; main.append(make('h2', title), d); for (const one of list) { d.append(card(one, near)); await new Promise(r => setTimeout(r)); } };
+// the answer hands itself in, as on the abilities page; a browser driven by a test hands in nothing, unless its address asks to
+const KEY = 'dogwolf-necks-2', kept = (() => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } })(), note = document.getElementById('note'), said = document.getElementById('said'); let soon;
+const show = () => { for (const b of document.querySelectorAll('[data-pick]')) b.setAttribute('aria-pressed', b.dataset.pick === kept.pick); };
+const hand = async () => { if ((!kept.pick && !kept.note) || (navigator.webdriver && !location.search.includes('hand'))) return; try { said.textContent = (await fetch('/answers', { method: 'POST', body: `Necks, second round: ${kept.pick || '-'}${kept.note ? ` (${kept.note})` : ''}` })).ok ? 'Saved.' : 'Not saved. Tell the game manager instead.'; } catch { said.textContent = 'Not saved. Tell the game manager instead.'; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* it is still handed in */ } show(); clearTimeout(soon); soon = setTimeout(hand, 900); };
+for (const b of document.querySelectorAll('[data-pick]')) b.onclick = () => { kept.pick = kept.pick === b.dataset.pick ? '' : b.dataset.pick; save(); };
+note.value = kept.note ?? ''; note.oninput = () => { kept.note = note.value; save(); }; show();
+await part('Hardest animals', WORST.map(pure)); await part('Hardest crosses', HARD.map(cross)); await part('Second-round bosses', BOSSES.map(cross));
+await part('Up close', [pure('horse'), pure('tiger'), pure('grizzly'), cross(['wolf', 'bull']), cross(['zebra', 'tiger']), cross(['giraffe', 'hippo'])], true);
+await part('Special crosses', Object.entries(PAIRS).map(special)); await part('All other animals', IDS.filter(id => !WORST.includes(id)).map(pure));
 document.body.dataset.ready = 1;
-</script>
+</script></body></html>

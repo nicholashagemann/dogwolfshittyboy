@@ -75,7 +75,7 @@ export const MARKS = { // (x, y, tone, along 0-1, down -1 to 1) -> tone
   mantle: (x, y, v, t, n) => n < -.12 + ((x * 3) % 5) * .02 ? (n < -.55 ? 5 : 4) : Math.min(v, 2),
   sash: (x, y, v, t, n) => at(n, .02 + ((x * 3) % 5) * .03, .36 + ((x * 5) % 7) * .03) && t > .04 ? 4 : Math.min(v, 3),
   folds: (x, y, v, t, n) => at(t, .2 + n * .05, .225 + n * .05) || at(t, .72 - n * .06, .745 - n * .06) ? 1 : v,
-  patch: (x, y, v, t, n) => ((t - .3) / .3) ** 2 + ((n + .7) / .8) ** 2 < 1 + ((x * 3 + y * 5) % 7) * .04 ? Math.max(1, v - 1) - (v > 3 ? 1 : 0) : v,
+  patch: (x, y, v, t, n) => ((t - .24 + n * .16) / .3) ** 2 + ((n + .7) / .8) ** 2 < 1 + ((x * 3 + y * 5) % 7) * .04 ? Math.max(1, v - 1) - (v > 3 ? 1 : 0) : v,
   mantled: (x, y, v, t, n) => n < -.42 + ((x * 5) % 7) * .03 - Math.max(0, t - .4) * 1.5 ? Math.min(5, v + 1) : (x * 5 + (y >> 2) * 7) % 11 < 4 ? Math.max(1, v - 1) : v, // a pale saddle of short wool
   tabby: (x, y, v, t, n) => n < .45 && at(((x + y * .3 + Math.sin(y * .5) * 1.2) / 7) % 1, 0, .34) ? 1 : v,
 };
@@ -352,7 +352,7 @@ export const HEADS = {
 };
 // A high domed skull with a topknot, a dip behind it, tiny ears lost in the wool, and tusks that sweep down, out and back up.
 const wool = (L, tone) => L.map(([x, y, n]) => [tone, [[x, y], [x + 2.4, y], [x - n * .16, y + n]]]);
-HEADS.mammoth = { ...HEADS.elephant, at: [47, -76], neck: [23, 19], eye: [9, -2], earOver: true, earPlanes: [],
+HEADS.mammoth = { ...HEADS.elephant, nape: .35, at: [47, -76], neck: [23, 19], eye: [9, -2], earOver: true, earPlanes: [],
   earShape: [[[-5, -7], [-11, -10], [-16, -5], [-16, 4], [-12, 11], [-7, 6], [-5, -1]], [[-7, -4], [-11, -6], [-13, -2], [-13, 3], [-11, 6], [-8, 2]]],
   shape: [[-15, 4], [-16, -8], [-12, -18], [-6, -25], [1, -28], [8, -26], [12, -19], [13, -11], [17, -5], [19, 3], [17, 10], [9, 14], [-3, 16], [-12, 13]],
   planes: [[4, [[-12, -18], [-6, -25], [1, -28], [8, -26], [12, -19], [12, -12], [4, -17], [-5, -15]]], [2, [[-15, 4], [-4, 8], [9, 10], [17, 8], [17, 10], [9, 14], [-3, 16], [-12, 13]]], ...wool([[-12, -14, 9], [-8, -10, 10], [-4, -13, 9], [0, -9, 8], [-13, 0, 9], [-3, 0, 9], [2, 3, 8], [-6, 6, 8]], 2), ...wool([[-10, -17, 8], [-6, -18, 8], [-1, -17, 7], [-11, -6, 8], [-1, -4, 7]], 4)],

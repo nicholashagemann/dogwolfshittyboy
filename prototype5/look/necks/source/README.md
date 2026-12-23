@@ -1,10 +1,12 @@
-# Slim necks, joined heads
+# Necks: one line from back to head
 
-`necks.patch` changes only sprites (`prototype5/*.js`). It works with or without `signature.patch`: `patch -p1 < prototype5/look/necks/source/necks.patch` from the repo's root. `prototype5/fine/` already has the same rules.
+`necks.patch` changes only sprites (`prototype5/*.js`) and holds both rounds. From the repo's root: `patch -p1 < prototype5/look/necks/source/necks.patch`. It works with or without `signature.patch`. `first/` is round one, `new/` is round two. `prototype5/fine/` has round one only.
 
-- **Neck:** about a fifth thinner (`slim` in `beast.js`; a twelfth for the horse, elk, camel and others that were already smooth). It grows out of the body instead of lying over it as a ball.
-- **Head:** no dark line where it meets the neck. The first fifth of it, at the back, is ragged, so the neck's fur shows through (`join`). The jaw keeps its line.
-- **Shaggy necks** (bison) still lie over the front leg. With another head on, the bison's coat hangs over the leg.
-- **Hell pig:** head higher, hair shaded and lying from the ears to the shoulders.
-- **Reaper:** only its big claws in front.
-- Uncovered by the thinner necks and fixed: tiger's shoulder stripes, ice saber's spots, stink bomb's white shoulder, bone eater's loose ribs (taken off).
+- **One spine** (`spine` in `beast.js`): the neck starts in the chest, as thick as the body, and ends inside the skull, as high as this very head. So it fits any head on any body. Halfway it is as thick as the slim neck of round one.
+- **Where it slims:** a level neck at the throat, a steep one at the withers too (`share`). A head can ask for a dip behind it (`nape`: the mammoth's).
+- **Order:** the neck is drawn before the near legs, so it never covers a shoulder. Long coats still hang over the legs.
+- **Coats:** a borrowed neck starts in the body's coat and turns into the head's in patches. Long hair runs up to the head.
+- **Head:** no line where it meets the neck; the corners at the back of the skull are rounded off.
+- **From round one:** hell pig's head higher and its hair shaded; reaper has only its big claws; the tiger's shoulder, ice saber's spots, stink bomb's shoulder and bone eater's ribs. New: the dog's dark back slopes off at the shoulder.
+
+Drawing takes about 3 to 5% longer than round one.
