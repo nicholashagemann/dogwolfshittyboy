@@ -6,7 +6,7 @@ Checked against the live tree at commit 2eefe1c (2026-12-22). From the folder th
 2. `patch -p1 < specials-2.patch`: the other eight (armadillo, lion, hyena, giraffe, polar bear, arctic fox, hippo, elephant). It also teaches `beast.js` three things: rolling into a ball, aiming a trunk, swelling a mane. No animal looks any different when it doesn't use them.
 3. The necks and new animals, waiting for Nick's yes: `sprites-after-specials-2.patch`. If they go in before step 2, use `sprites-joined.patch` instead, and ask for step 2 to be cut again.
 
-`npm run check` passes after step 1 (500 tests), after step 2 (505), and after step 3 (505, run before the new cries were added to `test/finds.test.ts`).
+`npm run check` passes after step 1 (500 tests), after step 2 (506), and after step 3 (506, run before the new cries were added to `test/finds.test.ts`).
 
 New files in step 2: `ui/placing.ts` (where each of the two stands in a frame, moved out of `duel.ts`) and `ui/burrow.ts` (the hippo's water, the fox's snow).
 

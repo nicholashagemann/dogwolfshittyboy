@@ -59,7 +59,7 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
      const { shift, drop } = found?.each ?? { shift: 0, drop: 0 };
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/src/ui/blow.ts b/game/src/ui/blow.ts
 --- a/game/src/ui/blow.ts	2026-12-22 21:20:56
-+++ b/game/src/ui/blow.ts	2026-12-22 21:27:51
++++ b/game/src/ui/blow.ts	2026-12-22 21:35:42
 @@ -7,6 +7,7 @@
  import type { Stand, Standing } from './camera.ts';
  import { DUST, LIFE } from './effects.ts';
@@ -89,7 +89,25 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
    sink: sinkOf(event, name), past: pastOf(event, name), gathered: gathered(timingOf(event, name), name, t),
  });
  
-@@ -92,7 +94,8 @@
+@@ -75,6 +77,8 @@
+ const seatedAt = ({ reach, growth }: Standing): number => (reach.spots.body[1] + ABOVE) * growth + SITTING;
+ // How much higher the words go for whoever sits there.
+ export const raised = (event: Moved): number => (isOnTop(motionIn(event)) ? SITTING : 0);
++// How high whoever strikes flies on after the blow: a fox bursts out of the snow, past the number.
++const leapt = (name: MotionName): number => Math.max(0, ...motion(name).keys.filter(([frame]) => frame >= motion(name).hit).map(([, { rise = 0 }]) => rise));
+ export const overhead = (event: Moved, stand: Stand): number => {
+   const [name, on, d] = [motionIn(event), other(event.by), FACING[event.by]];
+   const [me, them] = [stand[event.by], stand[on]];
+@@ -82,7 +86,7 @@
+   const rider = isOnTop(name) ? riderAt(lungeOf(event, stand), name) : null; // words keep off the face of whoever sits on its back
+   if (rider !== null) return me.x + d * (them.reach.spots.head[1] * them.growth > seatedAt(them) ? rider.nose + ASIDE : rider.back);
+   const head = (hangsAt(them, -d) - me.x) * d + back;
+-  const edge = me.reach.top * me.growth > them.reach.top * them.growth * 0.8 ? edgeAt(lungeOf(event, stand), name) : null;
++  const edge = me.reach.top * me.growth + leapt(name) > them.reach.top * them.growth * 0.8 ? edgeAt(lungeOf(event, stand), name) : null;
+   return me.x + d * Math.max(head, Math.min((edge ?? 0) + ASIDE, (them.x - me.x) * d + them.reach.back * them.growth));
+ };
+ // Whoever is thrown up does not fly through its number, and whoever sits on its back does not hide behind it.
+@@ -92,7 +96,8 @@
    const { reach, growth } = stand[on];
    return { kind: 'number', on, x: overhead(event, stand), y: WORLD.floor - (overBack(stand[on]) ? Math.min(BACKROOM, seatedAt(stand[on]) - (isOnTop(name) ? 0 : SITTING)) : Math.min(ROOM, reach.top * growth + 8 + thrown(name))), life: 13, words: String(pointsLost(was.hp, event.damage)) };
  };
@@ -99,7 +117,7 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
    const { gesture } = motion(motionIn(event));
    const size = markSize(event);
    const spark: Effect = { ...spot, kind: 'spark', life: 9, size };
-@@ -100,6 +103,13 @@
+@@ -100,6 +105,13 @@
    const deeper = gesture === 'claw' ? 10 : 0; // scratches are on the one who is hurt, not on the paw
    return [{ ...spot, x: spot.x + deeper * spot.d, kind: gesture, life: LIFE[gesture], size }, spark];
  };
@@ -113,7 +131,7 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
  export const blowEffects = (event: FightEvent, before: Fight): Effect[] => {
    if (event.kind !== 'move' || event.result === 'stunned' || event.result === 'broken') return [];
    const { gesture: kind } = motion(motionIn(event));
-@@ -107,12 +117,12 @@
+@@ -107,12 +119,12 @@
    const [me, them, d] = [stand[event.by], stand[other(event.by)], FACING[event.by]];
    const [chest, head] = [spotOn(me, d, 'body'), spotOn(me, d, 'head')];
    if (kind === 'guard') return [{ kind, x: chest.x + 26 * d, y: chest.y, d, life: LIFE[kind] }];
@@ -469,7 +487,7 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
 +};
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/src/ui/reach.ts b/game/src/ui/reach.ts
 --- a/game/src/ui/reach.ts	2026-12-22 21:20:54
-+++ b/game/src/ui/reach.ts	2026-12-22 21:31:52
++++ b/game/src/ui/reach.ts	2026-12-22 21:35:15
 @@ -10,14 +10,14 @@
  import type { MotionName } from './motions.ts';
  
@@ -658,7 +676,7 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
  } as const satisfies Record<string, Motion>;
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/test/specials.test.ts b/game/test/specials.test.ts
 --- a/game/test/specials.test.ts	2026-12-22 21:20:00
-+++ b/game/test/specials.test.ts	2026-12-22 21:30:22
++++ b/game/test/specials.test.ts	2026-12-22 21:35:29
 @@ -1,18 +1,19 @@
  import assert from 'node:assert/strict';
 -import { geneOf, pointsOf } from '../src/art/animal.ts';
@@ -690,10 +708,11 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
    }));
  };
  check('on the way there and back no head goes into the ground', () => {
-@@ -97,4 +98,61 @@
+@@ -96,5 +97,75 @@
+     const out = keys.findIndex(([, off]) => off > 400);
      const [gone, back] = [keys[out], keys[out + 1]];
      assert.ok(gone !== undefined && back !== undefined && back[1] < -250 && back[0] === gone[0] + 1, name);
-   }
++  }
 +});
 +
 +const sceneOf = (event: Moved, t: number) => {
@@ -751,6 +770,19 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
 +  assert.deepEqual(cracks('polarbear', 'hit'), [2]);
 +  assert.equal(cracks('polarbear', 'dodged').length, 0);
 +  assert.equal(cracks('hippo', 'hit').length, 0);
++});
++
++check('a fox that bursts out of the snow does not fly through the number', () => {
++  for (const them of ['hare', 'wolf', 'moose'] as const) {
++    const event = blowOf('arcticfox', them, 'hit');
++    const { hit } = motion(motionIn(event));
++    const stand = standFor(event.after);
++    for (const t of [hit, hit + 1, hit + 2, hit + 3]) {
++      const { x, stage } = placeOf(sceneOf(event, t), 'you');
++      const nose = x + stage.off * stand.lunge + pointsOf(geneOf(event.after.you.creature), stage).lip[0] * stand.you.growth;
++      assert.ok(overhead(event, stand) > nose + 4, `${them}, ${t}: ${Math.round(overhead(event, stand))} and ${Math.round(nose)}`);
++    }
+   }
  });
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/prototype5/animals-b.js b/prototype5/animals-b.js
 --- a/prototype5/animals-b.js	2026-12-22 21:19:53
