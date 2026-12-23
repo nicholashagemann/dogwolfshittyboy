@@ -900,6 +900,956 @@
    ]
   }
  ],
+ "cries": [
+  {
+   "name": "Dog",
+   "group": "Starters",
+   "note": "",
+   "now": [
+    "hurtdog",
+    "diedog"
+   ],
+   "options": [
+    {
+     "what": "yelps, then whimpers",
+     "own": true,
+     "file": "cry-dog-1.mp3"
+    },
+    {
+     "what": "a yelp, then a long whine",
+     "own": true,
+     "file": "cry-dog-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Cat",
+   "group": "Starters",
+   "note": "",
+   "now": [
+    "hurtcat",
+    "diecat"
+   ],
+   "options": [
+    {
+     "what": "a miaow, then a sinking one",
+     "own": true,
+     "file": "cry-cat-1.mp3"
+    },
+    {
+     "what": "a rough miaow, then a yowl",
+     "own": true,
+     "file": "cry-cat-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Horse",
+   "group": "Starters",
+   "note": "",
+   "now": [
+    "hurthorse",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a whinny, then a shaking one",
+     "own": true,
+     "file": "cry-horse-1.mp3"
+    },
+    {
+     "what": "a scream, then a whinny",
+     "own": true,
+     "file": "cry-horse-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Longhorn",
+   "group": "Starters",
+   "note": "low, not a scream",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a bellow, then one dying away",
+     "own": true,
+     "file": "cry-bull-1.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Goat",
+   "group": "Starters",
+   "note": "",
+   "now": [
+    "hurtgoat",
+    "diegoat"
+   ],
+   "options": [
+    {
+     "what": "a shaky bleat, then a sinking one",
+     "own": true,
+     "file": "cry-goat-1.mp3"
+    },
+    {
+     "what": "a harsh cry, then a wavering one",
+     "own": true,
+     "file": "cry-goat-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Pig",
+   "group": "Starters",
+   "note": "",
+   "now": [
+    "hurtpig",
+    "diepig"
+   ],
+   "options": [
+    {
+     "what": "two squeals, then a squeal and a grunt",
+     "own": true,
+     "file": "cry-pig-1.mp3"
+    },
+    {
+     "what": "a squeal, then a long one",
+     "own": true,
+     "file": "cry-pig-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Wolf",
+   "group": "Wild",
+   "note": "no wolf’s yelp found",
+   "now": [
+    "hurtdog",
+    "diedog"
+   ],
+   "options": [
+    {
+     "what": "a puppy’s yelps, then a wolf’s howl sinking",
+     "own": false,
+     "file": "cry-wolf-1.mp3"
+    },
+    {
+     "what": "a small dog’s yelp, then a wolf’s howl",
+     "own": false,
+     "file": "cry-wolf-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Moose",
+   "group": "Wild",
+   "note": "low, not a scream",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a grunt, then a moan",
+     "own": true,
+     "file": "cry-moose-1.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Boar",
+   "group": "Wild",
+   "note": "",
+   "now": [
+    "hurtpig",
+    "diepig"
+   ],
+   "options": [
+    {
+     "what": "a huff, then a scream",
+     "own": true,
+     "file": "cry-boar-1.mp3"
+    },
+    {
+     "what": "from a fight with a panther",
+     "own": false,
+     "file": "cry-boar-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Grizzly",
+   "group": "Wild",
+   "note": "low, not a scream",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a short roar, then a groan",
+     "own": true,
+     "file": "cry-grizzly-1.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Cougar",
+   "group": "Wild",
+   "note": "",
+   "now": [
+    "hurtcat",
+    "diecat"
+   ],
+   "options": [
+    {
+     "what": "a scream, then one falling away",
+     "own": true,
+     "file": "cry-cougar-1.mp3"
+    },
+    {
+     "what": "a yowl, then a growl",
+     "own": true,
+     "file": "cry-cougar-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Bighorn ram",
+   "group": "Wild",
+   "note": "",
+   "now": [
+    "hurtgoat",
+    "diegoat"
+   ],
+   "options": [
+    {
+     "what": "a farm sheep",
+     "own": false,
+     "file": "cry-bighorn-1.mp3"
+    },
+    {
+     "what": "a real bighorn, grunting",
+     "own": true,
+     "file": "cry-bighorn-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Bison",
+   "group": "Wild",
+   "note": "low, not a scream",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a bellow, then a rattle",
+     "own": true,
+     "file": "cry-bison-1.mp3"
+    },
+    {
+     "what": "a bellow, then a long one",
+     "own": true,
+     "file": "cry-bison-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Wombat",
+   "group": "Wild",
+   "note": "stand-ins: no free recording; low, not a scream",
+   "now": [
+    "hurtpig",
+    "diepig"
+   ],
+   "options": [
+    {
+     "what": "a koala’s snort, then a groan",
+     "own": false,
+     "file": "cry-wombat-1.mp3"
+    },
+    {
+     "what": "a koala’s cough, then its breath",
+     "own": false,
+     "file": "cry-wombat-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Lynx",
+   "group": "Wild",
+   "note": "",
+   "now": [
+    "hurtcat",
+    "diecat"
+   ],
+   "options": [
+    {
+     "what": "a cry, then a falling one",
+     "own": true,
+     "file": "cry-lynx-1.mp3"
+    },
+    {
+     "what": "another cry, then another falling",
+     "own": true,
+     "file": "cry-lynx-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Tiger",
+   "group": "Wild",
+   "note": "",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a roar, then one falling",
+     "own": true,
+     "file": "cry-tiger-1.mp3"
+    },
+    {
+     "what": "a cough of a roar, then a groan",
+     "own": true,
+     "file": "cry-tiger-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Lion",
+   "group": "Wild",
+   "note": "",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a hard snarl, then one trailing off",
+     "own": true,
+     "file": "cry-lion-1.mp3"
+    },
+    {
+     "what": "a snarl, then a growl sinking",
+     "own": true,
+     "file": "cry-lion-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Spider monkey",
+   "group": "Wild",
+   "note": "",
+   "now": [
+    "hurtcat",
+    "diecat"
+   ],
+   "options": [
+    {
+     "what": "a scream, then a thinner one",
+     "own": true,
+     "file": "cry-spidermonkey-1.mp3"
+    },
+    {
+     "what": "a harsh cry, then its echo",
+     "own": true,
+     "file": "cry-spidermonkey-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Hyena",
+   "group": "Wild",
+   "note": "",
+   "now": [
+    "hurtdog",
+    "diedog"
+   ],
+   "options": [
+    {
+     "what": "a giggle, then a whoop",
+     "own": true,
+     "file": "cry-hyena-1.mp3"
+    },
+    {
+     "what": "another giggle, then a long whoop",
+     "own": true,
+     "file": "cry-hyena-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Giraffe",
+   "group": "Wild",
+   "note": "giraffes hardly make a sound",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a burst of breath, then a hum",
+     "own": true,
+     "file": "cry-giraffe-1.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Cheetah",
+   "group": "Wild",
+   "note": "listen for a human voice in 1",
+   "now": [
+    "hurtcat",
+    "diecat"
+   ],
+   "options": [
+    {
+     "what": "a miaow, then a howl sinking",
+     "own": true,
+     "file": "cry-cheetah-1.mp3"
+    },
+    {
+     "what": "a chirp, then a rattle, slowed",
+     "own": true,
+     "file": "cry-cheetah-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Camel",
+   "group": "Wild",
+   "note": "low, not a scream",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a grunt, then a long groan",
+     "own": true,
+     "file": "cry-camel-1.mp3"
+    },
+    {
+     "what": "another grunt, then a groan",
+     "own": true,
+     "file": "cry-camel-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Elephant",
+   "group": "Wild",
+   "note": "",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a trumpet, then one dying away",
+     "own": true,
+     "file": "cry-elephant-1.mp3"
+    },
+    {
+     "what": "a snort, then a far trumpet",
+     "own": true,
+     "file": "cry-elephant-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Hippo",
+   "group": "Wild",
+   "note": "partly stand-ins",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a snort, then a film library’s mastodon",
+     "own": false,
+     "file": "cry-hippo-1.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Cape buffalo",
+   "group": "Wild",
+   "note": "stand-ins: no free recording; low, not a scream",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a wildebeest, then a cow",
+     "own": false,
+     "file": "cry-buffalo-1.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Rhino",
+   "group": "Wild",
+   "note": "stand-ins: no free recording; low, not a scream",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a horse’s breath, then an elephant seal",
+     "own": false,
+     "file": "cry-rhino-1.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Musk ox",
+   "group": "Wild",
+   "note": "stand-ins: no free recording; low, not a scream",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "an American bison",
+     "own": false,
+     "file": "cry-muskox-1.mp3"
+    },
+    {
+     "what": "an elephant seal",
+     "own": false,
+     "file": "cry-muskox-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Porcupine",
+   "group": "Wild",
+   "note": "",
+   "now": [
+    "hurtcat",
+    "diecat"
+   ],
+   "options": [
+    {
+     "what": "a hard puff, then one running out",
+     "own": true,
+     "file": "cry-porcupine-1.mp3"
+    },
+    {
+     "what": "a whine, then a longer one",
+     "own": true,
+     "file": "cry-porcupine-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Opossum",
+   "group": "Wild",
+   "note": "stand-ins: no free recording",
+   "now": [
+    "hurtcat",
+    "diecat"
+   ],
+   "options": [
+    {
+     "what": "an Australian possum, then a rattle",
+     "own": false,
+     "file": "cry-opossum-1.mp3"
+    },
+    {
+     "what": "another one, snarling",
+     "own": false,
+     "file": "cry-opossum-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Snow leopard",
+   "group": "Wild",
+   "note": "stand-ins: no free recording",
+   "now": [
+    "hurtcat",
+    "diecat"
+   ],
+   "options": [
+    {
+     "what": "a bobcat",
+     "own": false,
+     "file": "cry-snowleopard-1.mp3"
+    },
+    {
+     "what": "another bobcat, four cries",
+     "own": false,
+     "file": "cry-snowleopard-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Polar bear",
+   "group": "Wild",
+   "note": "stand-ins: no free recording",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a bear, kind unknown",
+     "own": false,
+     "file": "cry-polarbear-1.mp3"
+    },
+    {
+     "what": "grizzly cubs bawling",
+     "own": false,
+     "file": "cry-polarbear-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Zebra",
+   "group": "Wild",
+   "note": "listen for a human voice in 1; no real one found",
+   "now": [
+    "hurthorse",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a donkey",
+     "own": false,
+     "file": "cry-zebra-1.mp3"
+    },
+    {
+     "what": "an excited horse",
+     "own": false,
+     "file": "cry-zebra-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Sable antelope",
+   "group": "Wild",
+   "note": "stand-ins: no free recording",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "an impala, then a muntjac",
+     "own": false,
+     "file": "cry-sable-1.mp3"
+    },
+    {
+     "what": "two muntjacs",
+     "own": false,
+     "file": "cry-sable-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Arctic fox",
+   "group": "Wild",
+   "note": "stand-ins: no free recording",
+   "now": [
+    "hurtdog",
+    "diedog"
+   ],
+   "options": [
+    {
+     "what": "a red fox screaming",
+     "own": false,
+     "file": "cry-arcticfox-1.mp3"
+    },
+    {
+     "what": "another red fox, a long wail",
+     "own": false,
+     "file": "cry-arcticfox-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Wolverine",
+   "group": "Wild",
+   "note": "stand-ins: no free recording",
+   "now": [
+    "hurtdog",
+    "diedog"
+   ],
+   "options": [
+    {
+     "what": "a ferret",
+     "own": false,
+     "file": "cry-wolverine-1.mp3"
+    },
+    {
+     "what": "a marten",
+     "own": false,
+     "file": "cry-wolverine-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Honey badger",
+   "group": "Wild",
+   "note": "stand-ins: no free recording",
+   "now": [
+    "hurtdog",
+    "diedog"
+   ],
+   "options": [
+    {
+     "what": "raccoons fighting",
+     "own": false,
+     "file": "cry-honeybadger-1.mp3"
+    },
+    {
+     "what": "an otter",
+     "own": false,
+     "file": "cry-honeybadger-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Skunk",
+   "group": "Wild",
+   "note": "stand-ins: no free recording",
+   "now": [
+    "hurtcat",
+    "diecat"
+   ],
+   "options": [
+    {
+     "what": "a raccoon screaming",
+     "own": false,
+     "file": "cry-skunk-1.mp3"
+    },
+    {
+     "what": "the same raccoon, hoarse",
+     "own": false,
+     "file": "cry-skunk-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Arctic hare",
+   "group": "Wild",
+   "note": "stand-ins: no free recording",
+   "now": [
+    "hurtcat",
+    "diecat"
+   ],
+   "options": [
+    {
+     "what": "baby rabbits squeaking",
+     "own": false,
+     "file": "cry-hare-1.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Gorilla",
+   "group": "Wild",
+   "note": "stand-ins: no free recording",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a chimpanzee, slowed",
+     "own": false,
+     "file": "cry-gorilla-1.mp3"
+    },
+    {
+     "what": "another chimpanzee, two long screams",
+     "own": false,
+     "file": "cry-gorilla-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Anteater",
+   "group": "Wild",
+   "note": "stand-ins: no free recording",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a grey seal",
+     "own": false,
+     "file": "cry-anteater-1.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Armadillo",
+   "group": "Wild",
+   "note": "stand-ins: no free recording",
+   "now": [
+    "hurtcat",
+    "diecat"
+   ],
+   "options": [
+    {
+     "what": "a hedgehog screeching",
+     "own": false,
+     "file": "cry-armadillo-1.mp3"
+    },
+    {
+     "what": "the hedgehog, lower",
+     "own": false,
+     "file": "cry-armadillo-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Capybara",
+   "group": "Wild",
+   "note": "partly stand-ins",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a whistle, then a coypu’s moan",
+     "own": false,
+     "file": "cry-capybara-1.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Sabertooth",
+   "group": "Extinct",
+   "note": "extinct: nearest relatives",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a tiger, then its groan",
+     "own": false,
+     "file": "cry-smilodon-1.mp3"
+    },
+    {
+     "what": "a lion, then its moan",
+     "own": false,
+     "file": "cry-smilodon-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Irish elk",
+   "group": "Extinct",
+   "note": "extinct: nearest relatives",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "an American elk",
+     "own": false,
+     "file": "cry-irishelk-1.mp3"
+    },
+    {
+     "what": "a roe deer barking, slowed",
+     "own": false,
+     "file": "cry-irishelk-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Woolly mammoth",
+   "group": "Extinct",
+   "note": "extinct: nearest relatives",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a film library’s elephant",
+     "own": false,
+     "file": "cry-mammoth-1.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Hell pig",
+   "group": "Extinct",
+   "note": "extinct: nearest relatives",
+   "now": [
+    "hurtpig",
+    "diepig"
+   ],
+   "options": [
+    {
+     "what": "a farm pig, then a rattling breath",
+     "own": false,
+     "file": "cry-daeodon-1.mp3"
+    },
+    {
+     "what": "a peccary, slowed",
+     "own": false,
+     "file": "cry-daeodon-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Giant ape",
+   "group": "Extinct",
+   "note": "extinct: nearest relatives",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a gibbon, then a siamang, slowed",
+     "own": false,
+     "file": "cry-gigantopithecus-1.mp3"
+    },
+    {
+     "what": "a gibbon, squealing",
+     "own": false,
+     "file": "cry-gigantopithecus-2.mp3"
+    }
+   ]
+  },
+  {
+   "name": "Giant sloth",
+   "group": "Extinct",
+   "note": "extinct: nearest relatives",
+   "now": [
+    "hurtbig",
+    "diebig"
+   ],
+   "options": [
+    {
+     "what": "a panda, slowed",
+     "own": false,
+     "file": "cry-megatherium-1.mp3"
+    }
+   ]
+  }
+ ],
  "moves": [
   {
    "name": "Bite",

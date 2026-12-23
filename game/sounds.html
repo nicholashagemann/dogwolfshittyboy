@@ -21,6 +21,7 @@ summary{cursor:pointer;font-size:18px;margin-bottom:8px}
   <p>In each row: <b>Play all</b>, then <b>This one</b> when you hear the one you like (or press any sound yourself first). If none is right, press <b>None of these</b> and I will look for others. Your choices are kept and collect at the bottom: copy them to Claude when you are done. Nothing changes in the game until then.</p>
 </section>
 <section id="voices"><h2>Each animal its own voice</h2><p>All real recordings. <b>Bold</b>: that very animal. Not bold: its nearest relative or a stand-in. <a href="/music/finds/CREDITS.md" style="color:#ffd268">Who recorded them</a></p><table id="finds-animals"></table></section>
+<section><h2>Each animal its own cries</h2><p>Each button plays two: badly hurt, then dying. <b>Bold</b>: that very animal. Not bold: a relative or a stand-in for one or both.</p><table id="finds-cries"></table></section>
 <section><h2>Each move its own sound</h2><p>All real recordings, as loud as in a fight. <b>Bold</b>: a real animal doing it. Not bold: something that sounds like it.</p><table id="finds-moves"></table></section>
 <section><h2>New tunes for home: farm, den, lab, glacier</h2><p>As loud as they would play at home, half as loud as a fight. Each is about a minute; press another one whenever you have heard enough. The first in each row is what plays there now.</p><table id="homes"></table></section>
 <section><h2>New candidates for the two you did not like</h2><table id="new"></table></section>
@@ -101,7 +102,7 @@ const decide = (name, row, options) => {
     take.disabled = false;
     for (const { it } of options) it.classList.toggle('heard', it === option.it);
   };
-  for (const option of options) option.it.addEventListener('click', () => { queue = []; hear(option); });
+  for (const option of options) option.it.addEventListener('click', () => { queue = []; hear(option); }, { capture: true }); // before it plays: what it plays may be two sounds
   const all = button('Play all', 'all', `${name}: play all, one after another`, () => {
     quiet();
     queue = options.map((option) => () => { hear(option); option.play(); });
@@ -129,15 +130,15 @@ for (const [kind, list] of Object.entries(finds)) {
     if (group !== last) table.tBodies[0].insertRow().innerHTML = `<th colspan="4" class="group">${group}</th>`;
     last = group;
     const row = table.tBodies[0].insertRow();
-    const option = (words, look, written, path) => {
-      const play = () => { file(path); };
+    const option = (words, look, written, ...paths) => {
+      const play = () => { file(paths[0]); queue.unshift(...paths.slice(1).map((path) => () => { file(path); })); };
       return { it: button(words, look, `${name}: ${words}`, play), words: written, play };
     };
-    const old = option(name, `game ${isMade(now) ? 'made' : 'real'}`, 'as it is now', `/sounds/${now}.mp3`);
+    const old = option(name, `game ${[now].flat().some(isMade) ? 'made' : 'real'}`, 'as it is now', ...[now].flat().map((each) => `/sounds/${each}.mp3`));
     const fresh = options.map(({ what, own, file: path }, i) => option(capital(what), own ? 'real own' : 'real', `new ${i + 1} (${what})`, `/music/finds/${path}`));
     row.insertCell().append(old.it, Object.assign(document.createElement('div'), { className: 'note', textContent: note }));
     row.insertCell().append(...fresh.map(({ it }) => it));
-    decide(`${name}, new sound`, row, [old, ...fresh]);
+    decide(`${name}, new ${kind === 'cries' ? 'cries' : 'sound'}`, row, [old, ...fresh]);
   }
 }
 
