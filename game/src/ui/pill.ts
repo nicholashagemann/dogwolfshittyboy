@@ -73,5 +73,5 @@ export const paintPill = (pen: Pen, [x, y, w, h]: Box, { face: colour, ledge, ri
 };
 
 // Every status has a colour of its own, on its label and on the attack that causes it.
-export const MOODS: Readonly<Record<Mood, string>> = { bleed: '#ff9db0', poison: '#a6e05a', stun: '#ffd84f', blind: '#c9bce8', fear: '#86cdf5', rage: '#ff4a3d', up: '#a5ecb4', down: '#ff9a8c', used: '#b7aacb' };
+export const MOODS: Readonly<Record<Mood, string>> = { bleed: '#ff5c66', poison: '#a6e05a', stun: '#ffd84f', blind: '#c9bce8', fear: '#86cdf5', rage: '#ff8a2e', up: '#a5ecb4', down: '#ff9a8c', used: '#b7aacb' };
 export const EMPTY = 'rgba(16,10,32,.42)';

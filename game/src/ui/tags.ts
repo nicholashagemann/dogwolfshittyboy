@@ -5,7 +5,10 @@ import { STATUSES } from '../rules/moves.ts';
 import type { Status } from '../rules/moves.ts';
 import { STATS } from '../rules/species.ts';
 import type { Stat } from '../rules/species.ts';
+import { DOT } from './dots.ts';
+import { roleFor, wideIn } from './glyphs.ts';
 import type { Letter } from './letters.ts';
+import { spoken } from './pen.ts';
 
 // What is wrong with an animal, and how far its numbers have been pushed: little labels under its health, each explained when you point at it.
 export type Mood = Status | 'up' | 'down' | 'used';
@@ -16,10 +19,23 @@ const STATUS_HINTS: Readonly<Record<Status, string>> = {
 };
 export const signed = (value: number): string => (value > 0 ? `+${value}` : String(value));
 const turns = (count: number): string => `${count} more turn${count === 1 ? '' : 's'}`;
-const PER_ROW = 3;
-const SIZE = { w: 42, h: 11, across: 45, down: 13 };
-
 type Label = Omit<Tag, 'box'>;
+// Each label is as wide as its words, and a row of them is never wider than the health bar above it.
+const ROW = 132;
+const LABEL = { h: 11, down: 13, gap: 3, side: 4, top: 50 };
+export const sizeIn = (mood: Mood): number => (mood === 'rage' ? 1.15 : 0.9);
+const wide = ({ words, mood }: Label): number => wideIn(roleFor(sizeIn(mood)), spoken(words)) * DOT + LABEL.side * 2;
+const placed = (labels: readonly Label[], left: number): Tag[] => {
+  let [x, row] = [0, 0];
+  return labels.map((label) => {
+    const w = wide(label);
+    if (x > 0 && x + w > ROW) [x, row] = [0, row + 1];
+    const box = [left + x, LABEL.top + row * LABEL.down, w, LABEL.h] as const;
+    x += w + LABEL.gap;
+    return { ...label, box };
+  });
+};
+
 // Poison stays for the whole fight and a stun is over after one turn, so neither counts down.
 const lasting = (status: Status, left: number): string => {
   if (status === 'poison' || status === 'stun') return '';
@@ -45,8 +61,7 @@ const abilityTags = ({ creature, waited, edge, quick, shed, drank, raged, awake,
 };
 export const tagsOf = (fighter: Fighter, x: number): Tag[] => {
   const { status, mods } = fighter;
-  return [...abilityTags(fighter), ...STATUSES.filter((each) => status[each] > 0).map((each) => statusTag(each, status[each])), ...STATS.filter((each) => mods[each] !== 0).map((each) => statTag(each, mods[each]))]
-    .map(({ words, mood, hint }, i) => ({ words, mood, hint, box: [x + (i % PER_ROW) * SIZE.across, 50 + Math.floor(i / PER_ROW) * SIZE.down, SIZE.w, SIZE.h] }));
+  return placed([...abilityTags(fighter), ...STATUSES.filter((each) => status[each] > 0).map((each) => statusTag(each, status[each])), ...STATS.filter((each) => mods[each] !== 0).map((each) => statTag(each, mods[each]))], x);
 };
 
 // What a move did to anyone's numbers. The turn is recorded just before they change, so it is found by comparing with what came next.

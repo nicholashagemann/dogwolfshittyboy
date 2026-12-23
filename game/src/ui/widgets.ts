@@ -16,12 +16,13 @@ import type { Rated } from './chart.ts';
 import { paintLives } from './lives.ts';
 import type { Desk } from './page.ts';
 import { CAPTION, linesIn } from './pen.ts';
+import { paintBar } from './partbars.ts';
 import type { Pen } from './pen.ts';
 import { paintCard, paintChip } from './controls.ts';
 import { MOODS } from './pill.ts';
 import type { Touch } from './pill.ts';
 import { paintSheet } from './sheet.ts';
-import { tagsOf } from './tags.ts';
+import { sizeIn, tagsOf } from './tags.ts';
 
 // What pressing something means: only a change to what you are about to choose, or something that really happens.
 export type Lean =
@@ -68,6 +69,7 @@ export type Widget =
   | (Pressable & { readonly kind: 'spot' })
   | { readonly kind: 'sheet'; readonly at: number } // how to play, over everything else
   | { readonly kind: 'plate'; readonly x: number; readonly fighter: Fighter; readonly level: number }
+  | { readonly kind: 'bar'; readonly part: Exclude<Part, 'body'>; readonly full: number; readonly under: boolean; readonly box: Box } // what is left of a part of yours, over it or under it
   | { readonly kind: 'chart'; readonly x: number; readonly y: number; readonly animals: readonly Rated[] }
   | { readonly kind: 'words'; readonly x: number; readonly y: number; readonly words: string }
   | { readonly kind: 'icon'; readonly x: number; readonly y: number; readonly icon: Icon }
@@ -81,7 +83,7 @@ const healthTint = (hp: number): readonly [string, string] => {
 
 const paintTag = (pen: Pen, words: string, mood: keyof typeof MOODS, [x, y, w, h]: Box): void => {
   pen.slab([x, y, w, h], INK, 3.5);
-  pen.text(words, x + w / 2, y + (mood === 'rage' ? 1.25 : 2), MOODS[mood], { align: 'middle', room: w - 5, ...(mood === 'rage' ? { size: 1.15 } : { size: 0.9 }) });
+  pen.text(words, x + w / 2, y + (mood === 'rage' ? 1.25 : 2), MOODS[mood], { align: 'middle', size: sizeIn(mood) });
 };
 // Lives left, and lives used up: a patched-up heart each, grey once it is gone.
 const HEART = 13;
@@ -134,6 +136,7 @@ const paintWords = (pen: Pen, { x, y, words }: Of<'words'>): void => {
 const paintStill = (pen: Pen, widget: Exclude<Widget, { kind: 'card' | 'chip' }>): void => {
   switch (widget.kind) {
     case 'spot': break;
+    case 'bar': { paintBar(pen, widget); break; }
     case 'sheet': { paintSheet(pen, widget.at); break; }
     case 'field': { paintField(pen, widget); break; }
     case 'plate': { paintPlate(pen, widget); break; }

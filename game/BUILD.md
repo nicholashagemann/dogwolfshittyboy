@@ -18,7 +18,7 @@ Kept outside the repo's lint rules on purpose: the sprite engine in `../prototyp
    - Aim buttons sit on the real parts: `reach.spots` through `toScreen`.
    - Lab and map: animal centred in about 292 to 478 with `standAlone`. After a win: the whole field.
    - Lab, map and win use `farm`. Fights use `wild` or `mutated` by `roundOf(run)`, and the header shows the mutated name in round two.
-   - Choosing Feast plays the meal (92 frames at 12 a second) with a Skip button before the next fight.
+   - Choosing Feast plays the meal (92 frames at 12 a second; the DNA it brought rises from frame 78, over the burp at 81) with a Skip button before the next fight.
    - Reduced motion turns off drifting air and shake.
 2. `src/places/mutated.ts:8`: `ancientWoods` is one over the complexity limit. Simplify it, don't loosen the rule.
 3. Hogzilla: keeps its place on the left and grows with each feast until mostly legs are left. It's a joke, so it should look like one. Check several sizes.

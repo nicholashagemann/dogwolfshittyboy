@@ -4,6 +4,7 @@ import type { Pen } from './pen.ts';
 import { INK, TINTS } from './brush.ts';
 import type { Gesture } from './motions.ts';
 import { paintBurst } from './moods.ts';
+import { MOODS } from './pill.ts';
 import type { Side } from '../rules/fight.ts';
 import type { Tone } from './letters.ts';
 import type { Status } from '../rules/moves.ts';
@@ -111,7 +112,7 @@ export const SAID = 24; // two seconds
 export const INSIDE = 9; // how far they stay from the edge of the picture
 export const STAND = 26;
 export const TONES: Readonly<Record<Tone, string>> = {
-  up: '#a5ecb4', down: '#ff9a8c', status: '#dcb3ff', guard: '#a5e3f0', dodge: '#ffffff', part: '#ffb056', focus: '#ffe98a', charge: '#ff9fd6', over: '#cbc3d8', stand: '#ffd35c',
+  up: '#a5ecb4', down: '#ff9a8c', status: '#dcb3ff', guard: '#a5e3f0', dodge: '#ffffff', part: '#ffb056', focus: '#ffe98a', charge: '#ff9fd6', over: '#cbc3d8', stand: '#ffd35c', bleed: MOODS.bleed,
 };
 const paintSaid = (pen: Pen, { words, tone, x, y, life, span: [from, to] }: Extract<Effect, { kind: 'said' }>): void => {
   const grown = tone === 'stand' ? 2.3 + Math.max(0, 3 - (STAND - life)) * 0.5 : 1.25; // a Last Stand lands big, and settles

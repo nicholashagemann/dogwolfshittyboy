@@ -174,8 +174,6 @@ const mapPage = (game: Game, scene: At<'map'>, showing: Showing): Page => {
       }))),
       { kind: 'plate', x: 118, fighter: self, level: levelIn(run) }, ...livesSpots(self, 118),
       ...chartAt(198, 150, self),
-      { kind: 'icon', x: 420, y: 26, icon: 'helix' },
-      { kind: 'words', x: 448, y: 24, words: String(run.dna) },
       { kind: 'words', x: 330, y: 201, words: showing.caption },
       chip(HEAL, { kin: 'heal', ...healing(scene), press: act(open.find((action) => action.do === 'heal')) }),
       ...mendChips(scene, open),
@@ -210,7 +208,7 @@ const spoilsPage = (game: Game, scene: At<'spoils'>, showing: Showing): Page => 
     ...whereabouts(scene), ...resting(asItIs(self), FIELDWIDE, showing), alt: `${titleOf(self.creature)} won, ${points(self.hp)} health left`,
     widgets: [
       ...cards(list), { kind: 'plate', x: 226, fighter: self, level: levelIn(run) }, ...livesSpots(self, 226),
-      { kind: 'icon', x: 420, y: 26, icon: 'helix' }, { kind: 'words', x: 448, y: 24, words: String(run.dna) }, { kind: 'words', x: 292, y: 230, words: showing.caption },
+      { kind: 'words', x: 292, y: 230, words: showing.caption },
     ],
   };
 };

@@ -61,7 +61,7 @@ check('a part that breaks is named once, when it breaks', () => {
 });
 check('a status is said when it takes hold, when it hurts and when it is over', () => {
   const stab = heard({ you: 'smilodon', foe: 'bison', move: 'special', prepare: ({ you }) => { you.charge.special = 6; } });
-  assert.ok(stab.some(({ on, words, tone }) => on === 'foe' && words === 'bleeding' && tone === 'status'));
+  assert.ok(stab.some(({ on, words, tone }) => on === 'foe' && words === 'bleeding' && tone === 'bleed')); // in red
   const last = over('you', { you: 'dog', foe: 'bison', move: 'guard', foeMove: 'guard', prepare: ({ you }) => { Object.assign(you.status, { bleed: 1, poison: 1 }); } });
   assert.match(last[0] ?? '', /^bleeding: -[1-9]/);
   assert.match(last[1] ?? '', /^poison: -[1-9]/);

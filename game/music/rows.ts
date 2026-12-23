@@ -12,7 +12,7 @@ export const NONE = 'none of these, find others';
 const capital = (words: string): string => words.slice(0, 1).toUpperCase() + words.slice(1);
 
 const NAMES: Readonly<Partial<Record<VoiceName, string>>> = {
-  chew: 'A feast bite', mutate: 'Buying a mutation', beat: 'Win: one drum beat', apex: 'Win: the fanfare', yip: 'Fox', bark: 'Dog', howl: 'Wolf', yowl: 'Cat', hiss: 'Hiss (skunk, opossum, porcupine)', badger: 'Badger', snarl: 'Cougar', bellow: 'Bull', bugle: 'Elk',
+  chew: 'A feast bite', burp: 'The burp after a feast', mutate: 'Buying a mutation', beat: 'Win: one drum beat', apex: 'Win: the fanfare', yip: 'Fox', bark: 'Dog', howl: 'Wolf', yowl: 'Cat', hiss: 'Hiss (skunk, opossum, porcupine)', badger: 'Badger', snarl: 'Cougar', bellow: 'Bull', bugle: 'Elk',
   laugh: 'Hyena', screech: 'Monkey', trumpet: 'Elephant', ape: 'Gorilla', bleat: 'Goat', neigh: 'Horse', grunt: 'Boar', squeal: 'Pig', snort: 'Snort (giraffe, rhino, hare)', drum: 'Chest drumming',
   hurtcat: 'Hurt: cat', hurtdog: 'Hurt: dog', hurtgoat: 'Hurt: goat', hurtpig: 'Hurt: pig', hurthorse: 'Hurt: horse', hurtbig: 'Hurt: giant', diecat: 'Death: cat', diedog: 'Death: dog', diegoat: 'Death: goat', diepig: 'Death: pig', diebig: 'Death: giant',
 };

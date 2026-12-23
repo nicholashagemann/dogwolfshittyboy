@@ -68,10 +68,10 @@ check('at a feast both show their wounds: the one that eats, and what is left of
   assert.ok(differences(whole[0], torn[0]) > 400, 'the loser looks whole');
   assert.equal(differences(whole.at(-1), torn.at(-1)), 0);
 });
-check('every bite of the feast is heard, and it shows the one that eats', () => {
+check('every bite of the feast is heard, then one burp, and it shows the one that eats', () => {
   const meal = startMeal(licking().scene, 'feast', 3);
   assert.ok(meal !== null);
-  assert.deepEqual(heard(meal), ['chew', 'chew', 'chew', 'chew', 'chew']);
+  assert.deepEqual(heard(meal), ['chew', 'chew', 'chew', 'chew', 'chew', 'burp']);
   assert.match(meal.alt, /eating$/);
 });
 check('a feast on an opossum is no feast: it bends down, the opossum jumps up with one sound and a few big words, and nothing is chewed', () => {
@@ -92,7 +92,7 @@ check('any other feast is eaten, and says nothing', () => {
   Object.assign(at(won, 'spoils').hunt.foes[0] ?? {}, { creature: born(purebred('wolf')) });
   const meal = mealAfter(won, act(won, { do: 'feast' }), { do: 'feast' }, 3);
   assert.ok(meal !== null);
-  assert.equal(heard(meal).length, 5);
+  assert.deepEqual(heard(meal), ['chew', 'chew', 'chew', 'chew', 'chew', 'burp']);
   assert.deepEqual(watch(meal).flatMap(saysOf), []);
   assert.equal(mealAfter(won, act(won, { do: 'stalk' }), { do: 'stalk' }, 3), null);
 });

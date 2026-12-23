@@ -70,6 +70,7 @@ export const RECIPES: Readonly<Record<VoiceName, Clip>> = {
   heart: { seconds: 0.9, layers: [{ file: 'heart1-15' }] },
   lick: { seconds: 0.7, layers: [{ file: 'licking' }] },
   chew: { seconds: 0.95, layers: [{ file: 'tearing', rate: 0.8 }, { file: 'squish', rate: 0.7, at: 0.35, loud: 0.8 }] },
+  burp: { seconds: 0.7, layers: [{ file: 'burp-hollow' }] },
   mutate: { seconds: 1.5, layers: [{ file: 'chime-mutate' }, { file: 'squish', rate: 0.5, at: 0.1, loud: 0.8 }] },
   beat: { seconds: 0.9, layers: [{ file: 'drum-beat' }] },
   apex: { seconds: 3.6, layers: [{ file: 'chime-apex' }] },

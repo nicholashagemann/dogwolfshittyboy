@@ -1,7 +1,7 @@
 // Eating what you beat: the loser lies flat with crossed-out eyes, and the winner pulls it apart down to the ribs.
 import { draw, flat, BODY, HEAD, W, H, GX, GY } from './beast.js';
 
-export const FEAST = { width: 560, height: 250, frames: 92 };
+export const FEAST = { width: 560, height: 300, frames: 92 };
 const BITES = 5, WALK = 12, EACH = 12, DONE = WALK + BITES * EACH;
 const ease = t => t * t * (3 - 2 * t), seg = (t, a, b) => ease(Math.max(0, Math.min(1, (t - a) / (b - a))));
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
@@ -56,6 +56,9 @@ export const feast = (eater, foe) => {
       dot(x - 1, y - 1, INK, i % 3 ? 3 : 4, i % 3 ? 3 : 4); dot(x, y, i % 4 === 3 ? BONE : RED[2 + i % 2], i % 3 ? 1 : 2);
     }
     if (burp) { const q = (t - DONE - 9) / 6; for (let i = 0; i < 6; i++) { const r = 2 + (1 - Math.abs(i - 3) / 3) * 3 * q; dot(mouth[0] + 4 + i * 3 * q + q * 8, mouth[1] - 3 - q * 7 + (i % 2) * 4 - r / 2, i % 2 ? [190, 226, 120] : [150, 198, 90], Math.ceil(r)); } }
-    if (t >= DONE + 6) { const y = mouth[1] - 26 - (t - DONE - 6) * .8; for (let i = 0; i < 18; i++) { const s = Math.sin(i * .55 + t * .25), x = mouth[0] - 6; dot(x + s * 5, y + i, [255, 201, 77], 2); dot(x - s * 5, y + i, [95, 224, 224], 2); if (i % 4 === 1) for (let q = -3; q <= 3; q++) if (Math.abs(q) < Math.abs(s * 5) - 1) dot(x + q, y + i, [244, 231, 198]); } }
+    if (t < DONE + 6) return null;
+    const x = Math.round(mouth[0] + 15), y = Math.round(mouth[1] - 37 - (t - DONE - 6) * .8); // the DNA, over the burp
+    for (let i = 0; i < 18; i++) { const s = Math.sin(i * .55 + t * .25); dot(x + s * 5, y + i, [255, 201, 77], 2); dot(x - s * 5, y + i, [95, 224, 224], 2); if (i % 4 === 1) for (let q = -3; q <= 3; q++) if (Math.abs(q) < Math.abs(s * 5) - 1) dot(x + q, y + i, [244, 231, 198]); }
+    return [x, y]; // its middle and its top, for whoever writes the number beside it
   };
 };

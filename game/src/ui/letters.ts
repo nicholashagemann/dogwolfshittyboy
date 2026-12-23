@@ -2,7 +2,7 @@ import { movesOf, perk } from '../rules/creature.ts';
 import type { Fight, FightEvent, Fighter, Side } from '../rules/fight.ts';
 import type { Game } from '../rules/game.ts';
 import { PARTS, STATUSES } from '../rules/moves.ts';
-import type { Status } from '../rules/moves.ts';
+import type { Part, Status } from '../rules/moves.ts';
 import { RULES } from '../rules/balance.ts';
 import { livesOf } from '../rules/lives.ts';
 import { addCharge } from '../rules/wounds.ts';
@@ -12,12 +12,13 @@ import { points } from './points.ts';
 import { changesOf } from './tags.ts';
 
 // What is said over an animal's head, at the moment it happens. All of it is read from what the turn recorded, so it cannot drift from the rules.
-export type Tone = 'up' | 'down' | 'status' | 'guard' | 'dodge' | 'part' | 'focus' | 'charge' | 'over' | 'stand';
-export type Letter = { readonly on: Side; readonly words: string; readonly tone: Tone };
+export type Tone = 'up' | 'down' | 'status' | 'guard' | 'dodge' | 'part' | 'focus' | 'charge' | 'over' | 'stand' | 'bleed';
+export type Letter = { readonly on: Side; readonly words: string; readonly tone: Tone; readonly part?: Part }; // part: if it is about one part, and not about all of the animal
 type Of<Kind extends FightEvent['kind']> = Extract<FightEvent, { kind: Kind }>;
 
 const TAKES_HOLD: Readonly<Record<Status, string>> = { bleed: 'bleeding', poison: 'poisoned', stun: 'stunned', blind: 'blinded', fear: 'afraid', rage: 'enraged' };
 const NAMES: Readonly<Record<Status | 'thorns', string>> = { bleed: 'bleeding', poison: 'poison', stun: 'stun', blind: 'blindness', fear: 'fear', rage: 'rage', thorns: 'thorns' };
+const toneOf = (from: keyof typeof NAMES): Tone => (from === 'bleed' ? 'bleed' : 'status'); // blood is red
 const other = (side: Side): Side => (side === 'you' ? 'foe' : 'you');
 
 // The most that any of its moves lost: a body attack takes from all of them at once.
@@ -37,7 +38,7 @@ const guardLetters = ({ result, after }: Of<'move'>, was: Fight, on: Side): Lett
   return [{ on, tone: 'guard', words: missed ? 'broke through: no focus' : 'broke through' }];
 };
 export const partLetters = (was: Fighter, is: Fighter, on: Side): Letter[] => [
-  ...PARTS.filter((part) => was.parts[part] > 0 && is.parts[part] === 0).map((part): Letter => ({ on, tone: 'part', words: `${part} broken` })),
+  ...PARTS.filter((part) => was.parts[part] > 0 && is.parts[part] === 0).map((part): Letter => ({ on, tone: 'part', words: `${part} broken`, part })),
   ...(is.shed && !was.shed ? [{ on, tone: 'part', words: 'shed' } as const] : []),
 ];
 const moveLetters = (event: Of<'move'>, was: Fight): Letter[] => {
@@ -86,8 +87,8 @@ const harmed = (event: Of<'harm'>, was: Fight, next: Fight | null): number =>
 export const lettersFor = (event: FightEvent, was: Fight, next: Fight | null): Letter[] => {
   switch (event.kind) {
     case 'move': return [...luckLetters(event), ...moveLetters(event, was), ...SIDES.flatMap((on) => (saved(event, next, on) ? [] : healed(was[on].hp, event.after[on].hp, on))), ...stolenLetters(event), ...(next === null ? [] : changesOf(event, next))];
-    case 'status': return [{ on: event.on, tone: 'status', words: TAKES_HOLD[event.status] }];
-    case 'harm': return [{ on: event.on, tone: 'status', words: `${NAMES[event.from]}: -${harmed(event, was, next)}` }];
+    case 'status': return [{ on: event.on, tone: toneOf(event.status), words: TAKES_HOLD[event.status] }];
+    case 'harm': return [{ on: event.on, tone: toneOf(event.from), words: `${NAMES[event.from]}: -${harmed(event, was, next)}` }];
     case 'last': return [{ on: event.on, tone: 'stand', words: 'Last Stand' }];
     case 'ruse': return [{ on: event.on, tone: 'stand', words: 'played dead' }];
     case 'life': return [{ on: event.on, tone: 'stand', words: livesLeft(livesOf(event.after.you)) }];

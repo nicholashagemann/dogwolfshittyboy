@@ -1,4 +1,4 @@
-import { GOLD, INK } from './brush.ts';
+import { CREAM, GOLD, INK } from './brush.ts';
 import { mix, pictureOf, sizeOf } from './dots.ts';
 import type { PictureId } from './dots.ts';
 import type { Effect } from './facts.ts';
@@ -98,8 +98,9 @@ const stand = (width: Width, flags: readonly Flag[], noted: boolean): Stood[] =>
   });
 };
 const paintFlag = (pen: Pen, { flag: { needs, tint }, said, left, w }: Stood, lit: boolean, [x, y]: Box): void => {
-  const [back, ink] = lit ? [tint, INK] : [INK, tint];
+  const [back, ink] = lit && tint !== MOODS.bleed ? [tint, INK] : [INK, tint]; // red would be lost on a red card, so bleeding stays on ink
   pen.slab([x + left, y + FLAG.y, w, FLAG.h], back, 2);
+  if (lit && back === INK) pen.ring([x + left, y + FLAG.y, w, FLAG.h], CREAM, 2, 0.5);
   pen.tip(x + pipX(needs - 1) + PIP.w / 2, y + FLAG.y + FLAG.h, FLAG.tip, back);
   say(pen, said, [x + left + w / 2, y + 22.1], ink, { size: TINY, align: 'middle' });
 };

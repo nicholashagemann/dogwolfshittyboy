@@ -10,7 +10,7 @@ import { recordPage } from './record.ts';
 import { paintEffect, paintLetters } from './effects.ts';
 import type { Effect } from './effects.ts';
 import { canvas, form, input, stage, turn, world } from './elements.ts';
-import { corners, paintHeader } from './header.ts';
+import { corners, dnaOn, paintHeader } from './header.ts';
 import { showCredits } from './credits.ts';
 import { flip, recallQuiet } from './hush.ts';
 import { lean } from './lean.ts';
@@ -177,15 +177,15 @@ const paintOver = (zoom: number): void => {
 };
 
 const render = (): void => {
-  const page = look();
+  const [page, dna] = [look(), dnaOn(app)];
   const quakes = !calm.matches && page.beasts.some(({ stage: { quake } }) => quake >= 0.5);
   view.paint({ place: page.scene, zoom: page.zoom, tick: app.tick, jolt: jolt(app.shake, quakes, app.tick), calm: calm.matches || isEnding(), spare: app.spare }, (inside) => { paintInside(inside, page); });
   pen.clear();
-  paintHeader(pen, { place: page.place, step: page.step, quiet: speaker.quiet, settings: !app.asking });
+  paintHeader(pen, { place: page.place, step: page.step, dna, quiet: speaker.quiet, settings: !app.asking });
   for (const widget of page.widgets) paint(pen, widget, buttons.touch(widget));
   paintOver(page.zoom);
   canvas.setAttribute('aria-label', page.alt);
-  buttons.show([...page.widgets, ...(isEnding() || app.choice.desk === 'howto' ? [] : corners(app.asking ? null : away(), speaker.quiet, app.spare.y))].filter((widget) => 'press' in widget), app.scale);
+  buttons.show([...page.widgets, ...(isEnding() || app.choice.desk === 'howto' ? [] : corners(app.asking ? null : away(), speaker.quiet, app.spare.y, dna))].filter((widget) => 'press' in widget), app.scale);
   if (form.hidden === isTyping()) {
     form.hidden = !isTyping();
     if (isTyping()) input.focus();

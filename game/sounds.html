@@ -25,7 +25,7 @@ summary{cursor:pointer;font-size:18px;margin-bottom:8px}
 <section><h2>Each animal its own cries</h2><p>Each button plays two: badly hurt, then dying. <b>Bold</b>: that very animal. Not bold: a relative or a stand-in for one or both.</p><table id="finds-cries"></table></section>
 <section><h2>Each move its own sound</h2><p>All real recordings, as loud as in a fight. <b>Bold</b>: a real animal doing it. Not bold: something that sounds like it.</p><table id="finds-moves"></table></section>
 <section><h2>New tunes for home: farm, den, lab, glacier</h2><p>As loud as they would play at home, half as loud as a fight. Each is about a minute; press another one whenever you have heard enough. The first in each row is what plays there now.</p><table id="homes"></table></section>
-<section><h2>New candidates for the two you did not like</h2><table id="new"></table></section>
+<section><h2>The burp after a feast, and new candidates for the two you did not like</h2><table id="new"></table></section>
 <section><h2>What comes of them, as it is now</h2><table id="outcomes"></table></section>
 <details><summary>Older candidates, from before the two lists above</summary>
 <section><h2>Animals, as they are now</h2><table id="animals"></table></section>
@@ -68,7 +68,7 @@ const { capital, nameOf, takesOf, findName, newWords, spareWords, takeWords, tun
 const [, made] = (await (await fetch('/music/CREDITS.md')).text()).split(/^## (?:Made with Stable Audio|Standing by)/m);
 const isMade = (voice) => RECIPES[voice].layers.some(({ file }) => made.includes(`\`${file}\``));
 const REAL = ['howl-2', 'howl-4', 'howl-5', 'hiss-2', 'lion-2', 'bison-2', 'bleat-2', 'bugle-2']; // the others that are recordings
-const NEW = ['mutate', 'beat'];
+const NEW = ['burp', 'mutate', 'beat'];
 const $ = (id) => document.querySelector(`#${id}`);
 const speaker = new Speaker(), split = VOICE_NAMES.indexOf('hit'), animals = VOICE_NAMES.indexOf('bark');
 const other = new Audio(); // as loud as the game: sounds 0.45, music 0.35

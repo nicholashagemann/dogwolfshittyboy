@@ -1,7 +1,7 @@
 import type { VoiceName } from '../src/sound/voices.ts';
 import type { Clip } from './clip.ts';
 
-// Recordings anyone may use, standing by for every sound that was made with Stable Audio, or that is not good enough yet. None is in the game.
+// Recordings anyone may use, standing by for every sound that was made with Stable Audio, or that is not good enough yet, or not chosen yet. None is in the game.
 // To take one: choose it on the listening page, then `pbpaste | npm run pick`.
 export type Spare = Clip & { readonly what: string }; // what: what you are really hearing
 export const SPARES: Readonly<Partial<Record<VoiceName, readonly Spare[]>>> = {
@@ -36,6 +36,12 @@ export const SPARES: Readonly<Partial<Record<VoiceName, readonly Spare[]>>> = {
     { what: 'blood sucking and bones cracking', seconds: 1.5, layers: [{ file: 'bloodsuck-4', rate: 0.8 }, { file: 'crunch3-9', at: 0.45, rate: 0.8 }, { file: 'crunch3-6', at: 0.85, rate: 0.7 }] },
     { what: 'a heartbeat, then ripping and wet chewing', seconds: 1.5, layers: [{ file: 'heart1-15', rate: 0.8 }, { file: 'rip-7', at: 0.5, rate: 0.6, loud: 0.8 }, { file: 'squish', at: 0.6, rate: 0.5 }] },
     { what: 'a person growling like a monster, and cracking', seconds: 1.5, layers: [{ file: 'ogre-1', rate: 0.75 }, { file: 'crunch3-9', at: 0.3, rate: 0.7, loud: 0.7 }] },
+  ],
+  burp: [
+    { what: 'a big burp, short and sudden', seconds: 0.6, layers: [{ file: 'burp-big' }] },
+    { what: 'a low belch that ends in clicks', seconds: 0.65, layers: [{ file: 'burp-low' }] },
+    { what: 'a medium burp', seconds: 0.7, layers: [{ file: 'burp-medium' }] },
+    { what: 'a belch that sinks at the end', seconds: 0.8, layers: [{ file: 'burp-ezwa' }] },
   ],
   beat: [
     { what: 'a huge drum', seconds: 0.9, layers: [{ file: 'giant-2', rate: 0.9 }] },

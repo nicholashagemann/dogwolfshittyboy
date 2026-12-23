@@ -50,6 +50,7 @@ Every take in `takes/` that `recipes.ts` uses. Nothing here needs a credit in th
 | `ghost-17` | Spooky eerie ghost wind; synthesized tape | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_MAGIC |
 | `arrow2-0` | Hard arrow thud into wooden po | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_WEAPONS |
 | `heart1-15` | Human heartbeat | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/SSE_Library_HUMAN |
+| `burp-hollow` | HMNBurp-Blue Snowball Microphone_Low, Hollow | Nicholas A. Judy | CC0 | https://archive.org/details/designers-choice-complete |
 
 ## Played on the instruments of the music (VSCO 2 CE, CC0)
 
@@ -65,7 +66,7 @@ Stability AI Community License: free to sell while the business earns under 1 mi
 
 ## Standing by, not in the game
 
-Cut from recordings in `spares/`, one or more for every sound above that came from Stable Audio, and for the two that are not good enough yet: buying a mutation, and the drum beat after a win. Recipes in `spares.ts`.
+Cut from recordings in `spares/`, one or more for every sound above that came from Stable Audio, for the two that are not good enough yet (buying a mutation, and the drum beat after a win), and for the burp after a feast. Recipes in `spares.ts`.
 
 | Take | What | Recorded by | Licence | Source |
 |---|---|---|---|---|
@@ -104,3 +105,7 @@ Cut from recordings in `spares/`, one or more for every sound above that came fr
 | `giant-3` | Huge Drum or Fantasy Footsteps. | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Sci-Fi |
 | `bloodsuck-4` | Blood Sucking | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Sci-Fi |
 | `ogre-1` | Big Animal Growling Performed by Human | USC Cinema / Sunset Editorial | CC0 | https://archive.org/details/Red_Library_Animals_Misc |
+| `burp-big` | HMNBurp-Blue Snowball Microphone, CU_Big | Nicholas A. Judy | CC0 | https://archive.org/details/designers-choice-complete |
+| `burp-low` | HMNBurp-Blue Snowball Microphone_Belch, Low | Nicholas A. Judy | CC0 | https://archive.org/details/designers-choice-complete |
+| `burp-medium` | HMNBurp-Samsung Galaxy Smartphone, CU_Medium | Nicholas A. Judy | CC0 | https://archive.org/details/designers-choice-complete |
+| `burp-ezwa` | Burp | ezwa | public domain | https://commons.wikimedia.org/wiki/File:Burp.ogg |

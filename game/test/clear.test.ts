@@ -19,7 +19,7 @@ import { pageFor } from '../src/ui/pages.ts';
 import { roleFor, wideIn } from '../src/ui/glyphs.ts';
 import { DOT } from '../src/ui/dots.ts';
 import { CAPTION, linesIn, spoken } from '../src/ui/pen.ts';
-import { changesOf, tagsOf } from '../src/ui/tags.ts';
+import { changesOf, sizeIn, tagsOf } from '../src/ui/tags.ts';
 import { flagsOf } from '../src/ui/attack.ts';
 import { signOn } from '../src/ui/controls.ts';
 import { AREAS, GROWTHS, KINS, MOVES, SHUT, STONE } from '../src/ui/pill.ts';
@@ -128,7 +128,17 @@ check('statuses and changed numbers stay under the health bar, each explained, a
   you.mods.attack = -2;
   assert.deepEqual(tagsOf(you, 336).map(({ words, hint }) => [words, hint]), [['rage', 'rage: hits harder but cannot guard, 2 more turns'], ['attack -2', 'attack -2 for the rest of this fight']]);
   Object.assign(you.status, { bleed: 1, poison: 1, stun: 1, blind: 1, fear: 1 });
-  for (const { box: [x, , w] } of tagsOf(you, 336)) assert.ok(x + w <= 474);
+  for (const stat of ['defense', 'speed', 'dodge', 'senses'] as const) you.mods[stat] = -3;
+  Object.assign(you, { edge: true, quick: true, waited: 3 });
+  for (const left of [118, 226, 336]) {
+    const all = tagsOf(you, left);
+    for (const [i, { box: [x, y, w, h], words, mood }] of all.entries()) {
+      assert.ok(x >= left && x + w <= left + 132 && y + h <= 115, `${words}: from ${x} to ${x + w}, down to ${y + h}`); // as wide as the health bar above it
+      const spare = w - wideIn(roleFor(sizeIn(mood)), spoken(words)) * DOT;
+      assert.ok(spare >= 6 && spare <= 9, `${words}: ${spare} left over`); // as wide as its own words
+      for (const { box: [x2, y2, w2] } of all.slice(i + 1)) assert.ok(y2 !== y || x + w < x2 || x2 + w2 < x, words);
+    }
+  }
 });
 
 const lab = (mixing: boolean, choice: Partial<Choice>) => pageFor({ ...newGame(1), mixing, scene: { at: 'lab', parents: ['dog', 'cat'] } }, { ...UNDECIDED, ...choice }, STILL).widgets;

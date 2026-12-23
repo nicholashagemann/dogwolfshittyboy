@@ -68,9 +68,9 @@ const BACKROOM = 157;
 const BIGGEST = 1.5; // a hogzilla that has grown more has its back out of the picture
 const overBack = ({ reach, growth }: Standing): boolean => reach.top * growth + 8 > ROOM && growth < BIGGEST;
 const overBackX = ({ x, reach, growth }: Standing, d: number): number => x - d * reach.back * growth * 0.35;
-export const hangsAt = (them: Standing, d: number): number => (overBack(them) ? overBackX(them, d) : spotOn(them, d, 'head').x);
-// Whoever calls out moves its head into the words over it.
-export const besideCall = (stand: Stand, by: Side): number => overBackX(stand[by], FACING[by]);
+const hangsAt = (them: Standing, d: number): number => (overBack(them) ? overBackX(them, d) : spotOn(them, d, 'head').x);
+// The middle of an animal, from its nose to the end of its tail. Words about all of it hang there, and only words about one part hang at that part.
+export const middleOf = ({ x, reach, growth }: Standing, d: number): number => x + (d * (reach.front - reach.back) * growth) / 2;
 const ASIDE = 32;
 const ABOVE = 58; // from the middle of its body to clear of its back
 const SITTING = 38; // and of whoever sits on it
@@ -81,10 +81,15 @@ const isCrowded = (them: Standing): boolean => them.reach.spots.head[1] * them.g
 export const raised = (event: Moved): number => (isOnTop(motionIn(event)) ? SITTING : 0);
 // How high whoever strikes flies on after the blow: a fox bursts out of the snow, past the number.
 const leapt = (name: MotionName): number => Math.max(0, ...motion(name).keys.filter(([frame]) => frame >= motion(name).hit).map(([, { rise = 0 }]) => rise));
+// How far whoever dodges has stepped out of the way.
+export const backed = (event: Moved, stand: Stand): number => {
+  const on = other(event.by);
+  return event.result === 'dodged' ? steppedBack(event, motionIn(event), geneOf(event.after[on].creature), roomBehind(stand, on)) : 0;
+};
 export const overhead = (event: Moved, stand: Stand): number => {
   const [name, on, d] = [motionIn(event), other(event.by), FACING[event.by]];
   const [me, them] = [stand[event.by], stand[on]];
-  const back = event.result === 'dodged' ? steppedBack(event, name, geneOf(event.after[on].creature), roomBehind(stand, on)) : 0;
+  const back = backed(event, stand);
   const rider = isOnTop(name) ? riderAt(lungeOf(event, stand), name) : null; // words keep off the face of whoever sits on its back
   if (rider !== null) return me.x + d * (isCrowded(them) ? rider.nose + ASIDE : rider.back);
   const head = (hangsAt(them, -d) - me.x) * d + back;

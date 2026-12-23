@@ -1,15 +1,16 @@
 import type { Fight, FightEvent, Side } from '../rules/fight.ts';
 import type { Game } from '../rules/game.ts';
+import { WORLD } from '../places/plot.ts';
 import { FIELD, standFor, toScreen, zoomFor } from './camera.ts';
 import { INSIDE, SAID, STAND } from './effects.ts';
 import type { Effect } from './effects.ts';
 import { endLetters, focusLetters, lettersFor, partLetters } from './letters.ts';
 import type { Letter } from './letters.ts';
-import { besideCall, hangsAt, overhead, raised, partEffects, spotOn } from './blow.ts';
+import { backed, FACING, middleOf, partEffects, raised, spotOn } from './blow.ts';
 import { effectsOf, fightIn, lastEffects } from './playback.ts';
 import type { Frame, Playback } from './playback.ts';
 
-// Where letters go: over the head of the animal they belong to, each on a row of its own, clear of the damage numbers and of the other animal's letters.
+// Where letters go: over the middle of the animal they belong to, or over the part they are about, each on a row of its own, clear of the damage numbers and of the other animal's letters.
 const CEILING = 76; // the plates and their labels are above this
 const LOWEST = 190;
 const ROW = 13;
@@ -23,7 +24,7 @@ export const rowsOf = (effect: Effect, zoom: number): Rows | null => {
   return [y - RISE - 1, y + 13];
 };
 
-// First over the head, then higher and higher, and under it when there is no more room above.
+// First over the animal, then higher and higher, and under it when there is no more room above.
 const tallOf = (tone: Letter['tone']): number => (tone === 'stand' ? HEIGHT.stand : HEIGHT.plain);
 const rowsOn = (effects: readonly Effect[], side: Side, zoom: number): Rows[] =>
   effects.flatMap((effect) => ('on' in effect && effect.on === side ? [rowsOf(effect, zoom)] : [])).filter((rows) => rows !== null);
@@ -50,16 +51,18 @@ const sidesOf = (fight: Fight, zoom: number): Readonly<Record<Side, readonly [nu
   const [split] = toScreen([(mine + theirs) / 2, 0], zoom);
   return { you: [FIELD.x + INSIDE, split - 2], foe: [split + 2, FIELD.x + FIELD.w - INSIDE] };
 };
-type Over = Readonly<Partial<Record<Side, { readonly x: number; readonly up: number }>>>; // where the letters of someone who is being struck go
+type Over = Readonly<Partial<Record<Side, { readonly back: number; readonly up: number }>>>; // how far someone who is being struck has stepped back, and how much room whoever sits on it takes
 export const stack = (effects: readonly Effect[], letters: readonly Letter[], fight: Fight, zoom: number, over: Over = {}): Effect[] => {
   const sides = sidesOf(fight, zoom);
   const stand = standFor(fight);
   const all = [...effects];
-  for (const { on, words, tone } of letters) {
-    const spot = spotOn(stand[on], on === 'you' ? 1 : -1, 'head');
-    const [x, head] = toScreen([over[on]?.x ?? hangsAt(stand[on], on === 'you' ? 1 : -1), spot.y - (over[on]?.up ?? 0)], zoom);
+  for (const { on, words, tone, part } of letters) {
+    const { back, up } = over[on] ?? { back: 0, up: 0 };
+    const [them, d] = [stand[on], FACING[on]];
+    const [x, head] = toScreen([(part === undefined ? middleOf(them, d) : spotOn(them, d, part).x) - d * back, spotOn(them, d, 'head').y - up], zoom);
+    const [, crown] = toScreen([0, WORLD.floor - them.reach.top * them.growth - up], zoom);
     const height = tallOf(tone);
-    const y = freeRow(head - 34 / zoom - (height - HEIGHT.plain), height, rowsOn(all, on, zoom));
+    const y = freeRow(Math.min(head - 34 / zoom + HEIGHT.plain, crown - 1) - height, height, rowsOn(all, on, zoom));
     all.push({ kind: 'said', on, words, tone, x, y, span: sides[on], life: tone === 'stand' ? STAND : SAID });
   }
   return all;
@@ -75,9 +78,8 @@ const partHit = (effects: Effect[], { playing: { events: [event] }, playback }: 
 
 const overIn = (landed: FightEvent): Over => {
   if (landed.kind !== 'move' || landed.result === 'stunned' || landed.result === 'broken') return {};
-  const stand = standFor(landed.after);
-  if (landed.result === 'done') return { [landed.by]: { x: besideCall(stand, landed.by), up: 0 } };
-  return { [landed.by === 'you' ? 'foe' : 'you']: { x: overhead(landed, stand), up: raised(landed) } };
+  if (landed.result === 'done') return {};
+  return { [landed.by === 'you' ? 'foe' : 'you']: { back: backed(landed, standFor(landed.after)), up: raised(landed) } };
 };
 
 // Everything that appears at this step of a turn, on top of what is still there.

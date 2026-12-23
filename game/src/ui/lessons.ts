@@ -104,9 +104,10 @@ const PICTURES: Readonly<Record<Lesson, (pen: Pen, x: number, y: number) => void
     pen.icon('bite', x + 73, y + 17, '#ffb03c', 21);
     pips(pen, { x: x + 72, y: y + 43, w: 9.5, full: RULES.ripe.bleed });
     const flag = x + 72 + (RULES.ripe.bleed - 1) * 11 + 4.75;
-    pen.slab([flag - 16, y + 29.5, 32, 9.5], MOODS.bleed, 3.2);
-    pen.tip(flag, y + 39, 2, MOODS.bleed);
-    pen.text('bleeds', flag, y + 30.6, INK, { size: 0.8, align: 'middle' });
+    pen.slab([flag - 16, y + 29.5, 32, 9.5], INK, 3.2);
+    pen.ring([flag - 16, y + 29.5, 32, 9.5], CREAM, 3.2, 0.5);
+    pen.tip(flag, y + 39, 2, INK);
+    pen.text('bleeds', flag, y + 30.6, MOODS.bleed, { size: 0.8, align: 'middle' });
   },
   guard: (pen, x, y) => {
     guardRow(pen, [x, y + 17], 4, 3);

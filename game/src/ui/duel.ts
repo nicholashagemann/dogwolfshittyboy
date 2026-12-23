@@ -12,6 +12,7 @@ import { PARTS, TELLS } from '../rules/moves.ts';
 import type { MoveId, Part } from '../rules/moves.ts';
 import { abilityOf } from './ability.ts';
 import type { Beast } from './beast.ts';
+import { arrowOver, barsFor } from './partbars.ts';
 import { placeOf } from './placing.ts';
 import { FIELD, pivot, standFor, toScreen, zoomFor } from './camera.ts';
 import type { Stand } from './camera.ts';
@@ -121,7 +122,7 @@ const signs = (x: number, fighter: Fighter, found: Game['found']): Widget[] => [
   ...(standsOf(fighter.creature, fighter.rank) === 0 ? [] : [{ box: [x + 114, 25, 15, 12], hint: 'last stand: survives one killing blow' } as const]), ...tagsOf(fighter, x),
 ].map(({ box, hint }): Widget => ({ kind: 'spot', box, label: '', hint, press: null, on: false })).concat(livesSpots(fighter, x));
 
-type Cast = { readonly stand: Stand; readonly doing: Readonly<Record<Side, Doing>>; readonly marks: Readonly<Record<Side, Part | null>>; readonly glint: boolean; readonly dark?: number };
+type Cast = { readonly stand: Stand; readonly doing: Readonly<Record<Side, Doing>>; readonly marks: Readonly<Record<Side, Part | null>>; readonly glint: boolean; readonly dark?: number; readonly arrow?: Beast['arrow'] };
 const STILL: ReadonlySet<Doing['kind']> = new Set(['waiting', 'threatening']);
 // Killed, you sink into the dark red; the killer is only a black shape.
 const NIGHT = { you: { colour: [70, 20, 26], amount: 0.55 }, foe: { colour: [12, 7, 16], amount: 0.96 } } as const;
@@ -135,7 +136,7 @@ const inOrder = (fight: Fight, stand: Stand, doing: Cast['doing']): readonly Sid
   const hidden = does.kind === 'acting' && does.blow !== undefined && hides({ stand, by, gene: geneOf(fight[by].creature), target: geneOf(fight[other(by)].creature), ...does.blow }, does.motion);
   return hidden ? [by, other(by)] : [other(by), by];
 };
-const beastsIn = (fight: Fight, { stand, doing, marks, glint, dark = 0 }: Cast, showing: Showing): Beast[] =>
+const beastsIn = (fight: Fight, { stand, doing, marks, glint, arrow = null, dark = 0 }: Cast, showing: Showing): Beast[] =>
   inOrder(fight, stand, doing).map((side) => {
     const { growth } = stand[side];
     const { tick, flash } = showing;
@@ -143,7 +144,7 @@ const beastsIn = (fight: Fight, { stand, doing, marks, glint, dark = 0 }: Cast, 
     const { x, stage } = placeOf({ fight, stand, doing, tick }, side);
     return {
       x: x + tremble(status.fear, showing), growth, creature, broken: woundsOf(fight[side]), lunge: stand.lunge, flip: side === 'foe', flash: flash === side,
-      stage: { ...stage, shed: showing.shed?.[side] ?? 1 }, mark: marks[side], glint: glint && side === 'foe',
+      stage: { ...stage, shed: showing.shed?.[side] ?? 1 }, mark: marks[side], arrow: side === 'you' ? arrow : null, glint: glint && side === 'foe',
       down: doing[side].kind === 'fallen', moods: dark === 0 && STILL.has(doing[side].kind) ? shownMoods(status, tick) : [], shade: dark > 0 ? { ...NIGHT[side], amount: NIGHT[side].amount * dark } : null,
     };
   });
@@ -163,14 +164,17 @@ export const fightPage = (game: Game, scene: At<'fight'>, choice: Choice, showin
   };
   const list = MOVE_ICONS.filter((id) => movesOf(you.creature).includes(id)).map((id) => moveCard(idle ? options(game) : [], fight, choice, id));
   const boxes = aimBoxes(stand, zoom, poseFor(manner.doing, 1, 0, 0).turned);
+  const plates: Widget[] = [
+    { kind: 'plate', x: 118, fighter: you, level: levelIn(run) },
+    { kind: 'plate', x: 336, fighter: foe, level: levelIn(run) },
+    chip([273, 25, 40, 22], { title: '', kin: 'compare', icon: 'compare', label: '', hint: 'compare stats', on: choice.compare, press: { kind: 'compare' } }),
+  ];
+  const bars = barsFor({ fight, stand, zoom }, plates, showing, choice);
   return {
-    ...whereabouts(scene), zoom, beasts: beastsIn(fight, cast, showing), remains: remainsIn(game.grave, scene.hunt, stand),
+    ...whereabouts(scene), zoom, beasts: beastsIn(fight, { ...cast, arrow: arrowOver(bars, cast.marks.you, zoom) }, showing), remains: remainsIn(game.grave, scene.hunt, stand),
     alt: `${titleOf(foe.creature)}, ${manner.words}. You have ${points(you.hp)} health, it has ${points(foe.hp)}. ${caption}`,
     widgets: [
-      ...cards(list),
-      { kind: 'plate', x: 118, fighter: you, level: levelIn(run) },
-      { kind: 'plate', x: 336, fighter: foe, level: levelIn(run) },
-      chip([273, 25, 40, 22], { title: '', kin: 'compare', icon: 'compare', label: '', hint: 'compare stats', on: choice.compare, press: { kind: 'compare' } }),
+      ...cards(list), ...bars, ...plates,
       ...signs(118, you, game.found), ...signs(336, foe, game.found),
       ...(choice.compare && idle ? [{ kind: 'chart', x: 292, y: 93, animals: [you, foe] } as const] : []),
       { kind: 'words', x: 292, y: 230, words: caption },

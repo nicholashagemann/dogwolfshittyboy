@@ -15,6 +15,7 @@ import type { Stage } from './motion.ts';
 export type Beast = {
   readonly x: number; readonly flip: boolean; readonly creature: Creature; readonly broken: readonly Gone[]; readonly growth: number; readonly lunge: number;
   readonly stage: Stage; readonly flash: boolean; readonly mark: Part | null; readonly glint: boolean;
+  readonly arrow?: readonly [number, number] | null; // where the arrow stands, if not right over what it marks
   readonly down: boolean; readonly moods: readonly Status[]; readonly shade: Shade | null;
 };
 type Shade = { readonly colour: readonly [number, number, number]; readonly amount: number }; // how far it has sunk into the dark
@@ -126,7 +127,10 @@ export const paintBeast = (brush: Brush, beast: Beast, lens: Lens): Around => {
   };
   // The head moves with every stance, so what points at it follows it.
   const spotOf = (part: Part): readonly [number, number] => part === 'head' ? where('head') : [Math.max(besideButtons(zoom) + 14, at + spots[part][0] * growth * facing), WORLD.floor - Math.min(150, spots[part][1] * growth)];
-  if (mark !== null) pointer(brush, spotOf(mark)[0], spotOf(mark)[1] - 26 + ((stage.tick >> 2) % 2));
+  if (mark !== null) {
+    const [x, y] = beast.arrow ?? [spotOf(mark)[0], spotOf(mark)[1] - 26];
+    pointer(brush, x, y + ((stage.tick >> 2) % 2));
+  }
   if (glint && stage.tick % 12 < 4) sparkle(brush, ...where('eye'));
   return { head: where('head'), body: where('body'), floor: WORLD.floor, facing, size: Math.min(1.7, Math.max(1, ((front + back) * growth) / 110)) };
 };
