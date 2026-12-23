@@ -107,7 +107,7 @@ check('only the bison leaves the picture in front and comes back in from behind,
   for (const id of EVERYONE) assert.equal(fromBehind(specialOf(id)), id === 'bison', id);
   for (const name of ['trample', 'trampled'] as const) {
     const keys = motion(name).keys.map(([t, change]) => [t, change.off ?? 0] as const);
-    const out = keys.findIndex(([, off]) => off > 400);
+    const out = keys.findLastIndex(([, off]) => off > 400);
     const [gone, back] = [keys[out], keys[out + 1]];
     assert.ok(gone !== undefined && back !== undefined && back[1] < -250 && back[0] === gone[0] + 1, name);
   }

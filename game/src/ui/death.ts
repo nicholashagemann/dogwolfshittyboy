@@ -1,5 +1,4 @@
 import type { Game } from '../rules/game.ts';
-import { STAGE } from './brush.ts';
 import type { Brush } from './brush.ts';
 import { DRIPPED, letterWidths, paintWord } from './extinct.ts';
 import type { Pen } from './pen.ts';
@@ -46,15 +45,14 @@ export const letterSpots = (widths: readonly number[], gap: number): number[] =>
 };
 // In the end there is only the word (Nick's choice).
 const SPOTS = letterSpots(letterWidths, 12).map(Math.round);
-type Night = Pick<Pen, 'rect'> & { readonly context: Pick<CanvasRenderingContext2D, 'save' | 'restore' | 'globalAlpha'> };
+type Night = Pick<Pen, 'rect' | 'flood'> & { readonly context: Pick<CanvasRenderingContext2D, 'save' | 'restore' | 'globalAlpha'> };
 export const paintDeath = (pen: Night, { dark, word, run }: Mood): void => {
   const { context } = pen;
   context.save();
   context.globalAlpha = dark * 0.94;
-  pen.rect(0, 0, STAGE.panel, STAGE.h, NIGHT);
-  pen.rect(STAGE.panel, 0, STAGE.w - STAGE.panel, 14, NIGHT);
+  pen.flood(NIGHT, 14); // the strip along the top; the place itself goes dark by itself
   context.globalAlpha = word;
-  pen.rect(0, 0, STAGE.w, STAGE.h, NIGHT);
+  pen.flood(NIGHT);
   paintWord(pen, SPOTS, 92, run);
   context.restore();
 };

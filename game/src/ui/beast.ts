@@ -5,7 +5,8 @@ import type { Creature } from '../rules/creature.ts';
 import type { Part, Status } from '../rules/moves.ts';
 import { makeCanvas } from './brush.ts';
 import type { Brush } from './brush.ts';
-import { FIELD, leftEdge, pivot } from './camera.ts';
+import { besideButtons, pivot, seen } from './camera.ts';
+import type { Spare } from './camera.ts';
 import { crumbs, hole } from './burrow.ts';
 import type { Around } from './moods.ts';
 import type { Stage } from './motion.ts';
@@ -46,17 +47,19 @@ const pointer = (brush: Brush, x: number, y: number): void => {
 
 // A giant is bigger than the sheet it is drawn on, so it is drawn on several: beside and above each other, starting where the screen does.
 type Sheet = { readonly shift: number; readonly drop: number };
+type Lens = { readonly zoom: number; readonly spare: Spare }; // how much of the world shows
 const SEAM = 3; // where a sheet cuts a giant off, the engine draws an outline that is not really there
 const STEP = { across: SHEET.w - 8, up: SHEET.y + 4 }; // a multiple of 4, so the shading lines up
-const sheetsFor = ({ front, back, top }: Reach, growth: number, at: number, facing: number, zoom: number): Sheet[] => {
+const sheetsFor = ({ front, back, top }: Reach, growth: number, at: number, facing: number, { zoom, spare }: Lens): Sheet[] => {
   if (growth === 1) return [{ shift: 0, drop: 0 }];
   const [behind, ahead] = facing > 0 ? [back, front] : [front, back];
-  const from = Math.max(leftEdge(zoom) - 4, at - behind * growth - 40);
-  const to = Math.min(leftEdge(zoom) + FIELD.w * zoom, at + ahead * growth + 40);
-  const high = Math.min(FIELD.floor * zoom, top * growth + 20);
+  const { left: edge, right, top: sky } = seen(zoom, spare);
+  const from = Math.max(edge - 4, at - behind * growth - 40);
+  const to = Math.min(right, at + ahead * growth + 40);
+  const high = Math.min(WORLD.floor - sky, top * growth + 20);
   const columns = Array.from({ length: Math.max(1, Math.ceil((to - from) / STEP.across)) }, (_, i) => from + i * STEP.across);
-  const rows = high > SHEET.y - SEAM ? [0, STEP.up] : [0];
-  return columns.flatMap((edge) => rows.map((drop) => ({ drop, shift: Math.round(facing > 0 ? at - SHEET.x - edge : edge + SHEET.w - SHEET.x - at) })));
+  const rows = Array.from({ length: Math.max(1, Math.ceil((high + SEAM) / STEP.up)) }, (_, i) => i * STEP.up);
+  return columns.flatMap((column) => rows.map((drop) => ({ drop, shift: Math.round(facing > 0 ? at - SHEET.x - column : column + SHEET.w - SHEET.x - at) })));
 };
 
 const sparkle = (brush: Brush, x: number, y: number): void => {
@@ -104,7 +107,8 @@ const pose = ({ x, flip, growth, lunge, stage }: Beast, reach: Reach): { readonl
 };
 
 // Paints it and says where its head and body ended up, for whatever hangs around it.
-export const paintBeast = (brush: Brush, beast: Beast, zoom: number): Around => {
+export const paintBeast = (brush: Brush, beast: Beast, lens: Lens): Around => {
+  const { zoom } = lens;
   const { creature, growth, stage, mark, glint } = beast;
   const reach = reachOf(geneOf(creature));
   const { front, back, spots } = reach;
@@ -112,17 +116,17 @@ export const paintBeast = (brush: Brush, beast: Beast, zoom: number): Around => 
   const middle = at + ((front - back) / 2) * growth * facing;
   if (stage.sink > 0) hole(brush, middle, (front + back) * 0.52 * growth, stage);
   else if (stage.fade < 0.9) shadow(brush, at, (front + back) * 0.36 * growth, Math.max(0, -Math.round(stage.rise)));
-  const sheets = sheetsFor(reach, growth, at, facing, zoom);
+  const sheets = sheetsFor(reach, growth, at, facing, lens);
   const [found] = sheets.map((each) => ({ each, out: stamp(brush, beast, at, facing, each) }));
   if (stage.sink > 0) crumbs(brush, middle, (front + back) * 0.52 * growth, stage);
   const where = (part: 'eye' | 'head' | 'body'): readonly [number, number] => {
     const [x, y] = found?.out[part] ?? [SHEET.x, SHEET.y - 40];
     const { shift, drop } = found?.each ?? { shift: 0, drop: 0 };
-    return [Math.max(leftEdge(zoom) + 14, at + (x - SHEET.x - shift) * facing), Math.max(WORLD.floor - 150, WORLD.floor + y - SHEET.y - drop - stage.rise)];
+    return [Math.max(besideButtons(zoom) + 14, at + (x - SHEET.x - shift) * facing), Math.max(WORLD.floor - 150, WORLD.floor + y - SHEET.y - drop - stage.rise)];
   };
   // The head moves with every stance, so what points at it follows it.
-  const seen = (part: Part): readonly [number, number] => part === 'head' ? where('head') : [Math.max(leftEdge(zoom) + 14, at + spots[part][0] * growth * facing), WORLD.floor - Math.min(150, spots[part][1] * growth)];
-  if (mark !== null) pointer(brush, seen(mark)[0], seen(mark)[1] - 26 + ((stage.tick >> 2) % 2));
+  const spotOf = (part: Part): readonly [number, number] => part === 'head' ? where('head') : [Math.max(besideButtons(zoom) + 14, at + spots[part][0] * growth * facing), WORLD.floor - Math.min(150, spots[part][1] * growth)];
+  if (mark !== null) pointer(brush, spotOf(mark)[0], spotOf(mark)[1] - 26 + ((stage.tick >> 2) % 2));
   if (glint && stage.tick % 12 < 4) sparkle(brush, ...where('eye'));
   return { head: where('head'), body: where('body'), floor: WORLD.floor, facing, size: Math.min(1.7, Math.max(1, ((front + back) * growth) / 110)) };
 };

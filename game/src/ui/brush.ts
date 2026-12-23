@@ -1,7 +1,7 @@
 import type { Icon } from './icons.ts';
 
 // Pixel drawing for the world, and the measures and colours everything shares.
-export const STAGE = { w: 480, h: 270, floor: 214, panel: 104 } as const;
+export const STAGE = { w: 480, h: 270, floor: 214 } as const;
 export const INK = '#1a1430';
 export const CREAM = '#f3e6cb';
 export const GOLD = '#ffd268';

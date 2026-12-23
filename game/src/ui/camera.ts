@@ -2,12 +2,13 @@ import { geneOf, reachOf } from '../art/animal.ts';
 import type { Reach } from '../art/animal.ts';
 import { STAGE } from './brush.ts';
 import { WORLD } from '../places/plot.ts';
+import type { Bounds } from '../places/plot.ts';
 import { growthOf } from '../rules/creature.ts';
 import type { Creature } from '../rules/creature.ts';
 import type { Fight, Side } from '../rules/fight.ts';
 
 // Where everyone stands, and how far back the camera must pull to fit them. Distances are in the world's own pixels.
-export const FIELD = { x: 104, w: 376, h: 270, middle: 292, floor: 214 } as const; // the window onto the world, on the 480x270 screen
+export const FIELD = { x: 104, w: 376, h: 270, middle: 292, floor: 214 } as const; // the part of the 480x270 screen the fight is fitted into, right of the buttons
 const FARTHEST = 1.66; // the backdrops are painted this much bigger than the window
 const GAP = { near: 44, far: 76 };
 const EDGE = 12;
@@ -34,7 +35,24 @@ export const jolt = (shake: number, quakes: boolean, tick: number): [number, num
 };
 export const toScreen = ([x, y]: readonly [number, number], zoom: number): readonly [number, number] =>
   [FIELD.middle + (x - WORLD.middle) / zoom, FIELD.floor + (y - WORLD.floor) / zoom];
-export const leftEdge = (zoom: number): number => WORLD.middle - (FIELD.w / 2) * zoom;
+// How much of the window is left on each side of the stage, in its own steps. The place goes on there, to the edge of the glass.
+export type Spare = { readonly x: number; readonly y: number };
+export const spareIn = (w: number, h: number, dots: number): Spare =>
+  ({ x: Math.max(0, Math.ceil((w - STAGE.w * dots) / 2) / dots), y: Math.max(0, Math.ceil((h - STAGE.h * dots) / 2) / dots) });
+// What the window shows of the world. The field the two stand in is only a part of it.
+export const seen = (zoom: number, { x, y }: Spare): Bounds => ({
+  left: WORLD.middle - (FIELD.middle + x) * zoom, right: WORLD.middle + (STAGE.w - FIELD.middle + x) * zoom,
+  top: WORLD.floor - (FIELD.floor + y) * zoom, bottom: WORLD.floor + (STAGE.h - FIELD.floor + y) * zoom,
+});
+// What has to be painted for that, however far the camera pulls back and however hard it shakes. In big steps, so a window that is dragged wider is not painted anew all the time.
+const [SHAKE, STEP] = [6, 40];
+const out = (value: number): number => Math.ceil((value + SHAKE) / STEP) * STEP;
+export const painted = (spare: Spare): Bounds => {
+  const most = seen(FARTHEST, spare);
+  return { left: Math.min(WORLD.left, -out(-most.left)), right: Math.max(WORLD.right, out(most.right)), top: Math.min(WORLD.top, -out(-most.top)), bottom: Math.max(WORLD.bottom, out(most.bottom)) };
+};
+// Where the buttons end. What points at an animal stays right of this.
+export const besideButtons = (zoom: number): number => WORLD.middle - (FIELD.w / 2) * zoom;
 
 // Hogzilla outgrows the screen. It keeps its place on the left while the rest of it goes up and off, until only legs are left.
 const HEAD_LEAVES = 120; // its head is this high when the camera starts to follow the legs instead

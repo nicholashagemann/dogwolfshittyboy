@@ -1,9 +1,9 @@
 import { bayer, hash, WORLD } from './plot.ts';
 import type { Plot, Random } from './plot.ts';
-import { clearing, orb, ribs, rock, skull, stencil } from './scenery.ts';
+import { around, clearing, echoes, orb, ribs, rock, skull, stencil, strew } from './scenery.ts';
 
 // Where a life begins once the farm is behind you: a den full of what you beat, and the laboratory where two become one.
-const { left, right, w, h, floor } = WORLD;
+const { h, floor } = WORLD;
 
 // Rock all round, and an arch of evening light. How far out of the arch a point is: below 1 is outside, in the open.
 const ARCH = { x: 334, foot: 316, wide: 124, tall: 128 };
@@ -37,8 +37,8 @@ const stoneAt = (x: number, y: number, far: number): string | undefined => {
   return STONE[Math.max(0, Math.min(STONE.length - 1, Math.floor(shade + bayer(x, y))))];
 };
 const cave = (plot: Plot): void => {
-  for (let y = 0; y < 320; y++)
-    for (let x = left; x < right; x++) {
+  for (let y = plot.top; y < 320; y++)
+    for (let x = plot.left; x < plot.right; x++) {
       const sky = SKY[Math.max(0, Math.min(SKY.length - 1, Math.floor((y - 176) / 26 + bayer(x, y))))];
       const open = y > 292 + Math.sin(x * 0.035) * 6 ? '#7a5a58' : sky;
       const far = reach(x, y);
@@ -61,12 +61,12 @@ export const den = (plot: Plot, random: Random): void => {
   orb(plot, [378, 268], 15, ['#fff6d6', '#fdeab0']);
   plot.fade(['#2e212a', '#3d2c30', '#4e3a38', '#5c4640'], 316, h);
   daylight(plot);
-  for (const [x, y, size] of [[62, 342, 24], [104, 337, 15], [580, 342, 26], [620, 337, 16], [14, 420, 30], [652, 424, 32]] as const) rock(plot, [x, y], size, ['#1c141f', '#32242e', '#4c3840', '#6a5050']);
+  around(plot, [[-60, 340, 26], [-104, 338, 15], [62, 342, 24], [104, 337, 15], [580, 342, 26], [620, 337, 16], [14, 420, 30], [652, 424, 32]], ([, y, size], at) => { rock(plot, [at, y], size, ['#1c141f', '#32242e', '#4c3840', '#6a5050']); });
   ribs(plot, [154, 334], 26, ['#8d7d68', '#d8ccb0']);
   for (const [x, y, size] of [[504, 338, 14], [526, 340, 11], [515, 325, 11], [212, 338, 9], [96, 412, 17], [560, 414, 19]] as const) skull(plot, [x, y], size);
   clearing(plot, ['#6a5246', '#7d6350']);
   for (const [x, y] of [[470, 343], [544, 345], [184, 345], [240, 406], [430, 414]] as const) bone(plot, x, y);
-  for (let i = 0; i < 90; i++) plot.rect(left + random() * w, 378 + random() * 66, 2 + random() * 5, 1, i % 3 === 0 ? '#7a6050' : '#2e2028');
+  strew(plot, random, { count: 90, from: 378, to: 444 }, (x, y, dice, i) => { plot.rect(x, y, 2 + dice() * 5, 1, i % 3 === 0 ? '#7a6050' : '#2e2028'); });
 };
 
 // A glass tank with something in it that is not finished yet.
@@ -104,11 +104,11 @@ const bench = (plot: Plot, x: number): void => {
 
 const tiles = (plot: Plot, random: Random): void => {
   for (let y = 60; y < 316; y += 22) {
-    plot.rect(left, y, w, 1, '#1a232e');
-    for (let x = left + ((y / 22) % 2) * 17; x < right; x += 34) {
+    plot.rect(plot.left, y, plot.w, 1, '#1a232e');
+    for (let x = WORLD.left - 34 * Math.ceil((WORLD.left - plot.left) / 34 + 1) + ((y / 22) % 2) * 17; x < plot.right; x += 34) {
       plot.rect(x, y, 1, 22, '#1a232e');
       plot.rect(x + 1, y + 1, 33, 1, '#46596a');
-      if (random() < 0.07) plot.rect(x + 1, y + 1, 33, 21, '#151c26'); // some have come off
+      if ((x < WORLD.left || x >= WORLD.right ? hash(x, y) : random()) < 0.07) plot.rect(x + 1, y + 1, 33, 21, '#151c26'); // some have come off
     }
   }
 };
@@ -170,8 +170,12 @@ const chart = (plot: Plot, [x, y]: readonly [number, number]): void => {
 };
 const labFloor = (plot: Plot): void => {
   plot.fade(['#46525c', '#525f68', '#606c72', '#6a757a'], 318, h);
-  for (let k = 0; k < 9; k++) plot.rect(left, 322 + k * k * 1.7, w, 1, '#3b4650');
-  for (let x = -14; x <= 14; x++) plot.line([320 + x * 26, 320], [320 + x * 62, h], [1, 1], '#3b4650');
+  for (let k = 0; 322 + k * k * 1.7 < plot.bottom; k++) plot.rect(plot.left, 322 + k * k * 1.7, plot.w, 1, '#3b4650');
+  const far = Math.ceil((plot.w + 200) / 52);
+  for (let x = -far; x <= far; x++) {
+    plot.line([320 + x * 26, 320], [320 + x * 62, h], [1, 1], '#3b4650');
+    if (plot.bottom > h) plot.line([320 + x * 62, h], [320 + x * (62 + (plot.bottom - h) * (36 / 130)), plot.bottom], [1, 1], '#3b4650');
+  }
   clearing(plot, ['#7a868a', '#8b979a']);
   plot.clump([[470, 336, 26], [492, 339, 14]], ['#6a1420', '#8f1c28', '#b8303a'], { rough: 0.1, flat: 0.1 }); // nobody mopped
   for (const [x, y] of [[300, floor + 34], [330, floor + 42], [352, floor + 36]] as const) plot.rect(x, y, 5, 2, '#8f1c28');
@@ -182,12 +186,13 @@ const labFloor = (plot: Plot): void => {
 export const laboratory = (plot: Plot, random: Random): void => {
   plot.fade(['#1b2430', '#243140', '#2f4050', '#3b4f5c'], 0, 320);
   tiles(plot, random);
-  for (const y of [34, 48]) { plot.rect(left, y, w, 7, '#4b5866'); plot.rect(left, y, w, 2, '#7b8b9a'); } // pipes
-  for (let x = left + 30; x < right; x += 96) plot.rect(x, 31, 8, 27, '#333e4a');
+  for (const y of [34, 48]) { plot.rect(plot.left, y, plot.w, 7, '#4b5866'); plot.rect(plot.left, y, plot.w, 2, '#7b8b9a'); } // pipes
+  for (let x = WORLD.left + 30 - 96 * Math.ceil((WORLD.left - plot.left) / 96 + 1); x < plot.right; x += 96) plot.rect(x, 31, 8, 27, '#333e4a');
   for (const x of [262, 402]) lamp(plot, x, 111);
+  tank(plot, -76, ['#c8f07a', '#5c7d2c'], 'curled');
   tank(plot, 112, ['#8ff0b0', '#2f7d5c'], 'curled');
   tank(plot, 196, ['#7fe6dc', '#27707a'], 'hanging');
-  tank(plot, 566, ['#c8f07a', '#5c7d2c'], 'hanging');
+  for (const x of echoes(plot, 566)) tank(plot, x, ['#c8f07a', '#5c7d2c'], 'hanging');
   bench(plot, 418);
   chart(plot, [294, 188]);
   labFloor(plot);

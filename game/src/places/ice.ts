@@ -3,10 +3,10 @@ import { born, purebred } from '../rules/creature.ts';
 import type { SpeciesId } from '../rules/species.ts';
 import { bayer, hash, WORLD } from './plot.ts';
 import type { Plot, Random } from './plot.ts';
-import { clearing, peak, rock, skull } from './scenery.ts';
+import { around, clearing, peak, rock, skull } from './scenery.ts';
 
 // Inside a thawing glacier, where the extinct wake up. The ones still in the wall are waiting their turn.
-const { left, right, middle, h } = WORLD;
+const { middle, h } = WORLD;
 const ICE = ['#123a5e', '#1b5480', '#2b74a2', '#4697bd', '#70b8d2', '#a4d8e4', '#d8f1f4'];
 const GROUND = 316;
 const tone = (from: number, to: number, value: number): string | undefined => ICE[Math.max(from, Math.min(to, Math.floor(value)))];
@@ -16,7 +16,7 @@ const mouth = (x: number, y: number): number => (Math.abs((x - middle) / 88) ** 
 const wall = (plot: Plot): void => {
   peakOutside(plot);
   for (let y = 0; y < GROUND + 2; y++)
-    for (let x = left; x < right; x++) {
+    for (let x = plot.left; x < plot.right; x++) {
       const far = mouth(x, y);
       if (far < 1) continue;
       const facet = (hash(Math.floor((x + y * 0.4) / 23), Math.floor((y - x * 0.15) / 31)) - 0.5) * 1.5;
@@ -51,7 +51,7 @@ const freeze = (plot: Plot, id: SpeciesId, { nose, foot, size, flip, shades: [da
 };
 
 const cracks = (plot: Plot): void => {
-  for (const [x, y, long] of [[96, 190, 70], [196, 210, 60], [470, 196, 56], [560, 214, 70], [604, 180, 50]] as const) {
+  for (const [x, y, long] of [[-90, 200, 60], [96, 190, 70], [196, 210, 60], [470, 196, 56], [560, 214, 70], [604, 180, 50]] as const) {
     let [a, b]: readonly [number, number] = [x, y];
     for (let i = 0; i < long / 7; i++) {
       const to = [a + (hash(i, x) - 0.42) * 13, b + 5 + hash(i, y) * 5] as const;
@@ -72,8 +72,9 @@ const icicle = (plot: Plot, x: number): void => {
   }
 };
 const roof = (plot: Plot): void => {
-  for (let x = left + 4; x < right; x += 9 + hash(x) * 13) icicle(plot, x);
-  for (let y = 0; y < 104; y++) for (let x = left; x < right; x++) plot.dot(x, y, tone(0, 3, 1.4 + (hash(x >> 4, y >> 3) - 0.5) * 1.4 + bayer(x, y)));
+  for (let x = WORLD.left + 4; x < plot.right; x += 9 + hash(x) * 13) icicle(plot, x);
+  for (let x = WORLD.left - 8; x > plot.left; x -= 9 + hash(x) * 13) icicle(plot, x);
+  for (let y = plot.top; y < 104; y++) for (let x = plot.left; x < plot.right; x++) plot.dot(x, y, tone(0, 3, 1.4 + (hash(x >> 4, y >> 3) - 0.5) * 1.4 + bayer(x, y)));
 };
 
 const floor = (plot: Plot, random: Random): void => {
@@ -83,7 +84,7 @@ const floor = (plot: Plot, random: Random): void => {
     plot.clump([[x, y, r]], ['#2f7ba2', '#4a9abd', '#7cc0d6'], { rough: 0.1, flat: 0.13 });
     for (let i = 0; i < 5; i++) plot.rect(x - r * 0.5 + random() * r, y - 3 + random() * 6, 5 + random() * 8, 1, '#e8fbff');
   }
-  for (const [x, y, size] of [[132, 344, 13], [540, 346, 15], [30, 410, 26], [640, 418, 30]] as const) rock(plot, [x, y], size, ['#2b74a2', '#4697bd', '#8ccbdc', '#e0f5f6']);
+  around(plot, [[-70, 342, 15], [132, 344, 13], [540, 346, 15], [30, 410, 26], [640, 418, 30]], ([, y, size], at) => { rock(plot, [at, y], size, ['#2b74a2', '#4697bd', '#8ccbdc', '#e0f5f6']); });
   clearing(plot, ['#a5cfdc', '#bfe0e6']);
   skull(plot, [500, 346], 11);
 };

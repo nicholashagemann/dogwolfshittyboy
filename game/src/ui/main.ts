@@ -1,7 +1,7 @@
 import { act, options } from '../rules/game.ts';
 import type { Action, Game } from '../rules/game.ts';
 import { paintBeast } from './beast.ts';
-import { INK, STAGE } from './brush.ts';
+import { STAGE } from './brush.ts';
 import type { Brush } from './brush.ts';
 import { Buttons, place } from './buttons.ts';
 import { endingOf, endingPage, isShowing, noiseOfEnding, older, paintBehind, paintEnding, resumed, skipped, slams } from './ending.ts';
@@ -37,7 +37,8 @@ import type { Saved } from './save.ts';
 import { fresh, names, reseat, seat, store, unseat } from './seats.ts';
 import { appearing } from './stack.ts';
 import { paintTurn } from './touch.ts';
-import { dotsFor, jolt } from './camera.ts';
+import { dotsFor, jolt, spareIn } from './camera.ts';
+import type { Spare } from './camera.ts';
 import { inOneFrame, Window } from './view.ts';
 import { isLean, isSeat, paint } from './widgets.ts';
 import type { Deed, Press, SeatDeed } from './widgets.ts';
@@ -45,7 +46,7 @@ import { Speaker } from '../sound/speaker.ts';
 import { tuneOn } from './tunes.ts';
 import type { VoiceName } from '../sound/voices.ts';
 
-type App = { name: string | null; asking: boolean; typed: string; game: Game; records: Records; saved: Saved; choice: Choice; playback: Playback | null; meal: Meal | null; ending: Ending | null; news: Ticker; effects: Effect[]; shake: number; hint: string; over: Press | null; tick: number; dots: number; scale: number };
+type App = { name: string | null; asking: boolean; typed: string; game: Game; records: Records; saved: Saved; choice: Choice; playback: Playback | null; meal: Meal | null; ending: Ending | null; news: Ticker; effects: Effect[]; shake: number; hint: string; over: Press | null; tick: number; dots: number; scale: number; spare: Spare };
 
 const pen = new Pen(canvas, STAGE.w, STAGE.h);
 const view = new Window(world);
@@ -54,7 +55,7 @@ const speaker = new Speaker(recallQuiet(), import.meta.env.BASE_URL);
 const say = (...voices: readonly VoiceName[]): void => { speaker.play(voices.map((voice) => ({ voice, pitch: 1 }))); };
 
 const start = fresh();
-const app: App = { name: null, asking: true, typed: '', ...relive(start), saved: start, choice: UNDECIDED, playback: null, meal: null, ending: null, news: SILENT, effects: [], shake: 0, hint: '', over: null, tick: 0, dots: 1, scale: 1 };
+const app: App = { name: null, asking: true, typed: '', ...relive(start), saved: start, choice: UNDECIDED, playback: null, meal: null, ending: null, news: SILENT, effects: [], shake: 0, hint: '', over: null, tick: 0, dots: 1, scale: 1, spare: { x: 0, y: 0 } };
 
 const type = (words: string): void => { app.typed = input.value = words; };
 // Whatever was going on makes room for this game.
@@ -159,7 +160,7 @@ const paintInside = (inside: Brush, page: Page): void => {
   paintRemains(inside, page.remains, app.tick, calm.matches);
   if (app.ending !== null && app.playback === null && !away()) paintBehind(inside, app.ending, calm.matches);
   for (const beast of page.beasts) {
-    const around = paintBeast(inside, beast, page.zoom);
+    const around = paintBeast(inside, beast, { zoom: page.zoom, spare: app.spare });
     for (const status of beast.moods) paintMood(inside, status, around, calm.matches ? 8 : app.tick);
   }
   if (away()) return;
@@ -178,15 +179,13 @@ const paintOver = (zoom: number): void => {
 const render = (): void => {
   const page = look();
   const quakes = !calm.matches && page.beasts.some(({ stage: { quake } }) => quake >= 0.5);
-  view.paint({ place: page.scene, zoom: page.zoom, tick: app.tick, jolt: jolt(app.shake, quakes, app.tick), calm: calm.matches || isEnding() }, (inside) => { paintInside(inside, page); });
+  view.paint({ place: page.scene, zoom: page.zoom, tick: app.tick, jolt: jolt(app.shake, quakes, app.tick), calm: calm.matches || isEnding(), spare: app.spare }, (inside) => { paintInside(inside, page); });
   pen.clear();
-  pen.rect(0, 14, STAGE.panel, STAGE.h - 14, '#241a3a');
-  pen.rect(STAGE.panel - 1, 14, 1, STAGE.h - 14, INK);
   paintHeader(pen, { place: page.place, step: page.step, quiet: speaker.quiet, settings: !app.asking });
   for (const widget of page.widgets) paint(pen, widget, buttons.touch(widget));
   paintOver(page.zoom);
   canvas.setAttribute('aria-label', page.alt);
-  buttons.show([...page.widgets, ...(isEnding() || app.choice.desk === 'howto' ? [] : corners(app.asking ? null : away(), speaker.quiet))].filter((widget) => 'press' in widget), app.scale);
+  buttons.show([...page.widgets, ...(isEnding() || app.choice.desk === 'howto' ? [] : corners(app.asking ? null : away(), speaker.quiet, app.spare.y))].filter((widget) => 'press' in widget), app.scale);
   if (form.hidden === isTyping()) {
     form.hidden = !isTyping();
     if (isTyping()) input.focus();
@@ -246,11 +245,13 @@ const step = (): void => {
 };
 
 const resize = (): void => {
-  app.dots = dotsFor(innerWidth * devicePixelRatio, innerHeight * devicePixelRatio);
+  const [w, h] = [innerWidth * devicePixelRatio, innerHeight * devicePixelRatio];
+  app.dots = dotsFor(w, h);
+  app.spare = spareIn(w, h, app.dots);
   app.scale = app.dots / devicePixelRatio;
   stage.style.width = `${STAGE.w * app.scale}px`;
   stage.style.height = `${STAGE.h * app.scale}px`;
-  pen.fit(app.dots);
+  pen.cover(app.dots, app.spare);
 };
 
 paintTurn(turn);

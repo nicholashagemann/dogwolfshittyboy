@@ -1,8 +1,49 @@
 import { bayer, hash, WORLD } from './plot.ts';
-import type { Plot, Random, Tones } from './plot.ts';
+import type { Bounds, Plot, Random, Tones } from './plot.ts';
 
 // The things places are made of.
 type Point = readonly [number, number];
+// Dice of their own for what stands outside the world, so that nothing inside it ever moves for a wider screen.
+const outerDice = (...from: readonly number[]): Random => {
+  const start = from.reduce((sum, each) => sum * 31 + each, 7);
+  let throws = 0;
+  return () => hash((throws += 1), start);
+};
+// The things of one place come round again, further out than any ordinary screen can see.
+const ROUND = 850;
+export const echoes = (plot: Bounds, x: number): number[] => {
+  const [from, to] = [Math.ceil((plot.left - 200 - x) / ROUND), Math.floor((plot.right + 200 - x) / ROUND)];
+  return Array.from({ length: Math.max(0, to - from) + 1 }, (_, i) => x + (Math.min(0, from) + i) * ROUND);
+};
+type Spot = readonly [x: number, ...rest: readonly (number | string)[]];
+export const around = <const T extends Spot>(plot: Bounds, spots: readonly T[], put: (spot: T, at: number) => void): void => {
+  for (const spot of spots) for (const at of echoes(plot, spot[0])) put(spot, at);
+};
+// A row of trees, evenly spread and never quite even, from one edge to the other.
+type Row = Readonly<Record<'count' | 'step' | 'sway', number>>;
+export const row = (plot: Bounds, random: Random, { count, step, sway }: Row, plant: (x: number, random: Random, i: number) => void): void => {
+  for (let i = 0; i < count; i++) plant(WORLD.left + i * step + random() * sway, random, i);
+  const [before, after] = [outerDice(count, step), outerDice(count, step, 1)];
+  for (let i = -1; WORLD.left + (i + 1.5) * step > plot.left; i--) plant(WORLD.left + i * step + before() * sway, before, i);
+  for (let i = count; WORLD.left + (i - 0.5) * step < plot.right; i++) plant(WORLD.left + i * step + after() * sway, after, i);
+};
+// Everything outside the world, in pieces: beside a stretch of it, and above or below if that stretch reaches its edge.
+type Piece = { readonly x: number; readonly y: number; readonly share: number; readonly dice: Random };
+const WIDE = 120;
+const span = (low: number, up: number): number[] => Array.from({ length: Math.max(0, up - low) }, (_, i) => low + i);
+const outside = (plot: Bounds, from: number, to: number): Piece[] => {
+  const high = to - from;
+  const columns = span(Math.floor((plot.left - WORLD.left) / WIDE), Math.ceil((plot.right - WORLD.left) / WIDE));
+  const rows = span(from === WORLD.top ? Math.floor(plot.top / high) : 0, to > WORLD.bottom - 10 ? Math.ceil((plot.bottom - from) / high) : 1);
+  return rows.flatMap((down) => columns.filter((across) => down !== 0 || across < 0 || across * WIDE >= WORLD.w)
+    .map((across) => ({ x: WORLD.left + across * WIDE, y: from + down * high, share: WIDE / WORLD.w, dice: outerDice(across, down, high) })));
+};
+// The same number of things on every stretch of ground, or of sky.
+type Spread = Readonly<Record<'count' | 'from' | 'to', number>>;
+export const strew = (plot: Bounds, random: Random, { count, from, to }: Spread, drop: (x: number, y: number, random: Random, i: number) => void): void => {
+  for (let i = 0; i < count; i++) drop(WORLD.left + random() * WORLD.w, from + random() * (to - from), random, i);
+  for (const { x, y, share, dice } of outside(plot, from, to)) for (let i = 0; i < count * share; i++) drop(x + dice() * WIDE, y + dice() * (to - from), dice, i);
+};
 const SUN_EDGE = 0.86;
 export const orb = (plot: Plot, [cx, cy]: Point, r: number, [core, rim]: readonly [string, string]): void => {
   for (let y = -r; y <= r; y++)
@@ -20,7 +61,7 @@ export const cloud = (plot: Plot, [x, y]: Point, w: number, colours: Tones): voi
 };
 
 export const hills = (plot: Plot, [base, height]: Point, wave: number, colour: string, lit?: string): void => {
-  for (let x = WORLD.left; x < WORLD.right; x++) {
+  for (let x = plot.left; x < plot.right; x++) {
     const at = x - (x % 2);
     const top = Math.round(base - (Math.sin(at * wave) + Math.sin(at * wave * 2.3 + 1)) * height);
     plot.rect(x, top, 1, WORLD.h - top, colour);
@@ -58,7 +99,7 @@ export const conifer = (plot: Plot, [x, y]: Point, h: number, [dark, mid, light]
 
 // A great trunk with spreading roots. It can run off the top of the picture.
 export const trunk = (plot: Plot, [x, foot]: Point, w: number, top: number, colours: Tones): void => {
-  for (let y = top; y < foot; y++) {
+  for (let y = top === WORLD.top ? plot.top : top; y < foot; y++) {
     const root = Math.max(0, 1 - (foot - y) / (w * 1.5)) ** 2;
     const half = (w / 2) * (1 + root * 1.3);
     for (let i = Math.floor(-half); i < half; i++) {
@@ -132,10 +173,10 @@ export const mushroom = (plot: Plot, [x, y]: Point, size: number, [stem, cap, sp
 };
 
 export const vine = (plot: Plot, [x, top]: Point, length: number, [dark, light]: readonly [string, string]): void => {
-  for (let k = 0; k < length; k++) {
+  for (let k = top === WORLD.top ? plot.top : 0; k < length; k++) {
     const sway = Math.sin(k * 0.05 + x) * 4;
     plot.rect(x + sway, top + k, 2, 1, dark);
-    if (k % 7 < 3) plot.rect(x + sway + (k % 14 < 7 ? -3 : 2), top + k, 3, 1, light);
+    if (((k % 7) + 7) % 7 < 3) plot.rect(x + sway + (((k % 14) + 14) % 14 < 7 ? -3 : 2), top + k, 3, 1, light);
   }
 };
 
@@ -145,11 +186,15 @@ const blade = (plot: Plot, [x, y]: Point, h: number, bend: number, [dark, light]
 export type Growth = { readonly count: number; readonly tall: number; readonly colours: readonly [string, string]; readonly blades?: number; readonly from?: number; readonly to?: number };
 // Grass, reeds and ferns. Never where the animals stand.
 export const grass = (plot: Plot, random: Random, { count, tall, colours, blades = 4, from = 322, to = WORLD.h }: Growth): void => {
-  const rows = Array.from({ length: count }, () => from + random() * (to - from)).toSorted((a, b) => a - b);
-  for (const y of rows.filter((row) => row < WORLD.floor - 12 || row > WORLD.floor + 16 + tall)) {
-    const [x, near] = [WORLD.left + random() * WORLD.w, 0.6 + (y - from) / 160];
-    for (let k = 0; k < blades; k++) blade(plot, [x + k * 2, y], tall * near * (0.6 + random() * 0.6), (k / Math.max(1, blades - 1)) * 2 - 1, colours);
-  }
+  const sow = (dice: Random, much: number, [left, wide, low]: readonly [number, number, number]): void => {
+    const rows = Array.from({ length: much }, () => low + dice() * (to - from)).toSorted((a, b) => a - b);
+    for (const y of rows.filter((each) => each < WORLD.floor - 12 || each > WORLD.floor + 16 + tall)) {
+      const [x, near] = [left + dice() * wide, Math.min(1.7, 0.6 + (y - from) / 160)];
+      for (let k = 0; k < blades; k++) blade(plot, [x + k * 2, y], tall * near * (0.6 + dice() * 0.6), (k / Math.max(1, blades - 1)) * 2 - 1, colours);
+    }
+  };
+  sow(random, count, [WORLD.left, WORLD.w, from]);
+  for (const { x, y, share, dice } of outside(plot, from, to)) sow(dice, Math.round(count * share), [x, WIDE, y]);
 };
 
 // The bare patch they fight on.
@@ -163,25 +208,29 @@ export const clearing = (plot: Plot, [edge, middle]: readonly [string, string], 
 
 // Broken lines of light on water.
 export const glints = (plot: Plot, random: Random, top: number, bottom: number, colours: Tones): void => {
-  for (let i = 0; i < (bottom - top) * 7; i++) {
-    const y = top + random() * (bottom - top);
-    plot.rect(WORLD.left + random() * WORLD.w, y, 3 + random() * (y - top) * 0.6, 1, colours[Math.floor(random() * colours.length)]);
-  }
+  const lay = (dice: Random, much: number, [left, wide, low]: readonly [number, number, number]): void => {
+    for (let i = 0; i < much; i++) {
+      const y = low + dice() * (bottom - top);
+      plot.rect(left + dice() * wide, y, 3 + dice() * Math.min(140, y - top) * 0.6, 1, colours[Math.floor(dice() * colours.length)]);
+    }
+  };
+  lay(random, (bottom - top) * 7, [WORLD.left, WORLD.w, top]);
+  for (const { x, y, share, dice } of outside(plot, top, bottom)) lay(dice, (bottom - top) * 7 * share, [x, WIDE, y]);
 };
 
 // Thin mist or slanting light: only some pixels change, so what is behind still shows.
 export const mist = (plot: Plot, top: number, bottom: number, colour: string, thick = 0.4): void => {
   for (let y = top; y < bottom; y++) {
     const here = Math.sin(((y - top) / (bottom - top)) * Math.PI) * thick;
-    for (let x = WORLD.left; x < WORLD.right; x++) if (bayer(x, y) < here + Math.sin(x * 0.02 + y * 0.1) * 0.08) plot.dot(x, y, colour);
+    for (let x = plot.left; x < plot.right; x++) if (bayer(x, y) < here + Math.sin(x * 0.02 + y * 0.1) * 0.08) plot.dot(x, y, colour);
   }
 };
 export const ray = (plot: Plot, x: number, w: number, bottom: number, colour: string): void => {
-  for (let y = 0; y < bottom; y++) for (let i = 0; i < w; i++) if (bayer(x + i, y) < 0.3 * (1 - y / bottom)) plot.dot(x + i - y * 0.45, y, colour);
+  for (let y = plot.top; y < bottom; y++) for (let i = 0; i < w; i++) if (bayer(x + i, y) < 0.3 * (1 - y / bottom)) plot.dot(x + i - y * 0.45, y, colour);
 };
 
 export const aurora = (plot: Plot, base: number, colours: Tones): void => {
-  for (let x = WORLD.left; x < WORLD.right; x++) {
+  for (let x = plot.left; x < plot.right; x++) {
     const low = base + Math.sin(x * 0.017) * 22 + Math.sin(x * 0.041 + 2) * 9;
     const tall = 46 + Math.sin(x * 0.09) * 12 + hash(x >> 1) * 14;
     for (let k = 0; k < tall; k++) if (bayer(x, Math.floor(low - k)) < 0.85 * (1 - k / tall)) plot.dot(x, low - k, colours[Math.floor((k / tall) * colours.length)]);
@@ -189,5 +238,5 @@ export const aurora = (plot: Plot, base: number, colours: Tones): void => {
 };
 
 export const stencil = (plot: Plot, [x, y]: Point, rows: readonly string[], colours: Readonly<Record<string, string>>): void => {
-  for (const [j, row] of rows.entries()) for (let i = 0; i < row.length; i++) plot.dot(x + i, y + j, colours[row.charAt(i)]);
+  for (const [j, line] of rows.entries()) for (let i = 0; i < line.length; i++) plot.dot(x + i, y + j, colours[line.charAt(i)]);
 };

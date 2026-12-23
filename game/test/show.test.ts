@@ -190,7 +190,8 @@ check('the word comes up slowly and bleeds; with less motion it is just there', 
 const paintedAt = (frame: number, calm = false) => {
   const context = { globalAlpha: 1, save: () => {}, restore: () => {} };
   const marks: { readonly solid: number; readonly box: readonly number[] }[] = [];
-  paintDeath({ context, rect: (x: number, y: number, w: number, h: number) => { marks.push({ solid: context.globalAlpha, box: [x, y, w, h] }); } }, moodAt(frame, calm));
+  const rect = (x: number, y: number, w: number, h: number): void => { marks.push({ solid: context.globalAlpha, box: [x, y, w, h] }); };
+  paintDeath({ context, rect, flood: (_: string, high = 270) => { rect(0, 0, 480, high); } }, moodAt(frame, calm));
   return marks;
 };
 check('in the end there is only the word: the dark covers everything else, and every drop falls inside the screen', () => {
@@ -201,7 +202,7 @@ check('in the end there is only the word: the dark covers everything else, and e
     assert.ok(word.length > 100 && word.every(({ solid, box: [x = 0, , w = 0] }) => solid === 1 && x > 108 && x + w < 476));
   }
   assert.ok(paintedAt(300).length > paintedAt(40).length); // it has run further
-  assert.ok(Math.max(...paintedAt(0, true).slice(3).map(({ box: [, y = 0, , h = 0] }) => y + h)) < 270);
+  assert.ok(Math.max(...paintedAt(0, true).slice(2).map(({ box: [, y = 0, , h = 0] }) => y + h)) < 270);
 });
 
 // ---------- numbers ----------

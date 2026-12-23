@@ -44,7 +44,7 @@ export const web = (plot: Plot, { corner: [x, y], along, down, side }: Corner, c
 };
 
 export const spider = (plot: Plot, [x, y]: Point, size: number, thread: string): void => {
-  plot.rect(x, 0, 1, y - size, thread);
+  plot.rect(x, plot.top, 1, y - size - plot.top, thread);
   for (const side of [-1, 1])
     for (const i of steps(4)) {
       const knee: Point = [x + side * size * (1.3 + (i % 3) * 0.25), y - size * (1.3 - i * 0.55)];
@@ -135,9 +135,9 @@ export const tentacle = (plot: Plot, [x, foot]: Point, tall: number, side: numbe
 // Still water: what stands above the line hangs below it, darker and broken up.
 export const reflect = (plot: Plot, line: number, depth: number, strength = 0.5): void => {
   for (let k = 0; k < depth; k++)
-    for (let x = 0; x < WORLD.w; x++) {
-      const from = ((line - 1 - Math.floor(k * 1.3)) * WORLD.w + Math.min(WORLD.w - 1, Math.max(0, x + Math.round(Math.sin(k * 1.1) * k * 0.09)))) * 4;
-      const to = ((line + k) * WORLD.w + x) * 4;
+    for (let x = 0; x < plot.w; x++) {
+      const from = ((line - plot.top - 1 - Math.floor(k * 1.3)) * plot.w + Math.min(plot.w - 1, Math.max(0, x + Math.round(Math.sin(k * 1.1) * k * 0.09)))) * 4;
+      const to = ((line - plot.top + k) * plot.w + x) * 4;
       const keep = strength * (1 - (k / depth) ** 2);
       for (const c of [0, 1, 2]) plot.pixels[to + c] = (plot.pixels[to + c] ?? 0) * (1 - keep) + (plot.pixels[from + c] ?? 0) * keep * 0.85;
     }

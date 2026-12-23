@@ -12,7 +12,7 @@ const ARROWS: ReadonlyMap<string, string> = new Map([['ArrowLeft', '<'], ['Arrow
 export const place = (element: HTMLElement, [x, y, w, h]: Box): void => {
   element.style.cssText = `left:${x / 4.8}%;top:${y / 2.7}%;width:${w / 4.8}%;height:${h / 2.7}%`;
 };
-const spare = (whole: number, scale: number, used: number): number => Math.max(0, Math.min(40, (whole / scale - used) / 2));
+const spare = (whole: number, scale: number, used: number): number => Math.max(0, (whole / scale - used) / 2);
 
 const titleOf = ({ label, hint }: Button): string => [label, hint].filter((words) => words !== '').join(', ');
 const nameOf = (button: Button): string => ('title' in button ? button.title : button.label);

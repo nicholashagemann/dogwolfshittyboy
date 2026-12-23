@@ -34,6 +34,7 @@ const phone = (pen: Pen, [x, y, w, h]: Box, colour: string): void => {
 export const paintTurn = (canvas: HTMLCanvasElement): void => {
   const pen = new Pen(canvas, 104, 50);
   pen.fit(4);
+  pen.slab([0, 0, 104, 50], INK, 8); // it stands on the place, like everything else
   phone(pen, [16, 2, 16, 28], '#7a6892');
   phone(pen, [60, 14, 28, 16], GOLD);
   pen.rect(38, 21, 12, 2, CREAM);

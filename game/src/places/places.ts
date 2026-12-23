@@ -3,7 +3,7 @@ import { den, laboratory } from './home.ts';
 import { glacier } from './ice.ts';
 import { ancientWoods, bloodSavanna, brokenPeaks, drownedDelta, feverJungle, howlingTundra } from './mutated.ts';
 import { Plot } from './plot.ts';
-import type { Random } from './plot.ts';
+import type { Bounds, Random } from './plot.ts';
 import { delta, farm, jungle, mountains, savanna, tundra, woods } from './wild.ts';
 
 // Every place in the game, and what drifts through its air.
@@ -46,8 +46,8 @@ const GLACIERS: Readonly<Partial<Record<SpeciesId, Glacier>>> = {
 export const glacierOf = (id: SpeciesId): Glacier | null => GLACIERS[id] ?? null;
 export const airOf = (id: PlaceId): Air | null => PLACES[id].air;
 
-export const paintPlace = (id: PlaceId): Plot => {
-  const plot = new Plot();
+export const paintPlace = (id: PlaceId, bounds?: Bounds): Plot => {
+  const plot = new Plot(bounds);
   let seed = 7;
   PLACES[id].paint(plot, () => (seed = (seed * 16807) % 2147483647) / 2147483647);
   return plot;

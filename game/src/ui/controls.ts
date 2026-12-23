@@ -8,7 +8,7 @@ import type { Icon } from './icons.ts';
 import { markFor, markOn } from './marks.ts';
 import { linesIn } from './pen.ts';
 import type { Pen } from './pen.ts';
-import { AREAS, edgeOf, EMPTY, growthOf, GROWTHS, KINS, MOVES, paintPill, PICKED, SHUT, skin } from './pill.ts';
+import { AREAS, edgeOf, EMPTY, growthOf, GROWTHS, KINS, MOVES, outline, paintPill, PICKED, SHUT, skin } from './pill.ts';
 import type { Box, Skin, Touch } from './pill.ts';
 import { portraitOf } from './portrait.ts';
 import { LEAVING, rearOf } from './rear.ts';
@@ -95,7 +95,7 @@ const paintLeft = (pen: Pen, { title, on }: Of<'chip'>, [full, all]: Of<'card'>[
 const paintLines = (pen: Pen, { title, note, meter }: Of<'chip'>, [x, y, w, h]: Box, ink: string): void => {
   const middle = x + w / 2;
   pen.text(title, middle, y + (note === '' ? h / 2 - 3.5 - (meter < 0 ? 0 : 1.6) : 3.4), ink, { align: 'middle', room: w - 10 });
-  pen.text(note, middle, y + 11.6, ink, { align: 'middle', room: w - 10, size: 0.88 });
+  pen.text(note, middle, y + 10.6, ink, { align: 'middle', room: w - 10, size: 0.88 });
 };
 const PRICEY = '#ff9aa5';
 const EFFECT = { size: 0.79, room: 78, step: 7 };
@@ -160,8 +160,9 @@ const paintKind = (pen: Pen, { title, box, press, on }: Of<'chip'>, origin: Orig
   const look = homeSkin(origin);
   const face = paintPill(pen, box, look, press === null ? 'none' : touch, (whole) => { lay(pen, homeStrip(origin), whole); });
   const [x, y, w, h] = face;
-  if (origin.extinct) pen.picture(stoneRim(), face);
-  if (on) pen.ring([x, y, w, h], GOLD, h / 2, 2.6);
+  if (origin.extinct) pen.inside(face, h / 2, () => { pen.picture(stoneRim(), face); });
+  if (on) pen.ring([x, y, w, h], GOLD, h / 2, 3);
+  if (on || origin.extinct) outline(pen, face, h / 2, press === null ? 'none' : touch);
   pen.text(title, x + w / 2, y + h / 2 - 3.5, look.ink, { align: 'middle', room: w - 14, edge: edgeOf(look) });
 };
 const paintLeaving = (pen: Pen, { title, box, press }: Of<'chip'>, cover: Cover, touch: Touch): void => {

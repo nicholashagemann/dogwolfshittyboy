@@ -2,6 +2,7 @@ import { DOT, pictureOf, sizeOf } from './dots.ts';
 import { capOf, fitting, roleFor, wideIn, write } from './glyphs.ts';
 import { isDrawn, SHAPES } from './icons.ts';
 import type { Icon, Shape } from './icons.ts';
+import type { Spare } from './camera.ts';
 
 // Draws the controls, in dots of half a step: letters, boxes and pictures. Places are given on the 480x270 stage. Only the icons that wait for a drawing of their own are still smooth.
 type TextStyle = { readonly size?: number; readonly align?: 'left' | 'middle' | 'right'; readonly edge?: string; readonly room?: number; readonly raw?: boolean }; // room: a smaller size is taken to fit this
@@ -34,9 +35,11 @@ const pathOf = (name: Shape): Path2D => {
   return path;
 };
 
+const part = (steps: number, whole: number): string => `${(steps / whole) * 100}%`;
 export class Pen {
   readonly context: CanvasRenderingContext2D;
   private readonly canvas: HTMLCanvasElement;
+  private spare: Spare = { x: 0, y: 0 };
   private readonly w: number;
   private readonly h: number;
 
@@ -49,15 +52,36 @@ export class Pen {
     this.h = h;
   }
 
-  // How many real pixels each step of the stage gets.
-  fit(dots: number): void {
-    this.canvas.width = Math.round(this.w * dots);
-    this.canvas.height = Math.round(this.h * dots);
-    this.context.setTransform(this.canvas.width / this.w, 0, 0, this.canvas.height / this.h, 0, 0);
+  // How many real pixels each step gets.
+  fit(dots: number, { x, y }: Spare = { x: 0, y: 0 }): void {
+    const [w, h] = [Math.round(this.w * dots), Math.round(this.h * dots)];
+    const [left, top] = [Math.round(x * dots), Math.round(y * dots)];
+    [this.canvas.width, this.canvas.height] = [w + left * 2, h + top * 2];
+    this.spare = { x, y };
+    this.context.setTransform(w / this.w, 0, 0, h / this.h, left, top);
+  }
+
+  // The same, and the canvas reaches past the stage on every side, to the edges of the window.
+  cover(dots: number, spare: Spare): void {
+    this.fit(dots, spare);
+    Object.assign(this.canvas.style, { left: part(-spare.x, this.w), top: part(-spare.y, this.h), width: part(this.w + spare.x * 2, this.w), height: part(this.h + spare.y * 2, this.h) });
   }
 
   clear(): void {
-    this.context.clearRect(0, 0, this.w, this.h);
+    this.context.clearRect(-this.spare.x, -this.spare.y, this.w + this.spare.x * 2, this.h + this.spare.y * 2);
+  }
+
+  // From one side of the window to the other: all of it, or only a strip along its top.
+  flood(colour: string, high = this.h + this.spare.y * 2): void {
+    this.rect(-this.spare.x, -this.spare.y, this.w + this.spare.x * 2, high, colour);
+  }
+
+  // The strip hangs from the top of the window, not of the stage.
+  atTop(does: () => void): void {
+    this.context.save();
+    this.context.translate(0, -this.spare.y);
+    does();
+    this.context.restore();
   }
 
   rect(x: number, y: number, w: number, h: number, colour: string): void {
@@ -79,6 +103,7 @@ export class Pen {
     const { context } = this;
     const [x, y, w, h] = snapped(box);
     const steps = stepsOf([x, y, w, h], Math.min(round, w / 2, h / 2));
+    context.moveTo(x + (steps[0] ?? 0), y); // each box is a line of its own, or a ring would have a seam from one to the other
     for (const [k, inset] of steps.entries()) for (const at of [y + k * DOT, y + (k + 1) * DOT]) context.lineTo(x + inset, at);
     for (const [k, inset] of [...steps.entries()].toReversed()) for (const at of [y + (k + 1) * DOT, y + k * DOT]) context.lineTo(x + w - inset, at);
     context.closePath();

@@ -1,4 +1,4 @@
-import { GOLD } from './brush.ts';
+import { GOLD, INK } from './brush.ts';
 import { mix } from './dots.ts';
 import type { MoveId, MutationId } from '../rules/moves.ts';
 import { mutation } from '../rules/moves.ts';
@@ -10,11 +10,12 @@ import type { Kin } from './widgets.ts';
 // Every button in the game: one solid colour, very round, on a small ledge that it sinks onto when pressed (Nick's choice, style B).
 export type Touch = 'none' | 'over' | 'down';
 export type Box = readonly [number, number, number, number];
-export type Skin = { readonly face: string; readonly ledge: string; readonly ink: string; readonly rim: string };
+export type Skin = { readonly face: string; readonly ledge: string; readonly ink: string; readonly rim: number };
 const LEDGE = 2;
 const RIM = 1;
+export const LINE: number = 1; // the dark line around every button, inside its box, so buttons in a row stay apart: it stands on snow, sand and night alike
 const ROUND = 9;
-const LIT = 'rgba(255,255,255,.22)'; // drawn twice over the upper half, where the light falls
+const LIT = 0.26; // how far the bright line inside the dark one goes towards white; further on the upper half, where the light falls
 const WHITE = '#ffffff';
 export const skin = (face: string, ledge: string): Skin => ({ face, ledge, ink: WHITE, rim: LIT });
 
@@ -41,24 +42,33 @@ export const growthOf = (id: MutationId): Skin => GROWTHS[mutation(id).part];
 // Healing is green.
 export const KINS: Readonly<Record<Kin, Skin>> = { plain: skin('#54418a', '#33265c'), heal: skin('#23804a', '#14502d') };
 // Out of reach, each keeps a dark shade of its own.
-export const PICKED: Skin = { face: GOLD, ledge: '#a87a1c', ink: DARK, rim: 'rgba(255,255,255,.4)' };
-const shut = (face: string, ledge: string): Skin => ({ face, ledge, ink: '#b3a6c9', rim: 'rgba(255,255,255,.08)' });
+export const PICKED: Skin = { face: GOLD, ledge: '#a87a1c', ink: DARK, rim: 0.4 };
+const shut = (face: string, ledge: string): Skin => ({ face, ledge, ink: '#b3a6c9', rim: LIT });
 export const SHUT: Readonly<Record<Kin, Skin>> = { plain: shut('#3d3355', '#2a2240'), heal: shut('#1b4233', '#102b20') };
 
 const veil = (touch: Touch): string => ({ none: 'rgba(0,0,0,0)', over: 'rgba(255,255,255,.07)', down: 'rgba(16,8,34,.22)' })[touch];
+// A colour of its own, so a dark picture on the button cannot darken it.
+export const rimOf = ({ face, rim }: Pick<Skin, 'face' | 'rim'>): readonly [low: string, high: string] => [mix(face, WHITE, rim), mix(face, WHITE, 1 - (1 - rim) ** 2)];
+// The dark line again, and the white one of a button you point at, over whatever it wears around its face.
+export const outline = (pen: Pen, [x, y, w, h]: Box, round: number, touch: Touch): void => {
+  pen.ring([x, y, w, h], INK, round, LINE);
+  if (touch !== 'none') pen.ring([x + LINE, y + LINE, w - LINE * 2, h - LINE * 2], WHITE, round - LINE, RIM);
+};
 // Draws the button and says where its face is now: pressed, it is lower.
-export const paintPill = (pen: Pen, [x, y, w, h]: Box, { face, ledge, rim }: Skin, touch: Touch, cover?: (box: Box) => void): Box => { // cover: what lies on its face, under the rim
+export const paintPill = (pen: Pen, [x, y, w, h]: Box, { face: colour, ledge, rim }: Skin, touch: Touch, cover?: (box: Box) => void): Box => { // cover: what lies on its face, under the rim
   const round = Math.min(ROUND, (h - LEDGE) / 2);
   const top = touch === 'down' ? y + LEDGE : y;
   const tall = h - LEDGE;
-  if (touch !== 'none') pen.slab([x - 1, top - 1, w + 2, tall + 2 + (touch === 'over' ? LEDGE : 0)], WHITE, round + 1);
-  if (touch !== 'down') pen.slab([x, y + LEDGE, w, tall], ledge, round);
-  pen.slab([x, top, w, tall], face, round);
-  if (cover !== undefined) pen.inside([x, top, w, tall], round, () => { cover([x, top, w, tall]); });
-  const edge = (): void => { pen.ring([x, top, w, tall], rim, round, RIM); };
-  edge();
-  pen.inside([x, top, w, tall * 0.55], 0, edge);
-  pen.slab([x, top, w, tall], veil(touch), round);
+  const face: Box = [x + LINE, top + LINE, w - LINE * 2, tall - LINE * 2];
+  const inner = round - LINE;
+  pen.slab([x, top, w, touch === 'down' ? tall : h], INK, round);
+  if (touch !== 'down') pen.slab([x + LINE, y + LEDGE + LINE, w - LINE * 2, tall - LINE * 2], ledge, inner);
+  pen.slab(face, colour, inner);
+  if (cover !== undefined) pen.inside(face, inner, () => { cover([x, top, w, tall]); });
+  const [low, high] = touch === 'none' ? rimOf({ face: colour, rim }) : [WHITE, WHITE]; // white beside the dark line, or it would be lost on snow
+  pen.ring(face, low, inner, RIM);
+  pen.inside([x, top, w, tall * 0.55], 0, () => { pen.ring(face, high, inner, RIM); });
+  pen.slab(face, veil(touch), inner);
   return [x, top, w, tall];
 };
 

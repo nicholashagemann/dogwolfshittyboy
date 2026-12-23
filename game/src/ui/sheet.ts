@@ -47,7 +47,7 @@ export const paintSheet = (pen: Pen, at: number): void => {
   const sheet = all[at];
   if (sheet === undefined) return;
   const shape = shapeOf(sheet.notes.length);
-  pen.rect(0, 0, STAGE.w, STAGE.h, INK);
+  pen.flood(INK);
   pen.text(sheet.title, PAGE.x, 6.5, GOLD, { size: 1.4 });
   for (const [i, note] of sheet.notes.entries()) paintRow(pen, note, PAGE.y + i * (shape.h + PAGE.gap), shape);
   pen.text(`${at + 1} of ${all.length}`, STAGE.w / 2, 254, CREAM, { align: 'middle' });

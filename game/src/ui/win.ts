@@ -132,8 +132,7 @@ export const paintWin = (pen: Pen, win: Win): void => {
   const { self } = win.scene;
   context.save();
   context.globalAlpha = dark * 0.94;
-  pen.rect(0, 0, STAGE.panel, STAGE.h, NIGHT);
-  pen.rect(STAGE.panel, 0, STAGE.w - STAGE.panel, 14, NIGHT);
+  pen.flood(NIGHT, 14); // the strip along the top; the place itself goes dark by itself
   context.globalAlpha = word >= 0 ? 1 : dark;
   paintIcons(pen, lit, placesOf(win.scene));
   context.globalAlpha = 1;

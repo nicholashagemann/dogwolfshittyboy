@@ -1,4 +1,4 @@
-import { GOLD, INK, STAGE, TINTS } from './brush.ts';
+import { GOLD, INK, TINTS } from './brush.ts';
 import type { Channel, Quiet } from '../sound/speaker.ts';
 import type { Pen } from './pen.ts';
 import type { Widget } from './widgets.ts';
@@ -12,8 +12,7 @@ const paintSwitch = (pen: Pen, channel: Channel, off: boolean): void => {
 };
 
 type Heading = { readonly place: string; readonly step: number; readonly quiet: Quiet; readonly settings: boolean };
-export const paintHeader = (pen: Pen, { place, step, quiet, settings }: Heading): void => {
-  pen.rect(0, 0, STAGE.w, 14, INK);
+const paintNames = (pen: Pen, { place, step, quiet, settings }: Heading): void => {
   pen.text('dogwolfshittyboy', 6, 3.5, GOLD, { room: 90 });
   paintSwitch(pen, 'sound', quiet.sound);
   paintSwitch(pen, 'music', quiet.music);
@@ -25,10 +24,17 @@ export const paintHeader = (pen: Pen, { place, step, quiet, settings }: Heading)
     pen.slab([426 + k * 7, 7 - size / 2, size, size], k < step ? GOLD : '#5d4a72', 1.5);
   }
 };
+export const paintHeader = (pen: Pen, heading: Heading): void => {
+  pen.flood(INK, 14);
+  pen.atTop(() => { paintNames(pen, heading); });
+};
 
-// Sound and music can be turned off from anywhere. The settings need somebody to be playing: open or shut, or null if nobody is.
-export const corners = (open: boolean | null, quiet: Quiet): Widget[] => [
-  { kind: 'spot', box: SWITCHES.sound, label: 'sound', hint: '', press: { kind: 'sound' }, on: !quiet.sound },
-  { kind: 'spot', box: SWITCHES.music, label: 'music', hint: '', press: { kind: 'music' }, on: !quiet.music },
-  ...(open === null ? [] : [{ kind: 'spot', box: GEAR, label: 'settings', hint: '', press: { kind: 'desk', to: open ? 'shut' : 'open' }, on: open } as const]),
-];
+// Sound and music can be turned off from anywhere. The settings need somebody to be playing: open or shut, or null if nobody is. up: how far the top of the window is above the stage.
+export const corners = (open: boolean | null, quiet: Quiet, up = 0): Widget[] => {
+  const at = ([x, y, w, h]: readonly [number, number, number, number]) => [x, y - up, w, h] as const;
+  return [
+    { kind: 'spot', box: at(SWITCHES.sound), label: 'sound', hint: '', press: { kind: 'sound' }, on: !quiet.sound },
+    { kind: 'spot', box: at(SWITCHES.music), label: 'music', hint: '', press: { kind: 'music' }, on: !quiet.music },
+    ...(open === null ? [] : [{ kind: 'spot', box: at(GEAR), label: 'settings', hint: '', press: { kind: 'desk', to: open ? 'shut' : 'open' }, on: open } as const]),
+  ];
+};
