@@ -19,7 +19,7 @@ import { appearing } from '../src/ui/stack.ts';
 import { Window } from '../src/ui/view.ts';
 import { paint } from '../src/ui/widgets.ts';
 
-type End = 'full' | 'half' | 'guarded' | 'dodged' | 'kills';
+type End = 'full' | 'half' | 'guarded' | 'dodged' | 'kills' | 'feint';
 const $ = (id: string): HTMLElement => { const e = document.getElementById(id); if (e === null) throw new Error(id); return e; };
 const canvas = $('game') as HTMLCanvasElement, world = $('scene') as HTMLCanvasElement;
 const cross = (head: SpeciesId, body: SpeciesId, legs: SpeciesId, tail: SpeciesId): Genome => ({ head, body, legs, tail, senses: tail, special: 'gigantopithecus' });
@@ -31,7 +31,7 @@ let fight: Fight, tick = 0, wait = 0, playback: Playback | null = null, effects:
 const gameWith = (now: Fight): Game => ({ ...newGame(1), scene: { at: 'fight', run, hunt: { area: 'jungle', step: 3, foes: [now.foe, now.foe, now.foe, now.foe] }, fight: now } });
 const make = (creature: Creature, rank: Fighter['rank'], hp: number): Fighter => ({ ...fighter(creature, rank), hp });
 const start = (): void => {
-  const special = { full: 3, kills: 3, guarded: 3, dodged: 2, half: 2 }[pick.end];
+  const special = { full: 3, kills: 3, guarded: 3, dodged: 2, half: 2, feint: 3 }[pick.end];
   const [you, foe] = [make(born(purebred(pick.them)), 'player' as Fighter['rank'], pick.end === 'kills' ? 0.2 : 0.9), make(born(WHO[pick.who]!), 'boss', 0.8)];
   Object.assign(foe.charge, { special }); if (pick.end === 'kills') you.last = 0;
   fight = { you, foe, intent: { move: 'bite', shown: 'guard', aim: 'body', focus: false }, turn: 3, first: 'foe', blow: 'bite' };
@@ -41,8 +41,8 @@ const step = (): void => {
   const goal = pick.end === 'half' || pick.end === 'dodged' ? 4 : 6;
   if (wait-- > 0) return;
   if (beat > 0) { start(); return; }
-  if (fight.foe.charge.special < goal) { fight = structuredClone(fight); fight.foe.charge.special += 1; wait = 9; if (fight.foe.charge.special === goal) { fight.intent = { move: 'special', shown: 'special', aim: 'body', focus: false }; wait = 26; } return; }
-  const after = structuredClone(fight), result = pick.end === 'guarded' || pick.end === 'dodged' ? pick.end : 'hit', damage = result === 'hit' ? (pick.end === 'full' ? 0.34 : pick.end === 'half' ? 0.2 : 0.2) : 0;
+  if (fight.foe.charge.special < goal) { fight = structuredClone(fight); fight.foe.charge.special += 1; wait = 9; if (fight.foe.charge.special === goal) { fight.intent = { move: 'special', shown: pick.end === 'feint' ? 'guard' : 'special', aim: 'body', focus: false }; wait = 26; } return; }
+  const after = structuredClone(fight), result = pick.end === 'guarded' || pick.end === 'dodged' ? pick.end : 'hit', damage = result === 'hit' ? (pick.end === 'full' || pick.end === 'feint' ? 0.34 : pick.end === 'half' ? 0.2 : 0.2) : 0;
   after.you.hp = pick.end === 'kills' ? 0 : after.you.hp - damage; after.foe.charge.special = 1; after.intent = { move: 'bite', shown: 'guard', aim: 'body', focus: false };
   const move = moveOf(after.foe.creature, 'special')!;
   const event: FightEvent = { kind: 'move', by: 'foe', id: 'special', move, aim: 'body', result, damage, critical: false, full: goal === 6, after };

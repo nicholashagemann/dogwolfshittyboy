@@ -67,7 +67,7 @@ index 277f54c..9de1bd8 100644
    return out;
 diff --git b/game/src/ui/brew.ts b/game/src/ui/brew.ts
 new file mode 100644
-index 0000000..9566664
+index 0000000..f79056f
 --- /dev/null
 +++ b/game/src/ui/brew.ts
 @@ -0,0 +1,29 @@
@@ -86,7 +86,7 @@ index 0000000..9566664
 +  const name = motionOf(creature, 'special');
 +  const move = moveOf(creature, 'special');
 +  if (rank !== 'boss' || move === null || atFull(name) === name) return null;
-+  return { box: [x + 56, 50, 76, 12], charge: charge.special, hint: `${spoken(move.name)}: it uses this at ${RULES.full} charge` };
++  return { box: [x + 56, 50, 76, 12], charge: charge.special, hint: `${spoken(move.name)}: strongest at ${RULES.full} charge` };
 +};
 +
 +const PIP = { w: 7, pitch: 9 };
@@ -101,7 +101,7 @@ index 0000000..9566664
 +  }
 +};
 diff --git a/game/src/ui/duel.ts b/game/src/ui/duel.ts
-index ad441e4..422027a 100644
+index ad441e4..5e32d39 100644
 --- a/game/src/ui/duel.ts
 +++ b/game/src/ui/duel.ts
 @@ -1,4 +1,4 @@
@@ -110,7 +110,7 @@ index ad441e4..422027a 100644
  import { moveOf, movesOf, perk, statOf, titleOf } from '../rules/creature.ts';
  import { isCalm } from '../rules/fight.ts';
  import { standsOf } from '../rules/lives.ts';
-@@ -10,8 +10,10 @@ import { RULES } from '../rules/balance.ts';
+@@ -10,14 +10,16 @@ import { RULES } from '../rules/balance.ts';
  import { PARTS, TELLS } from '../rules/moves.ts';
  import type { MoveId, Part } from '../rules/moves.ts';
  import type { Beast } from './beast.ts';
@@ -121,6 +121,22 @@ index ad441e4..422027a 100644
  import { tagsOf } from './tags.ts';
  import { livesSpots } from './lives.ts';
  import { WORLD } from '../places/plot.ts';
+ import { poseFor } from './motion.ts';
+ import type { Doing } from './motion.ts';
+-import { motionOf } from './motions.ts';
++import { atFull, motionOf } from './motions.ts';
+ import { oddsOf } from '../rules/aim.ts';
+ import { effectsFor, hintFor, killsFor, levelShown, oddsIn, powerOf } from './facts.ts';
+ import type { Effect } from './facts.ts';
+@@ -65,7 +67,7 @@ const moveCard = (allowed: readonly Action[], fight: Fight, choice: Choice, id:
+ };
+ 
+ const mannerOf = ({ foe, intent: { shown } }: Fight): { readonly doing: Doing; readonly words: string } =>
+-  (isCalm(foe) ? { doing: { kind: 'waiting' }, words: 'just sitting there' } : { doing: { kind: 'threatening', motion: motionOf(foe.creature, shown) }, words: TELLS[shown] });
++  (isCalm(foe) ? { doing: { kind: 'waiting' }, words: 'just sitting there' } : { doing: { kind: 'threatening', motion: foe.charge[shown] === RULES.full ? atFull(motionOf(foe.creature, shown)) : motionOf(foe.creature, shown) }, words: TELLS[shown] });
+ 
+ // Each part of the enemy can be pressed where it is on the screen. Parts close together get smaller buttons, so none hides another.
+ type Point = readonly [number, number];
 @@ -105,6 +107,10 @@ const controls = (game: Game, { you, foe }: Fight, choice: Choice, boxes: Return
  ];
  
@@ -261,7 +277,7 @@ index 7fec04b..3214b18 100644
    };
  };
 diff --git a/game/src/ui/motions.ts b/game/src/ui/motions.ts
-index 6260eec..1a91d4c 100644
+index 6260eec..5113a35 100644
 --- a/game/src/ui/motions.ts
 +++ b/game/src/ui/motions.ts
 @@ -5,12 +5,13 @@ import type { MoveId, Part } from '../rules/moves.ts';
@@ -280,10 +296,11 @@ index 6260eec..1a91d4c 100644
  
  const BITING = { off: 72, dy: 1, tilt: 0.08, head: 0.05, hx: 6 };
  const BUTTING = { off: 78, dy: 3, tilt: 0.14, head: 0.95, hx: 12, hy: 13 };
-@@ -22,6 +23,10 @@ const SHOUTING = { off: 6, tilt: 0.04, head: 0.02, hx: 10, hy: 2 };
+@@ -22,6 +23,11 @@ const SHOUTING = { off: 6, tilt: 0.04, head: 0.02, hx: 10, hy: 2 };
  const SNARLING = { off: 4, dy: 5, head: 0.2, hy: 11, hx: 6, jaw: 0.2, tail: 0.3 };
  const STARING = { off: 9, tilt: 0.04, head: 0.16, hx: 9, hy: 7, glare: 1 };
  const BEATING = { tilt: -0.34, head: -0.1, jaw: 0.4 };
++const REACHING = { tilt: -0.14, head: 0.06, paw: [30, -30], far: [6, 0], jaw: 0.15 }; // one paw out, still on the other three
 +const OPEN = { tilt: -0.4, head: 0.12, paw: [34, -58], far: [40, -70], jaw: 0.35 };
 +const HUGGED = { off: 92, tilt: -0.16, head: 0.1, paw: [40, -50], far: [44, -62], jaw: 0.2 };
 +const HOISTED = { off: 70, tilt: -0.42, head: -0.1, paw: [30, -84], far: [38, -90], jaw: 0.6 };
@@ -291,7 +308,7 @@ index 6260eec..1a91d4c 100644
  const SPRAYING = { turn: 1, off: 34, tilt: 0.16, head: 0.1, tail: 1.1 };
  
  const LOW = { off: 70, dy: 11, tilt: 0.16, head: 0.28, hx: 8, hy: 24, tail: 0.3 };
-@@ -62,6 +67,14 @@ const MOTIONS = {
+@@ -62,6 +68,14 @@ const MOTIONS = {
    hook: { gesture: 'slam', hit: 8, keys: [[0, { head: 0.68, hy: 14, hx: 2, dy: 4, tilt: 0.07, paw: [-7, -7], tail: 0.6 }], [2, { head: 0.74, hy: 15, dy: 5, tilt: 0.08, off: -7, paw: [-15, -2], tail: 0.7 }], [4, { head: 0.78, hy: 16, dy: 5, tilt: 0.08, off: -13, paw: [-4, -8], tail: 0.7 }], [7, { off: 62, head: 0.8, hx: 7, hy: 15, dy: 3, tilt: 0.12 }], [8, { ...TOSSED, off: 70, head: -0.2, hy: 0, tilt: -0.06 }], [9, TOSSED], [12, TOSSED], [17, {}]] },
    // paws the ground, then gallops the whole way with its head down and keeps shoving
    charge: { gesture: 'slam', hit: 12, keys: [[0, { head: 0.42, hy: 12, hx: 4, dy: 3, tilt: 0.05, paw: [8, -14] }], [2, { ...AIMING, off: -6, paw: [-10, -1] }], [4, { ...AIMING, off: -10, paw: [8, -14] }], [6, { ...AIMING, off: -16, paw: [-10, -1] }], [8, { ...AIMING, off: 6, rise: 5, paw: [18, -14], far: [14, -18], rear: [-14, -8, 0.5], rearFar: [-10, -5, 0.4] }], [10, { ...AIMING, off: 38, rise: 1, paw: [-12, -7], far: [-16, -10], rear: [14, -5], rearFar: [18, -8] }], [12, { ...SHOVING, off: 78, rise: 3, paw: [16, -9], far: [12, -14], rear: [-14, -6, 0.5], rearFar: [-10, -4, 0.4], quake: 1 }], [14, { ...SHOVING, off: 90, tilt: -0.02, paw: [-6, 0], rear: [8, 0] }], [16, { ...SHOVING, off: 84, head: 0.3, hy: 4 }], [22, {}]] },
@@ -301,12 +318,12 @@ index 6260eec..1a91d4c 100644
 +    them: [[0, {}], [3, { dy: 6 }], [6, { rise: 22, tilt: -0.12, jaw: 0.4, lift: 1 }], [7, { hold: 1, lift: 1, tilt: 0.1, jaw: 0.6 }], [9, { hold: 1, lift: 1, jaw: 0.6 }], [11, { hold: 1, lift: 1, over: 1, jaw: 0.6 }], [14, { hold: 1, lift: 1, over: 1, jaw: 0.7 }], [16, { hold: 1, over: 1, jaw: 0.8 }], [19, { hold: 0.9, over: 1, jaw: 0.5 }], [20, { hold: 0.6, rise: 12, dy: 6 }], [24, {}]] },
 +  // Below full charge: a short snatch, a small lift, and it drops it.
 +  grab: { gesture: 'slam', hit: 10,
-+    keys: [[0, OPEN], [2, { ...OPEN, off: -6, dy: 4 }], [4, HUGGED], [6, HUGGED], [8, { ...HUGGED, tilt: -0.3, paw: [36, -72], far: [42, -80], jaw: 0.5 }], [10, { ...SLAMMED, off: 76 }], [12, { ...SLAMMED, off: 76 }], [17, {}]],
++    keys: [[0, REACHING], [2, { ...REACHING, off: -6, dy: 4 }], [4, HUGGED], [6, HUGGED], [8, { ...HUGGED, tilt: -0.3, paw: [36, -72], far: [42, -80], jaw: 0.5 }], [10, { ...SLAMMED, off: 76 }], [12, { ...SLAMMED, off: 76 }], [17, {}]],
 +    them: [[0, {}], [4, { hold: 1, jaw: 0.4 }], [6, { hold: 1, lift: 0.45, jaw: 0.5 }], [8, { hold: 1, lift: 1, tilt: -0.12, jaw: 0.6 }], [10, { hold: 0.9, dy: 8, jaw: 0.7 }], [12, { hold: 0.6, dy: 6 }], [17, {}]] },
    beat: { gesture: 'howl', hit: 6, keys: [[0, { tilt: -0.16, paw: [-4, -24], jaw: 0.1 }], [3, { ...BEATING, paw: [-2, -42], far: [12, -30] }], [5, { ...BEATING, paw: [10, -30], far: [2, -44] }], [7, { ...BEATING, paw: [-2, -42], far: [12, -30] }], [9, { ...BEATING, paw: [10, -30], far: [2, -44] }], [11, { ...BEATING, paw: [-2, -42], far: [12, -30] }], [16, {}]] },
    spray: { gesture: 'howl', hit: 6, keys: [[0, { turn: 1, tail: 0.75, tilt: 0.06, paw: [2, -5] }], [3, { turn: 1, off: 8, tail: 0.5, dy: 5 }], [6, SPRAYING], [10, { ...SPRAYING, tail: 1 }], [12, { turn: 1, off: 20 }], [13, { off: 16 }], [16, {}]] },
    // voices and stares
-@@ -99,7 +112,7 @@ const BODIES: Choices = {
+@@ -99,7 +113,7 @@ const BODIES: Choices = {
  const SPECIALS: Choices = {
    ...all('charge', 'moose'), ...all('hook', 'bull', 'irishelk', 'boar', 'rhino', 'sable', 'mammoth', 'elephant', 'giraffe'),
    ...all('chomp', 'smilodon', 'hyena', 'daeodon', 'hippo'), ...all('hamstring', 'wolf'), ...all('spray', 'skunk'), ...all('beat', 'gorilla'), ...all('roar', 'lion'),
@@ -315,7 +332,7 @@ index 6260eec..1a91d4c 100644
    ...all('pounce', 'cougar', 'cheetah', 'arcticfox', 'snowleopard'), ...all('rump', 'spidermonkey'),
  };
  const BY_PART: Readonly<Record<Part, MotionName>> = { head: 'bite', legs: 'swipe', body: 'slam', tail: 'rump' };
-@@ -109,6 +122,10 @@ const trick = (id: SpeciesId): MotionName => {
+@@ -109,6 +123,10 @@ const trick = (id: SpeciesId): MotionName => {
    return SPECIALS[id] ?? (special.kind === 'move' ? BY_PART[special.move.part] : 'slam');
  };
  

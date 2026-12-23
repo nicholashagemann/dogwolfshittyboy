@@ -7,10 +7,10 @@
 button { font: 600 16px rubik, sans-serif; color: #f4e7c6; background: #4a3a68; border: 0; border-radius: 7px; padding: 0 14px; min-height: 44px; cursor: pointer; } button:hover { background: #5b4a7d; } button:focus-visible { outline: 3px solid #ffcf5a; outline-offset: 2px; } button[aria-pressed=true] { background: #ffcf5a; color: #241a36; }
 @media (max-width: 640px) { body { padding-inline: 12px; } .sets { grid-template-columns: 1fr; gap: 6px; } [data-of] { margin-bottom: 8px; } }
 </style>
-<body><main><header><h1>The Grab</h1><p>The giant ape’s signature move. The marks under its health fill up, and at six it comes.</p></header>
+<body><main><header><h1>The Grab</h1><p>The giant ape’s signature move. The marks under its health fill up. It can come early, but at six it comes in full.</p></header>
 <div id="stage"><canvas id="scene"></canvas><canvas id="game" role="img" aria-label="A giant ape grabs its enemy, lifts it upside down and slams it into the ground"></canvas></div>
 <div class="sets">
-<h2>What happens</h2><div data-of="end"><button value="full" aria-pressed="true">Full charge</button><button value="half" aria-pressed="false">Less than full</button><button value="guarded" aria-pressed="false">Guarded</button><button value="dodged" aria-pressed="false">Dodged</button><button value="kills" aria-pressed="false">It kills</button></div>
+<h2>What happens</h2><div data-of="end"><button value="full" aria-pressed="true">Full charge</button><button value="half" aria-pressed="false">Less than full</button><button value="guarded" aria-pressed="false">Guarded</button><button value="dodged" aria-pressed="false">Dodged</button><button value="kills" aria-pressed="false">It kills</button><button value="feint" aria-pressed="false">Feint</button></div>
 <h2>Who gets it</h2><div data-of="them"><button value="wolf" aria-pressed="true">Wolf</button><button value="hare" aria-pressed="false">Arctic hare</button><button value="pig" aria-pressed="false">Pig</button><button value="giraffe" aria-pressed="false">Giraffe</button><button value="mammoth" aria-pressed="false">Mammoth</button></div>
 <h2>Which boss</h2><div data-of="who"><button value="ape" aria-pressed="true">Giant ape</button><button value="tiger" aria-pressed="false">Tiger’s head</button><button value="hoofs" aria-pressed="false">Capybara’s legs</button><button value="last" aria-pressed="false">Minotaur</button></div>
 <h2>Speed</h2><div data-of="speed"><button value="normal" aria-pressed="true">Normal</button><button value="slow" aria-pressed="false">Slow</button></div>

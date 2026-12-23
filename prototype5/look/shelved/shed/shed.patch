@@ -1,6 +1,8 @@
---- a/game/src/art/animal.ts	2026-12-22 02:05:41
-+++ b/game/src/art/animal.ts	2026-12-22 15:59:06
-@@ -4,6 +4,7 @@
+diff --git a/game/src/art/animal.ts b/game/src/art/animal.ts
+index fe308ad..52ab8e2 100644
+--- a/game/src/art/animal.ts
++++ b/game/src/art/animal.ts
+@@ -4,6 +4,7 @@ import { maim } from '../../../prototype5/gore.js';
  import { hybrid, MIXED } from '../../../prototype5/hybrid.js';
  import { dress } from '../../../prototype5/looks.js';
  import { mutate } from '../../../prototype5/mutations.js';
@@ -8,15 +10,15 @@
  import type { Creature } from '../rules/creature.ts';
  import type { Fighter } from '../rules/fight.ts';
  import { PARTS } from '../rules/moves.ts';
-@@ -14,20 +15,27 @@
- type Looks = Pick<Creature, 'genome' | 'mutations' | 'secret'>;
+@@ -14,20 +15,27 @@ export const SHEET = { w: W, h: H, x: GX, y: GY } as const;
+ type Looks = Pick<Creature, 'genome' | 'secret'> & { readonly mutations: Readonly<Creature['mutations']> };
  
  const GENES = new Map<string, Gene>();
 -export const geneOf = ({ genome, mutations, secret }: Looks, broken: readonly Part[] = []): Gene => {
 -  const { head, body, legs, tail } = genome;
 -  const key = [head, body, legs, tail, secret ?? '', ...mutations, '-', ...broken].join(' ');
 +export type Gone = Part | 'antlers';
-+const sheds = ({ genome, secret }: Looks): boolean => secret === null && genome.special === 'irishelk'; // a special pair has an ability of its own
++const sheds = ({ genome, secret }: Looks): boolean => secret === null && genome.special === 'moose'; // a special pair has an ability of its own
 +const hurt = (gene: Gene, broken: readonly Gone[]): Gene => {
 +  const parts = broken.filter((part) => part !== 'antlers');
 +  const maimed = parts.length === 0 ? gene : maim(gene, parts);
@@ -42,17 +44,19 @@
  
  // How far an animal reaches from the point it stands on, and where its parts are, measured from the picture itself.
  export type Reach = { readonly front: number; readonly back: number; readonly top: number; readonly spots: Readonly<Record<Part, readonly [number, number]>> };
-@@ -52,7 +60,7 @@
+@@ -52,7 +60,7 @@ export const reachOf = (gene: Gene): Reach => {
  };
  
  export const isDrawn = (id: string): boolean => BEASTS[id] !== undefined;
 -export type { Anchors, Gene } from '../../../prototype5/beast.js';
 +export type { Anchors, Gene, Pose } from '../../../prototype5/beast.js';
  export { draw } from '../../../prototype5/beast.js';
- export { feast, FEAST } from '../../../prototype5/feast.js';
+ export { feast, FEAST, remains } from '../../../prototype5/feast.js';
  export { lick, LICK } from '../../../prototype5/lick.js';
---- a/game/src/ui/beast.ts	2026-12-22 02:23:08
-+++ b/game/src/ui/beast.ts	2026-12-22 15:59:06
+diff --git a/game/src/ui/beast.ts b/game/src/ui/beast.ts
+index 277f54c..6f91792 100644
+--- a/game/src/ui/beast.ts
++++ b/game/src/ui/beast.ts
 @@ -1,6 +1,6 @@
  import { draw, geneOf, reachOf, SHEET } from '../art/animal.ts';
  import { bayer, WORLD } from '../places/plot.ts';
@@ -61,7 +65,7 @@
  import type { Creature } from '../rules/creature.ts';
  import type { Part, Status } from '../rules/moves.ts';
  import { makeCanvas } from './brush.ts';
-@@ -11,7 +11,7 @@
+@@ -11,7 +11,7 @@ import type { Stage } from './motion.ts';
  
  // One animal standing in the world.
  export type Beast = {
@@ -70,7 +74,7 @@
    readonly stage: Stage; readonly flash: boolean; readonly mark: Part | null; readonly glint: boolean;
    readonly down: boolean; readonly moods: readonly Status[]; readonly shade: Shade | null;
  };
-@@ -66,10 +66,13 @@
+@@ -66,10 +66,13 @@ const sparkle = (brush: Brush, x: number, y: number): void => {
  // Every animal goes through this one sheet. Kept off the graphics chip, or Safari mixes up one animal with the next.
  const sheet = makeCanvas(SHEET.w, SHEET.h);
  const onSheet = sheet.getContext('2d', { willReadFrequently: true });
@@ -86,9 +90,11 @@
    const tint = flash ? FLASH : shade;
    if (tint !== null || stage.fade > 0) treat(pixels, tint, stage.fade);
    onSheet?.putImageData(new ImageData(pixels, SHEET.w, SHEET.h), 0, 0);
---- a/game/src/ui/duel.ts	2026-12-22 14:48:18
-+++ b/game/src/ui/duel.ts	2026-12-22 15:58:55
-@@ -112,7 +112,7 @@
+diff --git a/game/src/ui/duel.ts b/game/src/ui/duel.ts
+index ad441e4..70451b4 100644
+--- a/game/src/ui/duel.ts
++++ b/game/src/ui/duel.ts
+@@ -122,7 +122,7 @@ const beastsIn = (fight: Fight, { stand, doing, marks, glint, dark = 0 }: Cast,
      const { creature, hp, status } = fight[side];
      return {
        x: x + tremble(status.fear, showing), growth, creature, broken: woundsOf(fight[side]), lunge: stand.lunge, flip: side === 'foe', flash: flash === side,
@@ -97,8 +103,10 @@
        down: doing[side].kind === 'fallen', moods: dark === 0 && STILL.has(doing[side].kind) ? shownMoods(status, tick) : [], shade: dark > 0 ? { ...NIGHT[side], amount: NIGHT[side].amount * dark } : null,
      };
    });
---- a/game/src/ui/letters.ts	2026-12-22 07:03:32
-+++ b/game/src/ui/letters.ts	2026-12-22 15:59:20
+diff --git a/game/src/ui/letters.ts b/game/src/ui/letters.ts
+index c1f37d7..f691248 100644
+--- a/game/src/ui/letters.ts
++++ b/game/src/ui/letters.ts
 @@ -1,5 +1,5 @@
  import { movesOf, perk } from '../rules/creature.ts';
 -import type { Fight, FightEvent, Side } from '../rules/fight.ts';
@@ -106,7 +114,7 @@
  import type { Game } from '../rules/game.ts';
  import { PARTS, STATUSES } from '../rules/moves.ts';
  import type { Status } from '../rules/moves.ts';
-@@ -30,6 +30,10 @@
+@@ -32,6 +32,10 @@ const guardLetters = ({ result, after }: Of<'move'>, was: Fight, on: Side): Lett
    const missed = on === 'you' && focus < RULES.focus && perk(creature, 'blood focus') === 0;
    return [{ on, tone: 'guard', words: missed ? 'broke through: no focus' : 'broke through' }];
  };
@@ -117,7 +125,7 @@
  const moveLetters = (event: Of<'move'>, was: Fight): Letter[] => {
    const { by, result, after } = event;
    const them = other(by);
-@@ -42,7 +46,7 @@
+@@ -44,7 +48,7 @@ const moveLetters = (event: Of<'move'>, was: Fight): Letter[] => {
        const lost = result === 'hit' ? chargeLost(was, after, them) : 0;
        return [
          ...guardLetters(event, was, them),
@@ -126,9 +134,11 @@
          ...(lost > 0 ? [{ on: them, tone: 'charge', words: `-${lost} Charge` } as const] : []),
        ];
      }
---- a/game/src/ui/motion.ts	2026-12-22 04:59:20
-+++ b/game/src/ui/motion.ts	2026-12-22 15:58:55
-@@ -8,6 +8,7 @@
+diff --git a/game/src/ui/motion.ts b/game/src/ui/motion.ts
+index 7fec04b..6f62a44 100644
+--- a/game/src/ui/motion.ts
++++ b/game/src/ui/motion.ts
+@@ -8,6 +8,7 @@ export type Stage = Readonly<Record<'tick' | 'dy' | 'tilt' | 'head' | 'hx' | 'hy
    readonly off: number; readonly rise: number; // how far it has lunged, and how high it is off the ground
    readonly turned: boolean; readonly glare: boolean; readonly quake: number;
    readonly fade: number; // 0 solid to 1 gone
@@ -136,9 +146,11 @@
  };
  export type Doing =
    | { readonly kind: 'waiting' }
---- a/game/src/ui/page.ts	2026-12-22 14:10:41
-+++ b/game/src/ui/page.ts	2026-12-22 15:59:06
-@@ -7,6 +7,7 @@
+diff --git a/game/src/ui/page.ts b/game/src/ui/page.ts
+index 56a4d9f..4282221 100644
+--- a/game/src/ui/page.ts
++++ b/game/src/ui/page.ts
+@@ -7,6 +7,7 @@ import { area, STARTERS } from '../rules/species.ts';
  import type { AreaId, SpeciesId } from '../rules/species.ts';
  import type { Quiet } from '../sound/speaker.ts';
  import { woundsOf } from '../art/animal.ts';
@@ -146,7 +158,7 @@
  import type { Beast } from './beast.ts';
  import type { Effect } from './facts.ts';
  import type { Icon } from './icons.ts';
-@@ -48,7 +49,7 @@
+@@ -49,7 +50,7 @@ export type Page = World & { readonly place: string; readonly step: number; read
  export type At<Place extends Scene['at']> = Extract<Scene, { at: Place }>;
  export type Showing = {
    readonly tick: number; readonly dots: number; // screen pixels for each pixel of the picture
@@ -155,7 +167,7 @@
    readonly typed?: string; readonly names?: readonly string[]; // what is being written, and who plays here
    readonly home?: PlaceId; // where you are between fights
    readonly over?: Press | null; // what the pointer or the keyboard is on
-@@ -92,7 +93,7 @@
+@@ -93,7 +94,7 @@ export const whereabouts = (scene: At<'fight'> | At<'spoils'>): Pick<Page, 'plac
  };
  
  // One animal with nothing to do, somewhere between two edges of the screen.
@@ -164,9 +176,11 @@
  export const resting = ({ creature, hp = 1, broken = [] }: Resting, room: readonly [number, number], { tick, dots, doing }: Showing): Pick<Page, 'zoom' | 'beasts'> => {
    const { x, zoom, growth } = standAlone(creature, room, dots);
    return { zoom, beasts: [{ x, growth, creature, broken, flip: false, lunge: 0, stage: poseFor(doing?.you ?? { kind: 'waiting' }, hp, tick, 3), flash: false, mark: null, glint: false, down: false, moods: [], shade: null }] };
---- a/game/src/ui/playback.ts	2026-12-22 04:59:20
-+++ b/game/src/ui/playback.ts	2026-12-22 15:59:20
-@@ -15,7 +15,7 @@
+diff --git a/game/src/ui/playback.ts b/game/src/ui/playback.ts
+index dec225c..98d4e86 100644
+--- a/game/src/ui/playback.ts
++++ b/game/src/ui/playback.ts
+@@ -17,7 +17,7 @@ import type { Showing } from './page.ts';
  import { pointsLost } from './points.ts';
  
  // Playing back a turn. `game` is what the screen shows: it catches up with each event as that event lands.
@@ -175,7 +189,7 @@
  export type Frame = { readonly playback: Playback | null; readonly landed: FightEvent | null };
  
  const NOTE = 9; // frames spent on anything that is not an attack
-@@ -24,6 +24,7 @@
+@@ -26,6 +26,7 @@ const LAST_PAUSE = 14; // long enough to see it fall
  const FALL = 3; // frames between the last blow and lying flat
  const STANDING = { length: 18, hit: 1 }; // time to read it
  const LEAVING = { length: 16, hit: 1 };
@@ -183,7 +197,7 @@
  const RUSE = { length: 30, hit: 13 }; // it lies still for a second, then it is up and away
  type Moved = Extract<FightEvent, { kind: 'move' }>;
  const motionIn = ({ after, by, id }: Moved): MotionName => motionOf(after[by].creature, id);
-@@ -34,19 +35,25 @@
+@@ -36,19 +37,25 @@ const beats = (event: FightEvent): { length: number; hit: number } => {
    return event.kind === 'move' && event.result !== 'stunned' && event.result !== 'broken' ? { length: lengthOf(motionIn(event)), hit: motion(motionIn(event)).hit } : { length: NOTE, hit: 1 };
  };
  
@@ -213,7 +227,7 @@
  };
  
  const other = (side: Side): Side => (side === 'you' ? 'foe' : 'you');
-@@ -74,7 +81,7 @@
+@@ -77,7 +84,7 @@ const showMove = (event: Moved, t: number): Pick<Showing, 'flash'> & Pair => {
    return { flash: hurts && t === hit ? other(event.by) : null, doing: pair(event.by, acting, hurts ? HURT : WAITING) };
  };
  
@@ -222,7 +236,7 @@
  const showEvent = (event: FightEvent, t: number, tick: number): Shown & Pair => {
    const caption = captionFor(event);
    if (event.kind === 'move') return { tick, caption, ...showMove(event, t) };
-@@ -85,11 +92,11 @@
+@@ -88,11 +95,11 @@ const showEvent = (event: FightEvent, t: number, tick: number): Shown & Pair =>
    }
    return { tick, caption, flash: null, doing: pair(event.on, event.kind === 'harm' && t < 5 ? HURT : WAITING, WAITING) };
  };
@@ -236,7 +250,7 @@
  };
  
  // Where a part of someone is in the world. The parts of a giant that are off the screen are hit at its edge.
-@@ -118,9 +125,8 @@
+@@ -121,9 +128,8 @@ const blowEffects = (event: FightEvent, before: Fight): Effect[] => {
  const burstOn = (after: Fight, { on, status }: Burst): Effect => ({ kind: 'mood', status, life: BURST, ...spotOn(standFor(after)[on], FACING[on], anchorOf(status)) });
  export const effectsOf = (event: FightEvent, before: Fight): Effect[] => [
    ...blowEffects(event, before), ...burstsFor(event).map((burst) => burstOn(event.after, burst)),
@@ -247,8 +261,10 @@
  export const lastEffects = (game: Game): Effect[] => {
    const { scene } = game;
    return scene.at === 'fight' ? fearAfter(game).map((burst) => burstOn(scene.fight, burst)) : [];
---- a/prototype5/beast.d.ts	2026-12-22 01:23:08
-+++ b/prototype5/beast.d.ts	2026-12-22 15:59:06
+diff --git a/prototype5/beast.d.ts b/prototype5/beast.d.ts
+index 225baf2..dfefbab 100644
+--- a/prototype5/beast.d.ts
++++ b/prototype5/beast.d.ts
 @@ -1,10 +1,12 @@
  // What the game may use of the art engine. The engine itself stays plain JavaScript, shared with the test pages.
  export type Gene = { readonly name: string; readonly size?: number };
@@ -263,16 +279,22 @@
  };
  export const W: number;
  export const H: number;
---- a/prototype5/shed.d.ts	1969-12-31 17:00:00
-+++ b/prototype5/shed.d.ts	2026-12-22 15:58:55
+diff --git b/prototype5/shed.d.ts b/prototype5/shed.d.ts
+new file mode 100644
+index 0000000..35f1fed
+--- /dev/null
++++ b/prototype5/shed.d.ts
 @@ -0,0 +1,3 @@
 +import type { Gene } from './beast.js';
 +export function crowned(gene: Gene): Gene;
 +export function shed(gene: Gene): Gene;
---- a/prototype5/shed.js	1969-12-31 17:00:00
-+++ b/prototype5/shed.js	2026-12-22 15:58:02
+diff --git b/prototype5/shed.js b/prototype5/shed.js
+new file mode 100644
+index 0000000..b87be71
+--- /dev/null
++++ b/prototype5/shed.js
 @@ -0,0 +1,72 @@
-+// Shed, the Irish elk's ability: once a fight its antlers break instead of another part. A cross sheds whatever its head carries; a bare head grows a small pair first.
++// Shed, the moose's ability: once a fight its antlers break instead of another part. A cross sheds whatever its head carries; a bare head grows a small pair first.
 +import { MARKS } from './animals.js';
 +import { GX, GY, HEAD, TALLEST } from './beast.js';
 +import { clamp, span, wear } from './mutations.js';
