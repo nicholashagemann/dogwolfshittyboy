@@ -1,0 +1,260 @@
+diff -ruN a/game/src/art/animal.ts b/game/src/art/animal.ts
+--- a/game/src/art/animal.ts	2026-12-22 19:48:26
++++ b/game/src/art/animal.ts	2026-12-22 19:48:26
+@@ -38,7 +38,7 @@
+ export const woundsOf = (fighter: Fighter): Gone[] => [...PARTS.filter((part) => part !== 'body' && fighter.parts[part] === 0), ...(fighter.shed ? ['antlers' as const] : [])];
+ 
+ // How far an animal reaches from the point it stands on, and where its parts are, measured from the picture itself.
+-export type Reach = { readonly front: number; readonly back: number; readonly top: number; readonly spots: Readonly<Record<Part, readonly [number, number]>> };
++export type Reach = { readonly front: number; readonly back: number; readonly top: number; readonly spots: Readonly<Record<Part | 'eye', readonly [number, number]>> };
+ const REACHES = new WeakMap<Gene, Reach>();
+ const spot = ([x, y]: readonly [number, number] = [GX, GY - 40]): readonly [number, number] => [x - GX, GY - y];
+ const measure = (gene: Gene): Reach => {
+@@ -51,7 +51,7 @@
+     right = Math.max(right, i % W);
+     top = Math.min(top, Math.floor(i / W));
+   }
+-  return { front: right - GX, back: GX - left, top: GY - top, spots: { head: spot(out.head), body: spot(out.body), legs: spot(out.legs), tail: spot(out.tail) } };
++  return { front: right - GX, back: GX - left, top: GY - top, spots: { eye: spot(out.eye ?? out.head), head: spot(out.head), body: spot(out.body), legs: spot(out.legs), tail: spot(out.tail) } };
+ };
+ export const reachOf = (gene: Gene): Reach => {
+   const known = REACHES.get(gene) ?? measure(gene);
+diff -ruN a/game/src/sound/voices.ts b/game/src/sound/voices.ts
+--- a/game/src/sound/voices.ts	2026-12-22 19:48:26
++++ b/game/src/sound/voices.ts	2026-12-22 19:48:26
+@@ -30,7 +30,7 @@
+ };
+ const MADE_BY: Readonly<Record<MotionName, VoiceName | 'own'>> = {
+   bite: 'bite', snap: 'bite', hamstring: 'bite', chomp: 'chomp', nip: 'nip', swipe: 'claw', flurry: 'claw', maul: 'maul', grabbed: 'maul', grab: 'maul', cleaved: 'maul', cleave: 'claw', stabbed: 'chomp', stab: 'bite', crushed: 'chomp', crush: 'chomp', raked: 'gore', rake: 'gore', tusked: 'gore', tusks: 'gore', rampage: 'maul', vanish: 'vanish',
+-  punch: 'punch', buck: 'kick', chop: 'kick', stomp: 'stomp', slam: 'slam', crash: 'slam', rump: 'slam', butt: 'butt', pounce: 'pounce', hook: 'gore', charge: 'gore',
++  punch: 'punch', peekaboo: 'punch', slap: 'punch', buck: 'kick', chop: 'kick', stomp: 'stomp', slam: 'slam', crash: 'slam', rump: 'slam', butt: 'butt', pounce: 'pounce', hook: 'gore', charge: 'gore',
+   beat: 'drum', spray: 'spray', guard: 'guard', howl: 'own', moonsong: 'own', roar: 'own', growl: 'own', glare: 'own',
+ };
+ 
+diff -ruN a/game/src/ui/duel.ts b/game/src/ui/duel.ts
+--- a/game/src/ui/duel.ts	2026-12-22 19:48:26
++++ b/game/src/ui/duel.ts	2026-12-22 19:48:26
+@@ -12,8 +12,8 @@
+ import type { MoveId, Part } from '../rules/moves.ts';
+ import { abilityOf } from './ability.ts';
+ import type { Beast } from './beast.ts';
+-import { heldBy, stepFor } from './grip.ts';
+-import type { Grip } from './grip.ts';
++import { heldBy, NOWHERE, walkUp } from './grip.ts';
++import type { Fit, Grip } from './grip.ts';
+ import { FIELD, pivot, standFor, toScreen, zoomFor } from './camera.ts';
+ import type { Stand } from './camera.ts';
+ import { brewOf } from './brew.ts';
+@@ -21,7 +21,7 @@
+ import { livesSpots } from './lives.ts';
+ import { WORLD } from '../places/plot.ts';
+ import { poseFor } from './motion.ts';
+-import type { Doing } from './motion.ts';
++import type { Doing, Stage } from './motion.ts';
+ import { atFull, motionOf } from './motions.ts';
+ import { oddsOf } from '../rules/aim.ts';
+ import { effectsFor, hintFor, killsFor, levelShown, oddsIn, powerOf } from './facts.ts';
+@@ -131,19 +131,25 @@
+ const NIGHT = { you: { colour: [70, 20, 26], amount: 0.55 }, foe: { colour: [12, 7, 16], amount: 0.96 } } as const;
+ // Fear shows as a tremble of one pixel, only while it stands waiting, so it is never mistaken for a stance.
+ const tremble = (fear: number, { doing, calm, tick }: Showing): number => Number(fear > 0 && doing === null && !calm && tick % 4 === 0);
++const reaching = (stage: Stage, over: Fit): Stage => {
++  const lower = ([x, y, spin]: Stage['paw']): Stage['paw'] => [x, Math.min(0, y + over.sink), spin];
++  const cling = Math.min(1, over.rise / 40); // up there it holds on with its feet too
++  const hang = ([x, y, spin]: Stage['paw'], up: number): Stage['paw'] => [x + 26 * cling, y - up * cling, spin];
++  return { ...stage, rise: stage.rise + over.rise, paw: lower(stage.paw), far: lower(stage.far), rear: hang(stage.rear, 12), rearFar: hang(stage.rearFar, 20) };
++};
+ const other = (side: Side): Side => (side === 'you' ? 'foe' : 'you');
+ const beastsIn = (fight: Fight, { stand, doing, marks, glint, dark = 0 }: Cast, showing: Showing): Beast[] =>
+   (doing.foe.kind === 'taking' ? ['foe', 'you'] as const : ['you', 'foe'] as const).map((side) => { // whoever is picked up is behind the hands
+     const { x, growth } = stand[side];
+     const does = doing[side];
+     const gripOf = (by: Side): Grip => ({ stand, by, gene: geneOf(fight[by].creature) });
+-    const step = does.kind === 'acting' ? stepFor(gripOf(side), does.motion, does.t) : 0;
+-    const { shift, ...held } = does.kind === 'taking' ? heldBy(gripOf(other(side)), does.motion, does.t) : { shift: step };
++    const over = does.kind === 'acting' ? walkUp(gripOf(side), does.motion, does.t) : NOWHERE;
++    const { shift, ...held } = does.kind === 'taking' ? heldBy(gripOf(other(side)), does.motion, does.t) : { shift: over.step };
+     const { tick, flash } = showing;
+     const { creature, hp, status } = fight[side];
+     return {
+       x: x + shift + tremble(status.fear, showing), growth, creature, broken: woundsOf(fight[side]), lunge: stand.lunge, flip: side === 'foe', flash: flash === side,
+-      stage: { ...poseFor(does, hp, tick, side === 'you' ? 3 : 8), ...held, shed: showing.shed?.[side] ?? 1 }, mark: marks[side], glint: glint && side === 'foe',
++      stage: { ...reaching(poseFor(does, hp, tick, side === 'you' ? 3 : 8), over), ...held, shed: showing.shed?.[side] ?? 1 }, mark: marks[side], glint: glint && side === 'foe',
+       down: doing[side].kind === 'fallen', moods: dark === 0 && STILL.has(doing[side].kind) ? shownMoods(status, tick) : [], shade: dark > 0 ? { ...NIGHT[side], amount: NIGHT[side].amount * dark } : null,
+     };
+   });
+diff -ruN a/game/src/ui/grip.ts b/game/src/ui/grip.ts
+--- a/game/src/ui/grip.ts	2026-12-22 19:48:26
++++ b/game/src/ui/grip.ts	2026-12-22 19:48:26
+@@ -21,6 +21,24 @@
+ // The frame in which the paws close, or -1 if this motion holds nobody.
+ export const closesAt = (name: MotionName): number => motion(name).them?.find(([, { hold = 0 }]) => hold === 1)?.[0] ?? -1;
+ 
++// Hands over the enemy's eyes: how much further forward, how far up in the air, and how much lower the hands have to be to lie on them.
++export type Fit = { readonly step: number; readonly rise: number; readonly sink: number };
++export const NOWHERE: Fit = { step: 0, rise: 0, sink: 0 };
++const PALM = { ahead: 13, up: 7 }; // from the wrist to the middle of the palm
++const HIGHEST = 175; // only the head of a grown hogzilla is out of reach
++const smooth = (t: number): number => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
++const fitEyes = (grip: Grip, name: MotionName, t: number): Fit => {
++  const { eyes: span } = motion(name);
++  if (span === undefined) return NOWHERE;
++  const [on, off] = span;
++  const [me, it, d] = sidesOf(grip);
++  const [along, up] = it.reach.spots.eye;
++  const hands = pawsAt(grip, name, on);
++  const near = smooth((t - 2) / (on - 2)) * smooth((off + 7 - t) / 6);
++  const higher = up * it.growth - hands.up - PALM.up;
++  return { step: ((it.x - me.x) * d - along * it.growth - hands.along - PALM.ahead) * d * near, rise: Math.min(HIGHEST, Math.max(0, higher)) * near, sink: Math.max(0, -higher) * near };
++};
++
+ type Paws = { readonly along: number; readonly up: number; readonly off: number };
+ const pawsAt = ({ stand, gene, ...grip }: Grip, name: MotionName, t: number): Paws => {
+   const [me] = sidesOf({ stand, gene, ...grip });
+@@ -38,6 +56,12 @@
+   const { front } = it.reach;
+   const goal = (it.x - me.x) * d - front * (1 - DEEP) * it.growth;
+   return (goal - there.along) * d * Math.max(0, pawsAt(grip, name, t).off / there.off);
++};
++
++// Whatever it is about to lay its hands on, it walks up to it first.
++export const walkUp = (grip: Grip, name: MotionName, t: number): Fit => {
++  const fit = fitEyes(grip, name, t);
++  return { ...fit, step: fit.step + stepFor(grip, name, t) };
+ };
+ 
+ export const heldBy = (grip: Grip, name: MotionName, t: number): Held => {
+diff -ruN a/game/src/ui/motions.ts b/game/src/ui/motions.ts
+--- a/game/src/ui/motions.ts	2026-12-22 19:48:26
++++ b/game/src/ui/motions.ts	2026-12-22 19:48:26
+@@ -11,7 +11,7 @@
+ type Key = readonly [frame: number, pose: Change];
+ export type Gesture = 'bite' | 'claw' | 'slam' | 'howl' | 'guard'; // what the hit looks like
+ export type Keys = readonly Key[];
+-type Motion = { readonly gesture: Gesture; readonly hit: number; readonly first?: number; readonly keys: readonly Key[]; readonly them?: readonly Key[] }; // first: when it hits the other part, if it hurts two; them: what it does to the enemy meanwhile, if it lands
++type Motion = { readonly gesture: Gesture; readonly hit: number; readonly first?: number; readonly eyes?: readonly [on: number, off: number]; readonly keys: readonly Key[]; readonly them?: readonly Key[] }; // first: when it hits the other part, if it hurts two; eyes: the frames its hands lie over the enemy's eyes; them: what it does to the enemy meanwhile, if it lands
+ 
+ const BITING = { off: 72, dy: 1, tilt: 0.08, head: 0.05, hx: 6 };
+ const BUTTING = { off: 78, dy: 3, tilt: 0.14, head: 0.95, hx: 12, hy: 13 };
+@@ -48,6 +48,10 @@
+ const GAPING = { tilt: -0.14, head: -0.5, hy: -6, hx: -4, dy: 2, jaw: 1, glare: 1 };
+ const LOOMING = { tilt: -0.54, head: 0.3, paw: [8, -72], far: [22, -80], jaw: 0.6, glare: 1 };
+ 
++// Peekaboo: both hands up with the fingers spread, then over its eyes.
++const SPREAD = { tilt: -0.5, head: 0.3, paw: [16, -76], far: [28, -92], jaw: 0.4 };
++const COVERING = { off: 92, tilt: -0.3, head: 0.12, paw: [36, -66], far: [41, -69], rear: [6, -4, -0.2], jaw: 0.2 };
++
+ const MOTIONS = {
+   // mouths
+   bite: { gesture: 'bite', hit: 7, keys: [[0, { head: 0.24, hy: 15, hx: 8, jaw: 0.24, tilt: 0.05, dy: 2 }], [3, { off: -9, dy: 5, tilt: 0.04, head: 0.28, hy: 17, hx: 4, jaw: 0.6 }], [6, { ...BITING, off: 66, jaw: 0.75 }], [7, { ...BITING, jaw: 0 }], [9, BITING], [13, {}]] },
+@@ -121,6 +125,13 @@
+   cleave: { gesture: 'claw', hit: 8,
+     keys: [[0, { paw: [10, -34], tilt: -0.14, off: -3, head: 0.06 }], [4, { off: -6, tilt: -0.28, head: 0.12, paw: [16, -54], far: [8, -12], jaw: 0.4 }], [6, { off: 50, tilt: -0.2, head: 0.1, paw: [32, -44], far: [10, -12], jaw: 0.5 }], [8, { off: 78, tilt: -0.02, dy: 4, paw: [32, -10], jaw: 0.5 }], [10, { off: 76, dy: 4, paw: [24, 0], jaw: 0.3 }], [15, {}]],
+     them: [[0, {}], [7, {}], [8, { off: -4, dy: 6, tilt: 0.05, head: 0.2, jaw: 0.5 }], [10, { off: -4, dy: 5, jaw: 0.3 }], [15, {}]] },
++  // Peekaboo: hops up to its face, claps both hands over its eyes, takes one away, peeks, and punches with that one.
++  peekaboo: { gesture: 'slam', hit: 19, eyes: [7, 19],
++    keys: [[0, SPREAD], [3, { ...SPREAD, off: -8, dy: 9, tilt: -0.2 }], [5, { ...COVERING, off: 60, paw: [30, -78], far: [42, -84] }], [7, COVERING], [9, { ...COVERING, head: 0.26, jaw: 0.4 }], [11, { ...COVERING, head: 0 }], [13, { ...COVERING, head: 0.26, jaw: 0.5 }], [16, { ...COVERING, off: 88, tilt: -0.34, paw: [-4, -58], glare: 1, jaw: 0.6 }], [17, { ...COVERING, off: 86, tilt: -0.36, paw: [-8, -58], glare: 1, jaw: 0.6 }], [19, { ...COVERING, off: 96, tilt: -0.08, paw: [46, -64], far: [30, -60], jaw: 0.7 }], [21, { ...COVERING, off: 94, tilt: -0.06, paw: [46, -62], far: [16, -40], jaw: 0.5 }], [28, {}]],
++    them: [[0, {}], [6, {}], [7, { shut: 1, head: -0.06, jaw: 0.25 }], [17, { shut: 1, head: -0.06, jaw: 0.35 }], [18, { shut: 1, head: -0.06, jaw: 0.35 }], [19, { shut: 1, off: -8, tilt: -0.14, head: -0.35, jaw: 0.7 }], [23, { shut: 1, off: -8, tilt: -0.04, head: 0.16, jaw: 0.4 }], [28, { shut: 1 }]] },
++  // Below the charge that blinds: one quick slap.
++  slap: { gesture: 'slam', hit: 7,
++    keys: [[0, { ...SPREAD, tilt: -0.2, paw: [8, -34], far: [20, -34], jaw: 0.15 }], [3, { ...SPREAD, off: -6, tilt: -0.3, paw: [-6, -46], far: [22, -30] }], [6, { off: 62, tilt: -0.14, paw: [30, -56], far: [10, -20], jaw: 0.3 }], [7, { off: 74, tilt: -0.02, paw: [46, -48], far: [8, -14], jaw: 0.5 }], [9, { off: 74, tilt: 0.03, paw: [40, -34], far: [6, -8], jaw: 0.4 }], [15, {}]] },
+   beat: { gesture: 'howl', hit: 6, keys: [[0, { tilt: -0.16, paw: [-4, -24], jaw: 0.1 }], [3, { ...BEATING, paw: [-2, -42], far: [12, -30] }], [5, { ...BEATING, paw: [10, -30], far: [2, -44] }], [7, { ...BEATING, paw: [-2, -42], far: [12, -30] }], [9, { ...BEATING, paw: [10, -30], far: [2, -44] }], [11, { ...BEATING, paw: [-2, -42], far: [12, -30] }], [16, {}]] },
+   spray: { gesture: 'howl', hit: 6, keys: [[0, { turn: 1, tail: 0.75, tilt: 0.06, paw: [2, -5] }], [3, { turn: 1, off: 8, tail: 0.5, dy: 5 }], [6, SPRAYING], [10, { ...SPRAYING, tail: 1 }], [12, { turn: 1, off: 20 }], [13, { off: 16 }], [16, {}]] },
+   // voices and stares
+@@ -160,7 +171,7 @@
+   ...all('chomp', 'hyena', 'hippo'), ...all('hamstring', 'wolf'), ...all('spray', 'skunk'), ...all('beat', 'gorilla'), ...all('roar', 'lion'),
+   ...all('butt', 'bighorn', 'armadillo'), ...all('crash', 'bison'), ...all('stomp', 'polarbear'), ...all('rampage', 'grizzly'), ...all('vanish', 'lynx'), ...all('maul', 'anteater'),
+   gigantopithecus: 'grab', smilodon: 'stab', irishelk: 'rake', mammoth: 'tusks', daeodon: 'crush', megatherium: 'cleave', // the extinct animals' signature moves
+-  ...all('pounce', 'cougar', 'cheetah', 'arcticfox', 'snowleopard'), ...all('rump', 'spidermonkey'),
++  ...all('pounce', 'cougar', 'cheetah', 'arcticfox', 'snowleopard'), spidermonkey: 'slap',
+ };
+ const BY_PART: Readonly<Record<Part, MotionName>> = { head: 'bite', legs: 'swipe', body: 'slam', tail: 'rump' };
+ 
+@@ -170,7 +181,7 @@
+ };
+ 
+ // A boss's signature move shows more at full charge.
+-const AT_FULL: Readonly<Partial<Record<MotionName, MotionName>>> = { grab: 'grabbed', stab: 'stabbed', rake: 'raked', tusks: 'tusked', crush: 'crushed', cleave: 'cleaved' };
++const AT_FULL: Readonly<Partial<Record<MotionName, MotionName>>> = { grab: 'grabbed', stab: 'stabbed', rake: 'raked', tusks: 'tusked', crush: 'crushed', cleave: 'cleaved', slap: 'peekaboo' };
+ export const atFull = (name: MotionName): MotionName => AT_FULL[name] ?? name;
+ 
+ // Each part moves the way its own parent moves it.
+diff -ruN a/game/src/ui/playback.ts b/game/src/ui/playback.ts
+--- a/game/src/ui/playback.ts	2026-12-22 19:48:26
++++ b/game/src/ui/playback.ts	2026-12-22 19:48:26
+@@ -127,7 +127,9 @@
+   return { x: Math.min(WORLD.middle + 175, Math.max(WORLD.middle - 165, x + along * growth * d)), y: WORLD.floor - Math.min(140, up * growth) };
+ };
+ const FACING: Readonly<Record<Side, number>> = { you: 1, foe: -1 };
+-const slammed = (event: Moved, x: number): Effect[] => (event.result === 'hit' && motion(motionIn(event)).them !== undefined ? [{ kind: 'dust', x, y: WORLD.floor, d: 1, life: DUST }] : []);
++// A punch in the face shows there, though it is the body that pays.
++const struck = (event: Moved): Part => (event.aim === 'body' && motion(motionIn(event)).eyes !== undefined ? 'head' : event.aim);
++const slammed = (event: Moved, x: number): Effect[] => (event.result === 'hit' && motion(motionIn(event)).them !== undefined && motion(motionIn(event)).eyes === undefined ? [{ kind: 'dust', x, y: WORLD.floor, d: 1, life: DUST }] : []);
+ const blowEffects = (event: FightEvent, before: Fight): Effect[] => {
+   if (event.kind !== 'move' || event.result === 'stunned' || event.result === 'broken') return [];
+   const { gesture: kind } = motion(motionIn(event));
+@@ -138,7 +140,7 @@
+   if (kind === 'guard') return [{ kind, x: chest.x + 26 * d, y: chest.y, d, life }];
+   if (kind === 'howl') return [{ kind, x: head.x + 12 * d, y: head.y, d, life }];
+   if (event.result === 'dodged') return [];
+-  const spot = { ...spotOn(them, -d, event.aim), d };
++  const spot = { ...spotOn(them, -d, struck(event)), d };
+   const front = spotOn(them, -d, 'body');
+   const shield: Effect[] = event.result === 'guarded' ? [{ kind: 'guard', x: front.x - 26 * d, y: front.y, d: -d, life: 7 }] : [];
+   return [...shield, ...slammed(event, front.x - 14 * d), { ...spot, kind, life }, { ...spot, kind: 'spark', life: 9 }, ...(event.result === 'guarded' ? [] : [{ kind: 'number' as const, on: other(event.by), x: spot.x, y: Math.max(WORLD.floor - 150, spot.y - 30), life: 13, words: String(pointsLost(before[other(event.by)].hp, event.damage)) }])];
+diff -ruN a/game/test/peekaboo.test.ts b/game/test/peekaboo.test.ts
+--- a/game/test/peekaboo.test.ts	1969-12-31 17:00:00
++++ b/game/test/peekaboo.test.ts	2026-12-22 19:48:26
+@@ -0,0 +1,40 @@
++import assert from 'node:assert/strict';
++import { geneOf, handsOf } from '../src/art/animal.ts';
++import { born, purebred } from '../src/rules/creature.ts';
++import type { Genome } from '../src/rules/creature.ts';
++import { fighter } from '../src/rules/fight.ts';
++import { AREA_IDS, STARTERS, area } from '../src/rules/species.ts';
++import type { SpeciesId } from '../src/rules/species.ts';
++import { standFor } from '../src/ui/camera.ts';
++import { walkUp } from '../src/ui/grip.ts';
++import { poseFor } from '../src/ui/motion.ts';
++import { lengthOf, motion } from '../src/ui/motions.ts';
++import { check } from './arena.ts';
++
++const EVERYONE: readonly SpeciesId[] = [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey.concat(area(id).boss))];
++const MONKEY = purebred('spidermonkey');
++const MONKEYS = [MONKEY, ...(['capybara', 'tiger', 'elephant', 'hare'] as const).map((id): Genome => Object.assign(purebred(id), { legs: 'spidermonkey', tail: 'spidermonkey', special: 'spidermonkey' }))];
++const [ON, OFF] = motion('peekaboo').eyes ?? [0, 0];
++
++check('Peekaboo puts its hands on the eyes of every animal, from both sides, and keeps them there until the punch', () => {
++  for (const who of MONKEYS) for (const id of EVERYONE) for (const by of ['you', 'foe'] as const) {
++    const [monkey, victim] = [fighter(born(who), 'player'), fighter(born(purebred(id)), 'player')];
++    const stand = standFor(by === 'you' ? { you: monkey, foe: victim } : { you: victim, foe: monkey });
++    const [me, it, d] = by === 'you' ? [stand.you, stand.foe, 1] : [stand.foe, stand.you, -1];
++    const [along, up] = it.reach.spots.eye;
++    const grip = { stand, by, gene: geneOf(monkey.creature) };
++    const { step, rise, sink } = walkUp(grip, 'peekaboo', ON);
++    const pose = poseFor({ kind: 'acting', motion: 'peekaboo', t: ON }, 1, 0, 0);
++    const [ahead, high] = handsOf(grip.gene, pose);
++    const palm = { x: (me.x + step * 1 - it.x) * d + pose.off * stand.lunge + ahead + 13, up: high + 7 + rise - sink };
++    const name = `${id} by ${who.body}, ${by}`;
++    assert.ok(Math.abs(palm.x + along) < 1, `${name}: ${palm.x + along} beside its eyes`);
++    assert.ok(Math.abs(palm.up - up) < 1, `${name}: ${palm.up - up} above its eyes`);
++    assert.deepEqual(walkUp(grip, 'peekaboo', OFF), walkUp(grip, 'peekaboo', ON), `${name}: they stay there`);
++    assert.deepEqual(walkUp(grip, 'peekaboo', lengthOf('peekaboo')), { step: 0, rise: 0, sink: 0 }, `${name}: and it goes home`);
++  }
++});
++
++check('its eyes are shut from the moment the hands are there, and not before', () => {
++  for (let t = 0; t < lengthOf('peekaboo'); t += 1) if (t < ON - 1 || t >= ON) assert.equal(poseFor({ kind: 'taking', motion: 'peekaboo', t }, 1, 10, 0).blink, t >= ON, `frame ${t}`);
++});
+diff -ruN a/game/test/signature-motions.test.ts b/game/test/signature-motions.test.ts
+--- a/game/test/signature-motions.test.ts	2026-12-22 19:48:26
++++ b/game/test/signature-motions.test.ts	2026-12-22 19:48:26
+@@ -23,7 +23,7 @@
+ 
+ check('nobody else moves like that', () => {
+   for (const id of EVERYONE) for (const move of ['bite', 'leg', 'body', 'call', 'special'] as const) {
+-    if (move === 'special' && BOSSES.includes(id)) continue;
++    if (move === 'special' && (BOSSES.includes(id) || id === 'spidermonkey')) continue; // Peekaboo has a bigger one too
+     const name = motionOf(born(purebred(id)), move);
+     assert.ok(!SIGNATURES.includes(name) && atFull(name) === name, `the ${move} of the ${id}`);
+   }
