@@ -14,7 +14,7 @@ import { flagsOf } from '../src/ui/attack.ts';
 import { fightPage } from '../src/ui/duel.ts';
 import { effectsFor, hintFor, killsFor } from '../src/ui/facts.ts';
 import { lettersFor } from '../src/ui/letters.ts';
-import { wanted } from '../src/ui/home.ts';
+import { crossIn } from '../src/ui/cross.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
 import type { Choice, Showing } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
@@ -25,7 +25,7 @@ import type { Setup } from './arena.ts';
 
 // Do the screens say what an ability is, what it is doing, and what it cannot do?
 const STILL: Showing = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' };
-const special = (id: SecretId): Creature => born(wanted({ parents: secret(id).pair, build: 0 }));
+const special = (id: SecretId): Creature => born(crossIn({ ...UNDECIDED, parents: secret(id).pair }).genome);
 const master = (creature: Creature): Creature => ({ ...creature, xp: { ...creature.xp, bite: RULES.kills.at(-1) ?? 0 } });
 const screen = (you: Creature, foe: SpeciesId = 'bison', prepare: (fight: Fight) => void = () => {}, choice: Partial<Choice> = {}, found: Game['found'] = []): readonly Widget[] => {
   const game: Game = { ...hunting(1, 'dog'), found };
@@ -48,13 +48,11 @@ check('a trait or a special cross has no card for a special move, and its name s
 });
 
 const labWith = (parents: Choice['parents'], found: Game['found']): readonly Widget[] => pageFor({ ...newGame(1), mixing: true, found }, { ...UNDECIDED, parents }, STILL).widgets;
-const said = (widgets: readonly Widget[]): string[] => widgets.flatMap((widget) => (widget.kind === 'words' ? [widget.words] : []));
-check('in the lab a special pair is a mystery until it is made, and has no senses to choose', () => {
-  assert.ok(said(labWith(['dog', 'wolf'], [])).includes('???'));
-  assert.ok(!said(labWith(['dog', 'wolf'], [])).some((words) => words.includes('dogwolf')));
-  assert.deepEqual(said(labWith(['dog', 'wolf'], ['dogwolf'])).toSorted(), ['dog + wolf = dogwolf', `${secret('dogwolf').ability} - ${secret('dogwolf').text}`]);
-  assert.ok(!cards(labWith(['dog', 'wolf'], ['dogwolf'])).includes('eye'));
-  assert.ok(cards(labWith(['dog', 'lynx'], [])).includes('eye'));
+const gifts = (widgets: readonly Widget[]) => widgets.flatMap((widget) => (widget.kind === 'gift' ? [{ name: widget.name, text: widget.text, press: widget.press }] : []));
+check('in the lab the ability of a special pair is a mystery until it is made, and is the only one', () => {
+  assert.deepEqual(gifts(labWith(['dog', 'wolf'], [])), [{ name: '???', text: 'an ability of its own', press: null }]);
+  assert.deepEqual(gifts(labWith(['dog', 'wolf'], ['dogwolf'])), [{ name: secret('dogwolf').ability, text: secret('dogwolf').text, press: null }]);
+  assert.equal(gifts(labWith(['dog', 'lynx'], [])).length, 2);
 });
 
 const labels = (creature: Creature, prepare: (you: Fighter) => void): string[] => {

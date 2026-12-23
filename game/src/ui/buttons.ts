@@ -22,6 +22,8 @@ const describe = (button: HTMLButtonElement, widget: Button | undefined): void =
   for (const [name, value] of Object.entries(says)) if (button.getAttribute(name) !== value) button.setAttribute(name, value);
 };
 
+const isBeginning = ({ press }: Button): boolean => press?.kind === 'unite' || (press?.kind === 'act' && press.action.do === 'born'); // the lab has no cards: there, 1 begins
+
 export class Buttons {
   private key = '';
   private now: readonly Button[] = [];
@@ -40,9 +42,14 @@ export class Buttons {
   forKey(key: string): Press | null {
     const arrow = ARROWS.get(key);
     if (arrow !== undefined) return this.now.find((widget) => widget.kind === 'chip' && widget.title === arrow)?.press ?? null;
+    return this.forCard(key);
+  }
+
+  private forCard(key: string): Press | null {
     const cards = this.now.filter((widget) => widget.kind === 'card');
     if (key === 'Escape') return (cards.find(({ title }) => title === 'back') ?? this.now.find(({ label }) => label === 'close'))?.press ?? null;
-    return cards[Number(key) - 1]?.press ?? null;
+    const numbered: readonly Button[] = cards.length > 0 ? cards : this.now.filter(isBeginning);
+    return numbered[Number(key) - 1]?.press ?? null;
   }
 
   show(next: readonly Button[], scale: number): void {

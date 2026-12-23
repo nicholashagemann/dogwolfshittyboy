@@ -1,51 +1,28 @@
 import { RULES } from './balance.ts';
-import { BASICS, CALLS, complete, GUARD, LADDERS, MOVES, mutation, MUTATION_IDS, PARTS, SLOTS } from './moves.ts';
-import type { FullMove, MoveId, MutationId, Part, Perks, Status } from './moves.ts';
+import { lineOf, secretOf } from './crossing.ts';
+import type { Genome } from './crossing.ts';
+import { BASICS, CALLS, complete, GUARD, LADDERS, MOVES, mutation, MUTATION_IDS, SLOTS } from './moves.ts';
+import type { FullMove, MoveId, MutationId, Perks, Status } from './moves.ts';
 import type { Dice } from './rng.ts';
 import { pick, sample } from './rng.ts';
-import { secret, secretBetween } from './secrets.ts';
+import { secret } from './secrets.ts';
 import type { SecretId } from './secrets.ts';
-import { species, STATS } from './species.ts';
-import type { SpeciesId, Stat } from './species.ts';
+import { species } from './species.ts';
+import type { Stat } from './species.ts';
 
-// An animal is which species each piece came from. A purebred is one species six times.
-export type Genome = Readonly<Record<Part | 'senses' | 'special', SpeciesId>>;
+export { builds, canUse, isPure, purebred, SOURCE } from './crossing.ts';
+export type { Genome } from './crossing.ts';
 export type Creature = { readonly genome: Genome; readonly xp: Record<MoveId, number>; readonly mutations: MutationId[]; readonly secret: SecretId | null; meals: number; readonly signature?: true }; // signature: a boss, which keeps its extinct parent's move even as a special cross
 
 export const ATTACKS = ['bite', 'leg', 'body'] as const;
-export const SOURCE: Readonly<Record<Stat, Part | 'senses'>> = { health: 'body', attack: 'head', defense: 'body', speed: 'legs', dodge: 'tail', senses: 'senses' };
 
-export const purebred = (id: SpeciesId): Genome => ({ head: id, body: id, legs: id, tail: id, senses: id, special: id });
-
-const SPLITS: readonly (readonly Part[])[] = PARTS.flatMap((a, i) => PARTS.slice(i + 1).map((b) => [a, b]));
-
-// An ability that is a move needs the part it is made with: no giant claws on a zebra's legs. A trait can come from either parent.
-export const canUse = (genome: Pick<Genome, Part>, id: SpeciesId): boolean => {
-  const { special } = species(id);
-  return special.kind === 'trait' || genome[special.move.part] === id;
-};
-// Two parts from each parent, then one gives its senses and the other its ability: twelve ways a pair. Nine lives are for a pure cat only, so a cat never gives its ability.
-export const ways = (a: SpeciesId, b: SpeciesId): Genome[] =>
-  SPLITS.flatMap((mine) => {
-    const from = (part: Part): SpeciesId => (mine.includes(part) ? a : b);
-    const body = { head: from('head'), body: from('body'), legs: from('legs'), tail: from('tail') };
-    return [{ ...body, senses: a, special: b === 'cat' ? a : b }, { ...body, senses: b, special: a === 'cat' ? b : a }];
-  });
-// The ways that are allowed. A special cross can have them all, as it has an ability of its own.
-export const builds = (a: SpeciesId, b: SpeciesId): Genome[] => ways(a, b).filter((genome) => secretBetween(a, b) !== null || canUse(genome, genome.special));
-
-export const nameOf = (genome: Genome): string => {
+const nameOf = (genome: Genome): string => {
   const [head, body] = [species(genome.head).name, species(genome.body).name];
   return head === body ? head : `${head} ${body}`;
 };
 
 // What to call it: a secret has a name of its own.
 export const titleOf = ({ genome, secret: hidden }: Creature): string => (hidden === null ? nameOf(genome) : secret(hidden).name);
-
-const secretOf = (genome: Genome): SecretId | null => {
-  const [a, b] = new Set(PARTS.map((part) => genome[part]));
-  return a === undefined || b === undefined ? null : secretBetween(a, b);
-};
 
 export const born = (genome: Genome, kills = 0, mutations: MutationId[] = []): Creature => {
   return { genome, mutations, meals: 0, secret: secretOf(genome), xp: { bite: kills, leg: kills, body: kills, call: kills, special: kills, guard: kills } };
@@ -59,20 +36,6 @@ export const trained = (dice: Dice, genome: Genome, level: number): Creature => 
   return beast;
 };
 
-// The finished animal is as big as its body and legs, with the body counting twice.
-const sizeOf = ({ body, legs }: Genome): number => (2 * species(body).size + species(legs).size) / 3;
-
-// Resizing a part to fit costs it something. Shrinking takes strength, stretching takes finesse, and a head minds either.
-const costOf = (genome: Genome, stat: Stat): number => {
-  const shrunk = species(genome[SOURCE[stat]]).size - sizeOf(genome);
-  const costs: Readonly<Record<Stat, number>> = {
-    health: Math.max(0, shrunk), defense: Math.max(0, shrunk), attack: Math.abs(shrunk), speed: Math.max(0, -shrunk), dodge: Math.max(0, -shrunk), senses: 0,
-  };
-  return costs[stat] * RULES.resize;
-};
-
-const inherited = (genome: Genome, stat: Stat): number => Math.max(0.5, species(genome[SOURCE[stat]]).stats[stat] - costOf(genome, stat));
-
 export const perk = ({ genome, mutations, secret: hidden }: Creature, name: keyof Perks): number => {
   const { special } = species(genome.special);
   const own = special.kind === 'trait' ? special.perks : {};
@@ -80,39 +43,12 @@ export const perk = ({ genome, mutations, secret: hidden }: Creature, name: keyo
   return mutations.reduce((sum, id) => sum + (mutation(id).perks?.[name] ?? 0), inborn);
 };
 
-const LEAST = 0.5;
-export const isPure = (genome: Genome): boolean => new Set(PARTS.map((part) => genome[part])).size === 1;
-
-// A body can only carry so many points, senses aside. All the rest give up what is over: a big body mostly speed and dodge, a small one mostly strength.
-const tilt = (stat: Stat, size: number): number => {
-  if (stat === 'senses') return 0;
-  const big = (size - 3) / 4;
-  return stat === 'speed' || stat === 'dodge' ? 1 + big : 1 - big;
-};
-// A special cross is always the same animal, whichever parts it got.
-const lineOf = (hidden: SecretId): Readonly<Record<Stat, number>> => {
-  const at = (i: number): number => Number(secret(hidden).line[i]);
-  return { health: at(0), attack: at(1), defense: at(2), speed: at(3), dodge: at(4), senses: at(5) };
-};
-const carried = (genome: Genome, hidden: SecretId | null): Readonly<Record<Stat, number>> => {
-  if (hidden !== null) return lineOf(hidden);
-  const at = (stat: Stat): number => inherited(genome, stat);
-  const stats = { health: at('health'), attack: at('attack'), defense: at('defense'), speed: at('speed'), dodge: at('dodge'), senses: at('senses') };
-  const over = STATS.reduce((sum, stat) => sum + stats[stat], 0) - RULES.cap;
-  if (isPure(genome) || over <= 0) return stats;
-  const room = (stat: Stat): number => (stats[stat] - LEAST) * tilt(stat, sizeOf(genome));
-  const share = over / STATS.reduce((sum, stat) => sum + room(stat), 0);
-  const lost = STATS.map((stat) => [stat, room(stat) * share] as const);
-  for (const [stat, points] of lost) stats[stat] -= points;
-  return stats;
-};
 export const statOf = (creature: Creature, stat: Stat): number => {
   const { genome, mutations, meals, secret: hidden } = creature;
   const feasts = { health: Math.ceil(meals / 2), attack: Math.floor(meals / 2), defense: 0, speed: 0, dodge: 0, senses: 0 }; // they feed one, then the other
   const fed = RULES.hog * feasts[stat] * perk(creature, 'hogzilla');
   const grown = mutations.reduce((sum, id) => sum + (mutation(id).stats?.[stat] ?? 0), 0);
-  const inborn = carried(genome, hidden)[stat];
-  return inborn + grown + fed;
+  return lineOf(genome, hidden).line[stat] + grown + fed;
 };
 
 // The kills it takes to reach each level from the second on.

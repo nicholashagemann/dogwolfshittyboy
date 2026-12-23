@@ -38,8 +38,7 @@ export const RULES = {
   luckMost: 0.35, // the most that senses and luck can make of it: above this it would be chance, not skill
   insight: 0.06, // more of it for a third eye
   critical: 2, // force of a critical hit
-  resize: 0.5, // stat lost per size step a part is stretched or shrunk
-  cap: 20, // points an ordinary cross can hold in all, before mutations; what is over is lost, in stats that depend on its size
+  cap: 20, // points an ordinary cross can hold in all, before mutations and meals; what is over comes off its highest stat, one point at a time
   bolt: 0.2, // extra damage from a horse that goes first
   lives: 9, // a pure cat's lives, for the whole run: all but the last send it home with full health
   quills: 0.1, // health an attacker loses on a guard with quills

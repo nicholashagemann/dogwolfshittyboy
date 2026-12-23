@@ -4,7 +4,7 @@ import { species } from '../rules/species.ts';
 import type { SpeciesId } from '../rules/species.ts';
 
 // What an animal's one ability is called and does, in the words of the rules.
-export const bornWith = (id: SpeciesId): string => {
+const bornWith = (id: SpeciesId): string => {
   const { special } = species(id);
   return `${special.kind === 'move' ? special.move.name : special.name} - ${special.text}`;
 };

@@ -198,7 +198,7 @@ const JOBS: Readonly<Record<string, (rounds: number, first: string, second: stri
   builds: (rounds) => each(rounds * 8, (seed) => () => contest(seed)),
   abilities: (rounds) => each(rounds, (seed) => EVERYONE.flatMap((id, i) => WILD.map((body, j) => () => graft({ seed: seed * 1009 + i * 97 + j * 7919 }, id, body)))).flat(),
   secrets: (rounds, names, health) => each(rounds * 100, (seed) => chosen(names).flatMap((id, i) => [true, false].map((kept) => () => hidden({ seed: seed * 7919 + i }, id, kept, health === '' ? HANDICAP : Number(health))))).flat(),
-  best: (rounds, names, which) => each(rounds * 10, (seed) => chosen(names).flatMap((id, i) => Array.from({ length: 12 }, (_, build) => build).filter((build) => which === '' || which.split(',').includes(String(build))).map((build) => () => built({ seed: seed * 7919 + i * 101 + build }, id, build)))).flat(),
+  best: (rounds, names, which) => each(rounds * 10, (seed) => chosen(names).flatMap((id, i) => builds(...secret(id).pair).map((_, build) => build).filter((build) => which === '' || which.split(',').includes(String(build))).map((build) => () => built({ seed: seed * 7919 + i * 101 + build }, id, build)))).flat(),
   one: (rounds, animals) => each(rounds * 10, (seed) => animals.split(',').map((words, i) => () => trial({ seed: seed * 7919 + i * 101 }, spelled(words), 10))).flat(),
   runs: (rounds, names) => each(rounds * 10, (seed) => chosen(names).flatMap((id) => [true, false].map((kept) => () => journey(seed, id, kept)))).flat(),
   hog: (rounds, meals, which) => each(rounds * 100, (seed) => HOGS.flatMap((_, i) => (which === '' || which.split(',').includes(String(i)) ? meals.split(',').map((eaten) => () => fed({ seed: seed * 7919 + i }, i, Number(eaten))) : []))).flat(),

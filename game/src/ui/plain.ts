@@ -8,11 +8,10 @@ import { PARTS } from '../rules/moves.ts';
 import type { Kin, Of } from './widgets.ts';
 
 // The small buttons that have a look of their own. Whatever goes to another page is wood, like the signpost of the way back.
-export type OwnKin = Exclude<Kin, 'plain' | 'heal' | 'buy' | 'label'>;
+export type OwnKin = Exclude<Kin, 'plain' | 'heal' | 'buy' | 'go' | 'label'>;
 type Look = { readonly skin: Skin; readonly art: PictureId; readonly mute?: true }; // mute: the picture says it all
 const WOOD = skin('#9a6636', '#4e3017');
 export const LOOKS: Readonly<Record<OwnKin, Look>> = {
-  'way back': { skin: WOOD, art: 'plain way back', mute: true }, 'way on': { skin: WOOD, art: 'plain way on', mute: true },
   'leaf back': { skin: WOOD, art: 'plain leaf back', mute: true }, 'leaf on': { skin: WOOD, art: 'plain leaf on', mute: true },
   done: { skin: WOOD, art: 'plain done' }, focus: { skin: skin('#173a56', '#0a1d2d'), art: 'plain focus' }, compare: { skin: skin('#1f5f6b', '#0f3640'), art: 'compare', mute: true },
 };

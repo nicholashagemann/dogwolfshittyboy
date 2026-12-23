@@ -114,11 +114,20 @@ check('after a win you can also retreat, which says what it costs, and escape do
 
 const arrowKeys = (parents: readonly SpeciesId[]) => {
   const { buttons } = pointing();
-  const { widgets } = pageFor({ ...newGame(1), scene: { at: 'lab', parents } }, { ...UNDECIDED, leaf: 1 }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' });
+  const { widgets } = pageFor({ ...newGame(1), scene: { at: 'lab', parents } }, { ...UNDECIDED, pod: 0, leaf: 1 }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' });
   buttons.show(widgets.flatMap((widget) => ('press' in widget ? [widget] : [])), 2);
   return [buttons.forKey('ArrowLeft'), buttons.forKey('ArrowRight')];
 };
 check('the arrow keys turn the page of animals, and do nothing when they all fit on one', () => {
-  assert.deepEqual(arrowKeys([...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey.slice(0, 3))]), [{ kind: 'leaf', page: 0 }, { kind: 'leaf', page: 2 }]);
+  assert.deepEqual(arrowKeys([...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey)]), [{ kind: 'leaf', page: 0 }, { kind: 'leaf', page: 2 }]);
   assert.deepEqual(arrowKeys(STARTERS), [null, null]);
+});
+check('in the lab the key 1 joins two animals, and then begins', () => {
+  const { buttons } = pointing();
+  const keyed = (made: boolean) => {
+    const { widgets } = pageFor({ ...newGame(1), mixing: true, scene: { at: 'lab', parents: STARTERS } }, { ...UNDECIDED, parents: ['dog', 'pig'], made }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '', brew: 16 });
+    buttons.show(widgets.flatMap((widget) => ('press' in widget ? [widget] : [])), 2);
+    return [buttons.forKey('1')?.kind, buttons.forKey('2')];
+  };
+  assert.deepEqual([keyed(false), keyed(true)], [['unite', null], ['act', null]]);
 });

@@ -9,7 +9,7 @@ import type { Stat } from './species.ts';
 import { other } from './wounds.ts';
 
 // How hard a blow lands: the numbers behind every attack, and behind what its card promises.
-const injury = (me: Fighter, part: Part | 'senses'): number => RULES.broken + (1 - RULES.broken) * Math.max(me.parts[part], RULES.regrow * perk(me.creature, 'unstoppable'));
+const injury = (me: Fighter, part: Part): number => RULES.broken + (1 - RULES.broken) * Math.max(me.parts[part], RULES.regrow * perk(me.creature, 'unstoppable'));
 export const stat = (me: Fighter, name: Stat): number => Math.max(0, (statOf(me.creature, name) + me.mods[name]) * injury(me, SOURCE[name]));
 
 // Bosses hit harder as the game goes on: purebreds first, then the crossed ones, and the very last one hardest.

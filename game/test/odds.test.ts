@@ -5,15 +5,17 @@ import { born, inflicts, movesOf, purebred, ripeOf } from '../src/rules/creature
 import { takeTurn } from '../src/rules/fight.ts';
 import type { Fight } from '../src/rules/fight.ts';
 import { MOVES, MUTATION_IDS } from '../src/rules/moves.ts';
-import { newGame } from '../src/rules/game.ts';
+import { CARRIES } from '../src/rules/crossing.ts';
+import { act, newGame } from '../src/rules/game.ts';
 import { STARTERS, STATS, AREA_IDS, area } from '../src/rules/species.ts';
+import { MEANS } from '../src/ui/chart.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
 import type { Choice } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
 import { damageIn, effectsFor, hintFor, oddsIn } from '../src/ui/facts.ts';
 import { DOT } from '../src/ui/dots.ts';
 import { roleFor, wideIn } from '../src/ui/glyphs.ts';
-import { CAPTION, linesIn } from '../src/ui/pen.ts';
+import { CAPTION, linesIn, spoken } from '../src/ui/pen.ts';
 import { effectsOf } from '../src/ui/playback.ts';
 import type { Plan } from '../src/rules/fight.ts';
 import { at, check, hunting } from './arena.ts';
@@ -90,10 +92,26 @@ check('it says the least and the most damage a blow can do, and every number tha
   assert.equal(damageIn(ready(), { ...plan, move: 'guard' }), '');
 });
 check('pointing at a name on the hexagon says what that number is for', () => {
-  const { widgets } = pageFor(newGame(1), UNDECIDED, STILL);
+  const begun = act(newGame(1), { do: 'born', genome: purebred('dog') });
+  assert.equal(begun.scene.at, 'map');
+  const { widgets } = pageFor(begun, UNDECIDED, STILL);
   const hints = widgets.flatMap((widget) => (widget.kind === 'spot' ? [[widget.label, widget.hint]] : []));
   assert.deepEqual(hints.map(([label]) => label), [...STATS]);
   assert.ok(new Set(hints.map(([, hint]) => hint)).size === 6 && hints.every(([, hint = '']) => hint.length > 5 && hint.length <= 90));
+});
+check('pointing at a part in the lab says what each of its numbers is for, in one line beside the buttons at the bottom', () => {
+  const lab = { ...newGame(1), mixing: true };
+  for (const parents of [['dog', 'dog'], ['dog', 'pig'], ['dog', 'cat']] as const) {
+    const { widgets } = pageFor(lab, { ...UNDECIDED, parents }, STILL);
+    const parts = widgets.flatMap((widget) => (widget.kind === 'part' ? [widget] : []));
+    assert.equal(parts.length, parents[0] === parents[1] ? 4 : 8);
+    for (const { part, hint } of parts) {
+      for (const stat of CARRIES[part]) assert.ok(hint.includes(`${stat}: ${MEANS[stat]}`), `${part}: ${hint}`);
+      const right = Math.max(...widgets.flatMap((widget) => (widget.kind === 'chip' && widget.box[1] > 250 ? [widget.box[0] + widget.box[2]] : [])));
+      const words = widgets.find((widget) => widget.kind === 'words');
+      assert.ok(words !== undefined && words.x - widthOf(spoken(hint)) / 2 - 8 > right, `${part}: ${widthOf(spoken(hint))}`);
+    }
+  }
 });
 check('the hover of focus fits too', () => {
   const chips = pageFor(hunting(1, 'cat'), UNDECIDED, STILL).widgets.filter((widget) => widget.kind === 'chip');

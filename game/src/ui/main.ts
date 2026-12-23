@@ -13,6 +13,7 @@ import { canvas, form, input, stage, turn, world } from './elements.ts';
 import { corners, dnaOn, paintHeader } from './header.ts';
 import { showCredits } from './credits.ts';
 import { flip, recallQuiet } from './hush.ts';
+import { brewed, lastMade } from './lab.ts';
 import { lean } from './lean.ts';
 import { chimeFor, paintNews, showOff, thumps } from './levelup.ts';
 import { chew, mealAfter, noiseOf, paintMeal, saysOf } from './meal.ts';
@@ -37,8 +38,7 @@ import type { Saved } from './save.ts';
 import { fresh, names, reseat, seat, store, unseat } from './seats.ts';
 import { appearing } from './stack.ts';
 import { paintTurn } from './touch.ts';
-import { dotsFor, jolt, spareIn } from './camera.ts';
-import type { Spare } from './camera.ts';
+import { dotsFor, jolt, spareIn, type Spare } from './camera.ts';
 import { inOneFrame, Window } from './view.ts';
 import { isLean, isSeat, paint } from './widgets.ts';
 import type { Deed, Press, SeatDeed } from './widgets.ts';
@@ -46,7 +46,7 @@ import { Speaker } from '../sound/speaker.ts';
 import { tuneOn } from './tunes.ts';
 import type { VoiceName } from '../sound/voices.ts';
 
-type App = { name: string | null; asking: boolean; typed: string; game: Game; records: Records; saved: Saved; choice: Choice; playback: Playback | null; meal: Meal | null; ending: Ending | null; news: Ticker; effects: Effect[]; shake: number; hint: string; over: Press | null; tick: number; dots: number; scale: number; spare: Spare };
+type App = { name: string | null; asking: boolean; typed: string; game: Game; records: Records; saved: Saved; choice: Choice; playback: Playback | null; meal: Meal | null; ending: Ending | null; news: Ticker; effects: Effect[]; shake: number; hint: string; over: Press | null; tick: number; brew: number; dots: number; scale: number; spare: Spare };
 
 const pen = new Pen(canvas, STAGE.w, STAGE.h);
 const view = new Window(world);
@@ -55,13 +55,13 @@ const speaker = new Speaker(recallQuiet(), import.meta.env.BASE_URL);
 const say = (...voices: readonly VoiceName[]): void => { speaker.play(voices.map((voice) => ({ voice, pitch: 1 }))); };
 
 const start = fresh();
-const app: App = { name: null, asking: true, typed: '', ...relive(start), saved: start, choice: UNDECIDED, playback: null, meal: null, ending: null, news: SILENT, effects: [], shake: 0, hint: '', over: null, tick: 0, dots: 1, scale: 1, spare: { x: 0, y: 0 } };
+const app: App = { name: null, asking: true, typed: '', ...relive(start), saved: start, choice: UNDECIDED, playback: null, meal: null, ending: null, news: SILENT, effects: [], shake: 0, hint: '', over: null, tick: 0, brew: 0, dots: 1, scale: 1, spare: { x: 0, y: 0 } };
 
 const type = (words: string): void => { app.typed = input.value = words; };
 // Whatever was going on makes room for this game.
 const open = (saved: Saved, name: string | null): void => {
   Object.assign(app, { name, saved, ...relive(saved), asking: name === null, playback: null, meal: null, ending: null, news: SILENT, effects: [], shake: 0, hint: '' });
-  app.ending = resumed(app.game, homeOf(app.game.scene, app.choice));
+  app.ending = resumed(app.game, homeOf(app.game));
 };
 const sitDown = (name: string): void => {
   if (name === '') return;
@@ -69,7 +69,7 @@ const sitDown = (name: string): void => {
   open(saved, name);
   if (outdated) app.hint = 'new rules, new run';
   type('');
-  app.choice = afresh({ ...UNDECIDED, desk: isNew ? 'howto' : 'shut' }, app.game.scene);
+  app.choice = afresh({ ...UNDECIDED, ...lastMade(app.game), desk: isNew ? 'howto' : 'shut' }, app.game.scene);
   store(name, app);
 };
 
@@ -130,9 +130,10 @@ const happen = (what: Exclude<Deed, SeatDeed>): void => {
 
 const press = (what: Press): void => {
   Object.assign(app, { hint: '', over: null });
-  if (isLean(what)) app.choice = lean(what, app.choice, app.game.mixing);
+  if (isLean(what)) app.choice = lean(what, app.choice);
   else if (isSeat(what)) manage(what);
   else happen(what);
+  if (what.kind === 'unite') say('mutate');
   if (what.kind === 'desk' && what.to === 'rename') type(app.name ?? '');
   render();
 };
@@ -145,7 +146,7 @@ const isTyping = (): boolean => app.asking || app.choice.desk === 'rename';
 
 const look = (): Page => {
   const { playback, meal, ending, news, choice, tick, dots, game } = app;
-  const still: Showing = { tick, dots, calm: calm.matches, doing: null, flash: null, caption: app.hint, over: app.over, home: homeOf(game.scene, choice), player: app.name ?? '', quiet: speaker.quiet, typed: app.typed, names: names() };
+  const still: Showing = { tick, dots, calm: calm.matches, doing: null, flash: null, caption: app.hint, over: app.over, brew: app.brew, home: homeOf(game), player: app.name ?? '', quiet: speaker.quiet, typed: app.typed, names: names() };
   if (app.asking) return whoPage({ ...app, names: still.names ?? [] }, app);
   if (choice.desk === 'record') return recordPage(app.records, still);
   if (away()) return pageFor(game, choice, still);
@@ -233,14 +234,14 @@ const stepShow = (): void => {
 };
 
 const step = (): void => {
-  app.tick += 1;
+  Object.assign(app, { tick: app.tick + 1, brew: brewed(app, calm.matches) });
   if (!away()) {
     app.shake = Math.max(0, app.shake - 1);
     app.effects = app.effects.map((effect) => ({ ...effect, life: effect.life - 1 })).filter((effect) => effect.life > 0);
     stepShow();
   }
-  const { scene } = app.playback?.game ?? app.game;
-  speaker.music(tuneOn({ scene, meal: app.meal, home: homeOf(scene, app.choice), ending: app.ending, asking: app.asking }));
+  const { scene, mixing } = app.playback?.game ?? app.game;
+  speaker.music(tuneOn({ scene, meal: app.meal, home: homeOf({ scene, mixing }), ending: app.ending, asking: app.asking }));
   render();
 };
 
@@ -261,8 +262,7 @@ form.addEventListener('submit', (event) => {
   event.preventDefault();
   press({ kind: app.asking ? 'enter' : 'rename' });
 });
-const [last] = names();
-if (last !== undefined) sitDown(last);
+for (const last of names().slice(0, 1)) sitDown(last);
 addEventListener('resize', resize);
 for (const name of ['pointerdown', 'pointerup', 'keydown']) addEventListener(name, () => { speaker.wake(); }); // browsers allow no sound before this
 addEventListener('keydown', (event) => {

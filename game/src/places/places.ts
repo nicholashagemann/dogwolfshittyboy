@@ -2,6 +2,7 @@ import type { AreaId, SpeciesId } from '../rules/species.ts';
 import { den, laboratory } from './home.ts';
 import { glacier } from './ice.ts';
 import { ancientWoods, bloodSavanna, brokenPeaks, drownedDelta, feverJungle, howlingTundra } from './mutated.ts';
+import { podRoom } from './lab.ts';
 import { Plot } from './plot.ts';
 import type { Bounds, Random } from './plot.ts';
 import { delta, farm, jungle, mountains, savanna, tundra, woods } from './wild.ts';
@@ -9,7 +10,7 @@ import { delta, farm, jungle, mountains, savanna, tundra, woods } from './wild.t
 // Every place in the game, and what drifts through its air.
 export type AreaPlace = `${'wild' | 'mutated'} ${AreaId}`;
 type Glacier = `glacier ${1 | 2 | 3}`;
-export type PlaceId = 'farm' | 'den' | 'laboratory' | Glacier | AreaPlace;
+export type PlaceId = 'farm' | 'den' | 'laboratory' | 'pods' | 'pods without power' | Glacier | AreaPlace;
 export type Air = { readonly colours: readonly string[]; readonly count: number; readonly fall: number; readonly drift: number; readonly size: number };
 type Place = { readonly paint: (plot: Plot, random: Random) => void; readonly air: Air | null };
 
@@ -19,6 +20,7 @@ const PLACES: Readonly<Record<PlaceId, Place>> = {
   farm: { paint: farm, air: null },
   den: { paint: den, air: air(10, -0.1, 0.2, 1, '#f6d89a', '#c89a68') },
   laboratory: { paint: laboratory, air: null },
+  pods: { paint: podRoom(true), air: null }, 'pods without power': { paint: podRoom(false), air: null }, // where a cross is made
   'glacier 1': { paint: glacier(['megatherium', 'gigantopithecus', 'daeodon']), air: THAW },
   'glacier 2': { paint: glacier(['mammoth', 'gigantopithecus', 'smilodon']), air: THAW },
   'glacier 3': { paint: glacier(['irishelk', 'megatherium', 'smilodon']), air: THAW },
@@ -36,7 +38,7 @@ const PLACES: Readonly<Record<PlaceId, Place>> = {
   'mutated delta': { paint: drownedDelta, air: air(90, 9, -2, 1, '#93b0a4', '#6a8a84') },
 };
 export const PLACE_IDS: readonly PlaceId[] = [
-  'farm', 'den', 'laboratory', 'glacier 1', 'glacier 2', 'glacier 3', 'wild woods', 'wild mountains', 'wild jungle', 'wild savanna', 'wild tundra', 'wild delta',
+  'farm', 'den', 'laboratory', 'pods', 'pods without power', 'glacier 1', 'glacier 2', 'glacier 3', 'wild woods', 'wild mountains', 'wild jungle', 'wild savanna', 'wild tundra', 'wild delta',
   'mutated woods', 'mutated mountains', 'mutated jungle', 'mutated savanna', 'mutated tundra', 'mutated delta',
 ];
 // Where an extinct animal wakes up. The others are still in the ice, and it is never one of them.

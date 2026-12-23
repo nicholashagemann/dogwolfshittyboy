@@ -2,6 +2,7 @@ import { draw, geneOf, reachOf, SHEET } from '../art/animal.ts';
 import { born, purebred } from '../rules/creature.ts';
 import { RULES } from '../rules/balance.ts';
 import { fighter } from '../rules/fight.ts';
+import { PARTS } from '../rules/moves.ts';
 import { AREA_IDS } from '../rules/species.ts';
 import type { SpeciesId } from '../rules/species.ts';
 import { CREAM, GOLD, INK, makeCanvas } from './brush.ts';
@@ -171,6 +172,33 @@ const PICTURES: Readonly<Record<Lesson, (pen: Pen, x: number, y: number) => void
   goal: (pen, x, y) => {
     strip(pen, [x + 4, y + 14], 'wild');
     strip(pen, [x + 4, y + 33], 'mutated');
+  },
+  pods: (pen, x, y) => {
+    frame(pen, 'lion', [x + 4, y + 17, 40, 31], '#2f8a62');
+    pen.icon('helix', x + 50, y + 25, GOLD, 15);
+    frame(pen, 'boar', [x + 70, y + 17, 40, 31], '#2a7f93', { flip: true });
+    arrow(pen, x + 115, y + 33);
+    pen.icon('paw', x + 127, y + 24, CREAM, 16);
+  },
+  parts: (pen, x, y) => {
+    for (const [i, part] of PARTS.entries()) {
+      const [ground, on] = [i % 2 === 0 ? GOLD : '#3579ab', i % 2 === 0 ? '#2b1d3f' : '#ffffff'];
+      pen.slab([x + 8 + i * 34, y + 21, 26, 22], ground, 6);
+      const image = pictureOf(`aim ${part}`, undefined, (colour) => (colour === '#010101' ? on : ground), `lesson ${ground}`);
+      pen.picture(image, [x + 21 + i * 34 - image.width * 0.375, y + 32 - image.height * 0.375, image.width * 0.75, image.height * 0.75]);
+    }
+  },
+  gift: (pen, x, y) => {
+    frame(pen, 'mammoth', [x + 30, y + 17, 48, 31], '#3579ab', { dy: 4 });
+    arrow(pen, x + 86, y + 33);
+    pen.icon('special', x + 100, y + 23, GOLD, 18);
+  },
+  limit: (pen, x, y) => {
+    pen.slab([x + 38, y + 23, 74, 18], CREAM, 5);
+    pen.text('6', x + 50, y + 28, '#8f5710');
+    pen.text('-2', x + 60, y + 28, '#b3202c');
+    arrow(pen, x + 78, y + 32, '#8f5710');
+    pen.text('4', x + 94, y + 28, '#b3202c');
   },
   health: (pen, x, y) => { pen.dots(pictureOf('heart'), x + 4, y + 2); },
   attack: (pen, x, y) => { pen.icon('bite', x + 3, y, ORANGE, 15); },

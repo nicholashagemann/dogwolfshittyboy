@@ -1,5 +1,5 @@
 import { RULES } from './balance.ts';
-import { born, builds, canUse, drawMutations, purebred, statOf, trained, ways } from './creature.ts';
+import { born, builds, drawMutations, purebred, statOf, trained } from './creature.ts';
 import type { Creature, Genome } from './creature.ts';
 import { fighter } from './fight.ts';
 import type { Fighter } from './fight.ts';
@@ -39,25 +39,25 @@ const crosses = (dice: Dice, prey: readonly SpeciesId[], fallen: Fallen | null):
 const points = (creature: Creature): number => STATS.reduce((sum, stat) => sum + statOf(creature, stat), 0);
 const isGood = (creature: Creature, boss: SpeciesId): boolean =>
   creature.secret === null && points(creature) >= RULES.crossed.points && statOf(creature, 'speed') >= Math.min(RULES.crossed.speed, species(boss).stats.speed);
-// It keeps the extinct animal's signature move. Every boss an area can have, by the animal it is crossed with, so that each partner is as likely as the next.
+// It keeps the extinct animal's signature move. Every boss an area can have, each of them once, by the animal it is crossed with, so that each partner is as likely as the next.
 export const bossesOf = (id: AreaId): Genome[][] => {
   const { boss, prey } = area(id);
-  return prey.map((each) => ways(boss, each).map((genome) => Object.assign(genome, { special: boss })).filter((genome) => genome.body === boss && canUse(genome, boss) && isGood(born(genome), boss))).filter((some) => some.length > 0);
+  return prey.map((each) => builds(boss, each).filter((genome) => genome.body === boss && genome.special === boss && isGood(born(genome), boss))).filter((some) => some.length > 0);
 };
 
-// The very last boss is the special cross of its kind instead, such as the mammoth's fortress. Each reads head, body, legs, tail, senses, special.
-type Six = readonly [SpeciesId, SpeciesId, SpeciesId, SpeciesId, SpeciesId, SpeciesId];
-const LAST: Readonly<Record<AreaId, Six>> = {
-  woods: ['irishelk', 'irishelk', 'moose', 'moose', 'moose', 'irishelk'],
-  mountains: ['smilodon', 'smilodon', 'snowleopard', 'snowleopard', 'snowleopard', 'smilodon'],
-  jungle: ['bull', 'gigantopithecus', 'gigantopithecus', 'bull', 'bull', 'gigantopithecus'],
-  savanna: ['daeodon', 'daeodon', 'hyena', 'hyena', 'hyena', 'daeodon'],
-  tundra: ['mammoth', 'mammoth', 'armadillo', 'armadillo', 'armadillo', 'mammoth'],
-  delta: ['anteater', 'megatherium', 'megatherium', 'anteater', 'anteater', 'megatherium'],
+// The very last boss is the special cross of its kind instead, such as the mammoth's fortress, and keeps the extinct animal's move too. Each reads head, body, legs, tail.
+type Four = readonly [SpeciesId, SpeciesId, SpeciesId, SpeciesId];
+const LAST: Readonly<Record<AreaId, Four>> = {
+  woods: ['irishelk', 'irishelk', 'moose', 'moose'],
+  mountains: ['smilodon', 'smilodon', 'snowleopard', 'snowleopard'],
+  jungle: ['bull', 'gigantopithecus', 'gigantopithecus', 'bull'],
+  savanna: ['daeodon', 'daeodon', 'hyena', 'hyena'],
+  tundra: ['mammoth', 'mammoth', 'armadillo', 'armadillo'],
+  delta: ['anteater', 'megatherium', 'megatherium', 'anteater'],
 };
 export const lastBossOf = (id: AreaId): Genome => {
-  const [head, body, legs, tail, senses, special] = LAST[id];
-  return { head, body, legs, tail, senses, special };
+  const [head, body, legs, tail] = LAST[id];
+  return { head, body, legs, tail, senses: head, special: area(id).boss };
 };
 const bossIn = (dice: Dice, id: AreaId, { crossed, finale }: Wild): Genome => {
   if (finale) return lastBossOf(id);

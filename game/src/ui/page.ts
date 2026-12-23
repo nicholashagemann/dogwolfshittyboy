@@ -1,3 +1,4 @@
+import type { PodSide as Give } from '../places/lab.ts';
 import type { AreaPlace, PlaceId } from '../places/places.ts';
 import type { Creature } from '../rules/creature.ts';
 import type { Fighter, Side } from '../rules/fight.ts';
@@ -15,33 +16,34 @@ import { standAlone } from './camera.ts';
 import type { Doing } from './motion.ts';
 import { poseFor } from './motion.ts';
 import type { Remains } from './remains.ts';
-import type { Cover, Gene, Kin, Odds, Origin, Pips, Press, Widget, Wound } from './widgets.ts';
+import type { Cover, Gene, Herd, Kin, Odds, Origin, Pips, Press, Widget, Wound } from './widgets.ts';
 
 // What every page is made of.
 
 // What you are leaning toward before you commit. None of it changes the game.
 export type Desk = 'shut' | 'open' | 'sure' | 'rename' | 'forget' | 'record' | 'howto'; // the settings, their questions, your records and how to play
-export type Choice = { readonly aim: Part; readonly focus: boolean; readonly compare: boolean; readonly bragging: number; readonly parents: readonly [SpeciesId, SpeciesId]; readonly build: number; readonly leaf: number | null; readonly sheet: number; readonly desk: Desk };
-export const UNDECIDED: Choice = { aim: 'body', focus: false, compare: false, bragging: 0, parents: ['dog', 'dog'], build: 0, leaf: null, desk: 'shut', sheet: 0 };
+export type Choice = { readonly aim: Part; readonly focus: boolean; readonly compare: boolean; readonly bragging: number; readonly parents: readonly [SpeciesId, SpeciesId]; readonly mix: Readonly<Record<Part, Give>>; readonly ability: Give; readonly pod: Give | null; readonly made: boolean; readonly herd: Herd; readonly leaf: number | null; readonly sheet: number; readonly desk: Desk };
+export const UNDECIDED: Choice = { aim: 'body', focus: false, compare: false, bragging: 0, parents: ['dog', 'dog'], mix: { head: 0, body: 1, legs: 1, tail: 0 }, ability: 0, pod: null, made: false, herd: 'all', leaf: null, desk: 'shut', sheet: 0 };
 
 // You keep aiming where you aimed last, until that part breaks. Every fight starts on the body.
 export const aimAfter = (before: Scene, after: Scene, aim: Part): Part =>
   (before.at === 'fight' && after.at === 'fight' && after.fight.foe.parts[aim] > 0 ? aim : 'body');
 
-// Picking an animal. Once two can be joined, a click adds one or drops it again: the last one stays, and a third takes the place of the second.
-export const picking = (choice: Choice, id: SpeciesId, mixing: boolean): Choice => {
+// The animal goes into the pod that is open. One animal alone is in both places: the second pod is then empty.
+export const picking = (choice: Choice, id: SpeciesId): Choice => {
   const [first, second] = choice.parents;
-  const left = id === first ? second : first;
-  return { ...choice, parents: [mixing ? left : id, mixing && choice.parents.includes(id) ? left : id] };
+  if (choice.pod === 1) return { ...choice, parents: [first, id], made: false };
+  return { ...choice, parents: [id, first === second ? id : second], made: false };
 };
 
 // A new life starts as whatever you picked last. If that was only the dog, or it is gone, it starts as the first animal you beat.
 export const afresh = (choice: Choice, scene: Scene): Choice => {
-  if (scene.at !== 'lab') return { ...choice, leaf: null };
+  const calm = { ...choice, pod: null, made: false, herd: 'all', leaf: null } as const;
+  if (scene.at !== 'lab') return calm;
   const [first, second] = choice.parents;
-  if (choice.parents.every((id) => scene.parents.includes(id)) && (first !== 'dog' || second !== 'dog')) return { ...choice, leaf: 0 };
+  if (choice.parents.every((id) => scene.parents.includes(id)) && (first !== 'dog' || second !== 'dog')) return calm;
   const id = scene.parents.find((each) => !STARTERS.includes(each)) ?? 'dog';
-  return { ...choice, leaf: 0, parents: [id, id], build: 0 };
+  return { ...calm, parents: [id, id] };
 };
 
 // The controls, and under them the world: where it is, who is in it and how far back the camera stands.
@@ -54,6 +56,7 @@ export type Showing = {
   readonly typed?: string; readonly names?: readonly string[]; // what is being written, and who plays here
   readonly home?: PlaceId; // where you are between fights
   readonly over?: Press | null; // what the pointer or the keyboard is on
+  readonly brew?: number; // how long two animals have been becoming one
   readonly player?: string; readonly quiet?: Quiet;
 };
 

@@ -28,7 +28,6 @@ export const getAway = (me: Fighter): 'life' | 'ruse' => {
   }
   me.hp = 1;
   for (const part of PARTS) me.parts[part] = 1;
-  me.parts.senses = 1;
   return 'life';
 };
 

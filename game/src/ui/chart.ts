@@ -58,7 +58,7 @@ export const paintChart = (pen: Pen, { x, y, animals }: Of<'chart'>): void => {
 };
 
 // One animal's hexagon, and what each number is for when you point at its name.
-const MEANS: Readonly<Record<Stat, string>> = {
+export const MEANS: Readonly<Record<Stat, string>> = {
   health: 'how much it can take', attack: 'how hard it hits', defense: 'how well it takes a hit',
   speed: 'who goes first', dodge: 'how often blows miss it', senses: 'how often it hits, and critical hits',
 };

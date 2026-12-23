@@ -127,7 +127,7 @@ check('fleeing, and a friend that leaves, are not fights won', () => {
 });
 
 const SHOWING = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' };
-const words = (records: Records): string => recordPage(records, SHOWING).widgets.map((widget) => ('title' in widget ? `${widget.title} ${widget.note}` : '')).join('|');
+const words = (records: Records): string => recordPage(records, SHOWING).widgets.map((widget) => ('note' in widget ? `${widget.title} ${widget.note}` : '')).join('|');
 check('the den says what the records say, and always lets you go back', () => {
   assert.match(words(RICH), /best run, 12 of 12 areas.*nemesis, killed you 5 times.*lives 9.*fights won 40.*times won 1/);
   for (const records of [NO_RECORDS, { ...RICH, killers: [] }, RICH, dead(NO_RECORDS, 'dog', 0, 'mammoth')]) {

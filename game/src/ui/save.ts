@@ -24,7 +24,7 @@ const beatenIn = ({ scene }: Won): readonly SpeciesId[] => {
 const earnedIn = (game: Won, records: Records): Earned => ({ mixing: game.mixing, found: game.found, grave: game.grave, beaten: beatenIn(game), records });
 
 // Changing any number in the rules changes this by itself. Raise FORMAT when the rules' code changes what a pick does.
-const FORMAT = 16;
+const FORMAT = 17;
 const EVERYONE = [...STARTERS, ...AREA_IDS.flatMap((id) => [...area(id).prey, area(id).boss])];
 const numbers = JSON.stringify([RULES, BASICS, CALLS, GUARD, EVERYONE.map(species), MUTATION_IDS.map(mutation), SECRET_IDS.map(secret), AREA_IDS.map(area)]);
 let sum = 7;

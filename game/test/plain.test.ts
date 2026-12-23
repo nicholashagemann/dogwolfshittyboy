@@ -40,7 +40,7 @@ const blinded = (blind: number): Game => {
 
 check('the picture of a small button is as wide and as high as the button, so nothing repeats or is cut off', () => {
   const sheet = buttonsOn(newGame(1), { desk: 'howto', sheet: 1 });
-  const all = [...buttonsOn(lab(true)), ...sheet, ...buttonsOn(newGame(1), { desk: 'howto', sheet: 4 }), ...buttonsOn(hunting(1, 'dog'))];
+  const all = [...buttonsOn(lab(true), { pod: 0 }), ...sheet, ...buttonsOn(newGame(1), { desk: 'howto', sheet: 5 }), ...buttonsOn(hunting(1, 'dog'))];
   for (const [kin, { art }] of Object.entries(LOOKS)) {
     const found = all.filter((widget) => widget.kind === 'chip' && widget.kin === kin);
     assert.ok(found.length > 0, `nothing on any page is ${kin}`);
@@ -48,10 +48,10 @@ check('the picture of a small button is as wide and as high as the button, so no
   }
 });
 check('an arrow is a picture and writes no words, and every other button says what it does', () => {
-  const arrows = [...buttonsOn(lab(true)), ...buttonsOn(newGame(1), { desk: 'howto', sheet: 1 })].filter(({ title }) => title === '<' || title === '>');
-  assert.deepEqual(arrows.map((widget) => widget.kind === 'chip' && widget.kin), ['way back', 'way on', 'leaf back', 'leaf on']);
+  const arrows = [...buttonsOn(lab(true), { pod: 0 }), ...buttonsOn(newGame(1), { desk: 'howto', sheet: 1 })].filter(({ title }) => title === '<' || title === '>');
+  assert.deepEqual(arrows.map((widget) => widget.kind === 'chip' && widget.kin), ['leaf back', 'leaf on', 'leaf back', 'leaf on']);
   for (const arrow of arrows) assert.deepEqual([painted(arrow).said, painted(arrow).laid.length], [[], 1], arrow.label);
-  const [done] = chipsOf(buttonsOn(newGame(1), { desk: 'howto', sheet: 4 }), 'done');
+  const [done] = chipsOf(buttonsOn(newGame(1), { desk: 'howto', sheet: 5 }), 'done');
   const [focus] = chipsOf(buttonsOn(hunting(1, 'dog')), 'focus');
   assert.ok(done && focus);
   assert.deepEqual([done, focus].map((widget) => painted(widget).said.map(({ words }) => words)), [['done'], ['focus']]);
@@ -62,8 +62,8 @@ const luminance = (colour: string): number => {
 };
 check('a label cannot be pressed, looks like the health plate and not like a button, and can be read', () => {
   const { widgets } = recordPage({ ...NO_RECORDS, lives: 7 }, STILL);
-  const labels = [...chipsOf(buttonsOn(lab(true)), 'label'), ...chipsOf(widgets, 'label')];
-  assert.equal(labels.length, 4 + 3);
+  const labels = chipsOf(widgets, 'label');
+  assert.equal(labels.length, 3);
   for (const label of labels) {
     const { boxes, said } = painted(label);
     assert.deepEqual([label.press, boxes, said.map(({ words }) => words)], [null, [INK, CREAM], [label.title, label.note]]);
@@ -72,7 +72,8 @@ check('a label cannot be pressed, looks like the health plate and not like a but
 });
 const isAim = (widget: Widget): boolean => widget.kind === 'chip' && ['head', 'body', 'legs', 'tail'].includes(widget.title) && widget.kin === 'plain';
 check('whatever cannot be pressed is grey, and nothing that can be pressed is', () => {
-  const buttons = [...buttonsOn(lab(false)), ...buttonsOn(lab(true)), ...buttonsOn(blinded(2)), ...buttonsOn(newGame(1), { desk: 'rename' })].filter((widget) => !isAim(widget) && !(widget.kind === 'chip' && widget.kin === 'label'));
+  const listed = buttonsOn(lab(true), { pod: 1, parents: ['dog', 'goat'], leaf: 2 }).map((widget): Button => (widget.kind === 'chip' && widget.origin !== null ? Object.assign(widget, { origin: { home: 'farm', extinct: false } }) : widget)); // without their faces, which need a real canvas
+  const buttons = [...buttonsOn(lab(false)), ...buttonsOn(lab(true), { parents: ['dog', 'lynx'] }), ...buttonsOn(lab(true), { parents: ['dog', 'lynx'], mix: { head: 0, body: 0, legs: 0, tail: 0 } }), ...listed, ...buttonsOn(blinded(2)), ...buttonsOn(newGame(1), { desk: 'rename' })].filter((widget) => !isAim(widget) && !(widget.kind === 'chip' && widget.kin === 'label'));
   assert.ok(buttons.filter(({ press }) => press === null).length >= 4);
   for (const widget of buttons) assert.equal(painted(widget).boxes.includes(STONE.face), widget.press === null, widget.title);
 });

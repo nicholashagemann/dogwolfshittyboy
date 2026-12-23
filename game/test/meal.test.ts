@@ -23,7 +23,7 @@ const eating = (does: 'feast' | 'lick', mine: readonly Part[], theirs: readonly 
   const scene = at(finish(hunting(1, 'dog')), 'spoils');
   const loser = scene.hunt.foes[scene.hunt.step];
   for (const part of mine) scene.self.parts[part] = 0;
-  if (loser !== undefined) for (const part of [...PARTS, 'senses'] as const) loser.parts[part] = part !== 'senses' && theirs.includes(part) ? 0 : 1;
+  if (loser !== undefined) for (const part of PARTS) loser.parts[part] = theirs.includes(part) ? 0 : 1;
   const meal = startMeal(scene, does, 3);
   if (meal === null) throw new Error('nothing to eat');
   return meal;

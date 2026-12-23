@@ -14,7 +14,7 @@ const softly = (id: TrackId): Tune => ({ ...tuneFor(id), loud: 0.5 });
 const HOME: TrackId = 'wild delta'; // also while you say who is playing
 const BORROWED: Readonly<Record<HomeTune, TrackId>> = { farm: HOME, den: HOME, lab: 'mutated delta', glacier: 'wild tundra' }; // the laboratory: the same tune, gone wrong
 const kindOf = (home: PlaceId): HomeTune => {
-  if (home === 'laboratory') return 'lab';
+  if (home === 'laboratory' || home.startsWith('pods')) return 'lab';
   if (home.startsWith('glacier')) return 'glacier';
   return home === 'den' ? 'den' : 'farm';
 };

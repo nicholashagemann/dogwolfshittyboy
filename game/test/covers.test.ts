@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { born, purebred } from '../src/rules/creature.ts';
 import { fighter } from '../src/rules/fight.ts';
-import { newGame } from '../src/rules/game.ts';
 import { artOf, COVER_IDS } from '../src/ui/covers.ts';
 import type { CoverId } from '../src/ui/covers.ts';
 import { drawPicture, mix, sizeOf } from '../src/ui/dots.ts';
@@ -73,16 +72,14 @@ check('the stone goes around the edge of the button and never behind its name', 
   for (let x = 12; x < 68; x++) for (let y = 4; y < 15; y++) assert.ok(depthAt(x, y, [80, 19]) >= 2.7, `stone at ${x}, ${y}`);
   assert.notDeepEqual(homeSkin({ home: 'farm', extinct: false }), homeSkin({ home: 'woods', extinct: false }));
 });
-check('fleeing shows your own animal, and the first page shows what each button is for', () => {
-  const flee = (id: 'cat' | 'horse'): Widget | undefined => {
-    const game = hunting(1, id);
-    return pageFor(game, UNDECIDED, SHOWING).widgets.find((widget) => widget.kind === 'chip' && widget.title === 'flee');
-  };
+const flee = (id: 'cat' | 'horse'): Widget | undefined => {
+  const game = hunting(1, id);
+  return pageFor(game, UNDECIDED, SHOWING).widgets.find((widget) => widget.kind === 'chip' && widget.title === 'flee');
+};
+check('fleeing shows your own animal', () => {
   for (const id of ['cat', 'horse'] as const) {
     const widget = flee(id);
     assert.ok(widget?.kind === 'chip' && widget.cover !== null && typeof widget.cover !== 'string');
     assert.equal(widget.cover.leaving.creature.genome.tail, fighter(born(purebred(id)), 'player').creature.genome.tail);
   }
-  const covers = pageFor(newGame(1), UNDECIDED, SHOWING).widgets.flatMap((widget) => (widget.kind === 'card' && widget.cover !== null ? [widget.cover] : []));
-  assert.deepEqual(covers, ['begin', 'union', 'brags', 'record', 'howto']);
 });

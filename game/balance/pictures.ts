@@ -2,6 +2,8 @@ import { crc32, deflateSync } from 'node:zlib';
 import { draw, geneOf, SHEET } from '../src/art/animal.ts';
 import { born, builds, purebred } from '../src/rules/creature.ts';
 import type { Genome } from '../src/rules/creature.ts';
+import { PARTS } from '../src/rules/moves.ts';
+import type { Part } from '../src/rules/moves.ts';
 import { secret } from '../src/rules/secrets.ts';
 import type { SecretId } from '../src/rules/secrets.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
@@ -81,10 +83,18 @@ const image = (id: string, genome: Genome): string => {
 };
 export const animalImage = (id: SpeciesId): string => image(id, purebred(id));
 
-// Which of its twelve builds a special cross is shown as: the ones the creature book opens with (BEST in feedback/book/book.js), and the first where it names none.
-const SHOWN: Partial<Record<SecretId, number>> = { dogwolf: 2, stink: 4, blur: 4, undying: 4, phantom: 6, zen: 4, fortress: 4, ghost: 8, bone: 6, minotaur: 4, reaper: 4, ego: 4, highhorse: 4, loudmouth: 4, hogzilla: 5, awakening: 4 };
+// Which of its fourteen mixes a special cross is shown as, by the parts that the first animal of its pair gives: the looks the creature book opens with.
+const SHOWN: Readonly<Record<SecretId, readonly Part[]>> = {
+  dogwolf: ['head', 'legs'], stink: ['head', 'tail'], blur: ['head', 'tail'], undying: ['head', 'tail'],
+  phantom: ['body', 'legs'], zen: ['head', 'tail'], fortress: ['head', 'tail'], ghost: ['body', 'tail'],
+  bone: ['body', 'legs'], eyes: ['head', 'body'], minotaur: ['head', 'tail'], reaper: ['head', 'tail'],
+  evergreen: ['head', 'body'], juggernaut: ['head', 'body'], devil: ['head', 'body'], ego: ['head', 'tail'],
+  headbanger: ['head', 'body'], highhorse: ['head', 'tail'], loudmouth: ['head', 'tail'], ninetails: ['head', 'body'],
+  unbreakable: ['head', 'body'], hogzilla: ['head', 'tail'], awakening: ['head', 'tail'], stampede: ['head', 'body'],
+};
 export const crossImage = (id: SecretId): string => {
-  const genome = builds(...secret(id).pair)[SHOWN[id] ?? 0];
+  const [first, second] = secret(id).pair;
+  const genome = builds(first, second).find((each) => PARTS.every((part) => each[part] === (SHOWN[id].includes(part) ? first : second)));
   if (genome === undefined) throw new Error(`no build of ${id} to show`);
   return image(id, genome);
 };

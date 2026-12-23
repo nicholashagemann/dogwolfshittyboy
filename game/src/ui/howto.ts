@@ -1,4 +1,7 @@
 import { RULES } from '../rules/balance.ts';
+import { CARRIES } from '../rules/crossing.ts';
+import { PARTS } from '../rules/moves.ts';
+import { CROSSING } from './news.ts';
 import { born, moveOf, perk, purebred, statOf } from '../rules/creature.ts';
 import { fighter } from '../rules/fight.ts';
 import { strength } from '../rules/force.ts';
@@ -10,7 +13,7 @@ import { points } from './points.ts';
 import type { Widget } from './widgets.ts';
 
 // How to play, on a few sheets. A new player sees them once by themselves; after that they wait on the start screen and in the settings.
-export type Lesson = Stat | 'turn' | 'charge' | 'guard' | 'watch' | 'card' | 'aim' | 'focus' | 'level' | 'lick' | 'feast' | 'stalk' | 'retreat' | 'dna' | 'death' | 'goal';
+export type Lesson = Stat | 'turn' | 'charge' | 'guard' | 'watch' | 'card' | 'aim' | 'focus' | 'level' | 'lick' | 'feast' | 'stalk' | 'retreat' | 'dna' | 'death' | 'goal' | 'pods' | 'parts' | 'gift' | 'limit';
 type Note = { readonly lesson: Lesson; readonly title: string; readonly words: string };
 type Sheet = { readonly title: string; readonly notes: readonly Note[] };
 
@@ -35,16 +38,16 @@ const fuller = (charge: number): string => percent((RULES.chargeBase + RULES.cha
 // Plain sentences for somebody who has never played. Every number in them comes from the rules, asked for again each time, so none can go stale.
 const fight = (): Sheet => ({ title: 'A fight', notes: [
   { lesson: 'turn', title: 'Every turn', words: 'You and the enemy each pick one move. A guard always goes first. After that, the animal with more speed goes first, unless a move says it goes first or last.' },
-  { lesson: 'charge', title: 'Charge', words: `The ${RULES.full} bars on a move are its charge. Every turn, the move you use drops to 1 and the others gain 1. Moves start a fight with ${RULES.start}, but by chance one of your first three has ${RULES.start - RULES.apart} and another ${RULES.start + RULES.apart}. With ${RULES.full} bars, an attack does ${fuller(RULES.full)} more damage than with ${RULES.start}. Some attacks poison or stun once the bars reach the flag.` },
+  { lesson: 'charge', title: 'Charge', words: `The ${RULES.full} bars on a move are its charge. The move you use drops to 1, and the others gain 1. In a new fight your three basic attacks have ${RULES.start - RULES.apart}, ${RULES.start} and ${RULES.start + RULES.apart} charge, in random order. Other moves have ${RULES.start}. With ${RULES.full} bars, an attack does ${fuller(RULES.full)} more damage than with ${RULES.start}. Some attacks poison or stun once the bars reach the flag.` },
   { lesson: 'guard', title: 'Guard', words: `If your guard has at least as much charge as the attack, you take no damage. You also get 1 focus, and ${RULES.counter} charge on every move. If your guard has less, you take ${percent(RULES.through)} of the damage. A few moves go through guards.` },
-  { lesson: 'watch', title: 'Watch the enemy', words: `The way the enemy stands shows its next move. A low head with open jaws means it will bite. Leaning back means it will guard. A boss sometimes shows the wrong move to fool you. You can't see the enemy's charge. It builds up like yours. One of its attacks also starts with ${RULES.start + RULES.apart}, but you can't see which.` },
+  { lesson: 'watch', title: 'Watch the enemy', words: `The way the enemy stands shows its next move. A low head with open jaws means it will bite. Leaning back means it will guard. A boss sometimes shows the wrong move to fool you. You can't see the enemy's charge. It works like yours: one of its attacks starts with ${RULES.start + RULES.apart}, but you can't see which.` },
 ] });
 const attacks = (): Sheet => {
   const focused = Math.min(RULES.full, RULES.start + RULES.focusCharge);
   const steps = RULES.kills.map((kills, i) => kills - (RULES.kills[i - 1] ?? 0));
   return { title: 'Your attacks', notes: [
     { lesson: 'card', title: 'The numbers on an attack', words: `The big number is the attack's power. It goes up with the attack's level, its bars and your focus. The percentage is your chance to hit this enemy, with everything counted. All ${RULES.full} bars add ${percent(RULES.fullAim)} to it. If you miss, the attack does nothing. Each hit does between ${percent(RULES.spread.least)} and ${percent(RULES.spread.most)} of its full damage.` },
-    { lesson: 'aim', title: 'Where to hit', words: `Hitting the body takes the most health. Hitting another part takes only ${percent(RULES.aimed)} of that, but weakens the enemy: the head its attack, the legs its speed, the tail its dodge. A broken part is ${percent(RULES.broken)} as strong. If you break a part before the enemy attacks with it, that attack fails.` },
+    { lesson: 'aim', title: 'Where to hit', words: `Hitting the body takes the most health. Hitting another part takes only ${percent(RULES.aimed)} of that, but weakens the enemy: the head its attack and senses, the legs its speed, the tail its dodge. A broken part is ${percent(RULES.broken)} as strong. If you break a part before the enemy attacks with it, that attack fails.` },
     { lesson: 'focus', title: 'Focus', words: `Focus gives the move you pick ${RULES.focusCharge} more charge, or ${RULES.focusGuard} for a guard. Going from ${RULES.start} bars to ${focused} is ${fuller(focused)} more damage. You get ${RULES.focus} focus for a whole area. Stopping an attack with a guard gives 1 back. A dog gets ${RULES.focusCharge + perk(born(purebred('dog')), 'good boy')} charge, heals ${points(RULES.praise)} health, and starts every fight with all ${RULES.focus} focus.` },
     { lesson: 'level', title: 'Attacks level up', words: `When you win a fight, the last attack you hit with gets a skull. It needs ${many(steps[0] ?? 0, 'skull')} to reach level 2. The next levels need ${listed(steps.slice(1))} more. Each level adds ${percent(RULES.level)} damage, and most attacks get a new name. Level ${RULES.kills.length + 1} is the highest.` },
   ] };
@@ -68,8 +71,19 @@ const life = (): Sheet => ({ title: 'Between fights', notes: [
   { lesson: 'death', title: 'When you die', words: `You start again with a new animal and no DNA. You can now also choose any animal you beat in that life. Your old body stays where you died. Beat the animal that killed you to get ${RULES.body} DNA, and one of your old mutations if you had any.` },
   { lesson: 'goal', title: 'How to win the game', words: 'Beat the bosses of all six areas. Then every area mutates and gets harder. Beat all six again to win.' },
 ] });
-export const sheets = (): readonly Sheet[] => [fight(), attacks(), stats(), after(), life()];
-const SHEETS = 5;
+// Which part brings which stats, out of the rules: "The head brings attack and senses, ...".
+const carried = (): string => {
+  const shares = PARTS.map((part, i) => `the ${part}${i === 0 ? ' brings' : ''} ${CARRIES[part].join(' and ')}`);
+  return `T${shares.slice(1, -1).reduce((all, share) => `${all}, ${share}`, shares[0] ?? '').slice(1)} and ${shares.at(-1) ?? ''}.`;
+};
+const union = (): Sheet => ({ title: `The lab and the ${CROSSING}`, notes: [
+  { lesson: 'pods', title: 'Two animals in one', words: 'Once you have beaten a mutated boss, both pods in the lab work. Put an animal in each. Take every part from either one, but at least one part from each.' },
+  { lesson: 'parts', title: 'What each part brings', words: `${carried()} The numbers in the middle are those of the new animal.` },
+  { lesson: 'gift', title: 'One ability', words: 'You choose the ability of one parent. If it is a move, the new animal needs the part that does it. A cat never passes on its nine lives. Some pairs become a special animal with numbers and an ability of its own.' },
+  { lesson: 'limit', title: 'Too many points', words: 'If the new animal has too many points, it loses some from its highest numbers. The loss is shown in red.' },
+] });
+export const sheets = (): readonly Sheet[] => [fight(), attacks(), stats(), after(), life(), union()];
+const SHEETS = 6;
 
 export const howtoCard: CardText = { icon: 'paw', title: 'how to play', press: { kind: 'desk', to: 'howto' } };
 const SHUT = { kind: 'desk', to: 'shut' } as const;

@@ -3,6 +3,7 @@ import { GOLD, INK } from './brush.ts';
 import { paintAttack } from './attack.ts';
 import { coloursOf, coverOf, isLow, startOf } from './covers.ts';
 import { DOT, dull, pictureOf } from './dots.ts';
+import { FACE, faceOf } from './faces.ts';
 import { homeSkin, homeStrip, stoneRim } from './homes.ts';
 import type { Icon } from './icons.ts';
 import { markFor, markOn } from './marks.ts';
@@ -149,9 +150,9 @@ const layHeal = (pen: Pen, [x, y, w, h]: Box, shut: boolean): void => {
 // What lies on the face of a plain button, if anything does.
 const underlay = (pen: Pen, { kin, press }: Of<'chip'>): ((box: Box) => void) | undefined =>
   (kin === 'heal' ? (box) => { layHeal(pen, box, press === null); } : undefined);
-const plainSkin = ({ press, on }: Of<'chip'>, kin: 'plain' | 'heal' | 'buy'): Skin => {
+const plainSkin = ({ press, on }: Of<'chip'>, kin: 'plain' | 'heal' | 'buy' | 'go'): Skin => {
   if (on) return PICKED;
-  if (kin === 'buy') return press === null ? STONE : KINS.plain;
+  if (kin === 'buy' || kin === 'go') return press === null ? STONE : KINS.plain;
   return press === null ? SHUT[kin] : KINS[kin];
 };
 // Its name, and a second line or how much of it is left.
@@ -183,13 +184,15 @@ const paintPlain = (pen: Pen, chip: Of<'chip'>, touch: Touch): void => {
 };
 // An animal to choose: its home, and stone around it if there are none left.
 const paintKind = (pen: Pen, { title, box, press, on }: Of<'chip'>, origin: Origin, touch: Touch): void => {
-  const look = homeSkin(origin);
-  const face = paintPill(pen, box, look, press === null ? 'none' : touch, (whole) => { lay(pen, homeStrip(origin), whole); });
+  const look = press === null ? STONE : homeSkin(origin);
+  const face = paintPill(pen, box, look, press === null ? 'none' : touch, (whole) => { if (press !== null) lay(pen, homeStrip(origin), whole); });
   const [x, y, w, h] = face;
   if (origin.extinct) pen.inside(face, h / 2, () => { pen.picture(stoneRim(), face); });
   if (on) pen.ring([x, y, w, h], GOLD, h / 2, 3);
   if (on || origin.extinct) outline(pen, face, h / 2, press === null ? 'none' : touch);
-  pen.text(title, x + w / 2, y + h / 2 - 3.5, look.ink, { align: 'middle', room: w - 14, edge: edgeOf(look) });
+  const from = origin.face === undefined ? 0 : FACE;
+  if (origin.face !== undefined) pen.inside(face, h / 2, () => { pen.dots(faceOf(origin.face ?? 'dog'), x + 3, y + (h - FACE) / 2); });
+  pen.text(title, x + (w + from) / 2, y + h / 2 - 3.5, look.ink, { align: 'middle', room: w - 14 - from, edge: edgeOf(look) });
 };
 const paintLeaving = (pen: Pen, { title, box, press }: Of<'chip'>, cover: Cover, touch: Touch): void => {
   const shut = press === null;

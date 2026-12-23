@@ -20,7 +20,7 @@ export type Fighter = {
   readonly creature: Creature;
   readonly rank: Rank;
   hp: number; // 1 is full health
-  readonly parts: Record<Part | 'senses', number>; // 1 is whole, 0 is broken
+  readonly parts: Record<Part, number>; // 1 is whole, 0 is broken
   readonly charge: Record<MoveId, number>;
   readonly status: Record<Status, number>; // turns left
   readonly mods: Record<Stat, number>;
@@ -64,7 +64,7 @@ export const freshCharge = (): Record<MoveId, number> => ({ bite: RULES.start, l
 
 export const fighter = (creature: Creature, rank: Rank): Fighter => ({
   creature, rank, hp: 1, stale: 0, spent: false, shed: false, drank: false, raged: false, waited: 0, stance: 'open', last: standsOf(creature, rank), ruse: rusesOf(creature, rank), sneak: 1, edge: false, quick: false, ringing: 'not yet', awake: false, streak: 0, wall: 0, charge: freshCharge(),
-  parts: { head: 1, body: 1, legs: 1, tail: 1, senses: 1 },
+  parts: { head: 1, body: 1, legs: 1, tail: 1 },
   status: { bleed: 0, poison: 0, stun: 0, blind: 0, fear: 0, rage: 0 },
   mods: { health: 0, attack: 0, defense: 0, speed: 0, dodge: 0, senses: 0 },
   focus: RULES.focus,

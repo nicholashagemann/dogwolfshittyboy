@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { RULES } from '../src/rules/balance.ts';
+import { CARRIES } from '../src/rules/crossing.ts';
 import { act, newGame } from '../src/rules/game.ts';
 import type { Game } from '../src/rules/game.ts';
 import { TELLS } from '../src/rules/moves.ts';
@@ -39,7 +40,7 @@ const SAID: readonly (readonly [Lesson, object, string])[] = [
   ['dodge', { aimStep: 0.17 }, '17% off'], ['senses', { aimStep: 0.17 }, 'Each point more adds 17%'], ['senses', { keen: 0.07 }, '7% to your chance of a critical hit'],
   ['senses', { luckMost: 0.71 }, 'up to 71%'], ['senses', { critical: 7 }, '7 times the damage'],
   ['lick', { lick: 0.71 }, '71% of your full health back'], ['lick', { lick: 0.71 }, 'hurt part gets 71% back'], ['feast', { feast: 7 }, 'get 7 DNA'],
-  ['stalk', { stalk: 1 }, 'with 1 more charge than usual'], ['charge', { start: 4, apart: 2 }, 'start a fight with 4, but by chance one of your first three has 2 and another 6'], ['watch', { start: 4, apart: 2 }, 'attacks also starts with 6'],
+  ['stalk', { stalk: 1 }, 'with 1 more charge than usual'], ['charge', { start: 4, apart: 2 }, 'have 2, 4 and 6 charge, in random order. Other moves have 4'], ['watch', { start: 4, apart: 2 }, 'one of its attacks starts with 6'],
   ['dna', { rally: { cost: 17 } }, '17 DNA brings your last stand back'],
   ['dna', { heal: { cost: 7, amount: 0.71 } }, '7 DNA gives you 71% of your full health back'], ['dna', { heal: { cost: 7, amount: 0.71 } }, 'hurt part gets 71% back'], ['dna', { mend: { cost: 7 } }, 'mending it costs 7 DNA'], ['dna', { mutate: [71, 82] }, 'costs 71 DNA, the second costs 82'], ['dna', { bossDna: 7 }, 'gives you 7 DNA'],
   ['death', { body: 7 }, 'get 7 DNA'],
@@ -82,16 +83,16 @@ check('each sheet is read aloud in full, a click goes on to the next, and the la
   }
 });
 check('it always opens on the first sheet', () => {
-  const third = lean({ kind: 'sheet', at: 2 }, lean(OPEN, UNDECIDED, false), false);
+  const third = lean({ kind: 'sheet', at: 2 }, lean(OPEN, UNDECIDED));
   assert.deepEqual([third.desk, third.sheet], ['howto', 2]);
-  assert.equal(lean(OPEN, lean(SHUT, third, false), false).sheet, 0);
+  assert.equal(lean(OPEN, lean(SHUT, third)).sheet, 0);
 });
 check('it opens from the start screen and from the settings, also in the middle of a fight', () => {
   const start = pageFor(newGame(1), UNDECIDED, STILL).widgets;
   const settings = pageFor(hunting(1, 'dog'), { ...UNDECIDED, desk: 'open' }, STILL).widgets;
   for (const widgets of [start, settings]) {
-    const [card, ...more] = widgets.filter((widget) => widget.kind === 'card' && widget.title === 'how to play');
-    assert.ok(card?.kind === 'card' && more.length === 0);
+    const [card, ...more] = widgets.filter((widget) => (widget.kind === 'card' || widget.kind === 'chip') && widget.title === 'how to play');
+    assert.ok(card !== undefined && 'press' in card && more.length === 0);
     assert.deepEqual(card.press, OPEN);
     for (const widget of widgets) if (widget.kind === 'card') assert.ok(widget.box[1] + widget.box[3] <= 268, widget.title); // all of it on the screen
   }
@@ -163,6 +164,9 @@ check('only a name that never played here is new', () => {
   remember('dogwolfshittyboy-game', '6 77 0 3 2'); // a game from before there were names
   assert.equal(seat('mo').isNew, false);
   remember('dogwolfshittyboy-game', '');
+});
+check('where to hit names every stat that a hurt part weakens', () => {
+  for (const part of ['head', 'legs', 'tail'] as const) assert.ok(wordsOf('aim').includes(`the ${part} its ${CARRIES[part].join(' and ')}`), part);
 });
 check('a sentence fills each line before it starts the next, and loses no word', () => {
   assert.deepEqual(wrapped('one two three four five', 13, (words) => words.length), ['one two three', 'four five']);

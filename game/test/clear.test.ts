@@ -142,12 +142,10 @@ check('statuses and changed numbers stay under the health bar, each explained, a
 });
 
 const lab = (mixing: boolean, choice: Partial<Choice>) => pageFor({ ...newGame(1), mixing, scene: { at: 'lab', parents: ['dog', 'cat'] } }, { ...UNDECIDED, ...choice }, STILL).widgets;
-const wordsIn = (widgets: readonly Widget[]): string[] => widgets.flatMap((widget) => (widget.kind === 'words' ? [widget.words] : []));
-check('the lab begins with begin, and hides what is not open yet', () => {
-  assert.deepEqual(cardsIn(lab(false, {})).map(({ icon, press }) => [icon, press !== null]), [['paw', true], ['lock', false], ['trophy', true], ['bone', true], ['paw', true]]);
-  assert.deepEqual(cardsIn(lab(true, {})).map(({ title }) => title), ['begin', 'Unholy Union', 'senses', 'brags', 'record', 'how to play']);
-  assert.ok(wordsIn(lab(true, {})).includes('begin, or add a second animal'));
-  assert.ok(!wordsIn(lab(true, { parents: ['dog', 'cat'] })).includes('begin, or add a second animal'));
+const titles = (widgets: readonly Widget[]): string[] => widgets.flatMap((widget) => (widget.kind === 'chip' ? [widget.title] : []));
+check('the lab has one button to begin, and the way to everything else', () => {
+  assert.deepEqual(titles(lab(false, {})), ['begin', 'brags', 'record', 'how to play']);
+  assert.deepEqual(titles(lab(true, { parents: ['dog', 'lynx'] })), ['Unholy Union', 'brags', 'record', 'how to play']);
 });
 check('achievements show every title and half of how', () => {
   const chips = [1, 2, 3].flatMap((page) => lab(false, { bragging: page })).filter((widget) => widget.kind === 'chip');
@@ -242,12 +240,11 @@ check('everything that takes hold does so at one charge, and only a call has two
   }
 });
 const signs = (widgets: readonly Widget[]) => cardsIn(widgets).flatMap((card) => (signOn(card) === null ? [] : [[card.title, signOn(card)]]));
-check('the map shows where your last body lies, and the lab what is still locked; other buttons have no picture', () => {
+check('the map shows where your last body lies, and other buttons have no picture', () => {
   const map = onMap();
   assert.deepEqual(signs(pageFor(map, UNDECIDED, STILL).widgets), []);
   const grave = { area: 'woods', creature: at(map, 'map').self.creature } as const;
   assert.deepEqual(signs(pageFor(Object.assign(map, { grave }), UNDECIDED, STILL).widgets), [['Woods', 'bone']]);
-  assert.deepEqual([signs(lab(false, {})), signs(lab(true, {}))], [[['Unholy Union', 'lock']], []]);
 });
 check('an area that is beaten is grey, and none has tick marks', () => {
   const map = onMap();

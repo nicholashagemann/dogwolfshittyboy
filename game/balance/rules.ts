@@ -1,25 +1,25 @@
 import { RULES } from '../src/rules/balance.ts';
 import { born, builds, purebred, statOf } from '../src/rules/creature.ts';
 import type { Creature, Genome } from '../src/rules/creature.ts';
+import type { Line } from '../src/rules/crossing.ts';
 import { mutation, MUTATION_IDS, SLOTS, STATUSES } from '../src/rules/moves.ts';
 import type { MutationId } from '../src/rules/moves.ts';
 import { bossesOf, lastBossOf } from '../src/rules/pack.ts';
 import { secret, SECRET_IDS } from '../src/rules/secrets.ts';
 import type { SecretId } from '../src/rules/secrets.ts';
 import { area, AREA_IDS, species, STARTERS, STATS } from '../src/rules/species.ts';
-import type { AreaId, SpeciesId, Stat } from '../src/rules/species.ts';
+import type { AreaId, SpeciesId } from '../src/rules/species.ts';
 import type { History } from './history.ts';
 import { counted, detail, facts, illustrated, named, pill, said, sentence, sub, table, text } from './html.ts';
 import type { Block, Cell, Row } from './html.ts';
 import { ends, EVERYONE, EXTINCT, fights, gamesEach, mostOf, nameOf, rateCell, stale, stamp, strength } from './measured.ts';
 import { animalImage, crossImage } from './pictures.ts';
-import type { Build, Results, Tried } from './results.ts';
+import type { Results, Tried } from './results.ts';
 import { changesOf, isOutside, rangeVerdict, TRIAL_COLUMN, trialCell, worstOf } from './trial.ts';
 import { abilityOf, capital, causesOf, lastsWords, mutationWords, NOW, perksWords, round, SOON, share, STATUS_WORDS } from './words.ts';
 
 // The tables of what is a rule, straight from the game.
-type Line = Readonly<Record<Stat, number>>;
-const lineOf = (beast: Creature): Line => ({ health: statOf(beast, 'health'), attack: statOf(beast, 'attack'), defense: statOf(beast, 'defense'), speed: statOf(beast, 'speed'), dodge: statOf(beast, 'dodge'), senses: statOf(beast, 'senses') });
+const statsOf = (beast: Creature): Line => ({ health: statOf(beast, 'health'), attack: statOf(beast, 'attack'), defense: statOf(beast, 'defense'), speed: statOf(beast, 'speed'), dodge: statOf(beast, 'dodge'), senses: statOf(beast, 'senses') });
 const pointsOf = (beast: Creature): number => STATS.reduce((sum, stat) => sum + statOf(beast, stat), 0);
 const between = (values: readonly number[]): string => { const [low, high] = [round(Math.min(...values)), round(Math.max(...values))]; return low === high ? low : `${low}–${high}`; };
 const kindOf = (id: SpeciesId): string => {
@@ -39,7 +39,7 @@ const animalRow = (id: SpeciesId, results: Results): Row => {
   const { name, details } = abilityOf(species(id).special);
   const rate = measured?.rows.find((row) => row.id === id);
   const [kind, home, tried, range] = [kindOf(id), homeOf(id), triedOf(id, results), rangeOf(id, results)];
-  const coming = changesOf(id, lineOf(beast), tried);
+  const coming = changesOf(id, statsOf(beast), tried);
   const about = [...(kind === 'Extinct' ? ['extinct'] : []), ...(coming.length === 0 ? [] : ['changes'])].join(', ');
   return {
     id: `animal-${id}`, kind, group: home ?? 'Farm', tone: worstOf([rate && rangeVerdict(rate, trial === undefined ? range : undefined, caps), tried && rangeVerdict(tried, range, caps)]),
@@ -94,14 +94,14 @@ export const statuses = (): Block => ({
   ],
 });
 
-const recipe = ({ head, body, legs, tail, senses, special }: Build | Genome): string =>
-  Object.entries(Object.groupBy(Object.entries({ head, body, legs, tail, senses, special }), ([, from]) => from)).map(([from, parts = []]) => `${nameOf(from)}: ${parts.map(([part]) => part).join(', ')}`).join('; ');
-// How often a special cross wins: with its fixed line of stats, or until there are any, with the strongest of its twelve builds.
+const recipe = ({ head, body, legs, tail }: Genome): string =>
+  Object.entries(Object.groupBy(Object.entries({ head, body, legs, tail }), ([, from]) => from)).map(([from, parts]) => `${nameOf(from)}: ${parts.map(([part]) => part).join(', ')}`).join('; ');
+// How often a special cross wins: with its fixed line of stats, or until there are any, with the strongest of its builds.
 export const crossRate = ({ lines, specials }: Results, id: SecretId): Tried | undefined => {
   if (lines !== undefined) return lines.rows.find((row) => row.id === id);
   return specials?.rows.filter((row) => row.id === id && row.percent !== null).toSorted((a, b) => (b.percent ?? 0) - (a.percent ?? 0))[0];
 };
-const linesInGame = (id: SecretId): Line[] => builds(...secret(id).pair).map((genome) => born(genome)).map(lineOf);
+const linesInGame = (id: SecretId): Line[] => builds(...secret(id).pair).map((genome) => born(genome)).map(statsOf);
 const total = (line: Line): number => STATS.reduce((sum, stat) => sum + line[stat], 0);
 export const inGame = (now: readonly Line[], wanted: Line): boolean => now.every((line) => STATS.every((stat) => round(line[stat]) === round(wanted[stat])));
 // The line that waits to go into the game, or null once every build in the game has it.
@@ -145,7 +145,7 @@ export const crosses = (results: Results, history: History): Block => {
     id: 'crosses', title: 'Special crosses', gist: `${SECRET_IDS.length} · ${ends(known.map(({ name, rate }) => ({ name, value: rate?.percent ?? null, words: ` ${round(rate?.percent ?? 0)}%` })))}${missing > 0 && rates.length > 0 ? `, ${missing} not measured` : ''}`,
     flags: [...crossMarks(results, rates), ...(waiting ? [pill('Proposed stats', 'quiet')] : []), ...stale(measured, history)], parts: [
       ...(waiting ? [`<p>${pill('Proposed, not in the game yet', 'warn')} One fixed line of stats for each special cross, whatever parts it is built from. In the game, the stats still depend on the build.</p>`] : []),
-      `<p>Two of the four body parts come from each animal. One gives its senses, the other its ability. A special cross has one fixed line of stats and only its own ability, whatever parts it got; an ordinary one holds at most ${RULES.cap} points.</p>`,
+      `<p>A cross gets its head, body, legs and tail from two animals, at least one part from each. The head gives attack and senses, the body health and defense, the legs speed and the tail dodge. An ordinary cross also gets the ability of one of the two. An ability that is a move needs the part that makes it, from the same animal. A cat never passes on its nine lives. An ordinary cross has at most ${RULES.cap} points. If its parts add up to more, its highest stat loses 1 point, again and again, until it has ${RULES.cap}. If some stats are equally high, the first of them loses it, in the order of the table below. A special cross has one fixed line of stats and only its own ability, whatever parts it got.</p>`,
       `<p class="key">${lines === undefined ? 'Games won: by its best build. ' : ''}Press a name for its ability and its parents. ${SORTS}</p>`,
       table('Special crosses', [{ title: 'Cross' }, lines !== undefined && lines.commit === undefined ? TRIAL_COLUMN : { title: 'Games won', number: true }, ...STATS.map((stat) => ({ title: capital(stat), number: true })), { title: 'Points', number: true }], SECRET_IDS.map((id) => crossRow(id, results)).toSorted((a, b) => rank(b) - rank(a)), true),
       ...(measured === undefined ? [] : [stamp(measured, gamesEach(rates), history)]),

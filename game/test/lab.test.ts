@@ -7,77 +7,112 @@ import { area, AREA_IDS, STARTERS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { corners } from '../src/ui/header.ts';
 import { homeOf } from '../src/ui/home.ts';
-import { afresh, picking, UNDECIDED } from '../src/ui/page.ts';
-import type { Choice } from '../src/ui/page.ts';
+import { brewed, lastMade } from '../src/ui/lab.ts';
+import { lean } from '../src/ui/lean.ts';
+import { afresh, UNDECIDED } from '../src/ui/page.ts';
+import type { Choice, Showing } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
+import { touches } from '../src/ui/partbars.ts';
 import { spread } from '../src/ui/touch.ts';
+import type { Lean, Of } from '../src/ui/widgets.ts';
 import { at, check, finish, hunting, onMap } from './arena.ts';
 
-const STILL = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' } as const;
+const STILL: Showing = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' };
 const MANY: readonly SpeciesId[] = [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey.slice(0, 3).concat(area(id).boss))];
 const lab = (parents: readonly SpeciesId[]): Game => ({ ...newGame(1), mixing: true, scene: { at: 'lab', parents } });
+const pick = (side: 0 | 1, more: Partial<Choice> = {}): Choice => ({ ...UNDECIDED, pod: side, ...more });
 const open = (parents: readonly SpeciesId[], choice: Choice) => {
-  const presses = pageFor(lab(parents), choice, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' }).widgets.flatMap((widget) => ('press' in widget && widget.press !== null ? [widget.press] : []));
+  const presses = pageFor(lab(parents), choice, STILL).widgets.flatMap((widget) => ('press' in widget && widget.press !== null ? [widget.press] : []));
   return { shown: presses.flatMap((press) => (press.kind === 'parent' ? [press.id] : [])), back: presses.find((press) => press.kind === 'leaf')?.page, next: presses.findLast((press) => press.kind === 'leaf')?.page };
 };
+const ORDER = [...MANY.slice(STARTERS.length), ...STARTERS]; // what you beat comes first
 
-check('the lab shows eight animals at a time, and the arrow goes past every one and back to the start', () => {
+check('the list shows fifteen animals at a time, and the arrow goes past every one and back to the start', () => {
   const seen: SpeciesId[] = [];
   let leaf = 0;
   do {
-    const { shown, next } = open(MANY, { ...UNDECIDED, leaf });
-    assert.ok(shown.length > 0 && shown.length <= 8);
+    const { shown, next } = open(MANY, pick(0, { leaf }));
+    assert.ok(shown.length > 0 && shown.length <= 15);
     seen.push(...shown);
     leaf = next ?? 0;
   } while (leaf !== 0);
-  assert.deepEqual(seen, [...MANY.slice(STARTERS.length), ...STARTERS]); // what you beat comes first
+  assert.deepEqual(seen, ORDER);
 });
-check('one arrow on each side of the animals: the left one undoes the right one, and from the first page it goes to the last', () => {
-  const last = Math.ceil(MANY.length / 8) - 1;
+check('the left arrow undoes the right one, and from the first page it goes to the last', () => {
+  const last = Math.ceil(MANY.length / 15) - 1;
   for (let leaf = 0; leaf <= last; leaf++) {
-    const { back, next } = open(MANY, { ...UNDECIDED, leaf });
+    const { back, next } = open(MANY, pick(0, { leaf }));
     assert.deepEqual([back, next], [leaf === 0 ? last : leaf - 1, leaf === last ? 0 : leaf + 1]);
   }
-  const boxes = pageFor(lab(MANY), UNDECIDED, STILL).widgets.flatMap((widget) => ('press' in widget && ['parent', 'leaf'].includes(widget.press?.kind ?? '') ? [widget.box] : []));
-  const [left, right] = [boxes[0], boxes.at(-1)];
-  assert.ok(left !== undefined && right !== undefined);
-  for (const [x, , w] of boxes.slice(1, -1)) assert.ok(x > left[0] + left[2] && x + w < right[0]);
 });
-check('every animal button knows where the animal lives and whether it is extinct', () => {
-  const origins = MANY.flatMap((_, leaf) => pageFor(lab(MANY), { ...UNDECIDED, leaf }, STILL).widgets.flatMap((widget) => (widget.kind === 'chip' && widget.press?.kind === 'parent' ? [[widget.press.id, widget.origin] as const] : [])));
+check('the homes above the list leave only the animals from there, and every animal is in one of them', () => {
+  const homes = pageFor(lab(MANY), pick(0), STILL).widgets.flatMap((widget) => ('press' in widget && widget.press?.kind === 'herd' ? [widget.press] : []));
+  assert.equal(homes.length, 8);
+  const found = homes.filter(({ from }) => from !== 'all').map((home) => open(MANY, lean(home, pick(0))).shown);
+  assert.ok(found.every((ids) => ids.length > 0));
+  assert.deepEqual(found.flat().toSorted(), MANY.toSorted());
+});
+check('the arrows come with the sixteenth animal, not before', () => {
+  assert.deepEqual([15, 16].map((many) => open(MANY.slice(0, many), pick(0)).next !== undefined), [false, true]);
+});
+check('six animals need no arrows and no homes', () => {
+  const { widgets } = pageFor(lab(STARTERS), pick(0), STILL);
+  assert.deepEqual(widgets.filter((widget) => 'press' in widget && (widget.press?.kind === 'leaf' || widget.press?.kind === 'herd')), []);
+  assert.deepEqual(open(STARTERS, pick(0)).shown, [...STARTERS]);
+});
+check('every animal button knows where the animal lives, whether it is extinct, and its face', () => {
+  const origins = [0, 1].flatMap((leaf) => pageFor(lab(MANY), pick(0, { leaf }), STILL).widgets.flatMap((widget) => (widget.kind === 'chip' && widget.press?.kind === 'parent' ? [[widget.press.id, widget.origin] as const] : [])));
   const found = new Map(origins);
   assert.equal(found.size, MANY.length);
-  assert.deepEqual([found.get('dog'), found.get('wolf'), found.get('irishelk')], [{ home: 'farm', extinct: false }, { home: 'woods', extinct: false }, { home: 'woods', extinct: true }]);
+  assert.deepEqual([found.get('dog'), found.get('wolf'), found.get('irishelk')], [{ home: 'farm', extinct: false, face: 'dog' }, { home: 'woods', extinct: false, face: 'wolf' }, { home: 'woods', extinct: true, face: 'irishelk' }]);
   assert.equal([...found.values()].filter((origin) => origin?.extinct === true).length, AREA_IDS.length);
 });
-check('the lab opens where the chosen animal is', () => {
-  for (const id of MANY) assert.ok(open(MANY, { ...UNDECIDED, parents: ['dog', id] }).shown.includes(id), id);
-});
-check('there is no arrow when everyone fits', () => {
-  assert.equal(open(MANY.slice(0, 8), UNDECIDED).next, undefined);
-  assert.notEqual(open(MANY.slice(0, 9), UNDECIDED).next, undefined);
+check('the list opens where the animal in the pod is, and at the start for an empty pod', () => {
+  for (const id of MANY) assert.ok(open(MANY, pick(0, { parents: [id, id] })).shown.includes(id), id);
+  assert.equal(open(MANY, pick(1, { parents: ['pig', 'pig'] })).shown[0], ORDER[0]);
 });
 
-const clicks = (mixing: boolean, ...ids: readonly SpeciesId[]) => ids.reduce((choice, id) => picking(choice, id, mixing), UNDECIDED).parents.join(' + ');
-check('a click adds an animal or drops it again, the last one stays, and a third takes the place of the second', () => {
-  const tries: readonly (readonly SpeciesId[])[] = [['cat'], ['cat', 'dog'], ['cat', 'cat'], ['dog'], ['cat', 'pig'], ['cat', 'dog', 'cat']];
-  const found = tries.map((ids) => clicks(true, ...ids));
-  assert.deepEqual(found, ['dog + cat', 'cat + cat', 'dog + dog', 'dog + dog', 'dog + pig', 'cat + cat']);
-  assert.deepEqual([clicks(false, 'cat'), clicks(false, 'cat', 'pig')], ['cat + cat', 'pig + pig']);
+const does = (choice: Choice, ...what: readonly Lean[]): Choice => what.reduce((now, each) => lean(each, now), choice);
+const pod = (side: 0 | 1): Lean => ({ kind: 'pod', side });
+const parent = (id: SpeciesId): Lean => ({ kind: 'parent', id });
+check('an animal goes into the open pod, and the list shuts', () => {
+  const both = does(UNDECIDED, pod(0), parent('cat'), pod(1), parent('pig'));
+  assert.deepEqual([both.parents, both.pod], [['cat', 'pig'], null]);
+  assert.deepEqual(does(UNDECIDED, pod(0), parent('cat')).parents, ['cat', 'cat']); // alone
+  assert.deepEqual(does(both, pod(0), parent('dog')).parents, ['dog', 'pig']);
+  assert.deepEqual(does(both, pod(1), parent('dog')).parents, ['cat', 'dog']);
+  assert.deepEqual(does(both, pod(1), { kind: 'alone' }).parents, ['cat', 'cat']);
 });
-type Look = { readonly shown: unknown; readonly begins: unknown };
-const point = (mixing: boolean, parents: readonly [SpeciesId, SpeciesId], id: SpeciesId | null): Look => {
-  const over = id === null ? null : { kind: 'parent', id } as const;
-  const { beasts, widgets } = pageFor({ ...lab(['dog', 'goat', 'pig']), mixing }, { ...UNDECIDED, parents }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '', over });
-  return { shown: beasts[0]?.creature.genome, begins: widgets.find((widget) => widget.kind === 'card' && widget.title === 'begin') };
-};
-check('the lab shows the animal you point at, and still begins with the one you picked', () => {
-  const [goat, pig] = [point(false, ['goat', 'goat'], null), point(false, ['pig', 'pig'], null)];
-  assert.notDeepEqual(goat.shown, pig.shown);
-  assert.deepEqual(point(false, ['goat', 'goat'], 'pig'), { shown: pig.shown, begins: goat.begins });
-  const [now, next] = [point(true, ['dog', 'goat'], null), point(true, ['dog', 'pig'], null)];
-  assert.deepEqual(point(true, ['dog', 'goat'], 'pig'), { shown: next.shown, begins: now.begins });
-  assert.deepEqual(point(true, ['dog', 'goat'], 'goat'), now); // already in it: nothing to try
+check('the animal in the other pod cannot be picked again', () => {
+  const both = { parents: ['cat', 'pig'] } as const;
+  assert.deepEqual([open(STARTERS, pick(0, both)).shown.includes('pig'), open(STARTERS, pick(1, both)).shown.includes('cat')], [false, false]);
+  assert.ok(!open(STARTERS, pick(1, { parents: ['cat', 'cat'] })).shown.includes('cat'));
+});
+const podsIn = (choice: Choice, { mixing = true, over = null }: { readonly mixing?: boolean; readonly over?: Showing['over'] } = {}) =>
+  pageFor({ ...lab(['dog', 'goat', 'pig']), mixing }, choice, { ...STILL, over }).widgets.filter((widget): widget is Of<'pod'> => widget.kind === 'pod');
+check('until two can be joined the second pod is dark and says why, and one animal can begin', () => {
+  const { widgets } = pageFor({ ...lab(STARTERS), mixing: false }, UNDECIDED, STILL);
+  const [first, second] = podsIn(UNDECIDED, { mixing: false });
+  assert.deepEqual([first?.press, second?.press, second?.power], [{ kind: 'pod', side: 0 }, null, false]);
+  assert.ok(widgets.some((widget) => widget.kind === 'sign' && widget.title === 'beat a mutated boss first'));
+  assert.ok(widgets.some((widget) => widget.kind === 'chip' && widget.title === 'begin' && widget.press !== null));
+  assert.deepEqual(podsIn(UNDECIDED)[1]?.press, { kind: 'pod', side: 1 });
+});
+check('the animal you point at is shown dimmed in the pod, and is not picked yet', () => {
+  const choice = pick(1, { parents: ['dog', 'goat'] });
+  const [first, second] = podsIn(choice, { over: { kind: 'parent', id: 'pig' } });
+  assert.deepEqual([first?.sure, second?.id, second?.sure], [true, 'pig', false]);
+  assert.deepEqual(podsIn(choice).map(({ id, sure }) => [id, sure]), [['dog', true], ['goat', true]]);
+});
+check('nothing in the lab lies over anything else', () => {
+  const states: readonly Choice[] = [UNDECIDED, { ...UNDECIDED, parents: ['dog', 'lynx'] }, { ...UNDECIDED, parents: ['dog', 'wolf'] }, pick(0), pick(1, { parents: ['dog', 'lynx'] })];
+  for (const [i, choice] of states.entries()) {
+    const boxes = pageFor(lab(MANY), choice, STILL).widgets.flatMap((widget) => ('box' in widget && widget.kind !== 'board' ? [[widget.kind, widget.box] as const] : []));
+    for (const [k, [kind, box]] of boxes.entries()) {
+      assert.ok(box[0] >= 0 && box[1] >= 0 && box[0] + box[2] <= 480 && box[1] + box[3] <= 270, `${i}: ${kind} ${box.join()}`);
+      for (const [other, each] of boxes.slice(k + 1)) assert.ok(!touches(box, each), `${i}: ${kind} ${box.join()} and ${other} ${each.join()}`);
+    }
+  }
 });
 
 check('after a death you can begin as an animal you beat, with Unholy Union still locked', () => {
@@ -85,11 +120,11 @@ check('after a death you can begin as an animal you beat, with Unholy Union stil
   const [prize] = at(beaten, 'spoils').run.trophies;
   assert.ok(prize !== undefined);
   const game: Game = { ...newGame(1), scene: { at: 'lab', parents: [...STARTERS, prize] } };
-  const { widgets } = pageFor(game, { ...afresh(UNDECIDED, game.scene), parents: [prize, prize] }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' });
-  const [first] = widgets.flatMap((widget) => ('press' in widget && widget.press?.kind === 'parent' ? [widget.press.id] : []));
-  assert.equal(first, prize);
-  const begin = widgets.find((widget) => widget.kind === 'card' && widget.title === 'begin');
-  assert.ok(begin !== undefined && 'press' in begin && begin.press !== null);
+  const start = afresh(UNDECIDED, game.scene);
+  assert.equal(open(game.scene.at === 'lab' ? game.scene.parents : [], { ...start, pod: 0 }).shown[0], prize);
+  const begin = pageFor(game, start, STILL).widgets.find((widget): widget is Of<'chip'> => widget.kind === 'chip' && widget.title === 'begin');
+  assert.ok(begin?.press?.kind === 'act' && begin.press.action.do === 'born');
+  assert.equal(begin.press.action.genome.head, prize);
 });
 check('a new life forgets an animal it can no longer choose', () => {
   assert.deepEqual(afresh({ ...UNDECIDED, parents: ['wolf', 'wolf'] }, { at: 'lab', parents: STARTERS }).parents, UNDECIDED.parents);
@@ -101,37 +136,24 @@ check('a new life starts as what you picked last, or as the first animal you bea
   assert.deepEqual(afresh({ ...UNDECIDED, parents: ['lynx', 'lynx'] }, scene).parents, ['lynx', 'lynx']);
   assert.deepEqual(afresh({ ...UNDECIDED, parents: ['dog', 'cat'] }, scene).parents, ['dog', 'cat']);
 });
-const see = (id: SpeciesId | null) => {
-  const { beasts, widgets } = pageFor(lab(STARTERS), { ...UNDECIDED, parents: ['goat', 'goat'] }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '', over: id === null ? null : { kind: 'parent', id } });
-  return { dim: beasts[0]?.shade !== null, says: widgets.some((widget) => widget.kind === 'words' && widget.words.endsWith('Not picked yet')) };
+check('the lab is always the lab, whichever animal is picked, and dark on one side until two can be joined', () => {
+  for (const id of ['pig', 'wolf', 'mammoth'] as const) assert.deepEqual([true, false].map((mixing) => pageFor({ ...lab(MANY), mixing }, { ...UNDECIDED, parents: [id, id] }, STILL).scene), ['pods', 'pods without power']);
+  assert.deepEqual([homeOf(lab(MANY)), homeOf(newGame(1))], ['pods', 'pods without power']); // also behind the settings and the records
+});
+const living = (genome: Genome) => {
+  const { run, self } = at(onMap(1, 'dog'), 'map');
+  return homeOf({ mixing: true, scene: { at: 'map', run, self: { ...self, creature: born(genome) } } });
 };
-check('an animal you only point at is dimmed and says it is not picked', () => {
-  assert.deepEqual([see(null), see('goat'), see('pig')], [{ dim: false, says: false }, { dim: false, says: false }, { dim: true, says: true }]);
-});
-check('home goes with your animal: starters on the farm, the wild ones in the den, the extinct in a glacier, anything made of two in the laboratory', () => {
-  const homes = ([['pig', 'pig'], ['wolf', 'wolf'], ['mammoth', 'mammoth'], ['daeodon', 'daeodon'], ['dog', 'wolf']] as const).map((parents) => {
-    const choice = { ...UNDECIDED, parents };
-    const { place, scene } = pageFor(lab(MANY), choice, STILL);
-    assert.equal(scene, homeOf(lab(MANY).scene, choice)); // the other screens ask homeOf
-    return [place, scene];
-  });
-  assert.deepEqual(homes, [['farm', 'farm'], ['den', 'den'], ['glacier', 'glacier 1'], ['glacier', 'glacier 3'], ['lab', 'laboratory']]);
-});
-check('a living animal takes its home along, whatever is picked for the next life', () => {
-  const picked = { ...UNDECIDED, parents: ['wolf', 'wolf'] } as const;
+check('once a life has begun, home goes with the animal: the farm, a den, a glacier for the extinct, the laboratory for a cross', () => {
   const [build] = builds('dog', 'wolf');
   assert.ok(build !== undefined);
-  const living = (genome: Genome) => {
-    const { run, self } = at(onMap(1, 'dog'), 'map');
-    return homeOf({ at: 'map', run, self: { ...self, creature: born(genome) } }, picked);
-  };
-  assert.deepEqual([living(purebred('dog')), living(purebred('lynx')), living(build)], ['farm', 'den', 'laboratory']);
-  assert.equal(homeOf(hunting(1, 'dog').scene, picked), 'farm');
+  assert.deepEqual([living(purebred('dog')), living(purebred('lynx')), living(purebred('mammoth')), living(purebred('daeodon')), living(build)], ['farm', 'den', 'glacier 1', 'glacier 3', 'laboratory']);
+  assert.equal(homeOf(hunting(1, 'dog')), 'farm');
 });
 // How much room a finger gets on each animal, and on the arrow, in a window of 900x560.
 const SCALE = 1.875;
 const fingerRoom = (parents: readonly SpeciesId[]): number[] => {
-  const { widgets } = pageFor(lab(parents), { ...UNDECIDED, leaf: 0 }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' });
+  const { widgets } = pageFor(lab(parents), { ...UNDECIDED, pod: 0, leaf: 0 }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' });
   const buttons = [...widgets, ...corners(false, { sound: false, music: false })].flatMap((widget) => ('press' in widget ? [widget] : []));
   const above = (560 / SCALE - 270) / 2;
   const areas = spread(buttons.map(({ box }) => box), Math.ceil(44 / SCALE), [0, -above, 480, 270 + above * 2]);
@@ -139,6 +161,19 @@ const fingerRoom = (parents: readonly SpeciesId[]): number[] => {
 };
 check('every animal on the starting screen is big enough for a finger in a small window', () => {
   const [few, many] = [fingerRoom(STARTERS), fingerRoom(MANY)];
-  assert.deepEqual([few.length, many.length], [STARTERS.length, 10]);
+  assert.deepEqual([few.length, many.length], [STARTERS.length, 17]);
   assert.ok(Math.min(...few, ...many) >= 44, [...few, ...many].join());
+});
+check('the making takes sixteen steps, starts over with every new pair, and is done at once for anyone who wants no flashes', () => {
+  const made = { ...UNDECIDED, made: true };
+  let brew = 0;
+  for (let k = 0; k < 16; k++) brew = brewed({ choice: made, brew }, false);
+  assert.deepEqual([brew, brewed({ choice: UNDECIDED, brew }, false), brewed({ choice: made, brew: 0 }, true)], [16, 0, 16]);
+});
+check('what you were when you died is what stands ready after closing the game', () => {
+  const [genome] = builds('dog', 'wolf');
+  assert.ok(genome !== undefined);
+  assert.deepEqual(lastMade(newGame(1)), {});
+  const grave = { area: 'woods', step: 0, killer: 'boar', genome, secret: null, mutations: [], broken: [] } as const;
+  assert.deepEqual(new Set(lastMade({ ...newGame(1), grave: { ...grave, mutations: [], broken: [] } }).parents), new Set(['dog', 'wolf']));
 });

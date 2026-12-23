@@ -1,11 +1,12 @@
 import { titleOf } from '../rules/creature.ts';
+import type { PodSide as Give } from '../places/lab.ts';
 import type { AreaPlace } from '../places/places.ts';
 import type { Creature } from '../rules/creature.ts';
 import { standsOf } from '../rules/lives.ts';
 import type { Fighter } from '../rules/fight.ts';
 import type { Action } from '../rules/game.ts';
 import type { MoveId, MutationId, Part } from '../rules/moves.ts';
-import type { AreaId, SpeciesId } from '../rules/species.ts';
+import type { AreaId, SpeciesId, Stat } from '../rules/species.ts';
 import { CREAM, GOLD, INK } from './brush.ts';
 import type { Effect } from './facts.ts';
 import type { CoverId } from './covers.ts';
@@ -21,6 +22,9 @@ import type { Pen } from './pen.ts';
 import { paintCard, paintChip } from './controls.ts';
 import { MOODS } from './pill.ts';
 import type { Touch } from './pill.ts';
+import { paintGift, paintGiftLabel, paintPart, paintSign, paintSum } from './crossrow.ts';
+import { paintPodCross } from './making.ts';
+import { paintPod } from './pods.ts';
 import { paintSheet } from './sheet.ts';
 import { sizeIn, tagsOf } from './tags.ts';
 
@@ -31,7 +35,12 @@ export type Lean =
   | { readonly kind: 'compare' }
   | { readonly kind: 'brag'; readonly page: number }
   | { readonly kind: 'parent'; readonly id: SpeciesId }
-  | { readonly kind: 'build'; readonly index: number }
+  | { readonly kind: 'pod'; readonly side: Give | null } // opens the list of animals for it, or shuts it
+  | { readonly kind: 'alone' } // empties the second pod
+  | { readonly kind: 'give'; readonly part: Part; readonly side: Give }
+  | { readonly kind: 'gift'; readonly side: Give }
+  | { readonly kind: 'unite' }
+  | { readonly kind: 'herd'; readonly from: Herd } // only the animals of one home in the list
   | { readonly kind: 'leaf'; readonly page: number }
   | { readonly kind: 'desk'; readonly to: Desk }
   | { readonly kind: 'sheet'; readonly at: number }; // of how to play
@@ -59,10 +68,11 @@ type Box = readonly [number, number, number, number];
 type Pressable = { readonly box: Box; readonly label: string; readonly hint: string; readonly press: Press | null; readonly on: boolean };
 export type Gene = { readonly creature: Creature; readonly id: MutationId }; // a mutation, and the animal that would grow it
 export type Wound = { readonly self: Fighter; readonly part: Part }; // an injured part, and the animal it is on
-export type Origin = { readonly home: AreaId | 'farm'; readonly extinct: boolean }; // where an animal comes from
+export type Herd = AreaId | 'farm' | 'all';
+export type Origin = { readonly home: AreaId | 'farm'; readonly extinct: boolean; readonly face?: SpeciesId }; // where an animal comes from
 export type Cover = CoverId | { readonly leaving: Fighter }; // the picture on a button; leaving: this animal, walking away
 export type Odds = { readonly hit: number; readonly critical: number }; // from 0 to 1, for a blow at this enemy
-export type Kin = 'plain' | 'heal' | 'buy' | 'way back' | 'way on' | 'leaf back' | 'leaf on' | 'done' | 'focus' | 'compare' | 'label'; // what a chip is for, told by its look
+export type Kin = 'plain' | 'heal' | 'buy' | 'go' | 'leaf back' | 'leaf on' | 'done' | 'focus' | 'compare' | 'label'; // what a chip is for, told by its look
 export type Widget =
   | (Pressable & { readonly kind: 'card'; readonly icon: Icon; readonly title: string; readonly note: string; readonly level: number; readonly move: MoveId | null; readonly place: AreaPlace | null; readonly cover: Cover | null; readonly effects: readonly Effect[]; readonly kills: Pips; readonly pips: Pips; readonly odds: Odds | null }) // move: which attack it is; kills: how many it still needs for its next level
   | (Pressable & { readonly kind: 'chip'; readonly kin: Kin; readonly icon: Icon | null; readonly title: string; readonly note: string; readonly price: string; readonly meter: number; readonly left: Pips | null; readonly gene: Gene | null; readonly cover: Cover | null; readonly origin: Origin | null; readonly wound: Wound | null })
@@ -71,6 +81,15 @@ export type Widget =
   | { readonly kind: 'plate'; readonly x: number; readonly fighter: Fighter; readonly level: number }
   | { readonly kind: 'bar'; readonly part: Exclude<Part, 'body'>; readonly full: number; readonly under: boolean; readonly box: Box } // what is left of a part of yours, over it or under it
   | { readonly kind: 'chart'; readonly x: number; readonly y: number; readonly animals: readonly Rated[] }
+  // the lab
+  | (Pressable & { readonly kind: 'pod'; readonly side: Give; readonly id: SpeciesId | null; readonly sure: boolean; readonly open: boolean; readonly power: boolean; readonly drained: number; readonly mix: Readonly<Record<Part, Give>> | null; readonly tick: number; readonly scale: number }) // sure: picked, not only pointed at
+  | (Pressable & { readonly kind: 'sign'; readonly id: SpeciesId | null; readonly power: boolean; readonly title: string })
+  | (Pressable & { readonly kind: 'part'; readonly part: Part; readonly side: Give; readonly id: SpeciesId; readonly stats: readonly (readonly [Stat, number])[] | null; readonly lost: Partial<Record<Stat, number>> }) // null: a special cross takes no numbers from its parents
+  | { readonly kind: 'sum'; readonly box: Box; readonly part: Part; readonly now: readonly { readonly stat: Stat; readonly value: number; readonly lost: number }[] | null }
+  | (Pressable & { readonly kind: 'gift'; readonly side: Give | null; readonly name: string; readonly text: string; readonly lacks: boolean })
+  | { readonly kind: 'between'; readonly box: Box; readonly choose: boolean } // the two abilities
+  | { readonly kind: 'cross'; readonly creature: Creature; readonly unseen: boolean; readonly brew: number | null; readonly words: string; readonly trouble: boolean; readonly tick: number }
+  | { readonly kind: 'board'; readonly box: Box } // behind a list
   | { readonly kind: 'words'; readonly x: number; readonly y: number; readonly words: string }
   | { readonly kind: 'icon'; readonly x: number; readonly y: number; readonly icon: Icon }
   | { readonly kind: 'field'; readonly box: Box; readonly words: string; readonly blink: boolean };
@@ -133,7 +152,22 @@ const paintWords = (pen: Pen, { x, y, words }: Of<'words'>): void => {
   for (const [i, line] of lines.entries()) pen.text(line, x, y + 4 - more + i * 9, CREAM, { align: 'middle', room: CAPTION, raw: i > 0 });
 };
 
-const paintStill = (pen: Pen, widget: Exclude<Widget, { kind: 'card' | 'chip' }>): void => {
+type InLab = Of<'pod' | 'sign' | 'part' | 'sum' | 'gift' | 'between' | 'cross' | 'board'>;
+const LAB_KINDS: readonly string[] = ['pod', 'sign', 'part', 'sum', 'gift', 'between', 'cross', 'board'] satisfies readonly InLab['kind'][];
+const isInLab = (widget: Widget): widget is InLab => LAB_KINDS.includes(widget.kind);
+const paintInLab = (pen: Pen, widget: InLab, touch: Touch): void => {
+  switch (widget.kind) {
+    case 'pod': { paintPod(pen, widget, touch); break; }
+    case 'sign': { paintSign(pen, widget, touch); break; }
+    case 'part': { paintPart(pen, widget, touch); break; }
+    case 'sum': { paintSum(pen, widget); break; }
+    case 'gift': { paintGift(pen, widget, touch); break; }
+    case 'between': { paintGiftLabel(pen, widget.box, widget.choose); break; }
+    case 'cross': { paintPodCross(pen, widget); break; }
+    case 'board': { pen.slab(widget.box, 'rgba(20,14,40,.86)', 0); }
+  }
+};
+const paintStill = (pen: Pen, widget: Exclude<Widget, InLab | Of<'card' | 'chip'>>): void => {
   switch (widget.kind) {
     case 'spot': break;
     case 'bar': { paintBar(pen, widget); break; }
@@ -152,5 +186,6 @@ const paintStill = (pen: Pen, widget: Exclude<Widget, { kind: 'card' | 'chip' }>
 export const paint = (pen: Pen, widget: Widget, touch: Touch = 'none'): void => {
   if (widget.kind === 'card') paintCard(pen, widget, touch);
   else if (widget.kind === 'chip') paintChip(pen, widget, touch);
+  else if (isInLab(widget)) paintInLab(pen, widget, touch);
   else paintStill(pen, widget);
 };

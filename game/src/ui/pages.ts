@@ -1,116 +1,29 @@
 import { achievement, ACHIEVEMENT_IDS } from '../rules/achievements.ts';
 import type { AchievementId } from '../rules/achievements.ts';
 import { RULES } from '../rules/balance.ts';
-import { born, nameOf, titleOf } from '../rules/creature.ts';
-import type { Creature, Genome } from '../rules/creature.ts';
+import { titleOf } from '../rules/creature.ts';
 import { levelIn, mutationCost, options, roundOf } from '../rules/game.ts';
 import type { Action, Game } from '../rules/game.ts';
 import { mutation, PARTS } from '../rules/moves.ts';
 import { secret, SECRET_IDS } from '../rules/secrets.ts';
 import { unique, UNIQUE_IDS } from '../rules/uniques.ts';
-import { AREA_IDS, species, STARTERS } from '../rules/species.ts';
-import type { SpeciesId } from '../rules/species.ts';
-import { abilityOf, bornWith } from './ability.ts';
+import { AREA_IDS, species } from '../rules/species.ts';
 import { fightPage } from './duel.ts';
-import type { Beast } from './beast.ts';
 import { deskPage } from './desk.ts';
-import { crossingOf, homeName, homeOf, originOf, sameGenome, wanted } from './home.ts';
-import type { Crossing } from './home.ts';
-import { howtoCard } from './howto.ts';
+import { labPage } from './lab.ts';
 import { gainOf, healing, priceOf } from './spoils.ts';
 import { standsOf } from '../rules/lives.ts';
 import { canRally } from '../rules/shop.ts';
-import { CROSSING } from './news.ts';
-import { act, anOf, asItIs, cards, chip, FIELD_BOX, FIELDWIDE, picking, resting, SIDE, placeName, whereabouts } from './page.ts';
+import { act, anOf, asItIs, cards, chip, FIELD_BOX, FIELDWIDE, resting, SIDE, placeName, whereabouts } from './page.ts';
 import type { At, CardText, Choice, Page, Showing } from './page.ts';
 import { points } from './points.ts';
-import type { Press, Widget } from './widgets.ts';
+import type { Widget } from './widgets.ts';
 import { spoken } from './pen.ts';
 import { chartAt } from './chart.ts';
 import { livesSpots } from './lives.ts';
 import { winPage, wonAt } from './win.ts';
 
-// ---------- lab ----------
-// The animals in it, and what a special pair is called once it has been made.
-const calledIn = ({ found }: Game, parents: Choice['parents'], { secret: hidden }: Creature): string =>
-  `${[...new Set(parents)].map((id) => species(id).name).join(' + ')}${hidden !== null && found.includes(hidden) ? ` = ${secret(hidden).name}` : ''}`;
-
-// A few animals at a time, opening where the chosen one is. The arrows on both sides go round and round.
-const LEAF = 8;
-const parentChips = (unlocked: readonly SpeciesId[], { parents, leaf }: Choice): Widget[] => {
-  const ids = [...unlocked.filter((id) => !STARTERS.includes(id)), ...STARTERS]; // what you beat comes first
-  const page = leaf ?? Math.max(0, Math.floor(ids.indexOf(parents[1]) / LEAF));
-  const pages = Math.ceil(ids.length / LEAF);
-  const turn = (x: number, title: '<' | '>', by: number): Widget =>
-    chip([x, 18, 16, 44], { title, kin: by < 0 ? 'way back' : 'way on', label: `${by < 0 ? 'previous' : 'next'} animals`, press: { kind: 'leaf', page: (page + by + pages) % pages } });
-  const [from, pitch] = pages > 1 ? [127, 82] : [110, 91]; // the arrows need room
-  return [
-    ...(pages > 1 ? [turn(108, '<', -1)] : []),
-    ...ids.slice(page * LEAF, (page + 1) * LEAF).map((id, i) =>
-      chip([from + (i % 4) * pitch, 18 + Math.floor(i / 4) * 24, pitch - 2, 20], { title: species(id).name, on: parents.includes(id), hint: bornWith(id), press: { kind: 'parent', id }, origin: originOf(id) })),
-    ...(pages > 1 ? [turn(458, '>', 1)] : []),
-  ];
-};
-
-// The animal under the pointer is shown too, but dimmed: only a click picks it.
-const GHOST = { colour: [22, 14, 40], amount: 0.5 } as const;
-const onShow = (creature: Creature, picked: Genome, showing: Showing): Pick<Page, 'zoom' | 'beasts'> => {
-  const { zoom, beasts } = resting({ creature }, SIDE, showing);
-  const shade = sameGenome(creature.genome, picked) ? null : GHOST;
-  return { zoom, beasts: beasts.map((beast): Beast => Object.assign(beast, { shade })) };
-};
-// What is under the pointer, or what is picked.
-const tried = (choice: Choice, { over }: Showing, mixing: boolean): Choice =>
-  (over?.kind === 'parent' && !choice.parents.includes(over.id) ? picking(choice, over.id, mixing) : choice);
-
-// Why the other animal's ability is not there to pick: an ability that is a move needs the part it is made with.
-const missing = (id: SpeciesId): string => {
-  const { name, special } = species(id);
-  return special.kind === 'move' ? `needs ${name} ${special.move.part}` : '';
-};
-const sensesCard = ({ senses, special }: Genome, swapped: Crossing['swapped'], turnTo: (index: number) => Press | null): CardText => ({
-  icon: 'eye', cover: 'senses', title: 'senses', ...(typeof swapped === 'number'
-    ? { press: turnTo(swapped), hint: `senses ${species(senses).name} - ability ${species(special).name}` }
-    : { press: null, hint: missing(swapped.lacks) }),
-});
-const labCards = (game: Game, choice: Choice, genome: Genome): CardText[] => {
-  const pure = choice.parents[0] === choice.parents[1];
-  const ready = options(game).find((action) => action.do === 'born' && sameGenome(action.genome, genome));
-  const { split, next, swapped } = crossingOf(choice);
-  const turnTo = (index: number): Press | null => (pure ? null : { kind: 'build', index });
-  return [
-    { icon: 'paw', cover: 'begin', title: 'begin', press: act(ready), hint: pure && choice.parents[0] === 'cat' ? 'nine lives' : 'one life' },
-    game.mixing
-      ? { icon: 'helix', cover: 'union', title: CROSSING, press: turnTo(next), pips: pure ? [0, 6] : split, hint: 'which two parts from each' }
-      : { icon: 'lock', cover: 'union', title: CROSSING, press: null, hint: 'beat a mutant boss first' },
-    ...(game.mixing && born(genome).secret === null ? [sensesCard(genome, swapped, turnTo)] : []),
-    { icon: 'trophy', cover: 'brags', title: 'brags', note: String(game.found.length), hint: `${game.found.length} of ${ACHIEVEMENT_IDS.length} achievements`, press: { kind: 'brag', page: 1 } },
-    { icon: 'bone', cover: 'record', title: 'record', hint: 'your best run, and what kills you', press: { kind: 'desk', to: 'record' } },
-    { ...howtoCard, cover: 'howto' },
-  ];
-};
-const labPage = (game: Game, lab: At<'lab'>, choice: Choice, showing: Showing): Page => {
-  const genome = wanted(choice);
-  const pure = choice.parents[0] === choice.parents[1];
-  const home = homeOf(lab, choice);
-  const place = homeName(home);
-  const leaning = tried(choice, showing, game.mixing);
-  const shown = wanted(leaning);
-  const creature = born(shown);
-  const words = game.mixing && pure && showing.over?.kind !== 'parent' ? 'begin, or add a second animal' : abilityOf(creature, game.found);
-  return {
-    place, step: 0, scene: home, ...onShow(creature, genome, showing), alt: `${place}, ${nameOf(shown)}, ${words}`,
-    widgets: [
-      ...cards(labCards(game, choice, genome)),
-      ...parentChips(lab.parents, choice),
-      ...chartAt(198, 170, { creature }),
-      { kind: 'words', x: 292, y: 68, words: `${calledIn(game, leaning.parents, creature)}${leaning === choice ? '' : '? Not picked yet'}` },
-      { kind: 'words', x: 292, y: 228, words: showing.caption === '' ? words : showing.caption },
-      ...PARTS.map((part, i) => chip([110 + i * 91, 246, 89, 22], { title: part, kin: 'label', note: species(shown[part]).name, press: null })),
-    ],
-  };
-};
-
+// ---------- achievements ----------
 // Half the answer, for what is not earned yet.
 const halfOf = (id: AchievementId): string => {
   const [pair] = SECRET_IDS.filter((each) => each === id).map((each) => species(secret(each).pair[0]).name);

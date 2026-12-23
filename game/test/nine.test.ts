@@ -86,7 +86,7 @@ check('a lost life is seen: the cat drops, gets up as the letters say how many a
 });
 check('the button that begins says nine lives for a cat alone', () => {
   const lab = at(newGame(1), 'lab');
-  const begins = (parents: readonly [SpeciesId, SpeciesId]): string[] => pageFor({ ...newGame(1), mixing: true, scene: lab }, { ...UNDECIDED, parents }, STILL).widgets.flatMap((widget) => (widget.kind === 'card' && widget.title === 'begin' ? [widget.hint] : []));
+  const begins = (parents: readonly [SpeciesId, SpeciesId]): string[] => pageFor({ ...newGame(1), mixing: true, scene: lab }, { ...UNDECIDED, parents, made: true }, STILL).widgets.flatMap((widget) => (widget.kind === 'chip' && widget.title === 'begin' ? [widget.hint] : []));
   assert.deepEqual([begins(['cat', 'cat']), begins(['dog', 'dog']), begins(['cat', 'dog'])], [['nine lives'], ['one life'], ['one life']]);
 });
 const special = (game: Game): Extract<Widget, { kind: 'card' }> => {
