@@ -46,7 +46,7 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. (M) = decided by the
 
 ## DNA and mutations
 - **Feast** (replaces Scavenge): eat the animal you just beat for DNA. DNA resets to 0 every run.
-- **Fixing an injury costs 2 DNA** (Nick). (P) Bought on its own, one part at a time; Heal stays 1 DNA and gives health only.
+- **Heal at home** (Nick): 1 DNA gives 50% of full health, and 50% back to every part that is hurt but not broken. **Mend** is only for a broken part: 2 DNA, one part at a time.
 - Between areas, spend DNA to heal or to mutate. No free healing between areas: you must choose.
 - Bosses always give DNA, **always more than a full heal costs**, on top of the normal choice after the fight. Plant-eaters can feast too.
 - **Buying a mutation:** pick one of three. Buying brings a new batch of three, and each one costs more than the last.
@@ -86,7 +86,7 @@ tail if you dodge well, head if a big attack is charged, body when you are weak.
 
 **Status effects (six):** bleed (3% of health at the end of each turn, for 3 turns) and poison (1.5% every turn, never wears off), both Nick, the percentages from balance; (P) poison does not stack and ends with the fight. Stun (loses a turn; (M) keeps the charge of the move it was about to use), blind (misses, cannot aim), fear (drains charge, for 3 turns (Nick)), rage (hits harder, cannot guard).
 
-**After a fight, pick one:** Lick wounds (heal, partly mend a part), Feast (DNA), Stalk (start the next fight charged) or Retreat (Nick). Lick wounds and Feast each play a short animation that any press skips; injuries still show while it feasts (Nick).
+**After a fight, pick one:** Lick wounds (35% health, and 35% to every hurt part, not a broken one (Nick)), Feast (DNA), Stalk (start the next fight charged) or Retreat (Nick). Lick wounds and Feast each play a short animation that any press skips; injuries still show while it feasts (Nick).
 **Retreat** goes home with health and DNA as they are: no parting hit, and nothing gained from the choice. **Leaving an area, for any reason, resets it** (Nick). Fleeing in the middle of a fight still costs a parting hit.
 Money, shop and items are gone. DNA is the only currency.
 
@@ -106,11 +106,13 @@ Money, shop and items are gone. DNA is the only currency.
 **Level 7, only for the dogwolf** (Nick): ribbons, big bad bite, wrecking ball. Its kills count twice.
 
 ## Coming next: decided by Nick, not in the game yet
-Drawings:
-- **Necks**, second round: `prototype5/look/necks/`. Waiting for Nick's yes.
-- **All 48 animals against photos of the real ones** (Nick): `prototype5/look/animals/`. Waiting for Nick.
-- **Every special move gets a motion of its own** (Nick): the list is `prototype5/look/SPECIALS.md`, all 14 are drawn (`prototype5/look/specials/`) and go in once Nick has seen them.
-- Then how crosses are put together, so that a cross looks like one real animal (Nick).
+**The new drawings are in the game's code, not yet in the public game**, which waits for Nick's go: all 48 animals redrawn after photos of the real ones, smoother necks, and crosses that look like one real animal. Nick: "the new sprites are much better than the old ones although we're still working on them, can we add them in?" So they still change; notes go in the creature book, tab Fixes. The special moves' own motions are in too (list: `prototype5/look/SPECIALS.md`).
+
+Still to come:
+- **Buttons** without the base purple: see "Art", style B.
+- **Small health bars at the body parts** (Nick): above the head, below the legs, above the tail, only on the player's own animal, without numbers. A broken part's bar looks broken the way the aim button does. The enemy's parts stay on the aim buttons.
+- **Compare stats** (Nick): base stats in green and red, changes from mutations darker, drops from enemy attacks in a third shade, and what a hurt part costs as a number.
+- **Fight boxes** (Nick): show which fight you are on and which are done. **DNA** always in the top strip.
 
 Later: two kinds of bite, "sharp teeth do more damage flat teeth have more of chance to hit" (Nick).
 
@@ -158,9 +160,9 @@ Home (pick an animal; the header says Farm, Den, or Lab while crossing two), Hun
 - **Record** (P), its own page, one per profile: best run (its animal drawn, and areas beaten out of 12); lives, fights won and times the game was beaten; and the animal that has killed you most, drawn. A life counts when it ends, by death or by winning. Never affects play.
 
 ## Clearer without more text (P), from the playtest of ten lives
-- **Move cards** (Nick: "some way for me to tell what my moves do"): damage, one effect in one or two words, dim until it has the charge it needs. The level is a small number on the icon. Nothing says what the enemy will do next, nor whether guard would stop it: "it's the player's responsibility to keep track of that" (Nick). Its stance does. Hover says the rest ("bleeds at 5 charge, cannot be dodged"). (P) The pip where a status takes hold is outlined, and all six turn gold when full. A status never depends on luck: once charged, it takes hold if the blow lands.
+- **Move cards** (Nick: "some way for me to tell what my moves do"): damage, one effect in one or two words, dim until it has the charge it needs. The level is a small number on the icon. Nothing says what the enemy will do next, nor whether guard would stop it: "it's the player's responsibility to keep track of that" (Nick). Its stance does. **No enemy shows its charge** on the fight screen (Nick): the player keeps count. Hover says the rest ("bleeds at 5 charge, cannot be dodged"). (P) The pip where a status takes hold is outlined, and all six turn gold when full. A status never depends on luck: once charged, it takes hold if the blow lands.
 - **Statuses:** hovering one says what it does. Rage is red, slanted and angry; (P) the others have a colour each. When a call lands, show which stat changed and how.
-- **Health plate:** the level is a number; Last Stand is a small heart that empties when used. A small hexagon between the plates compares stats, each name in the colour of its shape, yours green.
+- **Health plate:** the level is a number; Last Stand is a small heart that empties when used. A small hexagon between the plates compares stats, each name in the colour of its shape, yours green. The enemy has a health bar without a number (Nick).
 - **Lab:** begin comes first. Unholy Union has a padlock until it opens; senses appears with it. Once open, it asks you to pick a second animal until you have. (P) Clicking an animal adds it, clicking a picked one drops it. The last one left cannot be dropped; with two picked, a new one replaces the newer.
 - **Achievements:** every title shows from the start. Hover gives half the answer ("dog + ???"), and all of it once earned.
 
