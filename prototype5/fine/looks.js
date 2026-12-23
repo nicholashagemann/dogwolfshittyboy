@@ -114,7 +114,7 @@ export const LOOKS = {
       paint: ({ back, put, hex, tick, zx, zy }) => loop(5, i => { const t = (tick * .05 + i * .2) % 1, [x, y] = back(.1 + chance(i + Math.floor(tick * .05 + i * .2) * 7) * .85), c = hex('#ffffff'); if (t > .35) return; const s = t > .1 && t < .25 ? 2 : 1; loop(s * 2 + 1, k => { put(zx(x) + k - s, zy(y) + 5, c); put(zx(x), zy(y) + 5 + k - s, c); }); }),
     } }),
   // A porcupine wearing a skunk's stripe: brown fur, a full coat of quills tipped with green, short ones over the brow, in a cloud nobody wants to stand in.
-  stink: g => ({ ...recoat(g, 'stinkfur'), bodyData: { ...(g.bodyData || BODY[g.body]), quills: 'reekquill' }, headData: { ...g.headData, bristles: HEAD.porcupine.bristles.map(([x, y, dx, dy, w]) => [x * sizeOf(g), y * sizeOf(g) - (g.head === 'skunk' ? 1 : 0), dx * sizeOf(g), dy * sizeOf(g), w]) }, look: {
+  stink: g => ({ ...recoat(g, 'stinkfur'), legMark: 'dark', bodyData: { ...(g.bodyData || BODY[g.body]), quills: 'reekquill' }, headData: { ...g.headData, bristles: HEAD.porcupine.bristles.map(([x, y, dx, dy, w]) => [x * sizeOf(g), y * sizeOf(g) - (g.head === 'skunk' ? 1 : 0), dx * sizeOf(g), dy * sizeOf(g), w]) }, look: {
     over: ({ out, poly, blank, back }) => loop(7, i => { const [x, y, r] = back(.08 + i * .12), n = 8 + (i % 3) * 3; reek(out, poly, blank, [[x - 1, y + r * .55], [x - 10, y - n + r * .4], [x + 2, y + r * .5]], 4 + i % 2); }),
     paint: k => { gas(k, 9, ['#c8ec5e', '#9acb36', '#699a22']); drift(k, 40, ['#efffaa', '#c8ec5e', '#9acb36', '#699a22'], { rise: 46, from: 0, span: .9, wide: 10, big: 2 }); },
   } }),
@@ -205,7 +205,7 @@ export const LOOKS = {
   } }),
   // It wears what it has eaten.
   bone: g => ({ ...g, iris: ['#ff3b2e', '#a30f14'], look: {
-    body: ({ out, tube, B, b, a3, poly, blank, back }) => { const [cx, cy, cr] = B.chest; loop(3, i => out.stamp(tube([a3(b(cx - 6 + i * 6, cy - cr * .75), 2.6), a3(b(cx - 9 + i * 6, cy - cr * .1), 2.8), a3(b(cx - 6 + i * 6, cy + cr * .45), 1.4)], { hatch: 0, add: 1 }), 'darkbone')); loop(6, i => { const [x, y] = back(.1 + i * .15); out.stamp(poly(blank(), [[x - 3, y + 3], [x - 1, y - 6], [x + 3, y + 3]], 4), 'darkbone'); }); },
+    body: ({ out, poly, blank, back }) => { loop(6, i => { const [x, y] = back(.1 + i * .15); out.stamp(poly(blank(), [[x - 3, y + 3], [x - 1, y - 6], [x + 3, y + 3]], 4), 'darkbone'); }); },
     head: ({ out, poly, blank, j, h, D, tooth }) => {
       const J = D.jaw, P = J.p.map(([x, y]) => [x * 1.08, y < 1 ? y : y * 1.35 + 1]); out.stamp(poly(blank(), P.map(j), 4), 'darkbone'); loop(4, i => out.stamp(poly(blank(), [[2 + i * 4, 1], [3 + i * 4, 1], [3 + i * 4, 5], [2 + i * 4, 5]].map(j), 1), 'darkbone', { line: false }));
       loop(3, i => tooth(j, J.teeth[0][0] - i * 5, 0, -7 + i * 1.5, 3.2)); const [ex, ey] = D.eye; out.stamp(poly(blank(), [[ex - 7, ey - 3], [ex - 2, ey - 6], [ex + 7, ey - 3], [ex + 9, ey - 1], [ex, ey - 2]].map(h), 4), 'darkbone');
@@ -221,7 +221,7 @@ export const LOOKS = {
     },
   } }),
   // All black, with four scythes.
-  reaper: g => ({ ...recoat(g, 'soot'), skirt: undefined, drape: undefined, mark: null, neckMark: null, legMark: null, hindMark: null, iris: ['#f4f0ff', '#b9a8ff'], look: {
+  reaper: g => ({ ...recoat(g, 'soot'), skirt: undefined, drape: undefined, mark: null, neckMark: null, legMark: null, hindMark: null, iris: ['#f4f0ff', '#b9a8ff'], look: { scythes: 1, // in place of its own claws
     behind: ({ out, poly, blank, back }) => loop(14, i => { const [x, y, r] = back(.03 + i * .068); out.stamp(poly(blank(), [[x - 5, y + r], [x - 11 - (i % 3) * 3, y + r * 2.1 + (i * 7) % 6], [x + 6, y + r]], 1), 'soot', { line: false }); }),
     limb: ({ out, tube }, { foot: [x, y], far, front }) => { // three scythes growing out of each front foot
       if (!front) return;

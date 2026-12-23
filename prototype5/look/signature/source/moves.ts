@@ -55,7 +55,8 @@ const step = (): void => {
   if (fight.foe.charge.special < goal) { fight = structuredClone(fight); fight.foe.charge.special += 1; wait = 9; if (fight.foe.charge.special === goal) { fight.intent = { move: pick.end === 'bluff' ? 'bite' : 'special', shown: pick.end === 'feint' ? 'guard' : 'special', aim: 'body', focus: false }; wait = 26; } return; }
   const after = structuredClone(fight), id = pick.end === 'bluff' ? 'bite' : 'special', through = pick.move === 'claws' && pick.end === 'guarded', result = !through && (pick.end === 'guarded' || pick.end === 'dodged') ? pick.end : 'hit', damage = result === 'hit' ? (pick.end === 'full' || pick.end === 'feint' || through ? 0.34 : pick.end === 'half' ? 0.2 : 0.2) : 0;
   after.you.hp = pick.end === 'kills' ? 0 : after.you.hp - damage; after.foe.charge[id] = 1; after.intent = { move: 'bite', shown: 'guard', aim: 'body', focus: false };
-  const move = moveOf(after.foe.creature, id)!;
+  const plain = moveOf(after.foe.creature, id)!, move = goal === 6 && id === 'special' ? { ...plain, ...plain.peak } : plain;
+  if (move.splash !== undefined && result === 'hit') after.you.parts[move.splash] = 0.35;
   const event: FightEvent = { kind: 'move', by: 'foe', id, move, aim: 'body', result, damage, critical: false, full: goal === 6 && id === 'special', after };
   playback = { game: gameWith(fight), events: [event], t: 0 };
 };

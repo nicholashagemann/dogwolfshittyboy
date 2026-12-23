@@ -58,12 +58,13 @@ class Layer {
   constructor() { this.t = new Int8Array(W * H).fill(-1); this.r = new Uint8Array(W * H); this.ramps = []; this.rim = false; this.leg = false; this.legs = new Uint8Array(W * H); }
   ramp(name) { let i = this.ramps.indexOf(name); if (i < 0) i = this.ramps.push(name) - 1; return i; }
   // Lay a finished part over what is already there. Its lower and right edges get a dark line, so parts read apart.
-  stamp(tone, ramp, { line = true, far = 0, edge = 1 } = {}) {
+  stamp(tone, ramp, { line = true, far = 0, edge = 1, join } = {}) {
     if (this.rim && ramp === 'bone' && bright(tone)) this.stamp(around(tone), 'rim', { line: false }); // teeth, tusks and claws get a black edge
     const R = this.ramp(ramp), { t, r, legs, leg } = this, { lo, hi, y0, y1 } = reach(tone), on = leg ? 1 : 0;
     for (let y = y0; y <= y1; y++) for (let x = lo[y], i = y * W + x, end = hi[y]; x <= end; x++, i++) {
       let v = tone[i]; if (v < 0) continue;
-      if (line && t[i] >= 0 && (y === H - 1 || tone[i + W] < 0 || x === W - 1 || tone[i + 1] < 0 || x === 0 || tone[i - 1] < 0)) v = leg && legs[i] ? 0 : Math.min(v, edge); // where one leg passes another: the darkest shade of the coat
+      const seam = join && join(i, x, y); if (seam === 2) continue;
+      if (line && !seam && t[i] >= 0 && (y === H - 1 || tone[i + W] < 0 || x === W - 1 || tone[i + 1] < 0 || x === 0 || tone[i - 1] < 0)) v = leg && legs[i] ? 0 : Math.min(v, edge); // where one leg passes another: the darkest shade of the coat
       t[i] = Math.max(0, v - far); r[i] = R; legs[i] = on;
     }
   }
@@ -183,6 +184,10 @@ export const HEAD = {
   },
   ...HEADS, ...HEADS_B,
 };
+// Every neck is slim and grows smoothly out of the body. Those that already did are only trimmed a little.
+const slim = D => { const [k, m, rise] = D.flow ? [.92, .908, 0] : [.8, .77, .1]; return { ...D, neck: [D.neck[0] * k, D.neck[1] * m], rise, flow: 1 }; };
+for (const id of Object.keys(HEAD)) HEAD[id] = slim(HEAD[id]); // copies: the other set of sprites starts from the same heads
+
 
 const LX = L[0], LY = Math.sign(L[1]);
 const REST = { dx: 0, dy: 0, tilt: 0, head: 0, hx: 0, hy: 0, jaw: 0, tail: 0, paw: [0, 0], far: [0, 0], rear: [0, 0, 0], rearFar: [0, 0, 0], brow: 0, blink: 0, turn: 1, lick: 0 }; // turn -1 looks back over its shoulder, and what lies between is the head on its way round
@@ -236,7 +241,7 @@ export function draw(g, pose = {}) {
   const foot = (...where) => { out.rim = true; paw(...where); out.rim = false; };
   const paw = (F, far, striking, front, a = 0) => {
     const at = P => P.map(v => spun(v, a)).map(([x, y]) => [F[0] + x, F[1] + y]), coat = g.legCoat || g.coat;
-    if (own) { own.draw({ out, poly, blank, above, coat: g.pawCoat || coat }, F, far, striking, front); return; }
+    if (own) { own.draw({ out, poly, blank, above, coat: g.pawCoat || coat, bare: front && g.look?.scythes }, F, far, striking, front); return; }
     if (B.paw === 'hoof') { // a sloped ankle and a dark hoof
       out.stamp(poly(poly(blank(), at([[-3, -7], [4, -7], [8, 0], [-3, 0]]), 2), at([[-2, -6], [2, -6], [4, -1], [-2, -1]]), 3), 'hoof', { far });
       return;
@@ -309,14 +314,16 @@ export function draw(g, pose = {}) {
   if (B.humps) humps(kit, g.coat);
   const trunk = tube([a3(b(hx, hy), hr), a3(b(mx, my), mr), a3(b(cx, cy), cr)], { belly: B.belly, fur: B.fur, mark: MARKS[g.mark] || (g.saddle ? (x, y, v, t, n) => n < -.35 + ((x * 3 + y) % 5) * .05 ? Math.max(1, v - 1) : v : null) });
   out.stamp(trunk, g.coat);
-  const torso = D.flow ? depthOf(trunk) : null; // how near the body is, so a smooth neck can grow out of it
-  for (const [P, coat, fur] of g.shag || []) out.stamp(tube(P.map(([x, y, r]) => a3(b(x, y), r)), { fur, mark: MARKS.shaggy }), coat, { line: false });
+  const torso = D.flow && g.neckMark !== 'shaggy' ? depthOf(trunk) : null; // how near the body is, so a smooth neck can grow out of it
+  const shag = () => { for (const [P, coat, fur] of g.shag || []) out.stamp(tube(P.map(([x, y, r]) => a3(b(x, y), r)), { fur, mark: MARKS.shaggy }), coat, { line: false }); };
+  shag();
   if (g.ridge) for (let i = 0; i < 9; i++) { const [x, y] = back(.42 + i * .068); out.stamp(poly(blank(), [[x - 3, y + 4], [x - 6, y - g.ridge], [x + 3, y + 3]], 1 + i % 2), g.ridgeCoat || g.mane || g.coat, { line: false }); }
   if (M.includes('plates')) for (let i = 0; i < 6; i++) { const [x, y, R] = back(.05 + i * .17); out.stamp(tube([[x - 3, y + R * .75, 4], [x - 1, y + R * .3, 6.5], [x + 2, y + 1, 5.5]], { hatch: 0 }), 'chitin'); }
   if (M.includes('venom')) for (const V of [[[-24, -47], [-14, -41], [-8, -45], [4, -39], [14, -44]], [[-12, -41], [-6, -34], [3, -33]]]) { const T = blank(); spline(V.map(v => [...b(...v), 1])).forEach(q => dot(T, zx(q[0]) | 0, zy(q[1]) | 0, 3 + glow)); out.stamp(T, 'venom', { line: false }); }
   if (M.includes('lights')) for (let i = 0; i < 7; i++) { const [x, y, R] = back(.08 + i * .14); out.stamp(tube([[x, y + R * (i % 2 ? .75 : 1.1), i % 2 ? 2.4 : 3.6], [x + 1, y + R * (i % 2 ? .75 : 1.1), i % 2 ? 2.4 : 3.6]], { hatch: 0, add: (i + ((p.tick || 0) >> 2)) % 3 ? 1 : 3 }), 'glow', { line: false }); }
   g.look?.body?.(kit);
   out.leg = true; hind(-4, 0, kick(p.rear)); if (g.look?.sever) g.look.sever(kit, lift => fore(-3, 0, lift), stride(p.paw)); else fore(-3, 0, stride(p.paw)); out.leg = false;
+  if (g.neckMark !== 'shaggy') shag(); // under a borrowed neck the coat hangs over the tops of the legs
   for (const [P, coat, fur] of g.skirt || []) out.stamp(tube(P.map(([x, y, r]) => a3(b(x, y), r)), { fur, belly: 2, mark: MARKS.shaggy }), coat, { line: false }); // long hair hanging over the tops of the legs
   for (const { line, n, len, w, coat, tones } of g.drape || []) { // rows of loose locks hanging from the flank, each its own length
     const S = spline(line.map(([x, y]) => a3(b(x, y), 1)), 20), sway = Math.sin((p.tick || 0) * .2) * .6;
@@ -327,7 +334,7 @@ export function draw(g, pose = {}) {
   if (B.shell) shell(kit, g.coat, MARKS.shell);
   g.look?.over?.(kit);
   // neck and head
-  const [ax, ay] = D.at, N = b(cx + 4, cy - 5), A = b(ax, ay), [bowX, bowY] = D.bow || [0, 0]; A[0] += p.hx; A[1] += p.hy;
+  const [ax, ay] = D.at, N = b(cx + 4, cy - 5 - (D.rise || 0) * D.neck[0]), A = b(ax, ay), [bowX, bowY] = D.bow || [0, 0]; A[0] += p.hx; A[1] += p.hy;
   if (D.comb) { const m = Math.hypot(A[0] - N[0], A[1] - N[1]), ux = (A[1] - N[1]) / m, uy = (N[0] - A[0]) / m; out.stamp(tube([[...N, D.neck[0]], [lerp(N[0], A[0], .55), lerp(N[1], A[1], .5), (D.neck[0] + D.neck[1]) / 2], [A[0] - 4, A[1] - 3, D.neck[1]]].map(([x, y, r]) => [x + ux * r, y + uy * r, D.comb.r]), { fur: 1.2, mark: MARKS[D.comb.mark] }), g.comb || D.comb.coat, { line: false }); } // a mane standing up along the neck
   const worn = MARKS[g.neckMark], run = g.neckFade && RUNS.has(g.mark) && g.mark !== g.neckMark && MARKS[g.mark]; // on a borrowed neck the body's spots or stripes run on, or the head's thin out before the shoulder
   const nape = run ? (x, y, v, t, n) => (t < .5 ? run(x, y, v, t, n) : worn ? worn(x, y, v, t, n) : v) : worn && g.neckFade && RUNS.has(g.neckMark) && g.mark !== g.neckMark ? (x, y, v, t, n) => (t > .3 + (Math.abs(Math.sin((x >> 2) * 12.9 + (y >> 2) * 78.2)) * .4) ? worn(x, y, v, t, n) : v) : worn;
@@ -379,7 +386,13 @@ export function draw(g, pose = {}) {
   if (D.underLip) tusks(); // rooted behind the lip, so the skull covers their tops
   const T = poly(blank(), D.shape.map(h), 3); for (const [t, P] of D.planes) poly(T, P.map(h), t);
   if (D.headMark) for (const [t, P] of D.headMark) poly(T, P.map(h), t);
-  out.stamp(T, g.face || g.coat);
+  const rear = Math.min(...D.shape.map(v => v[0]));
+  const join = (i, X, Y) => { // the back of the head has no edge: its fur runs into the neck's
+    if (throat[i] < 0) return 0;
+    const dx = (X - zx(A[0])) / Z * p.turn, dy = (Y - zy(A[1])) / Z, u = dx * hc + dy * hs, v = Math.floor((dy * hc - dx * hs) / 1.5);
+    return u < rear * (1 - [.1, .34, .2, .46, .26, .4, .14][((v % 7) + 7) % 7]) ? 2 : u < rear * .3 ? 1 : 0; // 2: the neck shows, 1: the head shows, without a line
+  };
+  out.stamp(T, g.face || g.coat, { join });
   if (D.skin) { const T = blank(); for (const [t, P] of D.skin[1]) poly(T, P.map(h), t); out.stamp(T, D.skin[0], { line: false }); } // bare skin on a furry head
   const dots = (P, tone) => { const T = blank(); for (const [x, y] of P) dot(T, zx(x) | 0, zy(y) | 0, tone); out.stamp(T, g.headCoat || g.coat, { line: false }); };
   dots(spline(D.lip.map(v => [...h(v), 1])), 0);

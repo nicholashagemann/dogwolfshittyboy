@@ -1,7 +1,7 @@
 # The six signature moves
 
-`signature.patch` puts all six in the game: animations, sounds and the charge marks under a boss's health. No rules are in it. From the repo's root: `git apply -p1 prototype5/look/signature/source/signature.patch`.
-It was made on balance's test copy of 22 December (step21, 18:34), before their batch landed. It needs their `full` on the move event. It will need fitting to what landed, and to Shed, which changes `art/animal.ts`, `ui/duel.ts` and `ui/motion.ts` too.
+`signature.patch` puts all six in the game: animations, sounds and the charge marks under a boss's health. No rules are in it. From the repo's root: `patch -p1 < prototype5/look/signature/source/signature.patch`.
+It was made on the live game of 22 December, evening (436 tests pass with it). The sprites have their own patch: `../../necks/source/necks.patch`.
 `moves.ts` (goes in `game/demo/`), `moves.html` and `vite.demo.ts` (both in `game/`) build the page on top of it: `npx vite build --config vite.demo.ts`.
 
 | Move | Below 6 | At 6 | What 6 adds |
@@ -22,6 +22,9 @@ It was made on balance's test copy of 22 December (step21, 18:34), before their 
 - The big one plays only when the blow lands. A full Giant claws that goes through a guard counts as landing.
 - A boss shows its charge as soon as its move is in `AT_FULL`.
 - Round-two bosses borrow heads and legs, so every move must also look right without antlers, sabers, tusks or claws.
+
+- Tusk charge hits the legs at `first` and the body at `hit` (Nick: "leg damage hits first and then body damage"). `partFirst` in `ui/playback.ts` shows only the leg damage until then.
+- Bone crusher is one big bite, small or full (Nick: "just one big bite").
 
 ## Known
 

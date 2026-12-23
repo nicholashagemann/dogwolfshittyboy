@@ -1,0 +1,172 @@
+diff -ruN a/prototype5/animals-b.js b/prototype5/animals-b.js
+--- a/prototype5/animals-b.js	2026-12-22 19:14:35
++++ b/prototype5/animals-b.js	2026-12-22 19:14:35
+@@ -216,13 +216,13 @@
+     else { poly(T, f([[-15, 0], [-16, -5], [-12, -9], [-3, -7], [5, -6], [10, -3], [11, 0]]), 3); poly(T, f([[-12, -8], [-3, -7], [5, -6], [9, -4], [-4, -4]]), 4); for (const x of [4, 7]) poly(T, f([[x, -3], [x + 1.1, -3], [x + 1.1, 0], [x, 0]]), 1); }
+     out.stamp(T, coat, { far });
+   } },
+-  sloth: { arm: .88, draw({ out, poly, blank, above, coat }, F, far, striking, front) { // hooks as long as the foot in front, short ones behind
++  sloth: { arm: .88, draw({ out, poly, blank, above, coat, bare }, F, far, striking, front) { // hooks as long as the foot in front, short ones behind
+     const f = P => P.map(([x, y]) => [F[0] + x, F[1] + y]), T = poly(poly(blank(), f([[-9, 0], [-9, -7], [-5, -12], [5, -12], [10, -8], [12, -3], [12, 0]]), 2), f([[-4, -11], [5, -12], [10, -8], [3, -8]]), 3);
+     out.stamp(T, coat, { far });
+     const [n, d, w] = front ? striking ? [16, 11, 5] : [11, 4.6, 4.6] : [7, 2.6, 3.4];
+     for (const [x, y] of front ? [[11, -3.4], [4.5, -4.4], [-2, -5.2]] : [[9.6, -2.8], [4, -3.4]]) { // each claw, then a furry knuckle over its root
+       const bone = blank(); poly(bone, f(curve(x - 1, y, n + 2, d, w + 2)), 0); poly(bone, f(curve(x, y, n, d, w)), 3); poly(bone, f(curve(x + 1, y - .8, n - 3, d - 2, w * .45)), 5);
+-      out.stamp(front && striking ? bone : above(bone, F[1]), 'bone', { far: far * 2, line: false });
++      if (!bare) out.stamp(front && striking ? bone : above(bone, F[1]), 'bone', { far: far * 2, line: false });
+       out.stamp(poly(poly(blank(), f([[x - 4.5, y - 2.4], [x - 1, y - 3.8], [x + 2.6, y - 2.4], [x + 3.4, y + .6], [x + 1.6, y + 3], [x - 3, y + 3.2]]), 2), f([[x - 3.4, y - 2.4], [x - .6, y - 3.4], [x + 2, y - 2], [x + 1, y - .6], [x - 2.4, y - .8]]), 3), coat, { far });
+     }
+   } },
+diff -ruN a/prototype5/animals.js b/prototype5/animals.js
+--- a/prototype5/animals.js	2026-12-22 19:14:35
++++ b/prototype5/animals.js	2026-12-22 19:14:35
+@@ -65,7 +65,7 @@
+   dusk: (x, y, v, t, n) => n > .35 ? Math.max(1, v - 1) : v,
+   cheetah: (x, y, v, t, n) => n < .55 && n > -.95 && spot(x, y, 6, 1.35) ? 0 : v,
+   dots: (x, y, v, t, n) => t < .8 && n > -.95 && spot(x, y, 6, 1.35) ? 0 : v,
+-  smudges: (x, y, v, t, n) => t < .85 && n > -.95 && spot(x, y, 7, 1.7) ? 1 : v,
++  smudges: (x, y, v, t, n) => n > -.95 && spot(x, y, 7, 1.7) ? 1 : v,
+   tailRings: (x, y, v, t) => t > .95 || at((t * 8) % 1, .6, .95) ? 1 : v,
+   flecks: (x, y, v, t, n) => t < .88 && n < .6 && spot(x, y, 6, 1.4) ? Math.max(1, v - 2) : v,
+   darkTip: (x, y, v, t) => t > .86 ? 1 : v,
+@@ -333,7 +333,7 @@
+   smilodon: { ...snout(scaled({ ...plainCat, headMark: [[1, [[12, -2], [15, -3], [14, 3], [11, 3]]]] }, 1.06), 1.28), at: [45, -64], neck: [18, 14], iris: ['#ffd05a', '#c98a2a'],
+     underLip: 1, tucked: 1, farTusks: [[[29.5, 3, 2.4], [30.5, 12, 2.2], [29, 20, 1.6], [26, 27, .5]]],
+     tusks: [[[23.5, 4, 3], [24.5, 14, 2.8], [22.5, 24, 2], [18.5, 32, .5]]] },
+-  daeodon: { neck: [22, 17], at: [40, -66], earGap: 5, eye: [6, -8], eyeMap: 'bead', iris: ['#e0762c', '#9a4418'], toothEdge: 1,
++  daeodon: { neck: [22, 17], at: [43, -80], earGap: 5, eye: [6, -8], eyeMap: 'bead', iris: ['#e0762c', '#9a4418'], toothEdge: 1,
+     earShape: [[[-11, -10], [-15, -19], [-11, -22], [-5, -17], [-3, -12]], [[-10, -12], [-12, -18], [-8, -17], [-6, -13]]],
+     shape: [[-16, -5], [-11, -13], [-2, -16], [7, -14], [14, -8], [25, -5], [36, -5], [41, -2], [42, 4], [37, 7], [28, 6], [19, 7], [14, 9], [12, 15], [7, 20], [3, 14], [-5, 17], [-14, 13]],
+     planes: [[4, [[-11, -13], [-2, -16], [7, -14], [14, -8], [25, -5], [36, -5], [24, -3], [12, -4], [0, -10]]], [2, [[-16, 2], [-4, 5], [3, 14], [-5, 17], [-14, 13]]], [4, [[1, 1], [10, 0], [14, 4], [12, 14], [7, 19], [4, 12]]], [2, [[14, 1], [28, 1], [41, 1], [41, 4], [37, 7], [28, 6], [19, 7], [15, 8]]]],
+@@ -360,7 +360,7 @@
+   trunk: [[15, 10, 7.4], [22, 18, 7], [26, 32, 6], [25, 47, 4.9], [30, 59, 3.7]], farTusks: [[[20, 9, 3], [33, 21, 3.2], [46, 22, 2.8], [57, 11, 2.1], [59, -2, .9]]],
+   tusks: [[[12, 10, 4], [19, 26, 4], [32, 34, 3.6], [47, 30, 2.9], [55, 17, 2.1], [53, 5, .9]]] };
+ export const ANIMALS = {
+-  tiger: { name: 'tiger', body: 'tiger', head: 'tiger', tail: 'cat', coat: 'tiger', mark: 'tiger', neckMark: 'tiger', legMark: 'tigerLeg', hindMark: 'tigerThigh', tailMark: 'bands', size: 1.12 },
++  tiger: { name: 'tiger', body: 'tiger', head: 'tiger', tail: 'cat', coat: 'tiger', mark: 'tiger', neckMark: 'tiger', legMark: 'tigerThigh', hindMark: 'tigerThigh', tailMark: 'bands', size: 1.12 },
+   grizzly: { name: 'grizzly', body: 'bear', head: 'bear', tail: 'stub', coat: 'bear', size: 1.4 },
+   hyena: { name: 'hyena', body: 'hyena', head: 'hyena', tail: 'brush', coat: 'hyena', crest: 'hyenaMane', mark: 'spots', size: .95 },
+   elk: { name: 'elk', body: 'elk', head: 'elk', tail: 'stub', coat: 'elk', tailCoat: 'elk', neck: 'elkNeck', face: 'elkNeck', legCoat: 'elkNeck', mane: 'elkNeck', size: .88 },
+@@ -387,7 +387,7 @@
+   goat: { name: 'goat', body: 'goat', head: 'goat', tail: 'stub', coat: 'goat', beard: 'goat', size: .9 },
+   pig: { name: 'pig', body: 'pig', head: 'pig', tailShape: [[4, 0, 2.2], [-3, 1, 2], [-9, -4, 1.9], [-7, -11, 1.8, 2], [-1, -10, 1.6, 2], [-2, -4, 1.4, 2], [-9, -1, 1.3, 2], [-15, -5, .8, 3]], coat: 'pig', size: .95 },
+   smilodon: { name: 'sabertooth', body: 'smilodon', head: 'smilodon', tailShape: [[3, -1, 5], [-6, 4, 5, 0, -8], [-11, 11, 3.6, 0, -12]], tailFur: 1.2, coat: 'smilodon', size: 1.2 },
+-  daeodon: { name: 'hell pig', body: 'daeodon', head: 'daeodon', tail: 'cord', coat: 'daeodon', mane: 'hyenaDark', crest: 'hyenaDark', size: 1.3 },
++  daeodon: { name: 'hell pig', body: 'daeodon', head: 'daeodon', tail: 'cord', coat: 'daeodon', mane: 'hyenaDark', crest: 'hyenaDark', crestAt: [.42, .6, .78, .94], crestTop: [-4, -14], crestShade: 1, size: 1.3 },
+   muskox: { name: 'musk ox', body: 'muskox', head: 'muskox', tail: 'stub', coat: 'muskox', neck: 'muskox', neckMark: 'shaggy', mark: 'mantled', drape: [{ line: [[-43, -42], [-22, -36], [2, -34], [26, -38]], n: 19, len: 16, w: 4.4, coat: 'muskox', tones: [1, 1, 2] }, { line: [[-44, -50], [-22, -46], [2, -44], [28, -46]], n: 17, len: 16, w: 4.4, coat: 'muskox', tones: [2, 2, 1] }], size: 1.25 },
+   buffalo: { name: 'Cape buffalo', body: 'buffalo', head: 'buffalo', tail: 'cord', coat: 'buffalo', mane: 'buffalo', size: 1.35 },
+   bighorn: { name: 'bighorn ram', body: 'bighorn', head: 'bighorn', tail: 'stub', coat: 'bighorn', size: .95 },
+diff -ruN a/prototype5/beast.js b/prototype5/beast.js
+--- a/prototype5/beast.js	2026-12-22 19:14:35
++++ b/prototype5/beast.js	2026-12-22 19:14:35
+@@ -48,13 +48,14 @@
+   constructor() { this.t = new Int8Array(W * H).fill(-1); this.r = new Uint8Array(W * H); this.ramps = []; this.rim = false; this.leg = false; this.legs = new Uint8Array(W * H); }
+   ramp(name) { let i = this.ramps.indexOf(name); if (i < 0) i = this.ramps.push(name) - 1; return i; }
+   // Lay a finished part over what is already there. Its lower and right edges get a dark line, so parts read apart.
+-  stamp(tone, ramp, { line = true, far = 0, edge = 1 } = {}) {
++  stamp(tone, ramp, { line = true, far = 0, edge = 1, join } = {}) {
+     if (this.rim && ramp === 'bone' && bright(tone)) this.stamp(around(tone), 'rim', { line: false }); // teeth, tusks and claws get a black edge
+     const R = this.ramp(ramp);
+     filled(tone, i => {
+       const x = i % W, y = (i - x) / W; let v = tone[i];
++      const seam = join && join(i, x, y); if (seam === 2) return;
+       const open = (dx, dy) => { const X = x + dx, Y = y + dy; return X < 0 || Y < 0 || X >= W || Y >= H || tone[Y * W + X] < 0; };
+-      if (line && this.t[i] >= 0 && (open(0, 1) || open(1, 0) || open(-1, 0))) v = this.leg && this.legs[i] ? 0 : Math.min(v, edge); // where one leg passes another: the darkest shade of the coat
++      if (line && !seam && this.t[i] >= 0 && (open(0, 1) || open(1, 0) || open(-1, 0))) v = this.leg && this.legs[i] ? 0 : Math.min(v, edge); // where one leg passes another: the darkest shade of the coat
+       this.t[i] = Math.max(0, v - far); this.r[i] = R; this.legs[i] = this.leg ? 1 : 0;
+     });
+   }
+@@ -146,7 +147,11 @@
+   },
+   ...HEADS, ...HEADS_B,
+ };
++// Every neck is slim and grows smoothly out of the body. Those that already did are only trimmed a little.
++const slim = D => { const [k, m, rise] = D.flow ? [.92, .908, 0] : [.8, .77, .1]; return { ...D, neck: [D.neck[0] * k, D.neck[1] * m], rise, flow: 1 }; };
++for (const id of Object.keys(HEAD)) HEAD[id] = slim(HEAD[id]); // copies: the other set of sprites starts from the same heads
+ 
++
+ const LX = L[0], LY = Math.sign(L[1]);
+ const REST = { dx: 0, dy: 0, tilt: 0, head: 0, hx: 0, hy: 0, jaw: 0, tail: 0, paw: [0, 0], far: [0, 0], rear: [0, 0, 0], rearFar: [0, 0, 0], brow: 0, blink: 0, turn: 1, lick: 0 }; // turn -1 looks back over its shoulder, and what lies between is the head on its way round
+ // Beaten: flat on the ground with crossed-out eyes, exactly as it lies at the feast.
+@@ -190,7 +195,7 @@
+   const foot = (...where) => { out.rim = true; paw(...where); out.rim = false; };
+   const paw = (F, far, striking, front, a = 0) => {
+     const at = P => P.map(v => spun(v, a)).map(([x, y]) => [F[0] + x, F[1] + y]), coat = g.legCoat || g.coat;
+-    if (own) { own.draw({ out, poly, blank, above, coat: g.pawCoat || coat }, F, far, striking, front); return; }
++    if (own) { own.draw({ out, poly, blank, above, coat: g.pawCoat || coat, bare: front && g.look?.scythes }, F, far, striking, front); return; }
+     if (B.paw === 'hoof') { // a sloped ankle and a dark hoof
+       out.stamp(poly(poly(blank(), at([[-3, -7], [4, -7], [8, 0], [-3, 0]]), 2), at([[-2, -6], [2, -6], [4, -1], [-2, -1]]), 3), 'hoof', { far });
+       return;
+@@ -263,14 +268,16 @@
+   if (B.humps) humps(kit, g.coat);
+   const trunk = tube([a3(b(hx, hy), hr), a3(b(mx, my), mr), a3(b(cx, cy), cr)], { belly: B.belly, fur: B.fur, mark: MARKS[g.mark] || (g.saddle ? (x, y, v, t, n) => n < -.35 + ((x * 3 + y) % 5) * .05 ? Math.max(1, v - 1) : v : null) });
+   out.stamp(trunk, g.coat);
+-  const torso = D.flow ? DEPTH.map((z, i) => (trunk[i] < 0 ? -1 : z)) : null; // how near the body is, so a smooth neck can grow out of it
+-  for (const [P, coat, fur] of g.shag || []) out.stamp(tube(P.map(([x, y, r]) => a3(b(x, y), r)), { fur, mark: MARKS.shaggy }), coat, { line: false });
++  const torso = D.flow && g.neckMark !== 'shaggy' ? DEPTH.map((z, i) => (trunk[i] < 0 ? -1 : z)) : null; // how near the body is, so a smooth neck can grow out of it
++  const shag = () => { for (const [P, coat, fur] of g.shag || []) out.stamp(tube(P.map(([x, y, r]) => a3(b(x, y), r)), { fur, mark: MARKS.shaggy }), coat, { line: false }); };
++  shag();
+   if (g.ridge) for (let i = 0; i < 9; i++) { const [x, y] = back(.42 + i * .068); out.stamp(poly(blank(), [[x - 3, y + 4], [x - 6, y - g.ridge], [x + 3, y + 3]], 1 + i % 2), g.ridgeCoat || g.mane || g.coat, { line: false }); }
+   if (M.includes('plates')) for (let i = 0; i < 6; i++) { const [x, y, R] = back(.05 + i * .17); out.stamp(tube([[x - 3, y + R * .75, 4], [x - 1, y + R * .3, 6.5], [x + 2, y + 1, 5.5]], { hatch: 0 }), 'chitin'); }
+   if (M.includes('venom')) for (const V of [[[-24, -47], [-14, -41], [-8, -45], [4, -39], [14, -44]], [[-12, -41], [-6, -34], [3, -33]]]) { const T = blank(); spline(V.map(v => [...b(...v), 1])).forEach(q => { const i = (zy(q[1]) | 0) * W + (zx(q[0]) | 0); T[i] = 3 + glow; }); out.stamp(T, 'venom', { line: false }); }
+   if (M.includes('lights')) for (let i = 0; i < 7; i++) { const [x, y, R] = back(.08 + i * .14); out.stamp(tube([[x, y + R * (i % 2 ? .75 : 1.1), i % 2 ? 2.4 : 3.6], [x + 1, y + R * (i % 2 ? .75 : 1.1), i % 2 ? 2.4 : 3.6]], { hatch: 0, add: (i + ((p.tick || 0) >> 2)) % 3 ? 1 : 3 }), 'glow', { line: false }); }
+   g.look?.body?.(kit);
+   out.leg = true; hind(-4, 0, kick(p.rear)); if (g.look?.sever) g.look.sever(kit, lift => fore(-3, 0, lift), stride(p.paw)); else fore(-3, 0, stride(p.paw)); out.leg = false;
++  if (g.neckMark !== 'shaggy') shag(); // under a borrowed neck the coat hangs over the tops of the legs
+   for (const [P, coat, fur] of g.skirt || []) out.stamp(tube(P.map(([x, y, r]) => a3(b(x, y), r)), { fur, belly: 2, mark: MARKS.shaggy }), coat, { line: false }); // long hair hanging over the tops of the legs
+   for (const { line, n, len, w, coat, tones } of g.drape || []) { // rows of loose locks hanging from the flank, each its own length
+     const S = spline(line.map(([x, y]) => a3(b(x, y), 1)), 20), sway = Math.sin((p.tick || 0) * .2) * .6;
+@@ -281,7 +288,7 @@
+   if (B.shell) shell(kit, g.coat, MARKS.shell);
+   g.look?.over?.(kit);
+   // neck and head
+-  const [ax, ay] = D.at, N = b(cx + 4, cy - 5), A = b(ax, ay), [bowX, bowY] = D.bow || [0, 0]; A[0] += p.hx; A[1] += p.hy;
++  const [ax, ay] = D.at, N = b(cx + 4, cy - 5 - (D.rise || 0) * D.neck[0]), A = b(ax, ay), [bowX, bowY] = D.bow || [0, 0]; A[0] += p.hx; A[1] += p.hy;
+   if (D.comb) { const m = Math.hypot(A[0] - N[0], A[1] - N[1]), ux = (A[1] - N[1]) / m, uy = (N[0] - A[0]) / m; out.stamp(tube([[...N, D.neck[0]], [lerp(N[0], A[0], .55), lerp(N[1], A[1], .5), (D.neck[0] + D.neck[1]) / 2], [A[0] - 4, A[1] - 3, D.neck[1]]].map(([x, y, r]) => [x + ux * r, y + uy * r, D.comb.r]), { fur: 1.2, mark: MARKS[D.comb.mark] }), g.comb || D.comb.coat, { line: false }); } // a mane standing up along the neck
+   const worn = MARKS[g.neckMark], run = g.neckFade && RUNS.has(g.mark) && g.mark !== g.neckMark && MARKS[g.mark]; // on a borrowed neck the body's spots or stripes run on, or the head's thin out before the shoulder
+   const nape = run ? (x, y, v, t, n) => (t < .5 ? run(x, y, v, t, n) : worn ? worn(x, y, v, t, n) : v) : worn && g.neckFade && RUNS.has(g.neckMark) && g.mark !== g.neckMark ? (x, y, v, t, n) => (t > .3 + (Math.abs(Math.sin((x >> 2) * 12.9 + (y >> 2) * 78.2)) * .4) ? worn(x, y, v, t, n) : v) : worn;
+@@ -333,7 +340,13 @@
+   if (D.underLip) tusks(); // rooted behind the lip, so the skull covers their tops
+   const T = poly(blank(), D.shape.map(h), 3); for (const [t, P] of D.planes) poly(T, P.map(h), t);
+   if (D.headMark) for (const [t, P] of D.headMark) poly(T, P.map(h), t);
+-  out.stamp(T, g.face || g.coat);
++  const rear = Math.min(...D.shape.map(v => v[0]));
++  const join = (i, X, Y) => { // the back of the head has no edge: its fur runs into the neck's
++    if (throat[i] < 0) return 0;
++    const dx = (X - zx(A[0])) / Z * p.turn, dy = (Y - zy(A[1])) / Z, u = dx * hc + dy * hs, v = Math.floor((dy * hc - dx * hs) / 1.5);
++    return u < rear * (1 - [.1, .34, .2, .46, .26, .4, .14][((v % 7) + 7) % 7]) ? 2 : u < rear * .3 ? 1 : 0; // 2: the neck shows, 1: the head shows, without a line
++  };
++  out.stamp(T, g.face || g.coat, { join });
+   if (D.skin) { const T = blank(); for (const [t, P] of D.skin[1]) poly(T, P.map(h), t); out.stamp(T, D.skin[0], { line: false }); } // bare skin on a furry head
+   const dots = (P, tone) => { const T = blank(); for (const [x, y] of P) T[(zy(y) | 0) * W + (zx(x) | 0)] = tone; out.stamp(T, g.headCoat || g.coat, { line: false }); };
+   dots(spline(D.lip.map(v => [...h(v), 1])), 0);
+diff -ruN a/prototype5/looks.js b/prototype5/looks.js
+--- a/prototype5/looks.js	2026-12-22 19:14:35
++++ b/prototype5/looks.js	2026-12-22 19:14:35
+@@ -115,7 +115,7 @@
+       paint: ({ back, put, hex, tick }) => loop(5, i => { const t = (tick * .05 + i * .2) % 1, [x, y] = back(.1 + chance(i + Math.floor(tick * .05 + i * .2) * 7) * .85), c = hex('#ffffff'); if (t > .35) return; const s = t > .1 && t < .25 ? 2 : 1; loop(s * 2 + 1, k => { put(x + k - s, y + 5, c); put(x, y + 5 + k - s, c); }); }),
+     } }),
+   // A porcupine wearing a skunk's stripe: brown fur, a full coat of quills tipped with green, short ones over the brow, in a cloud nobody wants to stand in.
+-  stink: g => ({ ...recoat(g, 'stinkfur'), bodyData: { ...(g.bodyData || BODY[g.body]), quills: 'reekquill' }, headData: { ...g.headData, bristles: HEAD.porcupine.bristles.map(([x, y, dx, dy, w]) => [x * sizeOf(g), y * sizeOf(g) - (g.head === 'skunk' ? 1 : 0), dx * sizeOf(g), dy * sizeOf(g), w]) }, look: {
++  stink: g => ({ ...recoat(g, 'stinkfur'), legMark: 'dark', bodyData: { ...(g.bodyData || BODY[g.body]), quills: 'reekquill' }, headData: { ...g.headData, bristles: HEAD.porcupine.bristles.map(([x, y, dx, dy, w]) => [x * sizeOf(g), y * sizeOf(g) - (g.head === 'skunk' ? 1 : 0), dx * sizeOf(g), dy * sizeOf(g), w]) }, look: {
+     over: ({ out, poly, blank, back }) => loop(7, i => { const [x, y, r] = back(.08 + i * .12), n = 8 + (i % 3) * 3; reek(out, poly, blank, [[x - 1, y + r * .55], [x - 10, y - n + r * .4], [x + 2, y + r * .5]], 4 + i % 2); }),
+     paint: k => { gas(k, 9, ['#c8ec5e', '#9acb36', '#699a22']); drift(k, 40, ['#efffaa', '#c8ec5e', '#9acb36', '#699a22'], { rise: 46, from: 0, span: .9, wide: 10, big: 2 }); },
+   } }),
+@@ -206,7 +206,7 @@
+   } }),
+   // It wears what it has eaten.
+   bone: g => ({ ...g, iris: ['#ff3b2e', '#a30f14'], look: {
+-    body: ({ out, tube, B, b, a3, poly, blank, back }) => { const [cx, cy, cr] = B.chest; loop(3, i => out.stamp(tube([a3(b(cx - 6 + i * 6, cy - cr * .75), 2.6), a3(b(cx - 9 + i * 6, cy - cr * .1), 2.8), a3(b(cx - 6 + i * 6, cy + cr * .45), 1.4)], { hatch: 0, add: 1 }), 'darkbone')); loop(6, i => { const [x, y] = back(.1 + i * .15); out.stamp(poly(blank(), [[x - 3, y + 3], [x - 1, y - 6], [x + 3, y + 3]], 4), 'darkbone'); }); },
++    body: ({ out, poly, blank, back }) => { loop(6, i => { const [x, y] = back(.1 + i * .15); out.stamp(poly(blank(), [[x - 3, y + 3], [x - 1, y - 6], [x + 3, y + 3]], 4), 'darkbone'); }); },
+     head: ({ out, poly, blank, j, h, D, tooth }) => {
+       const J = D.jaw, P = J.p.map(([x, y]) => [x * 1.08, y < 1 ? y : y * 1.35 + 1]); out.stamp(poly(blank(), P.map(j), 4), 'darkbone'); loop(4, i => out.stamp(poly(blank(), [[2 + i * 4, 1], [3 + i * 4, 1], [3 + i * 4, 5], [2 + i * 4, 5]].map(j), 1), 'darkbone', { line: false }));
+       loop(3, i => tooth(j, J.teeth[0][0] - i * 5, 0, -7 + i * 1.5, 3.2)); const [ex, ey] = D.eye; out.stamp(poly(blank(), [[ex - 7, ey - 3], [ex - 2, ey - 6], [ex + 7, ey - 3], [ex + 9, ey - 1], [ex, ey - 2]].map(h), 4), 'darkbone');
+@@ -222,7 +222,7 @@
+     },
+   } }),
+   // All black, with four scythes.
+-  reaper: g => ({ ...recoat(g, 'soot'), skirt: undefined, drape: undefined, mark: null, neckMark: null, legMark: null, hindMark: null, iris: ['#f4f0ff', '#b9a8ff'], look: {
++  reaper: g => ({ ...recoat(g, 'soot'), skirt: undefined, drape: undefined, mark: null, neckMark: null, legMark: null, hindMark: null, iris: ['#f4f0ff', '#b9a8ff'], look: { scythes: 1, // in place of its own claws
+     behind: ({ out, poly, blank, back }) => loop(14, i => { const [x, y, r] = back(.03 + i * .068); out.stamp(poly(blank(), [[x - 5, y + r], [x - 11 - (i % 3) * 3, y + r * 2.1 + (i * 7) % 6], [x + 6, y + r]], 1), 'soot', { line: false }); }),
+     limb: ({ out, tube }, { foot: [x, y], far, front }) => { // three scythes growing out of each front foot
+       if (!front) return;

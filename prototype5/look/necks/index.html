@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Necks</title>
+<style>
+body{margin:0;background:#7a9480;color:#17201a;font:17px/1.4 ui-rounded,system-ui,sans-serif;padding:20px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:28px 0 8px}p{margin:0 0 12px;max-width:60ch}
+nav{position:sticky;top:0;background:#7a9480;padding:8px 0;display:flex;gap:8px;z-index:1}
+button{font:inherit;padding:10px 16px;border:2px solid #17201a;border-radius:8px;background:#f1ead6;color:#17201a;cursor:pointer}
+button[aria-pressed=true]{background:#17201a;color:#f1ead6}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;align-items:end}
+figure{margin:0;text-align:center}canvas{width:100%;image-rendering:pixelated;display:block}
+</style>
+<h1>Slimmer necks, joined heads</h1>
+<p>Switch between the two and watch the shoulders. Any animal can also be tapped to flip just that one.</p>
+<nav><button data-to="new" aria-pressed="true">New</button><button data-to="old" aria-pressed="false">Now in the game</button><button id="mix">Other crosses</button></nav>
+<main></main>
+<script type="module">
+const load = async d => ({ ...await import(`${d}/beast.js`), ...await import(`${d}/hybrid.js`), ...await import(`${d}/looks.js`) });
+const [old, fresh] = await Promise.all([load('../..'), load('./new')]), sets = { old, new: fresh };
+const PAIRS = {"dogwolf":["dogwolf","dog","wolf"],"stink":["stink bomb","skunk","porcupine"],"blur":["blur","hare","cheetah"],"undying":["undying","opossum","wolverine"],"phantom":["phantom stripes","zebra","tiger"],"zen":["zen","capybara","camel"],"fortress":["fortress","armadillo","mammoth"],"ghost":["ghost saber","snowleopard","smilodon"],"bone":["bone eater","hyena","daeodon"],"eyes":["dead eye","lynx","cougar"],"minotaur":["minotaur","bull","gigantopithecus"],"reaper":["reaper","anteater","megatherium"],"evergreen":["evergreen","irishelk","moose"],"juggernaut":["juggernaut","elephant","rhino"],"devil":["devil horns","goat","sable"],"ego":["big ego","cat","lion"],"headbanger":["headbanger","bighorn","muskox"],"highhorse":["high horse","horse","giraffe"],"loudmouth":["loudmouth","gorilla","hippo"],"ninetails":["nine tails","arcticfox","spidermonkey"],"unbreakable":["unbreakable","honeybadger","wombat"],"hogzilla":["hogzilla","pig","polarbear"],"awakening":["rude awakening","grizzly","buffalo"],"stampede":["stampede","bison","boar"]};
+const ids = Object.keys(old.BEASTS).filter(id => ["dog","cat","horse","bull","goat","pig","wolf","moose","skunk","porcupine","boar","opossum","irishelk","grizzly","cougar","bighorn","lynx","bison","wombat","smilodon","tiger","gorilla","anteater","armadillo","spidermonkey","capybara","gigantopithecus","lion","hyena","giraffe","cheetah","camel","elephant","daeodon","polarbear","muskox","wolverine","hare","arcticfox","snowleopard","mammoth","hippo","rhino","buffalo","honeybadger","sable","zebra","megatherium"].includes(id)), main = document.querySelector('main'); let shown = 'new', cards = [];
+const picture = (E, make) => E.draw(make(E), { tick: 4 });
+const card = (name, make) => {
+  const el = document.createElement('figure'), c = document.createElement('canvas'), t = document.createElement('figcaption'), pics = { old: picture(old, make), new: picture(fresh, make) }, { W, H } = old;
+  let [l, r, top, low] = [W, 0, H, 0]; for (const p of Object.values(pics)) for (let i = 3; i < p.length; i += 4) if (p[i]) { const q = i >> 2, x = q % W, y = q / W | 0; l = Math.min(l, x); r = Math.max(r, x); top = Math.min(top, y); low = Math.max(low, y); }
+  const wide = Math.max(300, r - l + 9); c.width = wide; c.height = low - top + 9; t.textContent = name; el.append(c, t); let side = shown;
+  const paint = to => { side = to; const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.putImageData(new ImageData(new Uint8ClampedArray(pics[to]), W, H), Math.round((wide - (r - l)) / 2) - l, 4 - top); };
+  c.onclick = () => paint(side === 'new' ? 'old' : 'new'); paint(shown); cards.push(paint); return el;
+};
+const part = title => { const h = document.createElement('h2'), d = document.createElement('div'); h.textContent = title; d.className = 'grid'; main.append(h, d); return d; };
+const mixed = part('Crosses'), pure = part('Animals'), special = part('Special crosses');
+const pick = () => ids[Math.random() * ids.length | 0], mix = () => { cards = cards.filter(p => !p.mix); mixed.replaceChildren(); for (let i = 0; i < 9; i++) { const a = pick(); let b = pick(); while (b === a) b = pick(); mixed.append(card(`${old.BEASTS[a].name} head, ${old.BEASTS[b].name} body`, E => E.hybrid({ head: a, body: b, legs: b, tail: a }, .3))); cards.at(-1).mix = 1; } };
+mix(); document.getElementById('mix').onclick = mix;
+for (const id of ids) { pure.append(card(old.BEASTS[id].name, E => E.BEASTS[id])); if (cards.length % 8 === 0) await new Promise(r => setTimeout(r)); }
+for (const [id, [name, x, y]] of Object.entries(PAIRS)) special.append(card(name, E => E.dress(E.hybrid({ head: x, body: y, legs: y, tail: x }, 0), id)));
+for (const b of document.querySelectorAll('[data-to]')) b.onclick = () => { shown = b.dataset.to; for (const o of document.querySelectorAll('[data-to]')) o.setAttribute('aria-pressed', o === b); cards.forEach(p => p(shown)); };
+document.body.dataset.ready = 1;
+</script>
