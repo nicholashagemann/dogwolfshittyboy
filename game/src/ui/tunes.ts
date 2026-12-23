@@ -31,8 +31,10 @@ const tuneAfter = (ending: Ending, home: PlaceId): Tune | null => {
   return win.track === null ? homeTune(home) : softly(win.track);
 };
 
-export type Heard = { readonly scene: Scene; readonly home: PlaceId; readonly ending: Ending | null; readonly asking: boolean };
-export const tuneOn = ({ scene, home, ending, asking }: Heard): Tune | null => {
+// The game is at the next fight as soon as you choose to eat or lick, but the screen still shows the meal. The tune goes with the screen.
+export type Heard = { readonly scene: Scene; readonly meal: { readonly scene: Scene } | null; readonly home: PlaceId; readonly ending: Ending | null; readonly asking: boolean };
+export const tuneOn = ({ scene: next, meal, home, ending, asking }: Heard): Tune | null => {
+  const scene = meal?.scene ?? next;
   if (asking) return homeTune('farm');
   const track = trackFor(scene);
   if (track !== null) return tuneFor(track);

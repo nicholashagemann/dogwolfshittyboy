@@ -114,13 +114,13 @@ check('a picked sound is heard in the place of the old one, for that animal and 
     assert.deepEqual([soundFile('voice-wolf'), soundFile('kick')], ['sounds/picked/voice-wolf.mp3', 'sounds/kick.mp3']);
   });
 });
-const lab = (home: 'farm' | 'den', asking = false) => tuneOn({ scene: { at: 'lab', parents: [] }, home, ending: null, asking })?.file;
+const lab = (home: 'farm' | 'den', asking = false) => tuneOn({ scene: { at: 'lab', parents: [] }, home, ending: null, asking, meal: null })?.file;
 check('a tune picked for a home plays there and nowhere else', () => {
   whenPicked([], () => {
     const scene = { ...at(onMap(), 'map') };
     pickedTunes.set('farm', { from: '', seconds: 60 });
     assert.deepEqual([lab('farm'), lab('farm', true), lab('den')], ['music/home-farm.mp3', 'music/home-farm.mp3', 'music/wild-delta.mp3']);
-    assert.equal(tuneOn({ scene, home: 'farm', ending: null, asking: false })?.file, 'music/wild-mountains.mp3');
-    assert.equal(tuneOn({ scene: at(hunting(), 'fight'), home: 'farm', ending: null, asking: false })?.file.startsWith('music/wild-'), true);
+    assert.equal(tuneOn({ scene, home: 'farm', ending: null, asking: false, meal: null })?.file, 'music/wild-mountains.mp3');
+    assert.equal(tuneOn({ scene: at(hunting(), 'fight'), home: 'farm', ending: null, asking: false, meal: null })?.file.startsWith('music/wild-'), true);
   });
 });

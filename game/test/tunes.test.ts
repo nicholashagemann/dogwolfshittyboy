@@ -2,18 +2,19 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PLACE_IDS } from '../src/places/places.ts';
 import { AREA_IDS } from '../src/rules/species.ts';
+import { born, purebred } from '../src/rules/creature.ts';
 import { newGame } from '../src/rules/game.ts';
 import { Speaker } from '../src/sound/speaker.ts';
 import { tuneFor } from '../src/sound/tracks.ts';
 import type { Tune } from '../src/sound/tracks.ts';
 import { tuneOn } from '../src/ui/tunes.ts';
 import type { Heard } from '../src/ui/tunes.ts';
-import { at, check, hunting, onMap, setPicksAside } from './arena.ts';
+import { at, check, choose, finish, hunting, onMap, setPicksAside } from './arena.ts';
 
 setPicksAside();
 
 // Is there music on every screen, and does one tune hand over to the next without a gap or a second start?
-const lab: Heard = { scene: newGame(1).scene, home: 'farm', ending: null, asking: false };
+const lab: Heard = { scene: newGame(1).scene, meal: null, home: 'farm', ending: null, asking: false };
 const fight = at(hunting(1, 'dog'), 'fight');
 const map = at(onMap(1, 'dog'), 'map');
 const later = { ...map, run: { ...map.run, beaten: { ...map.run.beaten } } };
@@ -30,6 +31,25 @@ check('every screen has a tune', () => {
   assert.equal(heard({ scene: fight }), `wild-${fight.hunt.area}`);
   const dead = (frame: number): string => heard({ ending: { death: { scene: fight, grave: null, frame } } });
   assert.deepEqual([dead(0), dead(60)], ['silence', 'mutated-tundra softly']); // the bell first
+});
+
+check("a boss's tune waits for the boss: not while you choose, eat or lick your wounds before it", () => {
+  for (const round of [0, 1]) for (const does of ['feast', 'lick'] as const) {
+    let game = hunting(1, 'dog');
+    const { run, hunt } = at(game, 'fight');
+    run.beaten[hunt.area] = round;
+    const boss = hunt.foes.length - 1;
+    while (at(game, 'fight').hunt.step < boss - 1) game = choose(finish(game), ({ do: verb }) => verb === 'lick');
+    const usual = `${round === 0 ? 'wild' : 'mutated'}-${hunt.area}`;
+    const won = finish(game);
+    const spoils = at(won, 'spoils');
+    assert.equal(heard({ scene: spoils }), usual, 'choosing');
+    Object.assign(spoils.hunt.foes[boss - 1] ?? {}, { creature: born(purebred('hare')) }); // no opossum: it would get away
+    const next = choose(won, ({ do: verb }) => verb === does);
+    assert.equal(at(next, 'fight').hunt.step, boss);
+    assert.equal(heard({ scene: next.scene, meal: { scene: spoils } }), usual, does); // a meal is played over the scene it follows
+    assert.equal(heard({ scene: next.scene }), `${usual}-boss`);
+  }
 });
 
 // A browser's sound, as far as the music needs it. What each tune is told, in order.

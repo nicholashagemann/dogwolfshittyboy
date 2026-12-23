@@ -84,7 +84,7 @@ check('with less motion it is over at once', () => {
   assert.deepEqual(noiseOfEnding(ending), []);
 });
 check('it is silent until it is over, then the place plays its own tune softly', () => {
-  const heard = (ending: Ending | null) => tuneOn({ scene: after.scene, home: 'den', ending, asking: false });
+  const heard = (ending: Ending | null) => tuneOn({ scene: after.scene, home: 'den', ending, asking: false, meal: null });
   assert.equal(heard(started()), null);
   const tune = heard(skipped(started()));
   assert.match(tune?.file ?? '', /mutated-[a-z]+\.mp3$/);

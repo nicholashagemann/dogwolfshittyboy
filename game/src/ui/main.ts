@@ -240,7 +240,7 @@ const step = (): void => {
     stepShow();
   }
   const { scene } = app.playback?.game ?? app.game;
-  speaker.music(tuneOn({ scene, home: homeOf(scene, app.choice), ending: app.ending, asking: app.asking }));
+  speaker.music(tuneOn({ scene, meal: app.meal, home: homeOf(scene, app.choice), ending: app.ending, asking: app.asking }));
   render();
 };
 
