@@ -17,10 +17,10 @@ canvas{width:100%;image-rendering:pixelated;display:block}
 <p id="intro"></p><main></main><p id="said" role="status"></p>
 <script type="module">
 import { ROUND, ANIMALS } from './list.js';
-const load = async d => import(`${d}/beast.js`), [now, next] = await Promise.all([load('../..'), load('./new')]), { W, H } = now;
+const load = async d => import(`${d}/beast.js`), SETS = await Promise.all([load('../..'), load('./first'), load('./new')]), TITLES = ['In the game', 'First try', 'New'], [now] = SETS, { W, H } = now;
 const POSES = [{ tick: 4 }, null, { tick: 4, dy: 1, tilt: .08, head: .05, hx: 6, jaw: .75 }, { tick: 4, tilt: -.42, head: .15, paw: [14, -56], far: [12, -46], jaw: .45 }, { tick: 4, tilt: .28, head: .05, hy: 6, tail: .75, rear: [-42, -40, 1.45], rearFar: [-37, -34, 1.35] }], WHAT = ['standing', 'shadow', 'biting', 'rearing', 'kicking'];
 const main = document.querySelector('main'), make = (tag, text = '', more = {}) => Object.assign(document.createElement(tag), { textContent: text }, more);
-document.getElementById('intro').textContent = `Round ${ROUND}: ${ANIMALS.length} animals. Above: in the game. Below: new.`;
+document.getElementById('intro').textContent = `Round ${ROUND}: ${ANIMALS.length} animals. Good, or not yet?`;
 const box = P => { let [l, r, t, b] = [W, 0, H, 0]; for (const p of P) for (let i = 3; i < p.length; i += 4) if (p[i]) { const x = (i >> 2) % W, y = (i >> 2) / W | 0; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); } return [l - 3, t - 3, r - l + 7, b - t + 7]; };
 const paint = (px, [l, t, w, h], dark, label) => { const c = make('canvas', '', { width: w, height: h }), copy = new Uint8ClampedArray(px); if (dark) for (let i = 0; i < copy.length; i += 4) if (copy[i + 3]) copy.set([24, 18, 34, 255], i); c.getContext('2d').putImageData(new ImageData(copy, W, H), -l, -t); c.setAttribute('role', 'img'); c.setAttribute('aria-label', label); return c; };
 const KEY = `dogwolf-animals-${ROUND}`, kept = (() => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } })(), said = document.getElementById('said'); let soon;
@@ -28,8 +28,8 @@ const names = Object.fromEntries(ANIMALS.map(([id]) => [id, now.BEASTS[id].name]
 const hand = async () => { const lines = ANIMALS.filter(([id]) => kept[id]?.pick || kept[id]?.note).map(([id]) => `${names[id]}: ${kept[id].pick || '-'}${kept[id].note ? ` (${kept[id].note})` : ''}`); if (!lines.length || (navigator.webdriver && !location.search.includes('hand'))) return; try { said.textContent = (await fetch('/answers', { method: 'POST', body: `Animals, round ${ROUND}\n${lines.join('\n')}` })).ok ? 'Saved.' : 'Not saved. Tell the game manager instead.'; } catch { said.textContent = 'Not saved. Tell the game manager instead.'; } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* it is still handed in */ } clearTimeout(soon); soon = setTimeout(hand, 1500); };
 for (const [id, page, real, changed] of ANIMALS) {
-  const el = make('section', '', { id }), rows = make('div', '', { className: 'rows' }), mine = kept[id] ??= {}, sets = [now, next].map(E => POSES.map(p => E.draw(E.BEASTS[id], p ?? POSES[0]))), boxes = POSES.map((_, i) => box(sets.map(s => s[i])));
-  sets.forEach((s, n) => { const row = make('div', '', { className: 'row' }); row.append(make('b', n ? 'New' : 'In the game'), ...s.map((p, i) => paint(p, boxes[i], POSES[i] === null, `${names[id]}, ${n ? 'new' : 'in the game'}, ${WHAT[i]}`))); rows.append(row); });
+  const el = make('section', '', { id }), rows = make('div', '', { className: 'rows' }), mine = kept[id] ??= {}, sets = SETS.map(E => POSES.map(p => E.draw(E.BEASTS[id], p ?? POSES[0]))), boxes = POSES.map((_, i) => box(sets.map(s => s[i])));
+  sets.forEach((s, n) => { const row = make('div', '', { className: 'row' }); row.append(make('b', TITLES[n]), ...s.map((p, i) => paint(p, boxes[i], POSES[i] === null, `${names[id]}, ${TITLES[n].toLowerCase()}, ${WHAT[i]}`))); rows.append(row); });
   const line = make('p', `The real one: ${real} `); line.append(make('a', 'Photos', { href: `https://en.wikipedia.org/wiki/${page}`, target: '_blank', rel: 'noopener' }));
   const picks = make('p'), buttons = ['Good', 'Not yet'].map(t => make('button', t)), show = () => buttons.forEach(b => b.setAttribute('aria-pressed', b.textContent === mine.pick));
   buttons.forEach(b => { b.onclick = () => { mine.pick = mine.pick === b.textContent ? '' : b.textContent; show(); save(); }; picks.append(b, ' '); }); show();

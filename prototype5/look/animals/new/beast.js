@@ -71,9 +71,9 @@ const blank = () => new Int8Array(W * H).fill(-1);
 
 // A limb, neck, body or tail: a round tube with a changing radius, lit as a solid form.
 const solidTube = (P, o) => tube(P, o);
-const DEPTH = new Float32Array(W * H), OWNER = new Int16Array(W * H);
+const DEPTH = new Float32Array(W * H), OWNER = new Int16Array(W * H), NEAR = new Float32Array(W * H);
 function tube(P, o = {}) {
-  const S = spline(P).map(([x, y, r]) => [zx(x), zy(y), r * Z]), T = blank(), D = DEPTH, fur = (o.fur || 0) * FINE, radius = [];
+  const S = spline(P).map(([x, y, r]) => [zx(x), zy(y), r * Z]), T = blank(), D = DEPTH, fur = (o.fur || 0) * FINE, radius = [], even = o.even && fur ? S.map(s => Math.max(.6, s[2]) + fur * (o.belly ? .5 : .3)) : null;
   let run = 0, x0 = W, x1 = -1, y0 = H, y1 = -1;
   S.forEach((s, k) => {
     if (k) run += Math.hypot(s[0] - S[k - 1][0], s[1] - S[k - 1][1]);
@@ -85,12 +85,12 @@ function tube(P, o = {}) {
     const R = radius[k], RR = R * R;
     for (let y = Math.max(0, Math.floor(sy - R)), yn = Math.min(H - 1, sy + R); y <= yn; y++) {
       const dy = y + .5 - sy, room = RR - dy * dy; if (room < 0) continue; const half = Math.sqrt(room);
-      for (let x = Math.max(0, Math.ceil(sx - half - .5)), xn = Math.min(W - 1, sx + half - .5), i = y * W + x; x <= xn; x++, i++) { const dx = x + .5 - sx, zz = room - dx * dx; if (zz > D[i]) { D[i] = zz; OWNER[i] = k; } }
+      for (let x = Math.max(0, Math.ceil(sx - half - .5)), xn = Math.min(W - 1, sx + half - .5), i = y * W + x; x <= xn; x++, i++) { const dx = x + .5 - sx, zz = room - dx * dx; if (even) { const e = zz - RR + even[k] ** 2; if (D[i] < 0 || e > NEAR[i]) { NEAR[i] = e; OWNER[i] = k; } D[i] = Math.max(D[i], zz); } else if (zz > D[i]) { D[i] = zz; OWNER[i] = k; } }
     }
   });
   for (let y = y0; y <= y1; y++) for (let x = x0, i = y * W + x0; x <= x1; x++, i++) { // then shade it once
     if (D[i] < 0 || OWNER[i] < (o.from || 0) * S.length || (o.inside && o.inside[i] > (o.near ? (Math.sqrt(D[i]) + o.near * Z) ** 2 : D[i]))) continue; // `inside`: where another part is nearer, that part shows
-    const k = OWNER[i], R = radius[k], dx = x + .5 - S[k][0], dy = y + .5 - S[k][1], z = Math.sqrt(Math.max(0, R * R - dx * dx - dy * dy));
+    const k = OWNER[i], R = even ? Math.max(even[k], Math.hypot(x + .5 - S[k][0], y + .5 - S[k][1])) : radius[k], dx = x + .5 - S[k][0], dy = y + .5 - S[k][1], z = Math.sqrt(Math.max(0, R * R - dx * dx - dy * dy));
     let l = (dx / R) * L[0] + (dy / R) * L[1] + (z / R) * L[2];
     if (o.hatch !== 0) l += (((wx(x) * 2 + wy(y) * 3) % 7) / 7 - .5) * (o.hatch || .07);
     let v = l > .8 ? 4 : l > .4 ? 3 : l > -.02 ? 2 : 1;
@@ -118,7 +118,7 @@ const bend = (a, b, l1, l2, side) => {           // two-bone joint between a and
 
 // ---- species, as swappable genes ----
 export const BODY = {
-  wolf: { hip: [-29, -45, 12], mid: [-5, -43, 11.5], chest: [19, -45, 16], leg: 1, belly: .5, fur: 1.6, paw: 'dog' },
+  wolf: { fold: 0, hip: [-29, -45, 12], mid: [-5, -43, 11.5], chest: [19, -45, 16], leg: 1, belly: .5, fur: 1.6, paw: 'dog' },
   lion: { hip: [-32, -44, 14], mid: [-5, -42, 13.5], chest: [20, -45, 17.5], leg: 1.28, belly: .58, fur: 0, paw: 'cat' },
   ...BODIES, ...BODIES_B,
 };
@@ -138,7 +138,7 @@ export const HEAD = {
     jaw: { at: [4, 8], rest: .1, tone: 3, p: [[-3, -1], [9, 0], [19, -1], [20, 1], [17, 4], [8, 6], [-1, 6]], teeth: [[17, 5, 2], [13, 2, 2], [10, 2, 2], [7, 2, 2]] },
   },
   lion: {
-    neck: [16, 13], at: [43, -64], ear: 'round', eye: [9, -5], eyeMap: 'lion', iris: ['#ffd84f', '#d3922a'],
+    neck: [16, 13], at: [43, -64], shut: 1.6, shut: 1.6, ear: 'round', eye: [9, -5], eyeMap: 'lion', iris: ['#ffd84f', '#d3922a'],
     shape: [[-13, -3], [-8, -12], [1, -14], [8, -12], [14, -9], [22, -8], [27, -6], [28, -1], [26, 4], [20, 5], [13, 4], [9, 7], [4, 11], [-5, 13], [-13, 7]],
     planes: [[4, [[-8, -12], [1, -14], [8, -12], [14, -9], [22, -8], [21, -5], [12, -6], [2, -9]]], [2, [[-13, 1], [-6, 3], [2, 5], [8, 7], [4, 11], [-5, 13], [-13, 7]]], [5, [[13, -1], [18, -3], [24, -3], [28, -1], [26, 4], [20, 5], [13, 4], [11, 2]]], [5, [[5, 0], [12, 0], [11, 2], [6, 3]]]],
     nose: [[22, -8], [27, -7], [28, -4], [25, -2], [22, -4]], whiskers: [[17, 1], [20, 0], [19, 3]],
@@ -181,17 +181,22 @@ export function draw(g, pose = {}) {
   const limb = joints => { kit.limbs.push(joints); g.look?.limb?.(kit, joints); };
   let hide = null; // how near the body is: a near leg grows out of it, and has an outline only where it stands clear
   const grown = near => i => (hide && hide[i] > (near * Z * .6) ** 2 ? 1 : 0); // no outline where it is still part of the body
+  // How a leg folds: on the ground it stays as long as it needs to be, down to `least` of its standing length, and only then bends. In the air it swings nearly straight.
+  const family = { hoof: [1.02, 1.01, 4], pad: [1.03, 1.01, 0], cat: [1.09, 1.02, 3], dog: [1.09, 1.02, 3], bear: [1.06, 1.02, 0] }[B.paw], fold = B.fold ?? 1;
+  const length = (from, to, standing, slack, bones, air) => (d => Math.min(1.3, Math.max(air ? .6 : standing * slack * .84 / bones, d * (air ? 1.12 : slack) / bones)))(Math.hypot(to[0] - from[0], to[1] - from[1]));
   const hind = (ox, far, [rx, ry, a = 0]) => {
-    const F = [GX + B.hindX + ox + rx, GY + ry], h = b(hx - 1, hy + 3), [ux, uy] = spun(B.hock, a), [vx, vy] = spun([-1, -4], a), hock = [F[0] + ux, F[1] + uy], kn = bend(h, hock, B.seg[0], B.seg[1], -1);
+    const tuck = family && fold ? family[2] : 0, F = [GX + B.hindX + tuck + ox + rx, GY + ry], h = b(hx - 1 + (far ? ox * .6 : 0), hy + 3), [ux, uy] = spun(B.hock, a), [vx, vy] = spun([-1, -4], a), hock = [F[0] + ux, F[1] + uy], air = ry < -6;
+    const size = (family && fold) || air ? length(h, hock, Math.hypot(hx - 1 - B.hindX - tuck + 4 - B.hock[0], hy + 3 - B.hock[1]), family ? family[0] : 1.12, B.seg[0] + B.seg[1], air) : 1, kn = bend(h, hock, B.seg[0] * size, B.seg[1] * size, -1);
     const shade = m => far && B.farTop ? (x, y, v, t, n) => Math.min(m ? m(x, y, v, t, n) : v, B.farTop) : m;
-    out.stamp(leg([a3(h, 11 * k ** .5), a3(kn, 6.6 * k), a3(hock, 3.3 * k * B.shin), a3([F[0] + vx, F[1] + vy], 2.9 * k * B.shin)], { fur: B.fur * .5, inside: far ? null : hide, near: hr * .5, mark: shade(MARKS[g.hindMark || g.legMark]) }, flat && (ry < -6 ? GY : F[1])), g.legCoat || g.coat, { far, edge: B.edge, join: far ? null : grown(hr * .5) });
+    out.stamp(leg([a3(h, 11 * k ** .5), a3(kn, 6.6 * k), a3(hock, 3.3 * k * B.shin), a3([F[0] + vx, F[1] + vy], 2.9 * k * B.shin)], { fur: B.fur * .5, even: B.even, inside: far ? null : hide, near: hr * .5, mark: shade(MARKS[g.hindMark || g.legMark]) }, flat && (ry < -6 ? GY : F[1])), g.legCoat || g.coat, { far, edge: B.edge, join: far ? null : grown(hr * .5) });
     foot(F, far, false, false, a);
     limb({ top: h, bend: kn, low: hock, foot: F, far, spin: a });
   };
   const fore = (ox, far, lift) => {
-    const k = B.leg * (own?.arm || 1), F = [GX + B.foreX + ox + lift[0], GY + lift[1]], sh = b(cx + 2, cy + 7), wr = [F[0] - 1, F[1] - 8], stand = own?.arm ? 1 : Math.min(1, Math.hypot(cx + 6 - B.foreX - ox, cy + 15) * 1.03 / (B.seg[2] + B.seg[3])), el = bend(sh, wr, B.seg[2] * stand, B.seg[3] * stand, 1); // straight under the shoulder when it stands
+    const k = B.leg * (own?.arm || 1), F = [GX + B.foreX + ox + lift[0], GY + lift[1]], sh = b(cx + 2 + (far ? ox * .6 : 0), cy + 7), wr = [F[0] - 1, F[1] - 8], air = lift[1] < -6;
+    const size = own?.arm ? 1 : length(sh, wr, Math.hypot(cx + 6 - B.foreX, cy + 15), family ? family[1] : 1.03, B.seg[2] + B.seg[3], air), el = bend(sh, wr, B.seg[2] * size, B.seg[3] * size, 1);
     const shade = m => far && B.farTop ? (x, y, v, t, n) => Math.min(m ? m(x, y, v, t, n) : v, B.farTop) : m;
-    out.stamp(leg([a3(sh, 8.5 * k ** .5), a3(el, 5 * k), a3(wr, 3.3 * k * B.shin), a3([F[0], F[1] - 4], 3 * k * B.shin)], { fur: B.fur * .3, inside: far ? null : hide, near: cr * .55, mark: shade(MARKS[g.legMark]) }, flat && (lift[1] < -6 ? GY : F[1])), g.legCoat || g.coat, { far, edge: B.edge, join: far ? null : grown(cr * .55) });
+    out.stamp(leg([a3(sh, 8.5 * k ** .5), a3(el, 5 * k), a3(wr, 3.3 * k * B.shin), a3([F[0], F[1] - 4], 3 * k * B.shin)], { fur: B.fur * .3, even: B.even, inside: far ? null : hide, near: cr * .55, mark: shade(MARKS[g.legMark]) }, flat && (lift[1] < -6 ? GY : F[1])), g.legCoat || g.coat, { far, edge: B.edge, join: far ? null : grown(cr * .55) });
     foot(F, far, lift[1] < -6, true);
     limb({ top: sh, bend: el, low: wr, foot: F, far, front: true });
   };
@@ -209,7 +214,7 @@ export function draw(g, pose = {}) {
       for (const [x, w] of [[1, 3], [5, 3], [8.4, 2]]) out.stamp(poly(poly(blank(), at([[x, 0], [x, -2.6], [x + .8, -3.6], [x + w - .8, -3.6], [x + w, -2.6], [x + w, 0]]), 3), at([[x, -2], [x + .8, -3.6], [x + w - .8, -3.6], [x + w, -2]]), 4), 'bone', { line: false, far }); return;
     }
     if (B.paw === 'bear') { // flat and long: four toes, each with a long curved claw
-      const T = poly(poly(blank(), at([[-7, 0], [-7, -5], [-4, -9], [5, -9], [11, -6], [13, -3], [13, 0]]), 3), at([[-3, -8], [5, -9], [11, -6], [4, -6]]), 4);
+      const T = poly(poly(blank(), at([[front ? -7 : -11, 0], [front ? -7 : -11, -5], [front ? -4 : -7, -9], [5, -9], [11, -6], [13, -3], [13, 0]]), 3), at([[-3, -8], [5, -9], [11, -6], [4, -6]]), 4);
       for (const x of [4, 9]) poly(T, at([[x, -5], [x + 1.1, -4], [x + 1.1, 0], [x, 0]]), 1);
       out.stamp(T, coat, { far });
       const reach = striking ? 6 : 3.4, drop = striking ? 5 : .6;
@@ -220,7 +225,7 @@ export function draw(g, pose = {}) {
       }
       return;
     }
-    const cat = B.paw === 'cat', f = P => P.map(([x, y]) => [F[0] + x, F[1] + y]), T = blank();
+    const cat = B.paw === 'cat', big = B.pawSize || 1, f = P => P.map(([x, y]) => [F[0] + x * big, F[1] + Math.min(y, 0) * big + Math.max(y, 0)]), T = blank();
     poly(T, f(cat ? [[-5, 0], [-5, -4], [-4, -7], [3, -8], [8, -6], [11, -3], [11, 0]] : [[-3, 0], [-3, -4], [-2, -6], [3, -6], [7, -5], [10, -2], [10, 0]]), 3);
     poly(T, f(cat ? [[-3, -6], [3, -8], [8, -6], [10, -4], [4, -5]] : [[-1, -5], [3, -6], [7, -5], [9, -3], [3, -4]]), 4);
     const toes = cat ? [3, 7, 11] : [3, 6, 10];
@@ -233,6 +238,7 @@ export function draw(g, pose = {}) {
       }
       return;
     }
+    if (cat && !striking && !B.clawsOut) return; // a cat's claws are sheathed until it strikes
     toes.forEach((x, i) => {
       if (striking && !B.blunt) out.stamp(poly(blank(), f(cat ? [[10 - i * 3, -8 + i * 4], [14 - i * 3, -7 + i * 4], [18 - i * 3, -2 + i * 4], [13 - i * 3, -5 + i * 4]] : [[9 - i * 2.5, -5 + i * 3], [13 - i * 2.5, -4 + i * 3], [16 - i * 2.5, 0 + i * 3], [12 - i * 2.5, -2 + i * 3]]), 5), 'bone');
       else out.stamp(poly(blank(), f(cat ? [[x - 2, -2], [x, -2], [x + 1, 1], [x - 1, 1]] : [[x - 1, -2], [x + 1, -2], [x + 2, 1], [x, 1]]), cat ? 5 : 0), 'bone', { line: false, far: cat ? far : 0 });
@@ -240,7 +246,7 @@ export function draw(g, pose = {}) {
   };
   const tail = (own = g) => { // a hybrid's tail keeps its own parent's coat, resized to fit
     const g = own.tailGene || own, q = g.tailScale || 1, [x, y] = b(hx - hr + 3, hy - 5), w = p.tail, tube = (P, o) => { const Q = q === 1 ? P : P.map(([X, Y, R]) => [x + (X - x) * q, y + (Y - y) * q, R * q]); kit.tailLine ||= Q; return solidTube(Q, o); }; // the first tube is the tail's own line, for hide that grows along it
-    if (g.tailShape) { if (g.tailShape.length) out.stamp(tube(g.tailShape.map(([dx, dy, r, sx = 0, sy = 0]) => [x + dx + sx * w, y + dy + sy * w, r]), { hatch: 0, fur: g.tailFur, mark: MARKS[g.tailMark] }), g.tailCoat || g.coat); return; } // any other tail: points, thickness and sway
+    if (g.tailShape) { if (g.tailShape.length) out.stamp(tube(g.tailShape.map(([dx, dy, r, sx = 0, sy = 0]) => [x + dx + sx * w, y + dy + sy * w, r]), { hatch: 0, fur: g.tailFur, even: g.tailEven, mark: MARKS[g.tailMark] }), g.tailCoat || g.coat); return; } // any other tail: points, thickness and sway
     if (g.tail === 'cat') { out.stamp(tube([[x + 1, y, 3.6], [x - 14, y + 12 - w * 10, 3], [x - 27, y + 12 - w * 22, 2.8], [x - 33 + w * 6, y - 2 - w * 34, 2.6], [x - 28 + w * 8, y - 13 - w * 36, 2.2]], { hatch: 0, mark: MARKS[g.tailMark] }), g.coat); return; }
     if (g.tail === 'stub') { out.stamp(tube([[x + 3, y - 1, 4], [x - 3, y + 2 - w * 8, 4], [x - 6, y + 6 - w * 12, 2]], { fur: 1.5 }), g.tailCoat || g.coat); return; }
     if (g.tail === 'cord') { const e = [x - 9 + w * 4, y + 27 - w * 26]; out.stamp(tube([[x + 2, y, 2.6], [x - 6, y + 12 - w * 10, 1.8], a3(e, 1.6)], { hatch: 0 }), g.coat); out.stamp(tube([a3(e, 1.8), [e[0] - 1, e[1] + 5, 2.6], [e[0] - 2, e[1] + 10, .8]], { fur: 1 }), g.mane || g.coat); return; }
@@ -353,7 +359,7 @@ export function draw(g, pose = {}) {
   if (D.tongue) { if (p.jaw > .2) out.stamp(tube(D.tongue.map(([x, y, r]) => a3(j([x, y - p.jaw * x * .5]), r)), { hatch: 0, add: 1 }), 'mouth', { line: false }); } // a long tongue
   else if (p.jaw > .2 && !D.trunk) { const n = Math.min(1, J.teeth[0][0] / 15); out.stamp(poly(blank(), [j([3 * n, -3 * n]), j([10 * n, -4 * n]), j([15 * n, -2 * n]), j([15 * n, 1]), j([3 * n, 1])], 3), 'mouth', { line: false }); } // no longer than its jaw
   out.stamp(poly(blank(), J.p.map(j), J.tone), g.face || g.coat);
-  if (g.beard) out.stamp(tube([a3(j([4, 4]), 5), a3(j([3, 14]), 4.5), a3(j([1, 23]), 1)], { fur: 2 }), g.beard);
+  if (g.beard) out.stamp(tube((D.beardAt || [[4, 4, 5], [3, 14, 4.5], [1, 23, 1]]).map(([x, y, q]) => a3(j([x, y]), q)), { fur: 2 }), g.beard);
   if (open > .3 && !D.flat && !D.bare && !D.underLip) [[J.teeth[0][0], 5.5, 3], [J.teeth[0][0] - 5, 2.6, 1.4], [J.teeth[0][0] - 9, 2.6, 1.4]].filter(([x]) => x > (D.gum ?? -99)).forEach(([x, len, w]) => tooth(j, x, 0, -len, w));
   const tusks = () => { out.rim = true; for (const [set, add] of [[!D.trunk && D.farTusks, 0], [D.tusks, 2]]) for (const P of set || []) out.stamp(tube(P.map(([x, y, q]) => a3(h([x, y]), q)), { hatch: 0, add }), 'bone'); out.rim = false; };
   if (D.underLip) tusks(); // rooted behind the lip, so the skull covers their tops
@@ -373,6 +379,7 @@ export function draw(g, pose = {}) {
   else if (!D.tucked) { tooth(h, D.fangs[0][0] - 2, D.lipY, 4.5, 3.4); tooth(h, D.fangs[2][0] - 1, D.lipY, 2, 2.2); }
   out.rim = false;
   if (p.lick > 0 && !D.tongue) { const [a, c] = D.lip, l = p.lick; out.stamp(tube([a3(h([c[0], c[1]]), 1.6), a3(h([a[0] - 1, a[1] + 1]), 2.2), a3(h([a[0] + 6 * l, a[1] + 3 * l]), 2.5), a3(h([a[0] + 9 * l, a[1] + 1.5 * l]), 1.9)], { hatch: 0, add: 1 }), 'mouth'); }
+  if (D.tear) { const T = spline(D.tear.map(v => [...h(v), 1])); dots(T, 0); dots(T.map(([x, y]) => [x + 1 / FINE, y]), 0); } // a cheetah's black line from eye to mouth
   if (D.whiskers) dots(D.whiskers.map(h), 2);
   if (D.wrinkles) dots(D.wrinkles.flatMap(([x, y]) => [h([x, y]), h([x + .6, y + 1]), h([x + 1.2, y + 2])]), 1);
   if (!D.earOver) ear(0, 0);
