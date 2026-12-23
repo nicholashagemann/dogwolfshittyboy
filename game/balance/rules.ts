@@ -9,9 +9,10 @@ import type { SecretId } from '../src/rules/secrets.ts';
 import { area, AREA_IDS, species, STARTERS, STATS } from '../src/rules/species.ts';
 import type { AreaId, SpeciesId, Stat } from '../src/rules/species.ts';
 import type { History } from './history.ts';
-import { counted, detail, facts, named, pill, said, sentence, sub, table, text } from './html.ts';
+import { counted, detail, facts, illustrated, named, pill, said, sentence, sub, table, text } from './html.ts';
 import type { Block, Cell, Row } from './html.ts';
 import { ends, EVERYONE, EXTINCT, fights, gamesEach, mostOf, nameOf, rateCell, stale, stamp, strength } from './measured.ts';
+import { animalImage, crossImage } from './pictures.ts';
 import type { Build, Results, Tried } from './results.ts';
 import { changesOf, isOutside, rangeVerdict, TRIAL_COLUMN, trialCell, worstOf } from './trial.ts';
 import { abilityOf, capital, causesOf, lastsWords, mutationWords, NOW, perksWords, round, SOON, share, STATUS_WORDS } from './words.ts';
@@ -42,7 +43,7 @@ const animalRow = (id: SpeciesId, results: Results): Row => {
   const about = [...(kind === 'Extinct' ? ['extinct'] : []), ...(coming.length === 0 ? [] : ['changes'])].join(', ');
   return {
     id: `animal-${id}`, kind, group: home ?? 'Farm', tone: worstOf([rate && rangeVerdict(rate, trial === undefined ? range : undefined, caps), tried && rangeVerdict(tried, range, caps)]),
-    cells: [named(nameOf(id), about, home ?? 'Farm'), said(capital(name)), ...(trial === undefined ? [trialCell(rate, range, caps)] : [rateCell(rate, caps), trialCell(tried, range, caps)]), ...STATS.map((stat) => counted(statOf(beast, stat))), counted(pointsOf(beast))],
+    cells: [illustrated(animalImage(id), named(nameOf(id), about, home ?? 'Farm')), said(capital(name)), ...(trial === undefined ? [trialCell(rate, range, caps)] : [rateCell(rate, caps), trialCell(tried, range, caps)]), ...STATS.map((stat) => counted(statOf(beast, stat))), counted(pointsOf(beast))],
     more: [detail(`${capital(name)}.`, sentence(details)), ...coming],
   };
 };
@@ -118,7 +119,7 @@ const crossRow = (id: SecretId, results: Results): Row => {
   const soon = rate?.ability;
   return {
     id: `cross-${id}`, tone: worstOf([rate && rangeVerdict(rate, range, results.caps)]),
-    cells: [named(capital(name)), trialCell(rate, range, results.caps), ...STATS.map((stat) => spread(shown, (line) => line[stat])), spread(shown, total)],
+    cells: [illustrated(crossImage(id), named(capital(name))), trialCell(rate, range, results.caps), ...STATS.map((stat) => spread(shown, (line) => line[stat])), spread(shown, total)],
     more: [detail('Made of:', text(pair.map(nameOf).join(' + '))), detail(`${capital(ability)}:`, sentence(perksWords(perks))),
       ...(soon === undefined ? [] : [detail(`${SOON}, only its own ability, ${soon.name}:`, sentence([soon.text.replace(/\.$/, '')]))]),
       ...(coming === null ? [] : [detail('In the game now, depending on the build:', text(`${STATS.map((stat) => `${stat} ${between(now.map((each) => each[stat]))}`).join(', ')}; ${between(now.map(total))} points`))])],

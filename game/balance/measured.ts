@@ -1,8 +1,9 @@
 import { AREA_IDS, area, species, STARTERS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import type { History } from './history.ts';
-import { counted, pill, said, table, text } from './html.ts';
+import { counted, illustrated, pill, said, table, text } from './html.ts';
 import type { Block, Cell, Tone } from './html.ts';
+import { animalImage } from './pictures.ts';
 import type { Dated, Rate, Results, Tried } from './results.ts';
 import { capital, dayOf, NOT_YET, NOW, round, SOON } from './words.ts';
 
@@ -10,6 +11,7 @@ import { capital, dayOf, NOT_YET, NOW, round, SOON } from './words.ts';
 export const EXTINCT: readonly SpeciesId[] = AREA_IDS.map((id) => area(id).boss);
 export const EVERYONE: readonly SpeciesId[] = [...STARTERS, ...AREA_IDS.map(area).flatMap(({ prey, boss }) => prey.concat(boss))];
 export const nameOf = (id: string): string => { const known = EVERYONE.find((each) => each === id); return known === undefined ? id : capital(species(known).name); };
+const imageOf = (id: string): string => { const known = EVERYONE.find((each) => each === id); return known === undefined ? '' : animalImage(known); };
 export const KINDS: Readonly<Record<string, string>> = { starters: 'Farm animals', wild: 'Wild animals', extinct: 'Extinct animals', crosses: 'Good crosses', specials: 'Special crosses' };
 
 const thousands = (count: number): string => count.toLocaleString('en-US');
@@ -87,7 +89,7 @@ export const farmRates = ({ starters }: Results, history: History): Block => ({
   id: 'starters', title: 'What mutations do for farm animals', gist: `with the best one offered: ${ends(starters.rows.map(({ id, best }) => ({ name: nameOf(id), value: best, words: ` ${round(best ?? 0)}%` })))}`, flags: stale(starters, history), parts: [
     '<p>Whole games won.</p>',
     table('What mutations do for farm animals', [{ title: 'Animal' }, { title: 'No mutations', number: true }, { title: 'Any offered', number: true }, { title: 'Best offered', number: true }],
-      starters.rows.map(({ id, none, any, best }) => ({ id: `starter-${id}`, cells: [said(nameOf(id)), counted(none, '%'), counted(any, '%'), counted(best, '%')] })), true),
+      starters.rows.map(({ id, none, any, best }) => ({ id: `starter-${id}`, cells: [illustrated(imageOf(id), said(nameOf(id))), counted(none, '%'), counted(any, '%'), counted(best, '%')] })), true),
     stamp(starters, `${thousands(starters.lives)} games each`, history),
   ],
 });

@@ -17,6 +17,9 @@ export const sentence = (items: readonly string[]): string => text(`${capital(it
 // A name, with a word about it that is always there, and where it belongs, which shows once the groups are gone.
 export const named = (name: string, about = '', from = ''): Cell =>
   ({ html: `${text(name)}${about === '' ? '' : ` <small>${text(about)}</small>`}${from === '' ? '' : ` <small class="from">${text(from)}</small>`}`, by: name.toLowerCase() });
+// A picture with words beside it: a name, or a whole line about it. Both stand on the same ground.
+export const pictured = (image: string, html: string): string => `<span class="beast">${image}<span>${html}</span></span>`;
+export const illustrated = (image: string, cell: Cell): Cell => ({ ...cell, html: pictured(image, cell.html) });
 export const detail = (name: string, html: string): string => `<p><b>${text(name)}</b> ${html}</p>`;
 
 const head = ({ title, number = false, about = '' }: Column, sorts: boolean): string =>

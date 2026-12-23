@@ -1,6 +1,6 @@
-:root{color-scheme:light;--bg:#fbfafd;--card:#fff;--ink:#2b1d3f;--soft:#66587c;--line:#ddd6e8;--head:#f0ebf7;--accent:#5b3fa0;--fill:#8f78c8;--good:#1f7a43;--good-bg:#dff3e6;--warn:#8a5600;--warn-bg:#fdebc8;--bad:#b3261e;--bad-bg:#fbdedb;--quiet-bg:#ece7f4;--aim:#1f7a4333}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#19122a;--card:#221938;--ink:#f1ebfa;--soft:#b6a8cd;--line:#3d3158;--head:#2c2147;--accent:#c3aaff;--fill:#8a6fd0;--good:#7fdca0;--good-bg:#173a27;--warn:#ffc966;--warn-bg:#453010;--bad:#ff9d94;--bad-bg:#521f1d;--quiet-bg:#352a50;--aim:#7fdca040}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#19122a;--card:#221938;--ink:#f1ebfa;--soft:#b6a8cd;--line:#3d3158;--head:#2c2147;--accent:#c3aaff;--fill:#8a6fd0;--good:#7fdca0;--good-bg:#173a27;--warn:#ffc966;--warn-bg:#453010;--bad:#ff9d94;--bad-bg:#521f1d;--quiet-bg:#352a50;--aim:#7fdca040}
+:root{color-scheme:light;--bg:#fbfafd;--card:#fff;--ink:#2b1d3f;--soft:#66587c;--line:#ddd6e8;--head:#f0ebf7;--accent:#5b3fa0;--fill:#8f78c8;--good:#1f7a43;--good-bg:#dff3e6;--warn:#8a5600;--warn-bg:#fdebc8;--bad:#b3261e;--bad-bg:#fbdedb;--quiet-bg:#ece7f4;--aim:#1f7a4333;--rim:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#19122a;--card:#221938;--ink:#f1ebfa;--soft:#b6a8cd;--line:#3d3158;--head:#2c2147;--accent:#c3aaff;--fill:#8a6fd0;--good:#7fdca0;--good-bg:#173a27;--warn:#ffc966;--warn-bg:#453010;--bad:#ff9d94;--bad-bg:#521f1d;--quiet-bg:#352a50;--aim:#7fdca040;--rim:drop-shadow(0 0 1px #b6a8cd)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#19122a;--card:#221938;--ink:#f1ebfa;--soft:#b6a8cd;--line:#3d3158;--head:#2c2147;--accent:#c3aaff;--fill:#8a6fd0;--good:#7fdca0;--good-bg:#173a27;--warn:#ffc966;--warn-bg:#453010;--bad:#ff9d94;--bad-bg:#521f1d;--quiet-bg:#352a50;--aim:#7fdca040;--rim:drop-shadow(0 0 1px #b6a8cd)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:60px}
 body{--side:280px;margin:0;padding-left:var(--side);background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
@@ -63,6 +63,13 @@ thead small{display:block;font-weight:400}
 .name::before{content:"▸";position:absolute;left:0;color:var(--accent)}
 .name[aria-expanded=true]::before{content:"▾"}
 .name:hover{color:var(--accent)}
+.beast{display:inline-grid;grid-template-columns:minmax(98px,auto) auto;gap:10px;align-items:baseline}
+.beast>span{min-width:min-content}
+.beast img{margin-inline:auto;image-rendering:pixelated;filter:var(--rim)}
+.name:has(.beast){padding:0}.name:has(.beast)::before{content:none}
+.name .beast>span{position:relative;padding-left:16px}
+.name .beast>span::before{content:"▸";position:absolute;left:0;color:var(--accent)}
+.name[aria-expanded=true] .beast>span::before{content:"▾"}
 .more td{padding:0 12px 12px}
 .more div{position:sticky;left:28px;margin-left:16px;width:min(680px,calc(100vw - 100px - var(--side)))}
 .more p{margin:2px 0;font-size:15px}
@@ -86,7 +93,7 @@ dl div{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:2px 
 dl div:last-child{border:0}
 dt{font-weight:600}
 dd{margin:0}
-@media(max-width:600px){.marks{display:block}dl div{grid-template-columns:minmax(0,1fr)}tbody th{max-width:150px;overflow-wrap:break-word}.group th{max-width:none}th,td{padding:8px 10px}.inside{padding:4px 12px 14px}.block>summary{padding:12px}.worth{display:none}.number .pill{display:block;width:max-content;margin:0 0 2px auto}.bars li{grid-template-columns:minmax(0,1fr) auto}.bars .rate+span{grid-column:1/-1}.bars b small{display:block;margin:0}}
+@media(max-width:600px){th .beast{display:block}th .beast img{display:block;margin:0 0 4px}th .beast>span{display:block}.marks{display:block}dl div{grid-template-columns:minmax(0,1fr)}tbody th{max-width:150px;overflow-wrap:break-word}.group th{max-width:none}th,td{padding:8px 10px}.inside{padding:4px 12px 14px}.block>summary{padding:12px}.worth{display:none}.number .pill{display:block;width:max-content;margin:0 0 2px auto}.bars li{grid-template-columns:minmax(0,1fr) auto}.bars .rate+span{grid-column:1/-1}.bars b small{display:block;margin:0}}
 #notes{position:fixed;z-index:4;inset:0 auto 0 0;width:280px;display:flex;flex-direction:column;gap:12px;padding:20px 16px;background:var(--card);border-right:1px solid var(--line)}
 #notes p{margin:0}
 #note-form{display:grid;gap:8px}

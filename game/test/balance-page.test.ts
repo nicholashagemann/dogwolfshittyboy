@@ -215,7 +215,7 @@ check('long tables start closed, and what they hold is still in the page', () =>
 });
 check('the page is one safe file that loads nothing', () => {
   assert.match(page, /^<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Game balance<\/title><meta name="claude:search" content="[^"]+">/);
-  assert.doesNotMatch(page, /https?:|<link|@import|url\(| src=/);
+  assert.doesNotMatch(page, /https?:|<link|@import|url\(| src=(?!"data:image\/png;base64,)/); // pictures are in the page itself
   assert.ok(page.includes('A &lt;b&gt;batch&lt;/b&gt;'));
   for (const [, name] of page.matchAll(/href="#([^"]+)"/g)) assert.ok(page.includes(` id="${name}"`), name);
 });
