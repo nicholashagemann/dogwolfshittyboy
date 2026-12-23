@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { born, purebred } from '../src/rules/creature.ts';
 import { fighter } from '../src/rules/fight.ts';
+import { newGame } from '../src/rules/game.ts';
 import { artOf, COVER_IDS } from '../src/ui/covers.ts';
 import type { CoverId } from '../src/ui/covers.ts';
-import { drawPicture, mix, sizeOf } from '../src/ui/dots.ts';
+import { DOT, drawPicture, mix, sizeOf } from '../src/ui/dots.ts';
 import type { PictureId } from '../src/ui/dots.ts';
 import { depthAt, homeSkin } from '../src/ui/homes.ts';
 import { markFor } from '../src/ui/marks.ts';
@@ -11,7 +12,7 @@ import { UNDECIDED } from '../src/ui/page.ts';
 import type { Showing } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
 import { MOVES } from '../src/ui/pill.ts';
-import type { Widget } from '../src/ui/widgets.ts';
+import type { Of, Widget } from '../src/ui/widgets.ts';
 import { PLACES } from '../src/ui/scenery.ts';
 import { check, hunting } from './arena.ts';
 
@@ -82,4 +83,25 @@ check('fleeing shows your own animal', () => {
     assert.ok(widget?.kind === 'chip' && widget.cover !== null && typeof widget.cover !== 'string');
     assert.equal(widget.cover.leaving.creature.genome.tail, fighter(born(purebred(id)), 'player').creature.genome.tail);
   }
+});
+type Covered = Pick<Of<'chip'>, 'box' | 'cover'>;
+// Its face is two lower than its box, and a drawing has two dots for each step.
+const fits = ({ box: [, , w, h], cover }: Covered): boolean => {
+  const high = (h - 2) / DOT;
+  return typeof cover === 'string' && sizeOf(artOf(cover, high)).join() === [w / DOT, high].join();
+};
+const LOW = new Map<string, CoverId>([['begin', 'begin'], ['brags', 'brags'], ['record', 'record'], ['how to play', 'howto'], ['Unholy Union', 'union']]);
+check('a low button of the lab has its drawing only if there is one as wide and as high as the button', () => {
+  const pages = ([['dog', 'dog'], ['dog', 'cat']] as const).map((parents) => pageFor({ ...newGame(1), mixing: true }, { ...UNDECIDED, parents }, SHOWING));
+  const low = pages.flatMap(({ widgets }) => widgets.filter((widget): widget is Of<'chip'> => widget.kind === 'chip'));
+  assert.deepEqual([...new Set(low.map(({ title }) => title))], [...LOW.keys()]);
+  for (const chip of low) {
+    const own = LOW.get(chip.title) ?? null;
+    assert.deepEqual(chip.cover, fits({ ...chip, cover: own }) ? own : null, chip.title);
+  }
+});
+check('how to play has its drawing in the settings, as wide and as high as the button', () => {
+  const button = pageFor(newGame(1), { ...UNDECIDED, desk: 'open' }, SHOWING).widgets.find((widget): widget is Of<'card'> => widget.kind === 'card' && widget.title === 'how to play');
+  assert.ok(button !== undefined);
+  assert.deepEqual([button.cover, artOf('howto', LIST), fits(button)], ['howto', 'plain howto', true]);
 });

@@ -32,8 +32,8 @@ export const aimAfter = (before: Scene, after: Scene, aim: Part): Part =>
 // The animal goes into the pod that is open. One animal alone is in both places: the second pod is then empty.
 export const picking = (choice: Choice, id: SpeciesId): Choice => {
   const [first, second] = choice.parents;
-  if (choice.pod === 1) return { ...choice, parents: [first, id], made: false };
-  return { ...choice, parents: [id, first === second ? id : second], made: false };
+  const parents = choice.pod === 1 ? [first, id] as const : [id, first === second ? id : second] as const;
+  return { ...choice, parents, made: choice.made && parents.join() === choice.parents.join() };
 };
 
 // A new life starts as whatever you picked last. If that was only the dog, or it is gone, it starts as the first animal you beat.
@@ -62,17 +62,17 @@ export type Showing = {
 
 export const act = (action: Action | undefined): Press | null => (action === undefined ? null : { kind: 'act', action });
 
-export type CardText = { readonly icon: Icon; readonly title: string; readonly note?: string; readonly pips?: Pips; readonly hint?: string;
+export type CardText = { readonly icon: Icon; readonly title: string; readonly label?: string; readonly note?: string; readonly pips?: Pips; readonly hint?: string;
   readonly effects?: readonly Effect[]; readonly kills?: Pips; readonly move?: MoveId | null; readonly place?: AreaPlace | null; readonly cover?: Cover | null; // move: which one it is, for its colour
   readonly level?: number; readonly odds?: Odds | null; readonly press: Press | null };
 const PLAIN = { note: '', pips: [0, 0], hint: '', effects: [], kills: [0, 0], move: null, place: null, cover: null, level: 0, odds: null } as const satisfies Partial<CardText>;
-const readOut = ({ title, note, level, effects, kills: [made, all] }: Required<CardText>): string =>
+const readOut = ({ title, note, level, effects, kills: [made, all] }: Required<Omit<CardText, 'label'>>): string =>
   [title, level > 0 ? `level ${level}` : '', note.replace('\n', ', '), ...effects.map(({ word }) => word), all > 0 ? `${all - made} more to level ${level + 1}` : ''].filter((words) => words !== '').join(', ');
 export const cards = (list: readonly CardText[]): Widget[] => {
   const pitch = Math.min(46, Math.floor(248 / list.length));
   return list.map((text, i) => {
     const card = { ...PLAIN, ...text, cover: text.cover ?? (text.icon === 'back' ? 'back' : null) } as const; // every way back looks the same
-    return { ...card, kind: 'card', box: [5, 22 + i * pitch, 93, pitch - 5], on: false, label: readOut(card) };
+    return { ...card, kind: 'card', box: [5, 22 + i * pitch, 93, pitch - 5], on: false, label: text.label ?? readOut(card) };
   });
 };
 

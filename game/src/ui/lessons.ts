@@ -1,13 +1,16 @@
 import { draw, geneOf, reachOf, SHEET } from '../art/animal.ts';
 import { born, purebred } from '../rules/creature.ts';
 import { RULES } from '../rules/balance.ts';
-import { fighter } from '../rules/fight.ts';
+import { oddsOf } from '../rules/aim.ts';
+import { begin, fighter } from '../rules/fight.ts';
 import { PARTS } from '../rules/moves.ts';
 import { AREA_IDS } from '../rules/species.ts';
 import type { SpeciesId } from '../rules/species.ts';
 import { CREAM, GOLD, INK, makeCanvas } from './brush.ts';
+import { paintCard } from './controls.ts';
 import { coloursOf, coverOf } from './covers.ts';
 import type { CoverId } from './covers.ts';
+import { effectsFor, killsFor, levelShown, powerShown } from './facts.ts';
 import type { Lesson } from './howto.ts';
 import { poseFor } from './motion.ts';
 import type { Doing } from './motion.ts';
@@ -16,6 +19,7 @@ import { pictureOf } from './dots.ts';
 import { AREAS, edgeOf, MOODS, paintPill, skin } from './pill.ts';
 import { LEAVING, rearOf } from './rear.ts';
 import { sceneryOf } from './scenery.ts';
+import { OTHER } from './crossrow.ts';
 
 // The small pictures on the how to play sheets, made of the same animals, signs and buttons as the game itself. Each is about 149 wide and 35 high.
 type Box = readonly [number, number, number, number];
@@ -23,6 +27,8 @@ const SOFT = '#8a76b8';
 const DARK = '#120d22';
 const BLUE = '#6fc3e8';
 const ORANGE = '#f0905a';
+const LID = '#6b569c';
+const ADDED = 'rgba(255,255,255,.62)'; // what focus would add, as on an attack
 
 type Shot = { readonly doing?: Doing; readonly flip?: boolean; readonly dx?: number; readonly dy?: number };
 const TAKEN = new Map<string, HTMLCanvasElement>();
@@ -60,7 +66,8 @@ const stroke = (pen: Pen, path: string, colour: string): void => {
 };
 type Row = { readonly x: number; readonly y: number; readonly w: number; readonly full: number; readonly extra?: number; readonly colour?: string };
 const pips = (pen: Pen, { x, y, w, full, extra = 0, colour = '#ffffff' }: Row): void => {
-  const tint = (k: number): string => (k < full ? colour : GOLD);
+  const more = full + extra === RULES.full ? GOLD : ADDED;
+  const tint = (k: number): string => (k < full ? colour : more);
   for (let k = 0; k < RULES.full; k++) pen.slab([x + k * (w + 1.5), y, w, 3.6], k < full + extra ? tint(k) : DARK, 1.8);
 };
 
@@ -80,6 +87,22 @@ const button = (pen: Pen, words: string, id: CoverId | null, [x, y]: readonly [n
     else pen.dots(coverOf(id, 68, false), x - 13, y - 14);
   });
   pen.text(words, x + w / 2, y + 3.2, '#ffffff', { size: 0.85, align: 'middle', edge: edgeOf(look), room: w - 8 });
+};
+
+// A dog's first bite at a hare, on the same button as in a fight.
+const attackButton = (pen: Pen, box: Box): void => {
+  const [you, foe] = [fighter(born(purebred('dog')), 'player'), fighter(born(purebred('hare')), 'prey')];
+  const fight = { ...begin({ seed: 1 }, you, foe), you: { ...you, charge: { ...you.charge, bite: RULES.start } } };
+  const plan = { move: 'bite', aim: 'body', focus: false } as const;
+  paintCard(pen, {
+    kind: 'card', box, icon: 'bite', title: 'bite', note: powerShown(fight.you, plan), level: levelShown(you.creature, 'bite'), move: 'bite', place: null, cover: null, on: false, label: '', hint: '',
+    effects: effectsFor(fight, 'bite'), kills: killsFor(you.creature, 'bite'), pips: [RULES.start, RULES.full, 0], odds: oddsOf(fight, 'you', plan), press: { kind: 'desk', to: 'howto' },
+  }, 'none');
+};
+// The pointer that stands over the part you aim at.
+const pointer = (pen: Pen, x: number, y: number): void => {
+  for (let k = 0; k < 6; k++) pen.rect(x - 5 + k, y - 1 + k, 11 - k * 2, 1, '#1a1430');
+  for (let k = 0; k < 4; k++) pen.rect(x - 3 + k, y + k, 7 - k * 2, 1, '#ff8f86');
 };
 
 const strip = (pen: Pen, [x, y]: readonly [number, number], mood: 'wild' | 'mutated'): void => {
@@ -103,44 +126,31 @@ const PICTURES: Readonly<Record<Lesson, (pen: Pen, x: number, y: number) => void
     pips(pen, { x: x + 8, y: y + 43, w: 5, full: 1 });
     arrow(pen, x + 53, y + 33);
     pen.icon('bite', x + 73, y + 17, '#ffb03c', 21);
-    pips(pen, { x: x + 72, y: y + 43, w: 9.5, full: RULES.ripe.bleed });
-    const flag = x + 72 + (RULES.ripe.bleed - 1) * 11 + 4.75;
-    pen.slab([flag - 16, y + 29.5, 32, 9.5], INK, 3.2);
-    pen.ring([flag - 16, y + 29.5, 32, 9.5], CREAM, 3.2, 0.5);
+    pips(pen, { x: x + 72, y: y + 43, w: 9.5, full: RULES.ripe.poison });
+    const flag = x + 72 + (RULES.ripe.poison - 1) * 11 + 4.75;
+    pen.slab([flag - 18, y + 29.5, 36, 9.5], INK, 3.2);
+    pen.ring([flag - 18, y + 29.5, 36, 9.5], CREAM, 3.2, 0.5);
     pen.tip(flag, y + 39, 2, INK);
-    pen.text('bleeds', flag, y + 30.6, MOODS.bleed, { size: 0.8, align: 'middle' });
+    pen.text('poisons', flag, y + 30.6, MOODS.poison, { size: 0.8, align: 'middle' });
   },
   guard: (pen, x, y) => {
     guardRow(pen, [x, y + 17], 4, 3);
     guardRow(pen, [x, y + 34], 2, 5);
   },
   watch: (pen, x, y) => {
-    frame(pen, 'wolf', [x + 38, y + 14, 58, 34], '#4a5a8a', { doing: { kind: 'threatening', motion: 'howl' }, flip: true, dy: 5 });
+    frame(pen, 'wolf', [x + 38, y + 10, 58, 42], '#4a5a8a', { doing: { kind: 'threatening', motion: 'bite' }, flip: true, dx: -14, dy: -24 });
     arrow(pen, x + 102, y + 31);
-    pen.icon('call', x + 118, y + 23, '#c9a8ff', 16);
+    pen.icon('bite', x + 118, y + 23, ORANGE, 16);
   },
-  card: (pen, x, y) => {
-    frame(pen, 'lynx', [x + 8, y + 17, 46, 31], '#566a8a');
-    pen.icon('leg', x + 60, y + 25, ORANGE, 15);
-    const box = [x + 82, y + 17, 59, 31] as const;
-    frame(pen, 'hare', box, '#3579ab', { flip: true, dx: -6 });
-    pen.inside(box, 2, () => { // where it was a moment ago, and where it is now
-      pen.rect(...box, '#3579ab');
-      for (const [dx, seen] of [[-20, 0.25], [-10, 0.5], [0, 1]] as const) {
-        pen.context.globalAlpha = seen;
-        pen.picture(face('hare', [59, 31], { flip: true, dx: -6 }), [box[0] + dx, box[1], box[2], box[3]]);
-      }
-      pen.context.globalAlpha = 1;
-    });
-  },
+  card: (pen, x, y) => { attackButton(pen, [x + 28, y + 13, 93, 37]); },
   aim: (pen, x, y) => {
     frame(pen, 'bull', [x + 48, y + 14, 90, 34], '#8a6a3a', { dy: 4 });
-    const [cx, cy] = [x + 93, y + 31];
-    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) stroke(pen, `M${cx + sx * 7} ${cy + sy * 11}h${sx * 6}v${sy * -6}`, GOLD);
+    pointer(pen, x + 93, y + 10);
   },
   focus: (pen, x, y) => {
-    for (let k = 0; k < RULES.focus; k++) pen.slab([x + 16 + k * 14, y + 28, 10, 10], k < RULES.focus - 1 ? GOLD : DARK, 5);
-    arrow(pen, x + 22 + RULES.focus * 14, y + 33);
+    pen.slab([x + 20, y + 28, RULES.focus * 12 + 4, 11], INK, 4.5);
+    for (let k = 0; k < RULES.focus; k++) pen.dots(k < RULES.focus - 1 ? pictureOf('eye open') : pictureOf('eye shut', undefined, () => LID, LID), x + 23 + k * 12, y + 30);
+    arrow(pen, x + 32 + RULES.focus * 12, y + 33);
     pips(pen, { x: x + 84, y: y + 31.2, w: 7.5, full: RULES.start, extra: RULES.focusCharge });
   },
   level: (pen, x, y) => {
@@ -182,7 +192,7 @@ const PICTURES: Readonly<Record<Lesson, (pen: Pen, x: number, y: number) => void
   },
   parts: (pen, x, y) => {
     for (const [i, part] of PARTS.entries()) {
-      const [ground, on] = [i % 2 === 0 ? GOLD : '#3579ab', i % 2 === 0 ? '#2b1d3f' : '#ffffff'];
+      const [ground, on] = [i % 2 === 0 ? GOLD : OTHER.face, i % 2 === 0 ? '#2b1d3f' : '#ffffff'];
       pen.slab([x + 8 + i * 34, y + 21, 26, 22], ground, 6);
       const image = pictureOf(`aim ${part}`, undefined, (colour) => (colour === '#010101' ? on : ground), `lesson ${ground}`);
       pen.picture(image, [x + 21 + i * 34 - image.width * 0.375, y + 32 - image.height * 0.375, image.width * 0.75, image.height * 0.75]);

@@ -12,12 +12,12 @@ import { points } from './points.ts';
 type Winner = { readonly run: Run; readonly self: Fighter };
 type Told = Pick<CardText, 'note' | 'hint'>;
 const listed = (all: readonly string[]): string => [all.slice(0, -1).join(', '), ...all.slice(-1)].filter((words) => words !== '').join(' and ');
-// Rest gives the same share of full health and of every hurt part. A broken part gets nothing from it.
+// Rest gives the same share of full health and of every hurt part. A broken part gets nothing from it, and nothing heals past whole.
 const rested = ({ self }: Winner, share: number): { readonly gains: readonly string[]; readonly hint: string } => {
   const healed = points(Math.min(1, self.hp + share));
   const more = healed - points(self.hp);
   const [parts, by] = [hurtParts(self), `${Math.round(share * 100)}%`];
-  const hint = [more > 0 ? `you will have ${healed} of 100 health` : '', parts.length > 0 ? `your ${listed(parts)} ${parts.length > 1 || parts[0] === 'legs' ? 'heal' : 'heals'} by ${by}` : ''].filter((words) => words !== '').join(', and ');
+  const hint = [more > 0 ? `you will have ${healed} of 100 health` : '', parts.length > 0 ? `your ${listed(parts)} ${parts.length > 1 || parts[0] === 'legs' ? 'heal' : 'heals'} by up to ${by}` : ''].filter((words) => words !== '').join('. ').replace('. your', '. Your');
   return { gains: [...(more > 0 ? [`+${more} health`] : []), ...(parts.length > 0 ? [`+${by} hurt parts`] : [])], hint };
 };
 const isBroken = ({ self }: Winner): boolean => PARTS.some((part) => self.parts[part] === 0);

@@ -38,6 +38,7 @@ const paintRivals = (pen: Pen, [mine, theirs]: readonly Rated[], x: number, y: n
   pen.text(titleOf(mine.creature), x - 82, y - 50, INKS[0][0], { room: 78 });
   pen.text(titleOf(theirs.creature), x + 82, y - 50, INKS[1][0], { room: 78, align: 'right' });
 };
+const shownOf = ({ creature }: Rated, name: Stat): number => Math.round(statOf(creature, name) * 10) / 10;
 export const LABELS = [[0, -39.5], [54, -20], [54, 13], [0, 31.5], [-54, 13], [-54, -20]] as const;
 export const paintChart = (pen: Pen, { x, y, animals }: Of<'chart'>): void => {
   pen.slab([x - 89, y - 42, 178, 84], INK, 6);
@@ -52,7 +53,7 @@ export const paintChart = (pen: Pen, { x, y, animals }: Of<'chart'>): void => {
   const [only, rival] = animals;
   for (const [i, name] of STATS.entries()) {
     const [dx, dy] = LABELS[i] ?? [0, 0];
-    const value = only === undefined || rival !== undefined ? '' : ` ${Math.round(statOf(only.creature, name) * 10) / 10}`;
+    const value = only === undefined || rival !== undefined ? '' : ` ${shownOf(only, name)}`;
     pen.text(name + value, x + dx, y + dy, '#2b1d3f', { align: 'middle' });
   }
 };
@@ -66,6 +67,6 @@ export const chartAt = (x: number, y: number, { creature }: Rated): Widget[] => 
   { kind: 'chart', x, y, animals: [{ creature }] },
   ...STATS.map((name, i): Widget => {
     const [dx, dy] = LABELS[i] ?? [0, 0];
-    return { kind: 'spot', box: [x + dx - 28, y + dy - 2, 56, 11], label: name, hint: MEANS[name], press: null, on: false };
+    return { kind: 'spot', box: [x + dx - 28, y + dy - 2, 56, 11], label: `${name} ${shownOf({ creature }, name)}`, hint: MEANS[name], press: null, on: false };
   }),
 ];

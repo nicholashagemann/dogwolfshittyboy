@@ -7,7 +7,7 @@ import type { Fight } from '../src/rules/fight.ts';
 import { MOVES, MUTATION_IDS } from '../src/rules/moves.ts';
 import { CARRIES } from '../src/rules/crossing.ts';
 import { act, newGame } from '../src/rules/game.ts';
-import { STARTERS, STATS, AREA_IDS, area } from '../src/rules/species.ts';
+import { species, STARTERS, STATS, AREA_IDS, area } from '../src/rules/species.ts';
 import { MEANS } from '../src/ui/chart.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
 import type { Choice } from '../src/ui/page.ts';
@@ -96,7 +96,7 @@ check('pointing at a name on the hexagon says what that number is for', () => {
   assert.equal(begun.scene.at, 'map');
   const { widgets } = pageFor(begun, UNDECIDED, STILL);
   const hints = widgets.flatMap((widget) => (widget.kind === 'spot' ? [[widget.label, widget.hint]] : []));
-  assert.deepEqual(hints.map(([label]) => label), [...STATS]);
+  assert.deepEqual(hints.map(([label]) => label), STATS.map((stat) => `${stat} ${species('dog').stats[stat]}`)); // the number is read out too
   assert.ok(new Set(hints.map(([, hint]) => hint)).size === 6 && hints.every(([, hint = '']) => hint.length > 5 && hint.length <= 90));
 });
 check('pointing at a part in the lab says what each of its numbers is for, in one line beside the buttons at the bottom', () => {

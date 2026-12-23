@@ -8,8 +8,9 @@ import { mutation, PARTS } from '../rules/moves.ts';
 import { secret, SECRET_IDS } from '../rules/secrets.ts';
 import { unique, UNIQUE_IDS } from '../rules/uniques.ts';
 import { AREA_IDS, species } from '../rules/species.ts';
+import type { AreaId } from '../rules/species.ts';
 import { fightPage } from './duel.ts';
-import { deskPage } from './desk.ts';
+import { deskPage, NAMELESS } from './desk.ts';
 import { labPage } from './lab.ts';
 import { gainOf, healing, priceOf } from './spoils.ts';
 import { standsOf } from '../rules/lives.ts';
@@ -17,7 +18,7 @@ import { canRally } from '../rules/shop.ts';
 import { act, anOf, asItIs, cards, chip, FIELD_BOX, FIELDWIDE, resting, SIDE, placeName, whereabouts } from './page.ts';
 import type { At, CardText, Choice, Page, Showing } from './page.ts';
 import { points } from './points.ts';
-import type { Widget } from './widgets.ts';
+import type { Press, Widget } from './widgets.ts';
 import { spoken } from './pen.ts';
 import { chartAt } from './chart.ts';
 import { livesSpots } from './lives.ts';
@@ -42,7 +43,7 @@ const bragPage = ({ found }: Game, page: number, showing: Showing): Page => {
     widgets: [
       ...cards([
         { icon: 'back', title: 'back', press: { kind: 'brag', page: 0 } },
-        { icon: 'trophy', cover: 'more', title: 'more', pips: [page, pages], press: { kind: 'brag', page: page % pages + 1 } },
+        { icon: 'trophy', cover: 'more', title: 'more', label: `next page, ${page} of ${pages}`, pips: [page, pages], press: { kind: 'brag', page: page % pages + 1 } },
       ]),
       ...ACHIEVEMENT_IDS.slice((page - 1) * BRAG_ROWS, page * BRAG_ROWS).map((id, i): Widget => {
         const { title, how } = achievement(id);
@@ -57,14 +58,15 @@ const bragPage = ({ found }: Game, page: number, showing: Showing): Page => {
 // ---------- who is playing ----------
 const SHOWN = 32; // names that fit; anyone else can still type theirs
 type Asking = { readonly names: readonly string[]; readonly name: string | null; readonly typed: string };
-export const whoPage = ({ names, name, typed }: Asking, { tick }: Pick<Showing, 'tick'>): Page => ({
+export const whoPage = ({ names, name, typed }: Asking, { tick, caption }: Pick<Showing, 'tick' | 'caption'>): Page => ({
   place: 'who are you?', step: 0, alt: 'type your name', scene: 'farm', zoom: 1, beasts: [],
   widgets: [
     ...cards([
-      { icon: 'play', cover: 'play', title: 'play', press: typed === '' ? null : { kind: 'enter' } },
+      { icon: 'play', cover: 'play', title: 'play', press: typed === '' ? null : { kind: 'enter' }, hint: typed === '' ? NAMELESS : '' },
       ...(name === null ? [] : [{ icon: 'back', title: 'back', press: { kind: 'who' } } as const]),
     ]),
     { kind: 'field', box: FIELD_BOX, words: typed, blink: tick % 12 < 7 },
+    { kind: 'words', x: 292, y: 83, words: caption },
     ...names.slice(0, SHOWN).map((each, i) => chip([110 + (i % 4) * 91, 100 + Math.floor(i / 4) * 17, 89, 15], { title: each, on: each === name, press: { kind: 'player', name: each } })),
   ],
 });
@@ -83,16 +85,21 @@ const rallyChip = (scene: At<'map'>, open: readonly Action[]): Widget[] => {
   const words = standsOf(scene.self.creature, 'player') > 1 ? 'last stands' : 'last stand';
   return [chip(RALLY, { kin: 'buy', title: words, note: priceOf(RULES.rally.cost, scene.run), hint: `brings your ${words} back. You can buy this once in each life`, press: act(open.find((action) => action.do === 'rally')) })];
 };
+const areaHint = (isOpen: boolean, isGrave: boolean): string => {
+  if (!isOpen) return "you beat this area's boss. Beat the other areas first";
+  return isGrave ? 'your last body lies here' : '';
+};
 const mapPage = (game: Game, scene: At<'map'>, showing: Showing): Page => {
   const { run, self } = scene;
   const open = options(game);
   const cost = mutationCost(self);
+  const huntIn = (id: AreaId): Press | null => act(open.find((action) => action.do === 'hunt' && action.area === id));
   return {
     place: 'hunt', step: 0, scene: showing.home ?? 'farm', ...resting(asItIs(self), SIDE, showing), alt: `${titleOf(self.creature)}, ${points(self.hp)} health, ${run.dna} dna`,
     widgets: [
       ...cards(AREA_IDS.map((id): CardText => ({
         icon: game.grave?.area === id ? 'bone' : id, title: placeName(id, roundOf(run) > 0), place: `${roundOf(run) > 0 ? 'mutated' : 'wild'} ${id}`,
-        hint: game.grave?.area === id ? 'your last body lies here' : '', press: act(open.find((action) => action.do === 'hunt' && action.area === id)),
+        hint: areaHint(huntIn(id) !== null, game.grave?.area === id), press: huntIn(id),
       }))),
       { kind: 'plate', x: 118, fighter: self, level: levelIn(run) }, ...livesSpots(self, 118),
       ...chartAt(198, 150, self),

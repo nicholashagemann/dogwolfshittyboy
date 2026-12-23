@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { act, newGame, options } from '../src/rules/game.ts';
 import type { Game } from '../src/rules/game.ts';
-import { isOutdated, load, NOTHING, read, restart, write } from '../src/ui/save.ts';
+import { enter, keep, savedOf } from '../src/ui/players.ts';
+import { isOutdated, load, NOTHING, poolAfter, read, relive, restart, write } from '../src/ui/save.ts';
 import type { Saved } from '../src/ui/save.ts';
 import { NO_RECORDS } from '../src/ui/records.ts';
 import type { Records } from '../src/ui/records.ts';
@@ -9,6 +10,7 @@ import { purebred } from '../src/rules/creature.ts';
 import { MUTATION_IDS } from '../src/rules/moves.ts';
 import { SECRET_IDS } from '../src/rules/secrets.ts';
 import { STARTERS } from '../src/rules/species.ts';
+import type { SpeciesId } from '../src/rules/species.ts';
 import { at, check, finish, hunting } from './arena.ts';
 
 const EARNED: Saved['before'] = { mixing: true, found: ['stink', 'chair'], grave: null, beaten: ['wolf', 'boar'], records: NO_RECORDS };
@@ -105,4 +107,53 @@ check('restarting ends the life but keeps what was earned and every animal beate
   const game = load(again);
   assert.deepEqual([at(game, 'lab').parents, game.mixing, game.found, game.grave], [[...STARTERS, ...trophies], true, ['stink'], null]);
   assert.deepEqual(back(write(again, game, NO_RECORDS)), game);
+});
+check('starting over right after winning keeps every animal beaten too', () => {
+  const { self } = at(finish(hunting(1, 'dog')), 'spoils');
+  const won: Game = { ...newGame(1), scene: { at: 'won', self, parents: [...STARTERS, 'wolf', 'moose'], bosses: [] } };
+  assert.deepEqual(at(load(restart(won, 5, NO_RECORDS)), 'lab').parents, [...STARTERS, 'wolf', 'moose']);
+});
+// Played pick by pick, the way the game does it, until `done` says so.
+type Played = { readonly saved: Saved; readonly game: Game; readonly pool: readonly SpeciesId[] };
+const live = (seed: number, before: Saved['before'], done: (game: Game, pool: readonly SpeciesId[]) => boolean): Played | null => {
+  let { game, pool } = relive({ seed, before, picks: [] });
+  const picks: number[] = [];
+  for (let i = 0; i < 400 && !done(game, pool); i++) {
+    const index = (i * 7) % options(game).length;
+    const action = options(game)[index];
+    if (action === undefined) return null;
+    game = act(game, action);
+    pool = poolAfter(pool, game);
+    picks.push(index);
+  }
+  return done(game, pool) ? { saved: { seed, before, picks }, game, pool } : null;
+};
+const parentsLeft = ({ saved, game, pool }: Played): readonly SpeciesId[] => {
+  const kept = savedOf(keep(enter([], 'nick', ''), saved, game, NO_RECORDS, pool).map(({ name, save }) => ({ name, save: otherRules(save) })));
+  assert.ok(kept !== null);
+  return at(load(kept), 'lab').parents;
+};
+const inRun = ({ scene }: Game): boolean => scene.at !== 'lab' && scene.at !== 'won';
+check('new rules in the middle of a life take none of the animals it could have started as', () => {
+  const life = live(9, EARNED, inRun);
+  assert.ok(life !== null);
+  assert.deepEqual(parentsLeft(life), [...STARTERS, 'wolf', 'boar']);
+});
+check('nor any won in an earlier life of the same save, nor those of this life', () => {
+  const lives = Array.from({ length: 60 }, (_, seed) => live(seed, NOTHING, (game, pool) => inRun(game) && pool.length > 0)).filter((each) => each !== null);
+  assert.ok(lives.length > 0, 'nobody won an animal and died');
+  for (const life of lives) {
+    assert.deepEqual(parentsLeft(life), [...STARTERS, ...life.pool]);
+    assert.deepEqual(relive(life.saved).pool, life.pool); // a reload in between knows them too
+  }
+  const alive: Game = finish(hunting(1, 'dog'));
+  const { trophies } = at(alive, 'spoils').run;
+  assert.deepEqual(parentsLeft({ saved: { seed: 1, before: NOTHING, picks: [] }, game: alive, pool: ['moose'] }), [...STARTERS, 'moose', ...trophies]);
+});
+check('a save written before this, in the middle of a life, gets back what it still tells of', () => {
+  const life = live(9, EARNED, inRun);
+  assert.ok(life !== null);
+  const old = otherRules(write(life.saved, life.game)); // no animals of the life before are written beside the run's own
+  assert.equal(old.split(' ')[3]?.split('/')[1], '');
+  assert.deepEqual(at(back(old), 'lab').parents, [...STARTERS, 'wolf', 'boar']);
 });

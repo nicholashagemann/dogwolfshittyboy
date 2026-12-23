@@ -18,6 +18,8 @@ const snapped = ([x, y, w, h]: Box): Box => [snap(x), snap(y), snap(Math.max(0, 
 // Everything starts with a capital, except the name of the game. `raw` is for letters drawn one by one.
 const TITLE = 'dogwolfshittyboy';
 export const spoken = (words: string): string => (words === TITLE ? words : words.replace(/^[^a-zA-Z0-9]*[a-z]/, (start) => start.toUpperCase()));
+// The same for a screen reader, which makes nothing of question marks.
+export const aloud = (words: string): string => words.replaceAll(' + ???', ' and an unknown animal').replaceAll('???', 'not known yet');
 export const CAPTION = 348; // how wide a line at the bottom of the screen can be
 // Breaks words into as many lines as they need, as even as they can be.
 export const linesIn = (words: string, room: number, width: (words: string) => number): string[] => {

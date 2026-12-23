@@ -22,8 +22,8 @@ const giftOf = ({ ability }: Picked, offers: Cross['offers']): Give => {
 };
 const cannotLeave = (offer: Offer): boolean => !offer.usable && offer.needs === null;
 const troubleIn = ({ mix }: Picked, hidden: SecretId | null, offers: Cross['offers']): string => {
-  if (new Set(PARTS.map((part) => mix[part])).size === 1) return 'take a part from both animals';
-  return hidden === null && !offers.some(({ usable }) => usable) ? 'neither ability fits these parts' : '';
+  if (new Set(PARTS.map((part) => mix[part])).size === 1) return 'take at least one part from each animal';
+  return hidden === null && !offers.some(({ usable }) => usable) ? 'no ability works with these parts: change one' : '';
 };
 export const crossIn = (picked: Picked): Cross => {
   const { parents } = picked;

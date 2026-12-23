@@ -65,10 +65,14 @@ const factsOf = (duel: Duel, id: MoveId): Fact[] => {
 };
 
 const CALLED: Readonly<Record<string, string>> = { howl: 'your blows get stronger', growl: 'its blows get weaker', glare: 'it gets slower and easier to hit', roar: 'it takes more damage' };
+// What an animal's own ability does, with the charge it takes if its words do not say so.
+export const abilityWords = (creature: Creature): string => {
+  const { text } = species(creature.genome.special).special;
+  const [first] = inflicts(creature, 'special');
+  return text + (first === undefined || text.includes('full charge') ? '' : ` (needs ${ripeOf(creature, 'special', first)} charge)`);
+};
 const plainly = (creature: Creature, id: MoveId, facts: readonly Fact[]): string => {
-  const { special } = species(creature.genome.special);
-  const [first] = inflicts(creature, id);
-  if (id === 'special') return special.text + (first === undefined || special.text.includes('full charge') ? '' : ` (needs ${ripeOf(creature, id, first)} charge)`);
+  if (id === 'special') return abilityWords(creature);
   if (id === 'guard') return 'goes first. Stops an attack with no more charge than this and gives 1 focus. A stronger attack does half its damage';
   const call = id === 'call' ? CALLED[moveOf(creature, id)?.name ?? ''] : undefined;
   const said = [...facts.map(({ words }) => words).slice(0, 3), ...(call === undefined ? [] : [call])];

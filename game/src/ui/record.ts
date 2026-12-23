@@ -9,13 +9,14 @@ import { cards, chip, FIELDWIDE, resting } from './page.ts';
 import type { Page, Showing } from './page.ts';
 import { EVERY_AREA, nemesisOf } from './records.ts';
 import type { Best, Killer, Records } from './records.ts';
+import { counted } from './points.ts';
 import type { Widget } from './widgets.ts';
 
 // Where a player's records hang: the best run on the left, and across from it whatever killed them most.
 const wearerOf = ({ genome, mutations }: Best) => born(genome, 0, [...mutations]);
 const timesOf = (times: number): string => {
-  if (times < 3) return times === 1 ? 'once' : 'twice';
-  return `${times} times`;
+  if (times === 1) return 'once';
+  return times === 2 ? 'twice' : `${times} times`;
 };
 
 const faceOff = (best: Best, { id }: Killer, { tick, dots }: Showing): Pick<Page, 'zoom' | 'beasts'> => {
@@ -46,7 +47,7 @@ export const recordPage = (records: Records, showing: Showing): Page => {
   const numbers = [['lives', lives], ['fights won', fights], ['times won', wins]] as const;
   return {
     place: 'record', step: 0, scene: showing.home ?? 'farm', ...castOf(best, nemesis, showing),
-    alt: [`${lives} lives, ${fights} fights won, game won ${wins} times`, ...(best === null ? [] : [`best run ${titleOf(wearerOf(best))}, ${best.areas} of ${EVERY_AREA} areas`]), ...(nemesis === null ? [] : [`nemesis ${species(nemesis.id).name}, killed you ${timesOf(nemesis.times)}`])].join('. '),
+    alt: [`${counted(lives, 'life', 'lives')}, ${counted(fights, 'fight')} won, game won ${timesOf(wins)}`, ...(best === null ? [] : [`best run ${titleOf(wearerOf(best))}, ${best.areas} of ${EVERY_AREA} areas`]), ...(nemesis === null ? [] : [`nemesis ${species(nemesis.id).name}, killed you ${timesOf(nemesis.times)}`])].join('. '),
     widgets: [
       ...cards([{ icon: 'back', title: 'back', press: { kind: 'desk', to: 'shut' } }]),
       ...(best === null ? [] : [bestChip(best)]), ...(nemesis === null ? [] : [nemesisChip(nemesis)]),

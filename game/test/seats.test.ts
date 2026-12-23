@@ -6,7 +6,7 @@ import { remember } from '../src/ui/store.ts';
 import { check } from './arena.ts';
 
 // There is no browser here, so everything is kept in memory.
-const play = (name: string, seed: number): void => { store(name, { saved: { ...fresh(), seed }, game: newGame(seed), records: NO_RECORDS }); };
+const play = (name: string, seed: number): void => { store(name, { saved: { ...fresh(), seed }, game: newGame(seed), records: NO_RECORDS, pool: [] }); };
 const seedOf = (name: string): number => seat(name).saved.seed;
 const start = (): void => {
   for (const name of names()) unseat(name);

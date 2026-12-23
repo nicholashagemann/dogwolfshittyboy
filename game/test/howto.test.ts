@@ -28,14 +28,14 @@ const wordsOf = (lesson: Lesson): string => sheets().flatMap(({ notes }) => note
 // Each rule set to something the game would never use, and what the sheet has to say then.
 const SAID: readonly (readonly [Lesson, object, string])[] = [
   ['charge', { full: 9 }, 'The 9 bars'], ['charge', { chargeBase: 0, chargeStep: 1, start: 4 }, '50% more damage than with 4'],
-  ['guard', { counter: 7 }, 'and 7 charge on every move'], ['guard', { through: 0.71 }, 'you take 71% of the damage'],
+  ['guard', { counter: 7 }, 'your other moves gain 7 extra charge'], ['guard', { through: 0.71 }, 'you take 71% of the damage'],
   ['card', { fullAim: 0.71 }, 'bars add 71% to it'], ['card', { full: 9 }, 'All 9 bars'],
-  ['card', { spread: { least: 0.21, most: 0.71 } }, 'between 21% and 71%'], ['dodge', { leastHit: 0.07 }, 'never goes below 7%'],
+  ['card', { spread: { least: 0.21, most: 0.71 } }, 'between 21% and 71%'], ['dodge', { leastHit: 0.07 }, 'never goes below 7% unless the enemy is blind'],
   ['aim', { aimed: 0.71 }, 'only 71% of that'], ['aim', { broken: 0.23 }, 'is 23% as strong'],
-  ['focus', { focusCharge: 7 }, 'the move you pick 7 more charge'], ['focus', { focusCharge: 7 }, 'dog gets 8 charge'], ['focus', { focusGuard: 7 }, 'or 7 for a guard'],
+  ['focus', { focusCharge: 7 }, 'the move you pick 7 more charge'], ['focus', { focusCharge: 7 }, 'dog gets 8 charge'], ['focus', { focusGuard: 7 }, 'or 7 for a guard'], ['focus', { focusGuard: 7 }, 'but still 7 for a guard'],
   ['focus', { focus: 8 }, 'You get 8 focus'], ['focus', { focus: 8 }, 'with all 8 focus'], ['focus', { praise: 0.17 }, 'heals 17 health'],
   ['focus', { chargeBase: 0, chargeStep: 1, start: 2 }, 'from 2 bars to 4 is 100% more damage'], ['senses', { aim: { ...RULES.aim, bite: 0.71 } }, 'a bite hits 71% of the time'],
-  ['level', { kills: [2, 5, 9] }, 'needs 2 skulls to reach level 2. The next levels need 3 and 4 more'], ['level', { kills: [2, 5, 9] }, 'Level 4 is the highest'], ['level', { level: 0.71 }, 'adds 71% damage'],
+  ['level', { kills: [2, 5, 9] }, 'needs 2 skulls to reach level 2. The next levels need 3 and 4 more'], ['level', { kills: [2, 5, 9] }, 'Level 4 is the highest'], ['level', { level: 0.71 }, 'adds 71% damage'], ['level', { specialCharge: 5 }, 'needs 5 bars before you can use it'],
   ['health', { base: 0 }, '25% less'], ['attack', { base: 0 }, '33% more'], ['defense', { base: 0 }, '25% less'], // 3 and 4 are then all there is
   ['dodge', { aimStep: 0.17 }, '17% off'], ['senses', { aimStep: 0.17 }, 'Each point more adds 17%'], ['senses', { keen: 0.07 }, '7% to your chance of a critical hit'],
   ['senses', { luckMost: 0.71 }, 'up to 71%'], ['senses', { critical: 7 }, '7 times the damage'],
@@ -120,9 +120,9 @@ const lickedBy = (id: SpeciesId, hurt: Hurt): void => {
   assert.equal(note.includes('health') ? promised(note) : 0, points(you.hp) - points(hurt.hp), `${id} ${note}`);
   assert.ok(!note.includes('health') || hint.includes(`${points(you.hp)} of 100`), hint);
   const { tail = 1 } = hurt;
-  assert.equal(hint.includes('your tail heals'), tail > 0 && tail < 1);
+  assert.equal(/your tail heals/i.test(hint), tail > 0 && tail < 1);
   if (tail === 0) assert.equal(you.parts.tail, 0);
-  else if (tail < 0.5) assert.equal(Math.round((you.parts.tail - tail) * 100), Number(/by (\d+)%/.exec(hint)?.[1])); // too badly hurt to heal completely
+  else if (tail < 0.5) assert.equal(Math.round((you.parts.tail - tail) * 100), Number(/by up to (\d+)%/.exec(hint)?.[1])); // too badly hurt to heal completely
 };
 check('lick wounds heals exactly what its card says', () => {
   for (const id of ['dog', 'pig'] as const) for (const hp of [0.004, 0.42, 0.777, 0.9, 1]) for (const tail of [0, 0.2, 1]) lickedBy(id, { hp, tail });
@@ -156,7 +156,7 @@ check('stalk gives exactly the charge its card says, never past full', () => {
 check('only a name that never played here is new', () => {
   for (const name of names()) unseat(name);
   assert.equal(seat('mo').isNew, true);
-  store('mo', { saved: fresh(), game: newGame(3), records: NO_RECORDS });
+  store('mo', { saved: fresh(), game: newGame(3), records: NO_RECORDS, pool: [] });
   assert.deepEqual([seat('mo').isNew, seat('will').isNew], [false, true]);
   remember('dogwolfshittyboy-players', 'mo:1-1 5 0/// 0///'); // the rules changed, so the run is gone, but not the player
   assert.deepEqual([seat('mo').outdated, seat('mo').isNew], [true, false]);

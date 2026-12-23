@@ -1,14 +1,16 @@
 import type { PodSide as Give } from '../places/lab.ts';
 import { born, purebred, titleOf } from '../rules/creature.ts';
-import type { Creature } from '../rules/creature.ts';
+import type { Creature, Genome } from '../rules/creature.ts';
 import { CARRIES, lineOf } from '../rules/crossing.ts';
 import type { Game } from '../rules/game.ts';
 import { PARTS } from '../rules/moves.ts';
 import type { Part } from '../rules/moves.ts';
 import { secret } from '../rules/secrets.ts';
 import { AREA_IDS, species, STARTERS, STATS } from '../rules/species.ts';
-import type { SpeciesId } from '../rules/species.ts';
+import type { SpeciesId, Stat } from '../rules/species.ts';
 import { MEANS } from './chart.ts';
+import { abilityWords } from './facts.ts';
+import { counted } from './points.ts';
 import { crossIn, pickedFor } from './cross.ts';
 import type { Picked } from './cross.ts';
 import { homeOf, originOf } from './home.ts';
@@ -27,7 +29,17 @@ const PODS = [[8, 30, 117, 104], [356, 30, 117, 104]] as const;
 const SIGNS = [[16, 137, 100, 15], [364, 137, 100, 15]] as const;
 const GO = [186, 139, 108, 18] as const;
 const LOCKED = 'beat a mutated boss first';
-export const lastMade = ({ grave }: Game): Partial<Picked> => (grave === null ? {} : pickedFor(grave.genome)); // what you were when you died, ready again
+const DARK = 'this pod works once you have beaten a mutated boss';
+const TAKEN = 'already in the other pod';
+// What you are, or were when you died: it stands ready for the next life.
+const latest = ({ scene, grave }: Game): Genome | null => {
+  if (scene.at === 'lab') return grave?.genome ?? null;
+  return (scene.at === 'fight' ? scene.fight.you : scene.self).creature.genome;
+};
+export const lastMade = (game: Game): Partial<Picked> => {
+  const genome = latest(game);
+  return genome === null ? {} : pickedFor(genome);
+};
 export const brewed = ({ choice, brew }: { readonly choice: Choice; readonly brew: number }, calm: boolean): number => {
   if (!choice.made) return 0;
   return calm ? MADE : brew + 1;
@@ -48,6 +60,12 @@ const signFor = (id: SpeciesId | null, power: boolean): string => {
   if (id !== null) return species(id).name;
   return power ? 'add an animal' : LOCKED;
 };
+// The name in the foot of a pod, and what a screen reader says about the pod and about that name.
+const namesFor = (side: Give, id: SpeciesId | null, power: boolean): { readonly title: string; readonly pod: string; readonly sign: string } => {
+  const [title, pod] = [signFor(id, power), side === 0 ? 'left pod' : 'right pod'];
+  if (!power) return { title, pod: `${pod}, no power`, sign: title };
+  return { title, pod: `${pod}, ${title}`, sign: `${title}, ${id === null ? 'the pod is empty' : 'choose another animal'}` };
+};
 const podsOf = ({ game, choice, showing: { tick, over } }: Lab, { cross, brew }: Seen): Widget[] => {
   const tried = over?.kind === 'parent' && choice.pod !== null ? picking(choice, over.id) : choice; // under the pointer: shown, but only a click picks it
   const both = isPair(tried);
@@ -57,11 +75,11 @@ const podsOf = ({ game, choice, showing: { tick, over } }: Lab, { cross, brew }:
     const id = side === 1 && !both ? null : tried.parents[side];
     const open = choice.pod === side;
     const power = side === 0 || game.mixing;
-    const title = signFor(id, power);
-    const shared = { id, power, press: power ? { kind: 'pod', side: open ? null : side } as const : null, hint: power ? '' : CROSSING, on: open } as const;
+    const names = namesFor(side, id, power);
+    const shared = { id, power, press: power ? { kind: 'pod', side: open ? null : side } as const : null, hint: power ? '' : DARK, on: open } as const;
     return [
-      { kind: 'pod', side, ...shared, box: PODS[side], label: `${side === 0 ? 'left' : 'right'} pod, ${title}`, sure: tried.parents[side] === choice.parents[side], open, drained: drainedAt(brew), mix, tick, scale },
-      { kind: 'sign', ...shared, box: SIGNS[side], label: `${title}, ${id === null ? 'the pod is empty' : 'choose another animal'}`, title },
+      { kind: 'pod', side, ...shared, box: PODS[side], label: names.pod, sure: tried.parents[side] === choice.parents[side], open, drained: choice.pod === null ? drainedAt(brew) : 0, mix, tick, scale },
+      { kind: 'sign', ...shared, box: SIGNS[side], label: names.sign, title: names.title },
     ];
   });
 };
@@ -82,7 +100,7 @@ const placesFor = (choice: Choice, side: Give, shown: readonly SpeciesId[]): { r
   const other = isEmpty || isPair(choice) ? choice.parents[side === 0 ? 1 : 0] : null;
   return { other, here: isEmpty ? 0 : Math.max(0, shown.indexOf(choice.parents[side])) };
 };
-const listOf = ({ lab, choice }: Lab, side: Give): Widget[] => {
+const listOf = ({ lab, choice, showing }: Lab, side: Give): Widget[] => {
   const ids = [...lab.parents.filter((id) => !STARTERS.includes(id)), ...STARTERS]; // what you beat comes first
   const shown = ids.filter((id) => choice.herd === 'all' || originOf(id).home === choice.herd);
   const { other, here } = placesFor(choice, side, shown);
@@ -94,11 +112,12 @@ const listOf = ({ lab, choice }: Lab, side: Give): Widget[] => {
     { kind: 'board', box: [0, TOP - 2, 480, 117] },
     ...(ids.length > MANY ? herdChips(ids, choice) : []),
     ...shown.slice(page * MANY, (page + 1) * MANY).map((id, i) => chip([8 + (i % ACROSS) * (WIDE + 2.25), TOP + HIGH + Math.floor(i / ACROSS) * HIGH, WIDE, 20], {
-      title: species(id).name, on: choice.parents[side] === id && id !== other, hint: id === other ? 'already in the other pod' : '', press: id === other ? null : { kind: 'parent', id }, origin: Object.assign(originOf(id), { face: id }),
+      title: species(id).name, on: choice.parents[side] === id && id !== other, hint: id === other ? TAKEN : '', press: id === other ? null : { kind: 'parent', id }, origin: Object.assign(originOf(id), { face: id }),
     })),
     chip([8, TOP + 4 * HIGH, 62, 19], { title: 'done', kin: 'done', label: 'close', press: { kind: 'pod', side: null } }),
     ...(side === 1 && isPair(choice) ? [chip([74, TOP + 4 * HIGH, 90, 19], { title: 'empty the pod', press: { kind: 'alone' } })] : []),
     ...(pages > 1 ? [turn(346, '<', -1), turn(410, '>', 1)] : []),
+    { kind: 'words', x: 255, y: 253, words: showing.caption === TAKEN ? TAKEN : '' }, // there is no room for longer ones
   ];
 };
 
@@ -107,27 +126,29 @@ const statsOf = (id: SpeciesId, part: Part): readonly (readonly [(typeof STATS)[
   const { line } = lineOf(purebred(id));
   return CARRIES[part].map((stat) => [stat, line[stat]] as const);
 };
+const told = (stat: Stat, value: number, lost = 0): string => `${stat} ${value}${lost > 0 ? `, ${lost} lost` : ''}`;
 const shareOf = ({ choice }: Lab, { cross, lost }: Seen, part: Part, [side, y]: readonly [Give, number]): Widget => {
   const id = choice.parents[side];
   const own = statsOf(id, part);
   const isPlain = cross.hidden === null || !cross.paired; // a special cross has numbers of its own
   const on = !cross.paired || choice.mix[part] === side;
-  const says = isPlain ? `: ${own.map(([stat, value]) => `${stat} ${value}`).join(', ')}` : '';
-  return { kind: 'part', part, side, id, box: [side === 0 ? 6 : 280, y, 194, 16], stats: isPlain ? own : null, lost: on ? lost : {}, on, label: `${part} of the ${species(id).name}${says}`, hint: CARRIES[part].map((stat) => `${stat}: ${MEANS[stat]}`).join('; '), press: cross.paired ? { kind: 'give', part, side } : null };
+  const gone = on ? lost : {};
+  const says = isPlain ? `: ${own.map(([stat, value]) => told(stat, value, gone[stat])).join(', ')}` : '';
+  return { kind: 'part', part, side, id, box: [side === 0 ? 6 : 286, y, 188, 16], stats: isPlain ? own : null, lost: gone, on, label: `${part} of the ${species(id).name}${says}`, hint: CARRIES[part].map((stat) => `${stat}: ${MEANS[stat]}`).join('; '), press: cross.paired ? { kind: 'give', part, side } : null };
 };
 const rowOf = (all: Lab, now: Seen, part: Part, i: number): Widget[] => {
   const y = 159 + i * 17;
   return [
     ...(now.cross.paired ? SIDES : [0 as const]).map((side) => shareOf(all, now, part, [side, y])),
-    { kind: 'sum', part, box: [203, y, 74, 15], now: now.unseen ? null : CARRIES[part].map((stat) => ({ stat, value: now.line[stat], lost: now.lost[stat] ?? 0 })) },
+    { kind: 'sum', part, box: [197, y, 86, 15], now: now.unseen ? null : CARRIES[part].map((stat) => ({ stat, value: now.line[stat], lost: now.lost[stat] ?? 0 })) },
   ];
 };
-const GIFTS = [[6, 228, 194, 26], [280, 228, 194, 26]] as const;
+const GIFTS = [[6, 228, 188, 26], [286, 228, 188, 26]] as const;
 const ALL = [6, 228, 468, 26] as const; // where there is only one, it has room for every word
 const LONG = 65; // letters that fit into half of it
 const giftWords = (id: SpeciesId): { readonly name: string; readonly text: string } => {
   const { special } = species(id);
-  return { name: special.kind === 'move' ? special.move.name : special.name, text: special.text };
+  return { name: special.kind === 'move' ? special.move.name : special.name, text: abilityWords(born(purebred(id))) };
 };
 const giftOf = ({ choice }: Lab, { cross }: Seen, side: Give): Widget => {
   const id = choice.parents[side];
@@ -136,16 +157,16 @@ const giftOf = ({ choice }: Lab, { cross }: Seen, side: Give): Widget => {
   const shared = { kind: 'gift', side, box: GIFTS[side], name } as const;
   const label = `ability of the ${species(id).name}: ${name}`;
   if (offer.usable) return { ...shared, text, lacks: false, on: cross.gift === side, label: `${label}, ${text}`, hint: text.length > LONG ? text : '', press: { kind: 'gift', side } };
-  const why = offer.needs === null ? `only a whole ${species(id).name} has it` : `needs the ${species(id).name}'s ${offer.needs}`;
+  const why = offer.needs === null ? `only a pure ${species(id).name} has it` : `needs the ${species(id).name}'s ${offer.needs}`;
   return { ...shared, text: why, lacks: true, on: false, label: `${label}, ${why}`, hint: '', press: null };
 };
 const giftsOf = (all: Lab, now: Seen): Widget[] => {
   const { cross: { paired, hidden }, unseen } = now;
-  if (paired && hidden === null) return [giftOf(all, now, 0), { kind: 'between', box: [203, 229, 74, 24], choose: true }, giftOf(all, now, 1)];
+  if (paired && hidden === null) return [giftOf(all, now, 0), { kind: 'between', box: [197, 229, 86, 24], choose: true }, giftOf(all, now, 1)];
   const { ability, text } = hidden === null ? { ability: '', text: '' } : secret(hidden);
   const own = paired ? { name: ability, text } : giftWords(all.choice.parents[0]);
   const words = unseen ? { name: '???', text: 'an ability of its own' } : own;
-  return [{ kind: 'gift', side: null, box: ALL, ...words, lacks: false, on: false, label: `ability: ${words.name}, ${words.text}`, hint: '', press: null }];
+  return [{ kind: 'gift', side: null, box: ALL, ...words, lacks: false, on: false, label: unseen ? 'ability: one of its own, not known yet' : `ability: ${words.name}, ${words.text}`, hint: '', press: null }];
 };
 
 // ---------- the cross, and beginning as it ----------
@@ -161,8 +182,13 @@ const wordsFor = ({ choice }: Lab, { cross, creature, unseen, line, lost }: Seen
   const [points, over] = [line, lost].map((some) => STATS.reduce((sum, stat) => sum + (some[stat] ?? 0), 0));
   return `${name}, ${points} points${over === 0 ? '' : `, ${over} lost`}`;
 };
+// The same for a screen reader, with the numbers that stand between the parents. What is lost is gone from them already.
+const altFor = ({ cross: { trouble }, unseen, line, lost }: Seen, words: string): string => {
+  if (unseen) return `lab, ${trouble === '' ? '' : `${trouble}, `}an animal you have not made yet`;
+  return `lab, ${spoken(words)}. ${STATS.map((stat) => told(stat, line[stat], lost[stat])).join(', ')}`;
+};
 const footOf = ({ game }: Lab): Widget[] => [
-  chip([6, 256, 62, 13], { title: 'brags', label: `brags, ${game.found.length} achievements`, press: { kind: 'brag', page: 1 } }),
+  chip([6, 256, 62, 13], { title: 'brags', label: `brags, ${counted(game.found.length, 'achievement')}`, press: { kind: 'brag', page: 1 } }),
   chip([70, 256, 62, 13], { title: 'record', hint: 'your best run, and what kills you', press: { kind: 'desk', to: 'record' } }),
   chip([134, 256, 62, 13], { title: 'how to play', press: { kind: 'desk', to: 'howto' } }),
 ];
@@ -171,7 +197,7 @@ export const labPage = (game: Game, lab: At<'lab'>, choice: Choice, showing: Sho
   const now = seen(all);
   const words = wordsFor(all, now);
   return {
-    place: 'lab', step: 0, scene: homeOf(game), zoom: 1, beasts: [], alt: `lab, ${spoken(words)}`,
+    place: 'lab', step: 0, scene: homeOf(game), zoom: 1, beasts: [], alt: altFor(now, words),
     widgets: [
       ...podsOf(all, now),
       { kind: 'cross', creature: now.creature, unseen: now.unseen, brew: now.brew, words, trouble: now.cross.trouble !== '', tick: showing.tick },

@@ -1,4 +1,5 @@
 import { STAGE } from './brush.ts';
+import { aloud } from './pen.ts';
 import type { Touch } from './pill.ts';
 import { spread } from './touch.ts';
 import type { Box } from './touch.ts';
@@ -14,11 +15,28 @@ export const place = (element: HTMLElement, [x, y, w, h]: Box): void => {
 };
 const spare = (whole: number, scale: number, used: number): number => Math.max(0, (whole / scale - used) / 2);
 
-const titleOf = ({ label, hint }: Button): string => [label, hint].filter((words) => words !== '').join(', ');
+const titleOf = ({ label, hint }: Button): string => aloud([label, hint].filter((words) => words !== '').join(', '));
 const nameOf = (button: Button): string => ('title' in button ? button.title : button.label);
+// Where the focus goes when the buttons change: to the same one, if it is still there. Whoever plays by keyboard also gets the way back, or whatever has the same name.
+// Never simply the first: on some pages that is the one that deletes, and Enter may be pressed twice.
+const placeIn = (next: readonly Button[], was: Button | undefined, keyed: boolean): number => {
+  if (was === undefined) return -1;
+  const same = next.findIndex((each) => titleOf(each) === titleOf(was));
+  if (same >= 0 || !keyed) return same;
+  const back = next.findIndex((each) => nameOf(each) === 'back');
+  return back >= 0 || nameOf(was) === '' ? back : next.findIndex((each) => nameOf(each) === nameOf(was));
+};
+// Only what stays chosen or stays on is said to be pressed or not. The cards for the sound say so in their own words.
+const CHOSEN: ReadonlySet<Press['kind']> = new Set<Press['kind']>(['aim', 'focus', 'compare', 'sound', 'music', 'herd', 'parent', 'give', 'gift', 'player']);
+const isSwitch = ({ kind, press, on }: Button): boolean => {
+  if (press === null || kind === 'card') return false;
+  if (press.kind === 'pod') return kind !== 'chip'; // as a chip it only shuts the list
+  return press.kind === 'desk' ? kind === 'spot' && (on || press.to === 'open') : CHOSEN.has(press.kind); // only the gear opens and shuts
+};
 const describe = (button: HTMLButtonElement, widget: Button | undefined): void => {
   if (widget === undefined) return;
-  const says = { 'aria-label': titleOf(widget), 'aria-disabled': String(widget.press === null), 'aria-pressed': String(widget.on) };
+  const says = { 'aria-label': titleOf(widget), 'aria-disabled': String(widget.press === null), ...(isSwitch(widget) ? { 'aria-pressed': String(widget.on) } : {}) };
+  if (!isSwitch(widget) && button.getAttribute('aria-pressed') !== null) button.removeAttribute('aria-pressed');
   for (const [name, value] of Object.entries(says)) if (button.getAttribute(name) !== value) button.setAttribute(name, value);
 };
 
@@ -53,10 +71,11 @@ export class Buttons {
   }
 
   show(next: readonly Button[], scale: number): void {
-    const was = this.now[this.on];
+    const before = this.now;
+    const was = before[this.on];
     this.now = next;
     const key = JSON.stringify([scale, innerWidth, innerHeight, next.map(({ box }) => box)]);
-    if (key !== this.key) this.build(next, scale);
+    if (key !== this.key) this.build(next, scale, before);
     this.key = key;
     for (const [i, button] of this.made.entries()) describe(button, next[i]);
     this.follow(was, next[this.on]);
@@ -81,15 +100,16 @@ export class Buttons {
     return this.held ? 'down' : 'over';
   }
 
-  private build(next: readonly Button[], scale: number): void {
-    const focused = this.made.find((button) => button === document.activeElement)?.getAttribute('aria-label') ?? null;
+  private build(next: readonly Button[], scale: number, before: readonly Button[]): void {
+    const at = this.made.findIndex((button) => button === document.activeElement);
+    const kept = placeIn(next, before[at], this.made[at]?.matches(':focus-visible') ?? false);
     for (const old of this.made) old.remove();
     if (this.on >= 0) this.point(-1); // a button that is taken away never says that the pointer left it
     const [x, y] = [spare(innerWidth, scale, STAGE.w), spare(innerHeight, scale, STAGE.h)];
     const areas = spread(next.map(({ box }) => box), Math.ceil(FINGER / scale), [-x, -y, STAGE.w + x * 2, STAGE.h + y * 2]);
     this.made = next.map(({ box }, i) => this.make(i, areas[i] ?? box));
     this.stage.append(...this.made);
-    if (focused !== null) this.made[next.findIndex((widget) => titleOf(widget) === focused)]?.focus();
+    this.made[kept]?.focus();
   }
 
   private make(i: number, area: Box): HTMLButtonElement {

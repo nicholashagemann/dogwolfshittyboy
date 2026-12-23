@@ -6,6 +6,10 @@ import type { Widget } from './widgets.ts';
 // The settings, from the gear in the corner: sound, music, who is playing, and starting over. Whatever cannot be undone asks first.
 type Asked = Exclude<Desk, 'shut' | 'record'>;
 type Question = { readonly alt: string; readonly words: string; readonly list: readonly CardText[] };
+// Also true in the lab and after a win, where no life is going on: then the latest life is the one before.
+const OVER = 'if you are in a life now, it ends. You keep your achievements and the animals you beat in your latest life. Your last body is gone';
+export const NAMELESS = 'type a name first';
+const STAY = 'to the settings, nothing changes';
 const back = (to: Desk, hint = ''): CardText => ({ icon: 'back', title: 'back', press: { kind: 'desk', to }, hint });
 
 const settings = ({ quiet = { sound: false, music: false }, player = '' }: Showing): Question => ({ alt: 'settings', words: '', list: [
@@ -19,10 +23,16 @@ const settings = ({ quiet = { sound: false, music: false }, player = '' }: Showi
   { icon: 'trophy', cover: 'credits', title: 'credits', press: { kind: 'credits' }, hint: 'who made what' },
   back('shut'),
 ] });
+// Why this cannot be the new name, or nothing.
+const whyNot = (typed: string, player: string, names: readonly string[]): string => {
+  if (typed === '') return NAMELESS;
+  if (typed === player) return 'type a different name';
+  return names.includes(typed) ? `${typed} already plays here` : '';
+};
 const renaming = ({ player = '', typed = '', names = [] }: Showing): Question => {
-  const taken = names.includes(typed);
-  return { alt: 'type a new name', words: taken && typed !== player ? `${typed} already plays here` : '', list: [
-    { icon: 'pencil', cover: 'rename', title: 'rename', press: typed === '' || taken ? null : { kind: 'rename' } }, back('open'),
+  const why = whyNot(typed, player, names);
+  return { alt: 'type a new name', words: typed === '' || typed === player ? '' : why, list: [
+    { icon: 'pencil', cover: 'rename', title: 'rename', press: why === '' ? { kind: 'rename' } : null, hint: why }, back('open'),
   ] };
 };
 const ask = (desk: Exclude<Asked, 'howto'>, showing: Showing): Question => {
@@ -30,11 +40,11 @@ const ask = (desk: Exclude<Asked, 'howto'>, showing: Showing): Question => {
   switch (desk) {
     case 'open': return settings(showing);
     case 'rename': return renaming(showing);
-    case 'sure': return { alt: 'start over? this life ends', words: 'this life ends, but you keep every animal you beat and every achievement', list: [
-      { icon: 'again', cover: 'restart', title: 'restart', press: { kind: 'restart' }, hint: 'this life ends' }, back('open', 'keep playing'),
+    case 'sure': return { alt: `start over? ${OVER}`, words: OVER, list: [
+      { icon: 'again', cover: 'restart', title: 'restart', press: { kind: 'restart' }, hint: 'start again in the lab' }, back('open', STAY),
     ] };
     case 'forget': return { alt: `delete ${player}?`, words: `delete ${player}? Every animal, achievement and record goes too`, list: [
-      { icon: 'bin', cover: 'delete', title: 'delete', press: { kind: 'forget' }, hint: 'there is no way back' }, back('open', 'keep playing'),
+      { icon: 'bin', cover: 'delete', title: 'delete', press: { kind: 'forget' }, hint: 'there is no way back' }, back('open', STAY),
     ] };
   }
 };

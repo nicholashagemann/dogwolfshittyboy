@@ -24,7 +24,7 @@ import type { Ticker } from './news.ts';
 import { afresh, aimAfter, FIELD_BOX, UNDECIDED } from './page.ts';
 import type { Choice, Page, Showing } from './page.ts';
 import { mealPage, pageFor, whoPage } from './pages.ts';
-import { Pen } from './pen.ts';
+import { aloud, Pen } from './pen.ts';
 import { tidy } from './players.ts';
 import { hear } from './heard.ts';
 import { advance, show } from './playback.ts';
@@ -33,7 +33,7 @@ import { homeOf } from './home.ts';
 import { paintRemains } from './remains.ts';
 import { tally } from './records.ts';
 import type { Records } from './records.ts';
-import { relive, restart } from './save.ts';
+import { poolAfter, relive, restart } from './save.ts';
 import type { Saved } from './save.ts';
 import { fresh, names, reseat, seat, store, unseat } from './seats.ts';
 import { appearing } from './stack.ts';
@@ -46,7 +46,7 @@ import { Speaker } from '../sound/speaker.ts';
 import { tuneOn } from './tunes.ts';
 import type { VoiceName } from '../sound/voices.ts';
 
-type App = { name: string | null; asking: boolean; typed: string; game: Game; records: Records; saved: Saved; choice: Choice; playback: Playback | null; meal: Meal | null; ending: Ending | null; news: Ticker; effects: Effect[]; shake: number; hint: string; over: Press | null; tick: number; brew: number; dots: number; scale: number; spare: Spare };
+type App = { name: string | null; asking: boolean; typed: string; game: Game; records: Records; pool: ReturnType<typeof poolAfter>; saved: Saved; choice: Choice; playback: Playback | null; meal: Meal | null; ending: Ending | null; news: Ticker; effects: Effect[]; shake: number; hint: string; over: Press | null; tick: number; brew: number; dots: number; scale: number; spare: Spare };
 
 const pen = new Pen(canvas, STAGE.w, STAGE.h);
 const view = new Window(world);
@@ -78,7 +78,7 @@ const play = (action: Action): void => {
   const { game: before, choice } = app;
   const index = options(before).findIndex((each) => JSON.stringify(each) === JSON.stringify(action));
   app.game = act(before, action);
-  app.records = tally(app.records, before, app.game);
+  Object.assign(app, { records: tally(app.records, before, app.game), pool: poolAfter(app.pool, app.game) });
   app.saved = { ...app.saved, picks: [...app.saved.picks, index] };
   app.choice = afresh({ ...choice, aim: aimAfter(before.scene, app.game.scene, choice.aim), focus: false, compare: false }, app.game.scene);
   app.playback = app.game.events.length > 0 ? { game: before, events: app.game.events, t: 0, focused: action.do === 'turn' && action.plan.focus } : null;
@@ -133,7 +133,7 @@ const press = (what: Press): void => {
   if (isLean(what)) app.choice = lean(what, app.choice);
   else if (isSeat(what)) manage(what);
   else happen(what);
-  if (what.kind === 'unite') say('mutate');
+  if (what.kind === 'unite') { app.brew = brewed({ ...app, brew: 0 }, calm.matches); say('mutate'); } // at once, so that a still picture never goes blank
   if (what.kind === 'desk' && what.to === 'rename') type(app.name ?? '');
   render();
 };
@@ -147,7 +147,7 @@ const isTyping = (): boolean => app.asking || app.choice.desk === 'rename';
 const look = (): Page => {
   const { playback, meal, ending, news, choice, tick, dots, game } = app;
   const still: Showing = { tick, dots, calm: calm.matches, doing: null, flash: null, caption: app.hint, over: app.over, brew: app.brew, home: homeOf(game), player: app.name ?? '', quiet: speaker.quiet, typed: app.typed, names: names() };
-  if (app.asking) return whoPage({ ...app, names: still.names ?? [] }, app);
+  if (app.asking) return whoPage({ ...app, names: still.names ?? [] }, still);
   if (choice.desk === 'record') return recordPage(app.records, still);
   if (away()) return pageFor(game, choice, still);
   if (playback !== null) return pageFor(playback.game, choice, { ...still, ...show(playback, tick) });
@@ -185,7 +185,7 @@ const render = (): void => {
   paintHeader(pen, { place: page.place, step: page.step, dna, quiet: speaker.quiet, settings: !app.asking });
   for (const widget of page.widgets) paint(pen, widget, buttons.touch(widget));
   paintOver(page.zoom);
-  canvas.setAttribute('aria-label', page.alt);
+  canvas.setAttribute('aria-label', aloud(page.alt));
   buttons.show([...page.widgets, ...(isEnding() || app.choice.desk === 'howto' ? [] : corners(app.asking ? null : away(), speaker.quiet, app.spare.y, dna))].filter((widget) => 'press' in widget), app.scale);
   if (form.hidden === isTyping()) {
     form.hidden = !isTyping();

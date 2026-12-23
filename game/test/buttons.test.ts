@@ -5,8 +5,9 @@ import { area, AREA_IDS, STARTERS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { Buttons } from '../src/ui/buttons.ts';
 import type { Button } from '../src/ui/buttons.ts';
+import { lean } from '../src/ui/lean.ts';
 import { cards, UNDECIDED } from '../src/ui/page.ts';
-import type { CardText } from '../src/ui/page.ts';
+import type { CardText, Choice } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
 import type { Press } from '../src/ui/widgets.ts';
 import { at, check, choose, finish, hunting } from './arena.ts';
@@ -14,6 +15,7 @@ import { at, check, choose, finish, hunting } from './arena.ts';
 // Just enough of a browser to put buttons on the page and point at them.
 class Element {
   static made: Element[] = [];
+  static byKeyboard = true;
   readonly style = {};
   readonly says = new Map<string, string>();
   readonly hears = new Map<string, () => void>();
@@ -21,6 +23,9 @@ class Element {
   addEventListener(name: string, does: () => void): void { this.hears.set(name, does); }
   getAttribute(name: string): string | null { return this.says.get(name) ?? null; }
   setAttribute(name: string, value: string): void { this.says.set(name, value); }
+  removeAttribute(name: string): void { this.says.delete(name); }
+  focus(): void { Object.assign(document, { activeElement: this }); }
+  matches(): boolean { return Element.byKeyboard; }
   append(): void { this.says.set('full', 'yes'); }
   remove(): void { Element.made = Element.made.filter((each) => each !== this); }
 }
@@ -76,6 +81,15 @@ check('a button lights up under the pointer, sinks while it is pressed and rests
   point(1); // staying put asks for no new picture
   assert.equal(stirred(), drawn + 1);
 });
+const spot = (label: string, press: Press | null, on = false): Button => ({ kind: 'spot', box: [0, 0, 40, 20], label, hint: '', press, on });
+check('only what stays chosen is said to be pressed or not, and no question mark is read out', () => {
+  const { buttons } = pointing();
+  const pressed = (...all: readonly Button[]) => { buttons.show(all, 2); return Element.made.map((each) => each.getAttribute('aria-pressed')); };
+  assert.deepEqual(pressed(spot('health 3', null), spot('music', { kind: 'music' }, true), spot('go on', { kind: 'skip' })), [null, 'true', null]);
+  assert.deepEqual(pressed(spot('music', { kind: 'music' }), spot('earned', null, true), spot('zebra + ???', { kind: 'skip' })), ['false', null, null]); // the same buttons, saying something else
+  assert.equal(Element.made[2]?.getAttribute('aria-label'), 'zebra and an unknown animal');
+  assert.deepEqual(pressed(spot('settings', { kind: 'desk', to: 'open' }), spot('settings', { kind: 'desk', to: 'shut' }, true), spot('done', { kind: 'desk', to: 'shut' })), ['false', 'true', null]); // the gear, and the last sheet of how to play
+});
 check('escape goes back wherever there is a way back, and does nothing elsewhere', () => {
   const { buttons } = pointing();
   const back = { kind: 'desk', to: 'shut' } as const satisfies Press;
@@ -130,4 +144,29 @@ check('in the lab the key 1 joins two animals, and then begins', () => {
     return [buttons.forKey('1')?.kind, buttons.forKey('2')];
   };
   assert.deepEqual([keyed(false), keyed(true)], [['unite', null], ['act', null]]);
+});
+const focusAfter = (byKeyboard: boolean, first: readonly Button[], held: number, then: readonly Button[]): string | null => {
+  const { buttons } = pointing();
+  buttons.show(first, 2);
+  Element.byKeyboard = byKeyboard;
+  Element.made[held]?.focus();
+  buttons.show(then, 2);
+  const found = Element.made.find((each) => Object.is(each, document.activeElement))?.getAttribute('aria-label') ?? null;
+  Object.assign(document, { activeElement: null });
+  return found;
+};
+check('whoever plays by keyboard keeps the place on a new page, but never lands on what deletes', () => {
+  const settings = list(['sound', ''], ['delete', 'delete this player'], ['back', '']);
+  const sure = list(['delete', 'this cannot be undone'], ['back', 'keep playing']);
+  assert.equal(focusAfter(true, settings, 1, sure), 'back, keep playing');
+  const fight = list(['bite', '50% to hit'], ['guard', 'goes first'], ['flee', '']);
+  assert.equal(focusAfter(true, fight, 1, list(['bite', '60% to hit'], ['guard', 'goes first, 2 turns'])), 'guard, goes first, 2 turns');
+  assert.equal(focusAfter(true, fight, 2, list(['bite', ''], ['guard', ''])), null);
+  assert.equal(focusAfter(false, settings, 1, sure), null);
+});
+const openLab = (choice: Choice) => pageFor({ ...newGame(1), mixing: true, scene: { at: 'lab', parents: STARTERS } }, choice, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' }).widgets.flatMap((widget) => ('press' in widget ? [widget] : []));
+check('an animal picked by keyboard leaves the focus on the pod it went into', () => {
+  const open: Choice = { ...UNDECIDED, pod: 1 };
+  const pig = openLab(open).findIndex((each) => 'title' in each && each.title === 'pig' && each.kind === 'chip');
+  assert.equal(focusAfter(true, openLab(open), pig, openLab(lean({ kind: 'parent', id: 'pig' }, open))), 'pig, choose another animal');
 });

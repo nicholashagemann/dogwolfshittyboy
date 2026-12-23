@@ -12,15 +12,19 @@ import type { Best, Records } from './records.ts';
 
 // A save is a seed, which option was picked each time, and what had been earned for good before and after. Loading plays the picks back.
 // Played back under other rules they would tell another story, so then the run is dropped, and only what was earned and your last body are kept.
-// `beaten`: the animals the next life can start as, besides the starters.
+// `beaten`: the animals the next life can start as, besides the starters. In the middle of a life that is also every animal this life could have started as: only dying gives those up, never new rules.
 type Earned = Pick<Game, 'mixing' | 'found' | 'grave'> & { readonly beaten: readonly SpeciesId[]; readonly records: Records };
 export type Saved = { readonly seed: number; readonly before: Earned; readonly picks: readonly number[] };
 export const NOTHING: Earned = { mixing: false, found: [], grave: null, beaten: [], records: NO_RECORDS };
 type Won = Pick<Game, 'mixing' | 'found' | 'grave' | 'scene'>;
-const beatenIn = ({ scene }: Won): readonly SpeciesId[] => {
-  if (scene.at === 'lab') return scene.parents.filter((id) => !STARTERS.includes(id));
-  return scene.at === 'won' ? [] : scene.run.trophies;
+const beatenIn = ({ scene }: Pick<Game, 'scene'>): readonly SpeciesId[] => {
+  if (scene.at === 'lab' || scene.at === 'won') return scene.parents.filter((id) => !STARTERS.includes(id));
+  return scene.run.trophies;
 };
+// The animals this life could start as, besides the starters. The game itself forgets them once the life begins, so they are carried along.
+export const poolAfter = (pool: readonly SpeciesId[], { scene }: Pick<Game, 'scene'>): readonly SpeciesId[] => (scene.at === 'lab' ? beatenIn({ scene }) : pool);
+const together = (...lists: readonly (readonly SpeciesId[])[]): readonly SpeciesId[] => [...new Set(lists.flat())];
+const isOver = ({ scene }: Pick<Game, 'scene'>): boolean => scene.at === 'lab' || scene.at === 'won';
 const earnedIn = (game: Won, records: Records): Earned => ({ mixing: game.mixing, found: game.found, grave: game.grave, beaten: beatenIn(game), records });
 
 // Changing any number in the rules changes this by itself. Raise FORMAT when the rules' code changes what a pick does.
@@ -81,8 +85,12 @@ const unpack = (text = ''): Earned => {
   return { mixing: mixing === '1', grave: graveFrom(body), found: ids.flatMap((id): AchievementId[] => ACHIEVEMENT_IDS.filter((known) => known === id)), beaten: animalsIn(animals.split(',')), records: unpackRecords(rest) };
 };
 
-export const write = ({ seed, before, picks }: Saved, game: Won, records = NO_RECORDS): string =>
-  [STAMP, seed, pack(before), pack(earnedIn(game, cutShort(records, game.scene))), ...picks].join(' ');
+export const write = ({ seed, before, picks }: Saved, game: Won, records = NO_RECORDS, pool: readonly SpeciesId[] = []): string => {
+  const now = earnedIn(game, cutShort(records, game.scene));
+  return [STAMP, seed, pack(before), pack(isOver(game) ? now : { ...now, beaten: together(pool, now.beaten) }), ...picks].join(' ');
+};
+// What is left when the rules have changed. Older saves tell of the animals from before this life only in `before`.
+const keptOf = (before: Earned, now: Earned): Earned => ({ ...now, beaten: together(before.beaten, now.beaten) });
 export const read = (text: string): Saved | null => {
   const [version = '', seed, ...rest] = text.split(' ');
   const [before, now, ...picks] = rest;
@@ -90,7 +98,7 @@ export const read = (text: string): Saved | null => {
     ([seed, ...list].every((each) => each !== undefined && each !== '' && Number.isInteger(Number(each))) ? { seed: Number(seed), before: earned, picks: list.map(Number) } : null);
   if (version === STAMP) return saved(unpack(before), picks);
   if (version === NAMELESS) return saved(NOTHING, rest);
-  return /^\d+-\d+$/.test(version) ? saved(unpack(now), []) : null;
+  return /^\d+-\d+$/.test(version) ? saved(keptOf(unpack(before), unpack(now)), []) : null;
 };
 // The run in this save was played under other rules.
 export const isOutdated = (text: string): boolean => /^\d+-\d+ /.test(text) && !text.startsWith(`${STAMP} `);
@@ -99,16 +107,17 @@ export const isOutdated = (text: string): boolean => /^\d+-\d+ /.test(text) && !
 export const restart = (game: Won, seed: number, records: Records): Saved => ({ seed, before: { ...earnedIn(game, givenUp(records, game.scene)), grave: null }, picks: [] });
 
 // The records before this seed, and everything counted once more on the way: a pick that is played back cannot count twice.
-export const relive = ({ seed, before, picks }: Saved): { readonly game: Game; readonly records: Records } => {
-  let { records } = before;
+export const relive = ({ seed, before, picks }: Saved): { readonly game: Game; readonly records: Records; readonly pool: readonly SpeciesId[] } => {
+  let { records, beaten: pool } = before;
   let game: Game = { ...newGame(seed), mixing: before.mixing, found: [...before.found], grave: before.grave, scene: { at: 'lab', parents: [...STARTERS, ...before.beaten] } };
   for (const index of picks) {
     const action = options(game)[index];
     if (action === undefined) continue;
     const next = act(game, action);
     records = tally(records, game, next);
+    pool = poolAfter(pool, next);
     game = next;
   }
-  return { game, records };
+  return { game, records, pool };
 };
 export const load = (saved: Saved): Game => relive(saved).game;

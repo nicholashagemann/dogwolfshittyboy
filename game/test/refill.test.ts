@@ -25,11 +25,13 @@ check('it says focus has to last the area, except for the dog', () => {
   assert.match(dots(hunting(1, 'cat'))?.hint ?? '', /has to last the whole area/);
   assert.match(dots(hunting(1, 'dog'))?.hint ?? '', /full again every fight/);
 });
-check('entering an area says how much focus it gives', () => {
-  const inside = hunting(1, 'cat');
-  const { run, fight } = at(inside, 'fight');
-  const outside: Game = { ...inside, scene: { at: 'map', run, self: { ...fight.you, focus: 0 } } };
-  assert.deepEqual(said(outside, inside), [`${RULES.focus} focus for the whole area`]);
+check('entering an area says how much focus there is, and for how long: a dog has it again in every fight', () => {
+  for (const [id, long] of [['cat', 'for this area'], ['dog', 'in every fight']] as const) {
+    const inside = hunting(1, id);
+    const { run, fight } = at(inside, 'fight');
+    const outside: Game = { ...inside, scene: { at: 'map', run, self: { ...fight.you, focus: 0 } } };
+    assert.deepEqual(said(outside, inside), [`you have ${RULES.focus} focus ${long}`]);
+  }
 });
 check('only the dog is told that its focus is full again after a fight', () => {
   const [cat, dog] = [spent('cat'), spent('dog')];

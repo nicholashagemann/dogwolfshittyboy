@@ -2,13 +2,15 @@ import assert from 'node:assert/strict';
 import { newGame } from '../src/rules/game.ts';
 import { artOf } from '../src/ui/covers.ts';
 import { DOT } from '../src/ui/dots.ts';
+import { roleFor, wideIn } from '../src/ui/glyphs.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
 import type { Desk, Showing } from '../src/ui/page.ts';
-import { pageFor } from '../src/ui/pages.ts';
+import { pageFor, whoPage } from '../src/ui/pages.ts';
+import { CAPTION, linesIn, spoken } from '../src/ui/pen.ts';
 import { NAME_ROOM, tidy } from '../src/ui/players.ts';
 import { paint } from '../src/ui/widgets.ts';
 import type { Of } from '../src/ui/widgets.ts';
-import { check } from './arena.ts';
+import { at, check, onMap } from './arena.ts';
 import { recorder } from './recorder.ts';
 
 // The buttons of the settings.
@@ -32,6 +34,25 @@ check('whatever asks first keeps its picture on the large button', () => {
   assert.deepEqual(first('rename'), ['rename', 'plain rename tall', 'rename']);
   assert.deepEqual(first('forget'), ['delete', 'plain delete tall', 'forget']);
   assert.deepEqual(first('sure'), ['restart', 'plain restart tall', 'restart']);
+});
+
+const widthOf = (words: string): number => wideIn(roleFor(1), words) * DOT;
+check('starting over says what is lost and what is kept, in two lines that fit, and to a screen reader too', () => {
+  const { alt, widgets } = pageFor(newGame(1), { ...UNDECIDED, desk: 'sure' }, STILL);
+  const [words = ''] = widgets.flatMap((widget) => (widget.kind === 'words' ? [widget.words] : []));
+  assert.match(words, /if you are in a life now, it ends.*latest life.*last body is gone/);
+  assert.ok(alt.includes(words));
+  for (const line of linesIn(spoken(words), CAPTION, widthOf)) assert.ok(widthOf(line) <= CAPTION, line);
+});
+const renaming = (typed: string) => cardsOn('rename', { typed }).slice(0, 1).map(({ press, hint }) => [press === null, hint]);
+check('a grey button says why: no name yet, the same name, or an area that is beaten', () => {
+  assert.deepEqual(['', 'mo', 'will', 'bill'].flatMap(renaming), [[true, 'type a name first'], [true, 'type a different name'], [true, 'will already plays here'], [false, '']]);
+  const play = (typed: string) => whoPage({ names: [], name: null, typed }, STILL).widgets.flatMap((widget) => (widget.kind === 'card' ? [widget.hint] : []));
+  assert.deepEqual([play(''), play('mo')], [['type a name first'], ['']]);
+  const map = onMap();
+  at(map, 'map').run.beaten.woods = 1;
+  const areas = pageFor(map, UNDECIDED, STILL).widgets.flatMap((widget) => (widget.kind === 'card' ? [[widget.press === null, widget.hint]] : []));
+  assert.deepEqual(areas, areas.map((_, i) => (i === 0 ? [true, "you beat this area's boss. Beat the other areas first"] : [false, ''])));
 });
 
 const PEG = 19; // the round tag hangs at the left of it

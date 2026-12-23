@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { newGame } from '../src/rules/game.ts';
 import type { Game } from '../src/rules/game.ts';
 import { AREA_IDS, area, STARTERS } from '../src/rules/species.ts';
-import { CREAM, INK } from '../src/ui/brush.ts';
+import { CREAM, GOLD, INK } from '../src/ui/brush.ts';
 import { rgbOf, sizeOf } from '../src/ui/dots.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
 import type { Choice, Showing } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
-import { SHUT, STONE } from '../src/ui/pill.ts';
+import { homeSkin } from '../src/ui/homes.ts';
+import { KINS, SHUT, STONE } from '../src/ui/pill.ts';
 import { LOOKS } from '../src/ui/plain.ts';
 import { recordPage } from '../src/ui/record.ts';
 import { NO_RECORDS } from '../src/ui/records.ts';
@@ -70,6 +71,26 @@ check('a label cannot be pressed, looks like the health plate and not like a but
     for (const { colour } of said) assert.ok((luminance(CREAM) + 0.05) / (luminance(colour) + 0.05) >= 4.5, `${colour} on cream`);
   }
 });
+const inLab = (mixing: boolean, choice: Partial<Choice> = {}): readonly Widget[] => pageFor(lab(mixing), { ...UNDECIDED, ...choice }, STILL).widgets;
+const wordsOn = ({ part, now }: Of<'sum'>): string => { const first = now?.[0]; return first === undefined ? part : `${first.stat} ${first.value}`; }; // the part while nobody knows the numbers
+check('the plates between the two animals of the lab cannot be pressed, look like the health plate, and can be read', () => {
+  const states: readonly Partial<Choice>[] = [{}, { parents: ['dog', 'lynx'] }, { parents: ['dog', 'wolf'] }, { parents: ['mammoth', 'smilodon'], mix: { head: 1, body: 0, legs: 1, tail: 1 } }];
+  const plates = states.flatMap((choice) => inLab(true, choice).filter((widget) => widget.kind === 'sum' || widget.kind === 'between'));
+  assert.deepEqual(['sum', 'between'].map((kind) => plates.filter((plate) => plate.kind === kind).length), [16, 2]);
+  for (const plate of plates) {
+    const { boxes, said } = painted(plate);
+    assert.deepEqual(['press' in plate, boxes, said[0]?.words], [false, [INK, CREAM], plate.kind === 'sum' ? wordsOn(plate) : 'ability']);
+    for (const { colour } of said) assert.ok((luminance(CREAM) + 0.05) / (luminance(colour) + 0.05) >= 4.5, `${colour} on cream`);
+  }
+});
+check('the name under a pod is in the colour of its home, gold while you choose, violet while the pod is empty, and grey and shut while it is locked', () => {
+  const [farm, mountains] = (['farm', 'mountains'] as const).map((home) => homeSkin({ home, extinct: false }).face);
+  const grounds = new Set([farm, mountains, GOLD, KINS.plain.face, STONE.face]);
+  const signs = (mixing: boolean, choice: Partial<Choice> = {}) => inLab(mixing, choice).flatMap((widget) => (widget.kind === 'sign' ? [[painted(widget).boxes.filter((colour) => grounds.has(colour)).join(), widget.press !== null]] : []));
+  const both = { parents: ['dog', 'lynx'] } as const;
+  assert.deepEqual([signs(true, both), signs(true, { ...both, pod: 1 })], [[[farm, true], [mountains, true]], [[farm, true], [GOLD, true]]]);
+  assert.deepEqual([signs(true), signs(false)], [[[farm, true], [KINS.plain.face, true]], [[farm, true], [STONE.face, false]]]);
+});
 const isAim = (widget: Widget): boolean => widget.kind === 'chip' && ['head', 'body', 'legs', 'tail'].includes(widget.title) && widget.kin === 'plain';
 check('whatever cannot be pressed is grey, and nothing that can be pressed is', () => {
   const listed = buttonsOn(lab(true), { pod: 1, parents: ['dog', 'goat'], leaf: 2 }).map((widget): Button => (widget.kind === 'chip' && widget.origin !== null ? Object.assign(widget, { origin: { home: 'farm', extinct: false } }) : widget)); // without their faces, which need a real canvas
@@ -85,4 +106,16 @@ check('a broken part is not that grey: it can still be aimed at', () => {
   assert.equal(away.press, null);
   for (const widget of [broken, away]) assert.ok(!painted(widget).boxes.includes(STONE.face));
   assert.ok(painted(away).boxes.includes(SHUT.plain.face));
+});
+const partsDrawn = (touch: 'none' | 'over', choice: Partial<Choice> = {}): string[] => inLab(true, choice).flatMap((widget) => {
+  if (widget.kind !== 'part') return [];
+  const pen = recorder();
+  paint(pen, widget, touch);
+  return [pen.boxes.join()];
+});
+check('what cannot be pressed in the lab does not light up under the pointer', () => {
+  const both = { parents: ['dog', 'pig'] } as const;
+  assert.ok(partsDrawn('over').length > 0);
+  assert.deepEqual(partsDrawn('over'), partsDrawn('none'));
+  assert.notDeepEqual(partsDrawn('over', both), partsDrawn('none', both));
 });

@@ -16,6 +16,7 @@ const SMALL = 0.85;
 const STONE: Skin = { face: '#3a414e', ledge: '#252a34', ink: '#b4bcc9', rim: 0.26 };
 const GIFT = skin('#25845a', '#134a33');
 const FREE = skin('#54418a', '#33265c');
+export const OTHER = skin('#40567a', '#25344d'); // could be picked, and is not: the same for every animal and for abilities
 
 // The name in the foot of a pod, over the scenery of its home: press it to choose another animal.
 export type Sign = { readonly box: Box; readonly id: SpeciesId | null; readonly power: boolean; readonly on: boolean; readonly title: string };
@@ -36,7 +37,7 @@ export const paintSign = (pen: Pen, sign: Sign, touch: Touch): void => {
 
 export type Share = { readonly box: Box; readonly part: Part; readonly side: PodSide; readonly id: SpeciesId; readonly stats: readonly (readonly [Stat, number])[] | null; readonly on: boolean; readonly lost?: Readonly<Partial<Record<Stat, number>>> }; // stats: null for a special cross, whose numbers are its own whatever it takes; lost: what a cross with too many points gives up of each
 export const paintPart = (pen: Pen, { box, id, stats, on, lost = {} }: Share, touch: Touch): void => {
-  const look = on ? PICKED : homeSkin(originOf(id));
+  const look = on ? PICKED : OTHER;
   const [x, y, w, h] = paintPill(pen, box, look, touch);
   const row = y + h / 2 - 3.6;
   if (stats === null) pen.text(species(id).name, x + w / 2, row, look.ink, { align: 'middle', room: w - 12, edge: edgeOf(look) });
@@ -60,16 +61,20 @@ export const paintSum = (pen: Pen, { box, part, now }: Sum): void => {
   paintCream(pen, box);
   const row = y + h / 2 - 3.6;
   pen.dots(pictureOf(`aim ${part}`, undefined, (colour) => (colour === '#010101' ? DARK : CREAM), 'label'), x + 5, row);
-  pen.text(part, x + 18, row, DARK);
-  if (now === null) pen.text('?', x + w - 8, row, BROWN, { align: 'right' });
-  else for (const [i, { value, lost }] of now.entries()) pen.text(String(value), x + w - 8 - (now.length - 1 - i) * 12, row, lost > 0 ? RED : BROWN, { align: 'right' });
+  if (now === null) {
+    pen.text(part, x + 18, row, DARK);
+    pen.text('?', x + w - 8, row, BROWN, { align: 'right' });
+    return;
+  }
+  const room = (w - 20) / Math.max(1, now.length);
+  for (const [i, { stat, value, lost }] of now.entries()) pen.text(`${stat} ${value}`, x + 18 + i * room, row + 0.5, lost > 0 ? RED : DARK, { size: SMALL, room });
 };
 
 export type Gift = { readonly box: Box; readonly side: PodSide | null; readonly name: string; readonly text: string; readonly on: boolean; readonly lacks: boolean }; // side: null for a special cross, whose one ability is its own; lacks: it cannot be picked, and the text says why
 const giftLook = ({ side, on, lacks }: Gift): { readonly look: Skin; readonly line: string } => {
   if (lacks) return { look: STONE, line: '#ffb0a0' };
   if (side === null) return { look: GIFT, line: '#ffe9a8' };
-  return on ? { look: PICKED, line: DARK } : { look: GIFT, line: '#d8f5e0' };
+  return on ? { look: PICKED, line: DARK } : { look: OTHER, line: '#dbe6f5' };
 };
 export const paintGift = (pen: Pen, gift: Gift, touch: Touch): void => {
   const { look, line } = giftLook(gift);

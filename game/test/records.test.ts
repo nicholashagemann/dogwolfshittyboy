@@ -80,7 +80,7 @@ check('a save from before there were records still brings its run back', () => {
   const { saved, game, records } = livesOf(1);
   const old = write(saved, game, records).split(' ').map((part, i) => (i === 2 || i === 3 ? part.split('/').slice(0, 2).join('/') : part)).join(' ');
   assert.ok(!old.includes('/0,0,0'));
-  assert.deepEqual(back(old), { game: { ...game }, records });
+  assert.deepEqual(back(old), { game: { ...game }, records, pool: relive(saved).pool });
 });
 check('damaged records are empty ones, and the run is still there', () => {
   const { saved, game } = livesOf(1);

@@ -33,10 +33,10 @@ const bodyNews = (before: Game, after: Game, was: Creature | null, is: Creature 
   return [given === undefined ? 'your last body: DNA' : `your last body: DNA, ${mutation(given).name}`];
 };
 
-// Focus has to last a whole area, so it says when it is full again. A minotaur has no use for it.
+// Focus has to last a whole area, except for a good boy, so it says when it is full again. A minotaur has no use for it.
 const focusNews = (before: Game, after: Game, is: Creature | null): string[] => {
   if (is === null || perk(is, 'blood focus') > 0) return [];
-  if (before.scene.at === 'map' && after.scene.at === 'fight') return [`${after.scene.fight.you.focus} focus for the whole area`];
+  if (before.scene.at === 'map' && after.scene.at === 'fight') return [`you have ${after.scene.fight.you.focus} focus ${perk(is, 'good boy') > 0 ? 'in every fight' : 'for this area'}`];
   const left = after.events.at(-1)?.after.you.focus;
   return after.scene.at === 'spoils' && left !== undefined && after.scene.self.focus > left ? ['focus is full again'] : [];
 };

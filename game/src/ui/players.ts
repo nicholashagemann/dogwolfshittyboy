@@ -1,7 +1,7 @@
 import type { Game } from '../rules/game.ts';
 import type { Records } from './records.ts';
 import { read, write } from './save.ts';
-import type { Saved } from './save.ts';
+import type { poolAfter, Saved } from './save.ts';
 
 // Everyone who plays in this browser, whoever played last first. Nothing leaves the browser, and there is no password.
 type Player = { readonly name: string; readonly save: string };
@@ -29,5 +29,5 @@ const isFree = (players: Players, name: string): boolean => name !== '' && !play
 export const rename = (players: Players, from: string, to: string): Players =>
   (isFree(players, to) ? players.map((player) => (player.name === from ? { ...player, name: to } : player)) : players);
 export const forget = (players: Players, name: string): Players => players.filter((player) => player.name !== name);
-export const keep = ([now, ...others]: Players, saved: Saved, game: Pick<Game, 'mixing' | 'found' | 'grave' | 'scene'>, records: Records): Players => (now === undefined ? [] : [{ name: now.name, save: write(saved, game, records) }, ...others]);
+export const keep = ([now, ...others]: Players, saved: Saved, game: Pick<Game, 'mixing' | 'found' | 'grave' | 'scene'>, records: Records, pool: ReturnType<typeof poolAfter> = []): Players => (now === undefined ? [] : [{ name: now.name, save: write(saved, game, records, pool) }, ...others]);
 export const savedOf = ([now]: Players): Saved | null => read(now?.save ?? '');

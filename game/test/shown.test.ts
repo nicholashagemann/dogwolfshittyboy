@@ -52,6 +52,7 @@ const gifts = (widgets: readonly Widget[]) => widgets.flatMap((widget) => (widge
 check('in the lab the ability of a special pair is a mystery until it is made, and is the only one', () => {
   assert.deepEqual(gifts(labWith(['dog', 'wolf'], [])), [{ name: '???', text: 'an ability of its own', press: null }]);
   assert.deepEqual(gifts(labWith(['dog', 'wolf'], ['dogwolf'])), [{ name: secret('dogwolf').ability, text: secret('dogwolf').text, press: null }]);
+  assert.ok(!JSON.stringify(labWith(['dog', 'wolf'], []).filter(({ kind }) => kind === 'gift')).includes(secret('dogwolf').ability)); // not in its label either
   assert.equal(gifts(labWith(['dog', 'lynx'], [])).length, 2);
 });
 

@@ -186,6 +186,6 @@ const paintStill = (pen: Pen, widget: Exclude<Widget, InLab | Of<'card' | 'chip'
 export const paint = (pen: Pen, widget: Widget, touch: Touch = 'none'): void => {
   if (widget.kind === 'card') paintCard(pen, widget, touch);
   else if (widget.kind === 'chip') paintChip(pen, widget, touch);
-  else if (isInLab(widget)) paintInLab(pen, widget, touch);
+  else if (isInLab(widget)) paintInLab(pen, widget, 'press' in widget && widget.press === null ? 'none' : touch); // only what can be pressed answers
   else paintStill(pen, widget);
 };
