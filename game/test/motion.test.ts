@@ -30,6 +30,6 @@ check('poses come in order, the hit lands inside the motion, and it ends standin
   }
 });
 const named = (id: 'horse' | 'bull' | 'cat', move: 'leg' | 'body' | 'special') => motionOf(born(purebred(id)), move);
-check('a horse kicks backwards, a bull stomps and hooks, a cat headbutts, a horse uses its body', () => {
-  assert.deepEqual([named('horse', 'leg'), named('bull', 'leg'), named('bull', 'special'), named('cat', 'body'), named('horse', 'body')], ['buck', 'stomp', 'hook', 'butt', 'crash']);
+check('a horse kicks backwards, a bull stomps and sweeps its horns, a cat headbutts, a horse uses its body', () => {
+  assert.deepEqual([named('horse', 'leg'), named('bull', 'leg'), named('bull', 'special'), named('cat', 'body'), named('horse', 'body')], ['buck', 'stomp', 'sweep', 'butt', 'crash']);
 });

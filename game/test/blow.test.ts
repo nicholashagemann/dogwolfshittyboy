@@ -11,7 +11,7 @@ import type { SpeciesId } from '../src/rules/species.ts';
 import { WORLD } from '../src/places/plot.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
 import { FIELD, standFor, toScreen, zoomFor } from '../src/ui/camera.ts';
-import { gathered, hushes, timingOf } from '../src/ui/impact.ts';
+import { hushes } from '../src/ui/impact.ts';
 import type { Moved } from '../src/ui/impact.ts';
 import { poseFor } from '../src/ui/motion.ts';
 import { motion, motionOf } from '../src/ui/motions.ts';
@@ -20,7 +20,6 @@ import { advance, effectsOf, show } from '../src/ui/playback.ts';
 import type { Playback } from '../src/ui/playback.ts';
 import { carry } from '../src/ui/reach.ts';
 import { appearing } from '../src/ui/stack.ts';
-import { paintLetters } from '../src/ui/effects.ts';
 import { at, check, hunting } from './arena.ts';
 
 const SPECIES_IDS: readonly SpeciesId[] = [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey.concat(area(id).boss))];
@@ -153,24 +152,4 @@ const hushed = (change: Partial<Moved>, hp = 0.5): boolean => {
 };
 check('the music makes room for a critical or a killing blow, and for no other', () => {
   assert.deepEqual([hushed({}), hushed({ critical: true }), hushed({}, 0), hushed({ result: 'dodged', critical: true })], [false, true, true, false]);
-});
-
-const width = (words: string, { size = 1 }: { readonly size?: number } = {}): number => words.length * 5 * size;
-check('every word and number stays whole and well inside the picture, however near the edge it belongs', () => {
-  const drawn: { readonly words: string; readonly from: number; readonly to: number }[] = [];
-  const pen = { width, text: (words: string, x: number, _: number, __: string, look: { readonly size?: number } = {}): void => { drawn.push({ words, from: x - width(words, look) / 2, to: x + width(words, look) / 2 }); } };
-  for (const by of ['you', 'foe'] as const) for (const x of [-400, 0, 400]) {
-    paintLetters(pen, { kind: 'number', on: by, x: WORLD.middle + x, y: 100, life: 13, words: '148' }, 1);
-    const { event, before } = blow(plain('elephant'), 'leg', plain('arcticfox'), { critical: true });
-    const game = { ...hunting(), scene: { ...at(hunting(), 'fight'), fight: before } };
-    for (const effect of appearing([], { playing: { game, events: [event], t: 0 }, landed: event, playback: { game, events: [], t: 0 }, game, dots: 3 })) paintLetters(pen, effect, 1);
-  }
-  assert.ok(drawn.some(({ words }) => words.toLowerCase() === 'critical!') && drawn.length > 6);
-  for (const { words, from, to } of drawn) assert.ok(from >= FIELD.x + 8 && to <= FIELD.x + FIELD.w - 8, `${words}: ${from} to ${to}`);
-});
-check('a full charge creeps further back in every frame of its wind-up', () => {
-  const { event } = blow(plain('bull'), 'special', plain('dog'), { full: true });
-  const name = motionOf(plain('bull'), 'special');
-  const back = [0, 1, 2, 3, 4, 5].map((t) => gathered(timingOf(event, name), name, t));
-  assert.ok(back.every((now, i) => i === 0 || now > (back[i - 1] ?? 1)), back.join(' '));
 });

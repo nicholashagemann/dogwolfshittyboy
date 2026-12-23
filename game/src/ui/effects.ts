@@ -100,14 +100,13 @@ export const STAND = 26;
 export const TONES: Readonly<Record<Tone, string>> = {
   up: '#a5ecb4', down: '#ff9a8c', status: '#dcb3ff', guard: '#a5e3f0', dodge: '#ffffff', part: '#ffb056', focus: '#ffe98a', charge: '#ff9fd6', over: '#cbc3d8', stand: '#ffd35c',
 };
-type Letterer = Pick<Pen, 'text' | 'width'>;
-const paintSaid = (pen: Letterer, { words, tone, x, y, life, span: [from, to] }: Extract<Effect, { kind: 'said' }>): void => {
+const paintSaid = (pen: Pen, { words, tone, x, y, life, span: [from, to] }: Extract<Effect, { kind: 'said' }>): void => {
   const grown = tone === 'stand' ? 2.3 + Math.max(0, 3 - (STAND - life)) * 0.5 : 1.25; // a Last Stand lands big, and settles
   const room = to - from - 6;
   const half = Math.min(room, pen.width(words, { size: grown })) / 2 + 3;
   pen.text(words, Math.max(from + half, Math.min(to - half, x)), y, TONES[tone], { size: grown, align: 'middle', edge: INK, room });
 };
-export const paintLetters = (pen: Letterer, effect: Effect, zoom: number): void => {
+export const paintLetters = (pen: Pen, effect: Effect, zoom: number): void => {
   if (effect.kind === 'said') paintSaid(pen, effect);
   if (effect.kind !== 'number') return;
   const [x, y] = toScreen([effect.x, effect.y], zoom);

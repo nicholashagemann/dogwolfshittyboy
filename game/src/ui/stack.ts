@@ -5,7 +5,7 @@ import { INSIDE, SAID, STAND } from './effects.ts';
 import type { Effect } from './effects.ts';
 import { endLetters, focusLetters, lettersFor, partLetters } from './letters.ts';
 import type { Letter } from './letters.ts';
-import { besideCall, hangsAt, overhead, partEffects, spotOn } from './blow.ts';
+import { besideCall, hangsAt, overhead, raised, partEffects, spotOn } from './blow.ts';
 import { effectsOf, fightIn, lastEffects } from './playback.ts';
 import type { Frame, Playback } from './playback.ts';
 
@@ -50,14 +50,14 @@ const sidesOf = (fight: Fight, zoom: number): Readonly<Record<Side, readonly [nu
   const [split] = toScreen([(mine + theirs) / 2, 0], zoom);
   return { you: [FIELD.x + INSIDE, split - 2], foe: [split + 2, FIELD.x + FIELD.w - INSIDE] };
 };
-type Over = Readonly<Partial<Record<Side, number>>>; // where the letters of someone who is being struck go
+type Over = Readonly<Partial<Record<Side, { readonly x: number; readonly up: number }>>>; // where the letters of someone who is being struck go
 export const stack = (effects: readonly Effect[], letters: readonly Letter[], fight: Fight, zoom: number, over: Over = {}): Effect[] => {
   const sides = sidesOf(fight, zoom);
   const stand = standFor(fight);
   const all = [...effects];
   for (const { on, words, tone } of letters) {
     const spot = spotOn(stand[on], on === 'you' ? 1 : -1, 'head');
-    const [x, head] = toScreen([over[on] ?? hangsAt(stand[on], on === 'you' ? 1 : -1), spot.y], zoom);
+    const [x, head] = toScreen([over[on]?.x ?? hangsAt(stand[on], on === 'you' ? 1 : -1), spot.y - (over[on]?.up ?? 0)], zoom);
     const height = tallOf(tone);
     const y = freeRow(head - 34 / zoom - (height - HEIGHT.plain), height, rowsOn(all, on, zoom));
     all.push({ kind: 'said', on, words, tone, x, y, span: sides[on], life: tone === 'stand' ? STAND : SAID });
@@ -76,8 +76,8 @@ const partHit = (effects: Effect[], { playing: { events: [event] }, playback }: 
 const overIn = (landed: FightEvent): Over => {
   if (landed.kind !== 'move' || landed.result === 'stunned' || landed.result === 'broken') return {};
   const stand = standFor(landed.after);
-  if (landed.result === 'done') return { [landed.by]: besideCall(stand, landed.by) };
-  return { [landed.by === 'you' ? 'foe' : 'you']: overhead(landed, stand) };
+  if (landed.result === 'done') return { [landed.by]: { x: besideCall(stand, landed.by), up: 0 } };
+  return { [landed.by === 'you' ? 'foe' : 'you']: { x: overhead(landed, stand), up: raised(landed) } };
 };
 
 // Everything that appears at this step of a turn, on top of what is still there.

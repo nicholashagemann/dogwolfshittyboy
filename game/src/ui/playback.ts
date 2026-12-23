@@ -24,7 +24,7 @@ export type Frame = { readonly playback: Playback | null; readonly landed: Fight
 
 const NOTE = 9; // frames spent on anything that is not an attack
 const PAUSE = 5;
-const LAST_PAUSE = 8; // long enough to see it fall
+const LAST_PAUSE = 14; // long enough to see it fall
 const FALL = 3; // frames between the last blow and lying flat
 const STANDING = { length: 18, hit: 1 }; // time to read it
 const LEAVING = { length: 16, hit: 1 };

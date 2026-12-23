@@ -27,6 +27,8 @@ export type Fit = { readonly step: number; readonly rise: number; readonly sink:
 const NOWHERE: Fit = { step: 0, rise: 0, sink: 0 };
 const PALM = { ahead: 13, up: 7 }; // from the wrist to the middle of the palm
 const HIGHEST = 175; // only the head of a grown hogzilla is out of reach
+const UNDER_PLATES = 240; // no tail or horn should go higher than this:
+const STRETCH = 36; // the arms reach up instead, but no further than this
 const smooth = (t: number): number => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
 const fitEyes = (grip: Grip, name: MotionName, t: number): Fit => {
   const { eyes: span } = motion(name);
@@ -36,8 +38,11 @@ const fitEyes = (grip: Grip, name: MotionName, t: number): Fit => {
   const [along, up] = it.reach.spots.eye;
   const hands = pawsAt(grip, name, on);
   const near = smooth((t - 2) / (on - 2)) * smooth((off + 7 - t) / 6);
+  if (near === 0) return NOWHERE;
   const higher = up * it.growth - hands.up - PALM.up;
-  return { step: ((it.x - me.x) * d - along * it.growth - hands.along - PALM.ahead) * d * near, rise: Math.min(HIGHEST, Math.max(0, higher)) * near, sink: Math.max(0, -higher) * near };
+  const most = Math.min(HIGHEST, Math.max(0, higher));
+  const rise = Math.min(most, Math.max(0, most - STRETCH, UNDER_PLATES - tall(me)));
+  return { step: ((it.x - me.x) * d - along * it.growth - hands.along - PALM.ahead) * d * near, rise: rise * near, sink: (rise - Math.min(higher, HIGHEST)) * near };
 };
 
 type Paws = { readonly along: number; readonly up: number; readonly off: number };
@@ -72,11 +77,15 @@ export const walkUp = (grip: Grip, name: MotionName, t: number): Fit => {
   return { ...fit, step: fit.step + stepFor(grip, name, t) };
 };
 
+// A boar throws a wolf high, a mammoth hardly at all, and nobody throws a mammoth far.
+const HEAVY = 20000; // as much as anyone can throw all the way up
+const weightOf = ({ reach: { top, front, back }, growth }: Standing): number => top * (front + back) * growth ** 2;
+const liftOf = (me: Standing, it: Standing): number => Math.min(1, (weightOf(me) / weightOf(it)) * 1.5, HEAVY / weightOf(it));
 export const heldBy = (grip: Grip, name: MotionName, t: number): Held => {
   const closed = closesAt(name);
   const { hold, over: turned, rise } = poseFor({ kind: 'taking', motion: name, t }, 1, 0, 0);
-  if (closed < 0) return { shift: 0, rise, over: turned };
   const [me, it, d] = sidesOf(grip);
+  if (closed < 0) return { shift: 0, rise: rise * liftOf(me, it), over: turned };
   if (t < closed) return { shift: 0, rise: 0, over: false };
   if (tall(it) > tall(me) * TOO_BIG) return { shift: -YANK * hold * Math.min(1, (t - closed) / 2) * d, rise: 0, over: false };
   const [then, now] = [pawsAt(grip, name, closed), pawsAt(grip, name, t)];

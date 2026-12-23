@@ -4,6 +4,7 @@ import type { Creature } from '../rules/creature.ts';
 import type { MoveId, Part } from '../rules/moves.ts';
 import { RULES } from '../rules/balance.ts';
 import { growthOf, ripeOf } from '../rules/creature.ts';
+import { SPECIAL_MOTIONS } from './specials.ts';
 
 // Every way an animal can move, as key poses at twelve frames a second. The first pose is the tell: what it holds while it threatens, and where the attack starts.
 export type Amount = 'over' | 'hold' | 'shut' | 'off' | 'rise' | 'dy' | 'tilt' | 'head' | 'hx' | 'hy' | 'jaw' | 'tail' | 'turn' | 'glare' | 'quake' | 'fade';
@@ -12,7 +13,7 @@ export type Change = Partial<Record<Amount, number>> & Partial<Record<Limb, read
 type Key = readonly [frame: number, pose: Change];
 export type Gesture = 'bite' | 'claw' | 'slam' | 'howl' | 'guard'; // what the hit looks like
 export type Keys = readonly Key[];
-type Motion = { readonly gesture: Gesture; readonly hit: number; readonly first?: number; readonly eyes?: readonly [on: number, off: number]; readonly keys: readonly Key[]; readonly them?: readonly Key[] }; // first: when it hits the other part, if it hurts two; eyes: the frames its hands lie over the enemy's eyes; them: what it does to the enemy meanwhile, if it lands
+export type Motion = { readonly gesture: Gesture; readonly hit: number; readonly first?: number; readonly eyes?: readonly [on: number, off: number]; readonly keys: readonly Key[]; readonly them?: readonly Key[] }; // first: when it hits the other part, if it hurts two; eyes: the frames its hands lie over the enemy's eyes; them: what it does to the enemy meanwhile, if it lands
 
 const BITING = { off: 72, dy: 1, tilt: 0.08, head: 0.05, hx: 6 };
 const BUTTING = { off: 78, dy: 3, tilt: 0.14, head: 0.95, hx: 12, hy: 13 };
@@ -56,6 +57,7 @@ const SPREAD = { tilt: -0.5, head: 0.3, paw: [16, -76], far: [28, -92], jaw: 0.4
 const COVERING = { off: 92, tilt: -0.3, head: 0.12, paw: [36, -66], far: [41, -69], rear: [6, -4, -0.2], jaw: 0.2 };
 
 const MOTIONS = {
+  ...SPECIAL_MOTIONS,
   // mouths
   bite: { gesture: 'bite', hit: 7, keys: [[0, { head: 0.24, hy: 15, hx: 8, jaw: 0.24, tilt: 0.05, dy: 2 }], [3, { off: -9, dy: 5, tilt: 0.04, head: 0.28, hy: 17, hx: 4, jaw: 0.6 }], [6, { ...BITING, off: 66, jaw: 0.75 }], [7, { ...BITING, jaw: 0.75 }], [8, { ...BITING, jaw: 0 }], [9, BITING], [13, {}]] },
   snap: { gesture: 'bite', hit: 7, keys: [[0, { head: 0.2, hy: 13, hx: 9, jaw: 0.26, tilt: 0.06, dy: 3 }], [3, { off: -10, dy: 7, tilt: 0.05, head: 0.24, hy: 15, hx: 5, jaw: 0.55 }], [6, { ...BITING, off: 66, jaw: 0.7 }], [7, { ...BITING, jaw: 0.7 }], [8, { ...BITING, jaw: 0.08 }], [9, { ...BITING, head: 0.4, hy: 7, jaw: 0.08 }], [11, { ...BITING, off: 66, head: -0.2, hy: 1, jaw: 0.08 }], [13, { ...BITING, off: 58, head: 0.3, hy: 5, jaw: 0.08 }], [17, {}]] },
@@ -170,11 +172,12 @@ const BODIES: Choices = {
   ...all('rump', 'porcupine', 'wombat'),
 };
 const SPECIALS: Choices = {
-  ...all('charge', 'moose'), ...all('hook', 'bull', 'boar', 'rhino', 'sable', 'elephant', 'giraffe'),
+  ...all('charge', 'moose'), ...all('hook', 'elephant', 'giraffe'),
+  bull: 'sweep', boar: 'jerk', bighorn: 'ram', bison: 'trample', snowleopard: 'leap', rhino: 'drive',
   ...all('chomp', 'hyena', 'hippo'), ...all('hamstring', 'wolf'), ...all('spray', 'skunk'), ...all('beat', 'gorilla'), ...all('roar', 'lion'),
-  ...all('butt', 'bighorn', 'armadillo'), ...all('crash', 'bison'), ...all('stomp', 'polarbear'), ...all('rampage', 'grizzly'), ...all('vanish', 'lynx'), ...all('maul', 'anteater'),
+  ...all('butt', 'armadillo'), ...all('stomp', 'polarbear'), ...all('rampage', 'grizzly'), ...all('vanish', 'lynx'),
   gigantopithecus: 'grab', smilodon: 'stab', irishelk: 'rake', mammoth: 'tusks', daeodon: 'crush', megatherium: 'cleave', // the extinct animals' signature moves
-  ...all('pounce', 'cougar', 'cheetah', 'arcticfox', 'snowleopard'), spidermonkey: 'slap',
+  ...all('pounce', 'cougar', 'cheetah', 'arcticfox'), spidermonkey: 'slap',
 };
 const BY_PART: Readonly<Record<Part, MotionName>> = { head: 'bite', legs: 'swipe', body: 'slam', tail: 'rump' };
 
@@ -183,8 +186,11 @@ const trick = (id: SpeciesId): MotionName => {
   return SPECIALS[id] ?? (special.kind === 'move' ? BY_PART[special.move.part] : 'slam');
 };
 
-// A boss's signature move shows more at full charge.
-const AT_FULL: Readonly<Partial<Record<MotionName, MotionName>>> = { grab: 'grabbed', stab: 'stabbed', rake: 'raked', tusks: 'tusked', crush: 'crushed', cleave: 'cleaved', slap: 'peekaboo' };
+// A signature move, and a special with a motion of its own, shows more at full charge.
+const AT_FULL: Readonly<Partial<Record<MotionName, MotionName>>> = { grab: 'grabbed', stab: 'stabbed', rake: 'raked', tusks: 'tusked', crush: 'crushed', cleave: 'cleaved', sweep: 'swept', jerk: 'jerked', leap: 'plunge', ram: 'rammed', trample: 'trampled', drive: 'driven', slap: 'peekaboo' };
+// A bison runs out of the picture on one side and comes back in on the other. Nobody else may step back out of it.
+export const fromBehind = (name: MotionName): boolean => name === 'trample' || name === 'trampled';
+export const runsOn = (name: MotionName): boolean => name === 'trample' || name === 'drive';
 export const atFull = (name: MotionName): MotionName => AT_FULL[name] ?? name;
 // Peekaboo is itself from the charge that blinds.
 export const motionAt = (creature: Creature, id: MoveId, charge: number): MotionName => {

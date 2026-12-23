@@ -24,7 +24,7 @@ import { WORLD } from '../places/plot.ts';
 import { poseFor } from './motion.ts';
 import type { Doing, Stage } from './motion.ts';
 import { carry, hides } from './reach.ts';
-import { motionAt } from './motions.ts';
+import { fromBehind, motionAt } from './motions.ts';
 import { oddsOf } from '../rules/aim.ts';
 import { effectsFor, hintFor, killsFor, levelShown, oddsIn, powerOf } from './facts.ts';
 import type { Effect } from './facts.ts';
@@ -151,6 +151,7 @@ const inOrder = (fight: Fight, stand: Stand, doing: Cast['doing']): readonly Sid
   return hidden ? [by, other(by)] : [other(by), by];
 };
 const LOOSE: ReadonlySet<Doing['kind']> = new Set(['taking', 'leaving']);
+const isLoose = (does: Doing): boolean => LOOSE.has(does.kind) || (does.kind === 'acting' && fromBehind(does.motion));
 const beastsIn = (fight: Fight, { stand, doing, marks, glint, dark = 0 }: Cast, showing: Showing): Beast[] =>
   inOrder(fight, stand, doing).map((side) => {
     const { x, growth } = stand[side];
@@ -159,7 +160,7 @@ const beastsIn = (fight: Fight, { stand, doing, marks, glint, dark = 0 }: Cast, 
     const { tick, flash } = showing;
     const { creature, hp, status } = fight[side];
     const { shift, ...free } = placed({ does, plain: poseFor(does, hp, tick, side === 'you' ? 3 : 8), gripOf, side, target: geneOf(fight[other(side)].creature) });
-    const stage = LOOSE.has(does.kind) ? free : { ...free, off: Math.max(free.off, -roomBehind(stand, side)) }; // nobody steps back out of the picture
+    const stage = isLoose(does) ? free : { ...free, off: Math.max(free.off, -roomBehind(stand, side)) }; // nobody steps back out of the picture
     return {
       x: x + shift + tremble(status.fear, showing), growth, creature, broken: woundsOf(fight[side]), lunge: stand.lunge, flip: side === 'foe', flash: flash === side,
       stage: { ...stage, shed: showing.shed?.[side] ?? 1 }, mark: marks[side], glint: glint && side === 'foe',

@@ -11,11 +11,12 @@ import type { MotionName } from './motions.ts';
 
 // A blow has to touch. The motions say how an animal strikes; this carries it as far, as high and as low as whoever it strikes at.
 export type Lunge = Grip & { readonly target: Gene; readonly aim: Part; readonly sink?: number; readonly past?: number };
-type Tool = 'jaws' | 'skull' | 'chest' | 'rump' | 'paw' | 'hind'; // what it strikes with
+type Tool = 'jaws' | 'skull' | 'chest' | 'rump' | 'paw' | 'hind' | 'toes'; // what it strikes with
 type Point = readonly [ahead: number, up: number];
 const TOOLS: Readonly<Partial<Record<MotionName, Tool>>> = {
   bite: 'jaws', snap: 'jaws', hamstring: 'jaws', chomp: 'jaws', nip: 'jaws',
   swipe: 'paw', flurry: 'paw', maul: 'paw', rampage: 'paw', punch: 'paw', slap: 'paw', chop: 'paw', stomp: 'paw', vanish: 'paw', buck: 'hind',
+  sweep: 'skull', swept: 'skull', jerk: 'skull', jerked: 'skull', ram: 'skull', rammed: 'skull', trample: 'skull', trampled: 'skull', drive: 'skull', driven: 'skull', leap: 'toes', plunge: 'toes',
   slam: 'chest', crash: 'chest', pounce: 'chest', rump: 'rump', butt: 'skull', hook: 'skull', charge: 'skull',
 };
 const TOP = 105; // the highest that is still in the picture, on a hogzilla
@@ -28,10 +29,12 @@ const clamp = (low: number, value: number, high: number): number => Math.min(hig
 // The near side of the part it aims at: how far in front of the middle of the enemy, and between which heights.
 type Goal = { readonly ahead: number; readonly low: number; readonly high: number; readonly foot: number; readonly shin: number }; // foot, shin: how far ahead the front of its legs is on the ground, and up at the shoulder
 const at = (ahead: number): Pick<Goal, 'ahead' | 'foot' | 'shin'> => ({ ahead, foot: ahead, shin: ahead });
+export const isOnTop = (name: MotionName): boolean => TOOLS[name] === 'toes';
 const goalOn = (target: Gene, aim: Part, name: MotionName): Goal => {
   const { lip, skull, chest, rump, toes, shoulder, size } = pointsOf(target, {});
   const [foot, shin] = [toes[0], shoulder[0]];
   const [breast, back] = [chest[1], reachOf(target).spots.body[1] + 9 * size];
+  if (isOnTop(name)) return { ...at(chest[0] * -0.35), low: Math.max(back - 6 * size, breast + 6 * size), high: Math.max(back - 6 * size, breast + 6 * size) }; // it lands on the back, whatever it aims at
   if (aim === 'head') return { ...at((lip[0] + skull[0]) / 2), low: Math.min(lip[1], skull[1]), high: skull[1] + 6 * size };
   if (aim === 'legs') return { ahead: shin, foot, shin, low: 4, high: breast * 0.5 };
   if (aim === 'tail') return { ...at(rump[0] + 14 * size), low: rump[1] * 0.7, high: rump[1] };
@@ -139,6 +142,17 @@ export const edgeAt = (blow: Lunge, name: MotionName): number | null => {
   return turned ? to.touch[0] : Math.max(to.touch[0], off * blow.stand.lunge + to.further + me.reach.front * me.growth);
 };
 
+// Where the nose and the middle of the back are of someone who lands on top.
+export const riderAt = (blow: Lunge, name: MotionName): { readonly nose: number; readonly back: number } | null => {
+  const to = aimed(blow, name);
+  if (to === null) return null;
+  const pose = plus(poseFor({ kind: 'acting', motion: name, t: motion(name).hit }, 1, 0, 0), to.fix);
+  const { lip, rump } = pointsOf(blow.gene, pose);
+  const { growth } = blow.stand[blow.by];
+  const from = pose.off * blow.stand.lunge + to.further;
+  return { nose: from + lip[0] * growth, back: from + (rump[0] + (lip[0] - rump[0]) * 0.3) * growth };
+};
+
 // Whoever strikes is in front, unless a much bigger one would then hide more than half of the other.
 export const hides = (blow: Lunge, name: MotionName): boolean => {
   const to = aimed(blow, name);
@@ -211,5 +225,6 @@ export const carry = (blow: Lunge, name: MotionName, t: number, stage: Stage): C
     return [x + right, y + down, spin + turn];
   };
   const feet = { paw: foot('paw'), far: foot('far'), rear: foot('rear'), rearFar: foot('rearFar') };
-  return { ahead: much * to.further, stage: { ...plus(stage, to.fix, much), ...feet, rise: stage.rise + to.rise * high + hop - (blow.aim === 'tail' && !hides(blow, name) ? NEARER * much : 0) } };
+  const moving: Stage = { ...plus(stage, to.fix, much), ...feet, rise: stage.rise + to.rise * high + hop - (blow.aim === 'tail' && !hides(blow, name) ? NEARER * much : 0) };
+  return { ahead: much * to.further, stage: lifted(blow, moving) }; // no head goes into the ground, on the way there or back
 };

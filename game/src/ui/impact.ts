@@ -39,7 +39,7 @@ export const frameAt = ({ wind, hold }: Timing, name: MotionName, t: number): nu
 export const gathered = ({ wind }: Timing, name: MotionName, t: number): number => {
   const back = windUp(name);
   if (wind === 0 || t >= back + wind + 2) return 0;
-  return t <= back + wind ? t / (back + wind) : 0.5; // it goes on creeping back: a still would look like a hang
+  return t <= back + wind ? Math.min(1, t / (back + 1)) : 0.5;
 };
 
 const SHAKES = [2, 3, 4, 5] as const; // the first for what gets past a guard

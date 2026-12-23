@@ -86,3 +86,11 @@ check('the punch leaves its spark on the face, however high that is', () => {
     assert.ok(spark?.kind === 'spark' && Math.hypot(spark.x - foe.x + along, WORLD.floor - spark.y - up) < 20, `${id}: ${JSON.stringify(spark)}`);
   }
 });
+check('nobody on monkey legs jumps up behind the name plates: the arms do the last bit', () => {
+  for (const who of MONKEYS.filter(({ body }) => body !== 'elephant')) {
+    const stand = standFor({ you: fighter(born(who), 'player'), foe: fighter(born(purebred('giraffe')), 'prey') });
+    const { rise, sink } = walkUp({ stand, by: 'you', gene: geneOf(born(who)) }, 'peekaboo', ON);
+    const top = stand.you.reach.top * stand.you.growth + rise;
+    assert.ok(top <= 252 && sink >= -36.1, `${who.body}: ${top} high, arms ${-sink} further`);
+  }
+});

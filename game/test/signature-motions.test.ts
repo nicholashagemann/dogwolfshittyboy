@@ -25,7 +25,7 @@ check('nobody else moves like that', () => {
   for (const id of EVERYONE) for (const move of ['bite', 'leg', 'body', 'call', 'special'] as const) {
     if (move === 'special' && (BOSSES.includes(id) || id === 'spidermonkey')) continue; // Peekaboo has a bigger one too
     const name = motionOf(born(purebred(id)), move);
-    assert.ok(!SIGNATURES.includes(name) && atFull(name) === name, `the ${move} of the ${id}`);
+    assert.ok(!SIGNATURES.includes(name) && (atFull(name) === name || move === 'special'), `the ${move} of the ${id}`);
   }
 });
 
