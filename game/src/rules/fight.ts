@@ -1,5 +1,5 @@
 import { RULES } from './balance.ts';
-import { inflicts, moveAt, moveOf, perk, ripeOf } from './creature.ts';
+import { ATTACKS, inflicts, moveAt, moveOf, perk, ripeOf } from './creature.ts';
 import type { Creature } from './creature.ts';
 import { hits, isCritical } from './aim.ts';
 import { concentrate } from './focus.ts';
@@ -9,6 +9,7 @@ import { rusesOf, standsOf } from './lives.ts';
 import { isCalm, scheme } from './mind.ts';
 import { PARTS, STATUSES } from './moves.ts';
 import type { FullMove, MoveId, Part, Stance, Status } from './moves.ts';
+import { sample } from './rng.ts';
 import type { Dice } from './rng.ts';
 import type { Stat } from './species.ts';
 import { addCharge, afflict, brokenParts, crack, harm, heal, lose, other, over, shift, snap, stand, drink } from './wounds.ts';
@@ -213,7 +214,14 @@ const rest = (table: Table, side: Side, used: MoveId): void => {
   flare(table, side);
 };
 
+// The three basic attacks never start alike, and nobody knows beforehand which one is ahead: that one gets through a first guard.
+const stagger = (dice: Dice, me: Fighter): void => {
+  for (const [i, id] of sample(dice, ATTACKS, ATTACKS.length).entries()) me.charge[id] = Math.min(RULES.full, me.charge[id] + (i - 1) * RULES.apart);
+};
+
 export const begin = (dice: Dice, you: Fighter, foe: Fighter): Fight => {
+  stagger(dice, you);
+  stagger(dice, foe);
   if (perk(you.creature, 'unseen') > 0) foe.status.stun = 1;
   if (perk(you.creature, 'devil horns') > 0 && perk(foe.creature, 'no fear') === 0) foe.status.fear = RULES.horned;
   return { you, foe, turn: 0, first: 'you', blow: 'bite', intent: scheme(dice, foe, you) };

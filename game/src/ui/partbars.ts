@@ -68,7 +68,9 @@ const overHead = ({ pixels, tail, half }: Seen, [x, y]: Place, [middle, belly]: 
   const own = new Set((tail?.spots ?? []).map(([across, down]) => down * SHEET.w + across));
   const crown = pixels.map((value, i) => (own.has(i >> 2) ? 0 : value));
   const back = endOf(pixels, middle, belly, -1, SHEET.h) - BACK;
-  return [x, Math.min(firstRow(pixels, columns(x, half)), firstRow(crown, columns(SHEET.x, SHEET.w), Math.min(back, y)))];
+  const limit = Math.min(back, y);
+  const antlers = firstRow(crown, columns(SHEET.x, SHEET.w), limit);
+  return [x, Math.min(firstRow(pixels, columns(x, half)), antlers < limit ? antlers : Infinity)]; // a boar carries its head low and has nothing up there
 };
 const JAW = 12;
 const underChin = ({ pixels, half }: Seen, [x, y]: Place): Place => [x, Math.max(y, ...columns(x + half / 2, half / 2).map((across) => endOf(pixels, across, y, 1, JAW)))];

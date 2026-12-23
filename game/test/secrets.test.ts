@@ -14,7 +14,7 @@ import { area, AREA_IDS, STATS, species } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { LADDERS } from '../src/rules/moves.ts';
 import type { MoveId } from '../src/rules/moves.ts';
-import { at, check, choose, finish, hunting, landed, SEEDS, strikes, turn } from './arena.ts';
+import { at, check, choose, evenly, finish, hunting, landed, SEEDS, strikes, turn } from './arena.ts';
 import type { Setup } from './arena.ts';
 
 const close = (actual: number, expected: number): void => { assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`); };
@@ -164,10 +164,10 @@ const gallop = (move: 'leg' | 'bite'): number => {
   const [tall, plain] = both('highhorse', { you: 'horse', move }, ({ yours }) => yours.damage);
   return tall / plain;
 };
-check('high horse: its head cannot break until its legs do, and its kicks land harder', () => {
+check('high horse: its head cannot break until its legs do, and its kicks land harder', evenly(() => {
   assert.deepEqual([shut(1, 'highhorse'), shut(0, 'highhorse'), shut(1, null)], [false, true, true]);
   close(gallop('leg') / gallop('bite'), 1 + RULES.stilts);
-});
+}));
 check('loudmouth: a call shifts twice as far', () => { assert.deepEqual([quieted(null), quieted('loudmouth')], [-2, -4]); });
 check('nine tails: a clean hit moves one charge across', () => {
   const [thief, plain] = both('ninetails', { you: 'dog', move: 'bite' }, ({ fight }) => [fight.you.charge.leg, fight.foe.charge.bite]);

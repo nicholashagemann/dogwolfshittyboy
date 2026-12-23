@@ -8,17 +8,19 @@ import { isCalm, usable } from './mind.ts';
 import type { Fight, FightEvent, Fighter, Plan } from './fight.ts';
 import { canFocus } from './focus.ts';
 import { canFeast, clear, isTrick, remainsOf } from './larder.ts';
-import { getAway, rally } from './lives.ts';
+import { getAway, playDeadAgain } from './lives.ts';
 import { MOVES, mutation, PARTS } from './moves.ts';
 import type { MutationId, Part } from './moves.ts';
 import { packOf } from './pack.ts';
 import type { Dice } from './rng.ts';
+import { buy, purchases } from './shop.ts';
+import type { Purchase } from './shop.ts';
 import { AREA_IDS, STARTERS } from './species.ts';
 import type { AreaId, SpeciesId } from './species.ts';
 import { uniqueFor } from './uniques.ts';
-import { hurtParts, recuperate } from './wounds.ts';
+import { recuperate } from './wounds.ts';
 
-export type Run = { dna: number; readonly beaten: Record<AreaId, number>; readonly trophies: SpeciesId[]; readonly bosses: Genome[]; offer: MutationId[]; readonly eaten: Partial<Record<AreaId, number[]>> }; // bosses: each one beaten, in order; eaten: the fights in an unfinished area you have feasted on
+export type Run = { dna: number; readonly beaten: Record<AreaId, number>; readonly trophies: SpeciesId[]; readonly bosses: Genome[]; offer: MutationId[]; readonly eaten: Partial<Record<AreaId, number[]>>; rallied: boolean }; // bosses: each one beaten, in order; eaten: the fights in an unfinished area you have feasted on; rallied: the last stand has been bought back
 export type Hunt = { readonly area: AreaId; step: number; readonly foes: readonly Fighter[] }; // three animals, then the boss
 type Grave = ReturnType<typeof remainsOf> & { readonly area: AreaId; readonly step: number; readonly killer: SpeciesId }; // only ever your latest body
 
@@ -36,6 +38,7 @@ export type Action =
   | { readonly do: 'hunt'; readonly area: AreaId }
   | { readonly do: 'heal' }
   | { readonly do: 'mend'; readonly part: Part }
+  | { readonly do: 'rally' }
   | { readonly do: 'mutate'; readonly id: MutationId }
   | { readonly do: 'turn'; readonly plan: Plan }
   | { readonly do: 'flee' }
@@ -65,12 +68,10 @@ const labOptions = (parents: readonly SpeciesId[], mixing: boolean): Action[] =>
 
 const mapOptions = ({ run, self }: At<'map'>): Action[] => {
   const open = AREA_IDS.filter((id) => run.beaten[id] === roundOf(run));
-  const broken = run.dna >= RULES.mend.cost ? PARTS.filter((part) => self.parts[part] === 0) : [];
   return [
     ...open.map((id): Action => ({ do: 'hunt', area: id })),
-    ...((self.hp < 1 || hurtParts(self).length > 0) && run.dna >= RULES.heal.cost ? [{ do: 'heal' } as const] : []),
     ...(run.dna >= mutationCost(self) ? run.offer : []).map((id): Action => ({ do: 'mutate', id })),
-    ...broken.map((part): Action => ({ do: 'mend', part })),
+    ...purchases({ run, self }),
   ];
 };
 
@@ -162,7 +163,7 @@ const win = (game: Game, { run, hunt, fight }: At<'fight'>): Scene => {
   run.bosses.push(fight.foe.creature.genome);
   delete run.eaten[hunt.area];
   run.dna += RULES.bossDna;
-  if (areasBeaten(run) === AREA_IDS.length) rally(self);
+  if (areasBeaten(run) === AREA_IDS.length) playDeadAgain(self);
   return roundOf(run) === 2 ? { at: 'won', self, parents: parentsAfter(run), bosses: run.bosses } : { at: 'spoils', run, hunt, self, gifts, tricked: false };
 };
 
@@ -181,20 +182,15 @@ const inLab = (game: Game, action: Action): Scene => {
   const { secret } = self.creature;
   if (secret !== null) earn(game, secret);
   const beaten = { woods: 0, mountains: 0, jungle: 0, savanna: 0, tundra: 0, delta: 0 };
-  return { at: 'map', self, run: { dna: 0, beaten, trophies: [], bosses: [], eaten: {}, offer: drawMutations(game, self.creature, 3) } };
+  return { at: 'map', self, run: { dna: 0, beaten, trophies: [], bosses: [], eaten: {}, rallied: false, offer: drawMutations(game, self.creature, 3) } };
 };
 
+const isPurchase = (action: Action): action is Purchase => action.do === 'heal' || action.do === 'mend' || action.do === 'rally';
 const onMap = (game: Game, scene: At<'map'>, action: Action): Scene => {
   const { run, self } = scene;
   if (action.do === 'hunt') return startHunt(game, scene, action.area);
-  if (action.do === 'heal') {
-    run.dna -= RULES.heal.cost;
-    recuperate(self, RULES.heal.amount);
-    return scene;
-  }
-  if (action.do === 'mend') {
-    run.dna -= RULES.mend.cost;
-    self.parts[action.part] = 1;
+  if (isPurchase(action)) {
+    buy(scene, action);
     return scene;
   }
   if (action.do !== 'mutate') return refuse(action);

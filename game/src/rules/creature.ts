@@ -12,7 +12,7 @@ import type { SpeciesId, Stat } from './species.ts';
 export type Genome = Readonly<Record<Part | 'senses' | 'special', SpeciesId>>;
 export type Creature = { readonly genome: Genome; readonly xp: Record<MoveId, number>; readonly mutations: MutationId[]; readonly secret: SecretId | null; meals: number; readonly signature?: true }; // signature: a boss, which keeps its extinct parent's move even as a special cross
 
-const ATTACKS = ['bite', 'leg', 'body'] as const;
+export const ATTACKS = ['bite', 'leg', 'body'] as const;
 export const SOURCE: Readonly<Record<Stat, Part | 'senses'>> = { health: 'body', attack: 'head', defense: 'body', speed: 'legs', dodge: 'tail', senses: 'senses' };
 
 export const purebred = (id: SpeciesId): Genome => ({ head: id, body: id, legs: id, tail: id, senses: id, special: id });

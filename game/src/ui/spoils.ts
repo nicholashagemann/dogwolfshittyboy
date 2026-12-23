@@ -33,7 +33,7 @@ const feast = ({ run, self }: Winner): Told => {
 const stalk = (): Told => {
   const usual = freshCharge().bite;
   const ready = Math.min(RULES.full, usual + RULES.stalk);
-  return { note: `+${ready - usual} charge`, hint: `all your moves start the next fight with ${ready} charge instead of ${usual}` };
+  return { note: `+${ready - usual} charge`, hint: `all your moves start the next fight with ${ready - usual} more charge` };
 };
 export const priceOf = (cost: number, { dna }: Pick<Run, 'dna'>): string => `${dna < cost ? `${dna} of ` : ''}${cost} DNA`;
 // The heal button at home: its price, and what it gives this animal now.

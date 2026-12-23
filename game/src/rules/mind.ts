@@ -1,6 +1,6 @@
 import { canAim, chanceOf } from './aim.ts';
 import { RULES } from './balance.ts';
-import { moveAt, moveOf, movesOf, perk } from './creature.ts';
+import { ATTACKS, moveAt, moveOf, movesOf, perk } from './creature.ts';
 import type { Fighter, Intent } from './fight.ts';
 import { stat, strength } from './force.ts';
 import { PARTS } from './moves.ts';
@@ -16,10 +16,15 @@ export const usable = (me: Fighter): MoveId[] => movesOf(me.creature).filter((id
   return id !== 'guard' || me.status.rage === 0;
 });
 
+// A guard is worth as much as the share of their attacks it would stop.
+const guarding = (me: Fighter, them: Fighter): number => {
+  const stops = ATTACKS.filter((id) => them.charge[id] <= me.charge.guard).length / ATTACKS.length;
+  return 0.017 * me.charge.guard * (me.rank === 'boss' ? RULES.wary : 1) * stops;
+};
 const weigh = (me: Fighter, them: Fighter, id: MoveId): number => {
   const move = moveAt(me, id);
   if (move === null) return 0;
-  if (id === 'guard') return 0.017 * me.charge.guard * (me.rank === 'boss' ? RULES.wary : 1);
+  if (id === 'guard') return guarding(me, them);
   return move.power > 0 ? strength(me, them, id, move) * chanceOf(me, them, id, move) : 0.02 * me.charge[id];
 };
 

@@ -119,12 +119,11 @@ const standsAfter = (others: number, id: SpeciesId = 'dog'): number => {
   for (let i = 0; i < 3; i++) game = choose(finish(game), ({ do: verb }) => verb === 'lick');
   return at(finish(game), 'spoils').self.last;
 };
-check('Last Stand saves you once, and comes back only when the areas mutate', () => {
+check('Last Stand saves you once, and does not come back by itself, not even when the areas mutate', () => {
   const saved = at(mauled(1), 'map').self;
   assert.deepEqual([saved.hp, saved.last], [0.01, 0]);
   assert.equal(mauled(0).scene.at, 'lab');
-  assert.deepEqual([0, 4, 5].map((others) => standsAfter(others)), [0, 0, 1]);
-  assert.deepEqual([6, 9].map((others) => standsAfter(others)), [0, 0]); // and no more once they have
+  assert.deepEqual([0, 4, 5, 6, 9].map((others) => standsAfter(others)), [0, 0, 0, 0, 0]);
 });
 check('beasts you beat become parents after you die', () => {
   const game = choose(finish(hunting(4)), ({ do: verb }) => verb === 'lick');

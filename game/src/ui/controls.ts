@@ -10,7 +10,7 @@ import { linesIn } from './pen.ts';
 import type { Pen } from './pen.ts';
 import { AREAS, edgeOf, EMPTY, growthOf, GROWTHS, KINS, MOVES, outline, paintPill, PICKED, SHUT, skin, STONE } from './pill.ts';
 import type { Box, Skin, Touch } from './pill.ts';
-import { LOOKS, paintLabel, paintOwn } from './plain.ts';
+import { hasOwn, LOOKS, paintLabel, paintOwn } from './plain.ts';
 import { portraitOf } from './portrait.ts';
 import { LEAVING, rearOf } from './rear.ts';
 import { sceneryOf } from './scenery.ts';
@@ -149,8 +149,9 @@ const layHeal = (pen: Pen, [x, y, w, h]: Box, shut: boolean): void => {
 // What lies on the face of a plain button, if anything does.
 const underlay = (pen: Pen, { kin, press }: Of<'chip'>): ((box: Box) => void) | undefined =>
   (kin === 'heal' ? (box) => { layHeal(pen, box, press === null); } : undefined);
-const plainSkin = ({ press, on }: Of<'chip'>, kin: 'plain' | 'heal'): Skin => {
+const plainSkin = ({ press, on }: Of<'chip'>, kin: 'plain' | 'heal' | 'buy'): Skin => {
   if (on) return PICKED;
+  if (kin === 'buy') return press === null ? STONE : KINS.plain;
   return press === null ? SHUT[kin] : KINS[kin];
 };
 // Its name, and a second line or how much of it is left.
@@ -164,7 +165,7 @@ const paintPlain = (pen: Pen, chip: Of<'chip'>, touch: Touch): void => {
     paintLabel(pen, chip);
     return;
   }
-  if (kin !== 'plain' && kin !== 'heal') {
+  if (hasOwn(kin)) {
     const [face, { ink }] = paintOwn(pen, chip, kin, touch);
     if (LOOKS[kin].mute !== true) paintWords(pen, chip, face, ink);
     return;

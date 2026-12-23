@@ -8,7 +8,7 @@ import { PARTS } from '../rules/moves.ts';
 import type { Kin, Of } from './widgets.ts';
 
 // The small buttons that have a look of their own. Whatever goes to another page is wood, like the signpost of the way back.
-export type OwnKin = Exclude<Kin, 'plain' | 'heal' | 'label'>;
+export type OwnKin = Exclude<Kin, 'plain' | 'heal' | 'buy' | 'label'>;
 type Look = { readonly skin: Skin; readonly art: PictureId; readonly mute?: true }; // mute: the picture says it all
 const WOOD = skin('#9a6636', '#4e3017');
 export const LOOKS: Readonly<Record<OwnKin, Look>> = {
@@ -17,6 +17,7 @@ export const LOOKS: Readonly<Record<OwnKin, Look>> = {
   done: { skin: WOOD, art: 'plain done' }, focus: { skin: skin('#173a56', '#0a1d2d'), art: 'plain focus' }, compare: { skin: skin('#1f5f6b', '#0f3640'), art: 'compare', mute: true },
 };
 
+export const hasOwn = (kin: Kin): kin is OwnKin => kin in LOOKS;
 const skinOf = ({ press, on }: Of<'chip'>, { skin: own, mute }: Look): Skin => {
   if (on) return mute === true ? { ...PICKED, face: own.face } : PICKED; // gold all over, unless the picture is all there is
   return press === null ? STONE : own;

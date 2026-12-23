@@ -8,7 +8,7 @@ import { forecast, powerOf, rangeOf } from '../src/rules/force.ts';
 import type { MoveId, MutationId } from '../src/rules/moves.ts';
 import { AREA_IDS, area, STARTERS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
-import { check, SEEDS, turn } from './arena.ts';
+import { check, levelled, SEEDS, turn } from './arena.ts';
 
 const close = (actual: number, expected: number, slack = 1e-9): void => { assert.ok(Math.abs(actual - expected) < slack, `${actual} is not ${expected}`); };
 const BITE: Plan = { move: 'bite', aim: 'body', focus: false };
@@ -16,7 +16,7 @@ const { least, most } = RULES.spread;
 
 // ---------- no two blows are alike ----------
 const setUp = (fight: Fight): void => { fight.foe.mods.defense = 4; fight.you.mods.senses = 9; };
-const opening = begin({ seed: 1 }, fighter(born(purebred('wolf')), 'player'), fighter(born(purebred('bison')), 'prey'));
+const opening = levelled(begin({ seed: 1 }, fighter(born(purebred('wolf')), 'player'), fighter(born(purebred('bison')), 'prey')));
 setUp(opening);
 const before = (): Fight => structuredClone(opening);
 const bites = SEEDS.concat(SEEDS.map((seed) => seed + 1000), SEEDS.map((seed) => seed + 2000)).flatMap((seed) => {

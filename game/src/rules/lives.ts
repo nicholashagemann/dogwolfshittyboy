@@ -32,9 +32,9 @@ export const getAway = (me: Fighter): 'life' | 'ruse' => {
   return 'life';
 };
 
-// When the areas mutate, and only then, last stands come back and it can play dead once more. A lost life is lost for good.
-export const rally = (me: Fighter): void => {
-  if (pureCat(me.creature)) return;
-  me.last = standsOf(me.creature, 'player');
-  me.ruse = rusesOf(me.creature, 'player');
-};
+// When the areas mutate, and only then, it can play dead once more. A lost life is lost for good.
+export const playDeadAgain = (me: Fighter): void => { if (!pureCat(me.creature)) me.ruse = rusesOf(me.creature, 'player'); };
+
+// Whether every last stand it ever had is used up, and the return of them all. That has to be bought.
+export const isSpent = ({ creature, last }: Fighter): boolean => last === 0 && standsOf(creature, 'player') > 0;
+export const rally = (me: Fighter): void => { me.last = standsOf(me.creature, 'player'); };

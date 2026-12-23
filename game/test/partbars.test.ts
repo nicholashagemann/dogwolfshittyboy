@@ -89,6 +89,13 @@ check('over the antlers, and under the chin when the plate or a label is in the 
   const labelled = barsIn(crowded.page);
   assert.ok(boxOf(labelled, 'head')[1] > boxOf(barsIn(page), 'head')[1] + 40);
 });
+check('an animal with its head low has the bar close over its head too, not high over its back', () => {
+  for (const id of ['boar', 'pig', 'bison'] as const) {
+    const { page: { zoom }, page, fight } = pageOf(born(purebred(id)));
+    const top = toScreen([0, WORLD.floor - reachOf(geneOf(fight.you.creature)).top], zoom)[1];
+    assert.ok(boxOf(barsIn(page), 'head')[1] + 3 > top - 6, `${id}: ${boxOf(barsIn(page), 'head')[1]} over ${top}`);
+  }
+});
 check('they hold still while it breathes', () => {
   for (const id of ['cat', 'giraffe'] as const) for (const tick of [3, 8, 12, 20]) assert.deepEqual(barsOf(id, { showing: { tick } }), barsOf(id), `${id} at ${tick}`);
 });

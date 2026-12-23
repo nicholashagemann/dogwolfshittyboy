@@ -27,12 +27,18 @@ export const evenly = (body: () => void) => (): void => {
   try { body(); } finally { Object.assign(RULES.spread, { least, most }); }
 };
 
+// Every attack as ready as the others: for sums that start from the usual charge.
+export const levelled = (fight: Fight): Fight => {
+  for (const { charge } of [fight.you, fight.foe]) Object.assign(charge, { bite: RULES.start, leg: RULES.start, body: RULES.start });
+  return fight;
+};
+
 export const strikes = (events: readonly FightEvent[]): Strike[] => events.filter((event) => event.kind === 'move');
 
 // One turn between two purebreds, with the enemy's move chosen for it.
 export const turn = ({ you, foe = 'bison', move, aim = 'body', foeMove = 'call', prepare, secret }: Setup, seed = 1): Outcome => {
   const dice = { seed };
-  const fight = begin(dice, fighter({ ...born(purebred(you)), secret: secret ?? null }, 'player'), fighter(born(purebred(foe)), 'prey'));
+  const fight = levelled(begin(dice, fighter({ ...born(purebred(you)), secret: secret ?? null }, 'player'), fighter(born(purebred(foe)), 'prey')));
   fight.intent = { move: foeMove, shown: foeMove, aim: 'body', focus: false };
   prepare?.(fight);
   const events = takeTurn(dice, fight, { move, aim, focus: false });

@@ -35,9 +35,9 @@ const fuller = (charge: number): string => percent((RULES.chargeBase + RULES.cha
 // Plain sentences for somebody who has never played. Every number in them comes from the rules, asked for again each time, so none can go stale.
 const fight = (): Sheet => ({ title: 'A fight', notes: [
   { lesson: 'turn', title: 'Every turn', words: 'You and the enemy each pick one move. A guard always goes first. After that, the animal with more speed goes first, unless a move says it goes first or last.' },
-  { lesson: 'charge', title: 'Charge', words: `The ${RULES.full} bars on a move are its charge. A move you don't use gains 1 charge every turn. A move you use drops back to 1. With all ${RULES.full} bars, an attack does ${fuller(RULES.full)} more damage than with ${RULES.start}. Some attacks can also poison or stun, but only when the bars reach the small flag.` },
+  { lesson: 'charge', title: 'Charge', words: `The ${RULES.full} bars on a move are its charge. Every turn, the move you use drops to 1 and the others gain 1. Moves start a fight with ${RULES.start}, but by chance one of your first three has ${RULES.start - RULES.apart} and another ${RULES.start + RULES.apart}. With ${RULES.full} bars, an attack does ${fuller(RULES.full)} more damage than with ${RULES.start}. Some attacks poison or stun once the bars reach the flag.` },
   { lesson: 'guard', title: 'Guard', words: `If your guard has at least as much charge as the attack, you take no damage. You also get 1 focus, and ${RULES.counter} charge on every move. If your guard has less, you take ${percent(RULES.through)} of the damage. A few moves go through guards.` },
-  { lesson: 'watch', title: 'Watch the enemy', words: 'The way the enemy stands shows its next move. A low head with open jaws means it will bite. Leaning back means it will guard. A boss sometimes shows the wrong move to fool you. You can\'t see how much charge the enemy has. It builds up the same way as yours, so count it yourself.' },
+  { lesson: 'watch', title: 'Watch the enemy', words: `The way the enemy stands shows its next move. A low head with open jaws means it will bite. Leaning back means it will guard. A boss sometimes shows the wrong move to fool you. You can't see the enemy's charge. It builds up like yours. One of its attacks also starts with ${RULES.start + RULES.apart}, but you can't see which.` },
 ] });
 const attacks = (): Sheet => {
   const focused = Math.min(RULES.full, RULES.start + RULES.focusCharge);
@@ -60,11 +60,11 @@ const stats = (): Sheet => ({ title: 'Your six stats', notes: [
 const after = (): Sheet => ({ title: 'After you win a fight, pick one', notes: [
   { lesson: 'lick', title: 'Lick wounds', words: `You get ${percent(RULES.lick)} of your full health back. Every hurt part gets ${percent(RULES.lick)} back too. A broken part gets nothing: only mending it at home helps.` },
   { lesson: 'feast', title: 'Feast', words: `You eat the enemy and get ${RULES.feast} DNA. The next page says what DNA buys. Each fight in an area can feed you only once until you beat its boss.` },
-  { lesson: 'stalk', title: 'Stalk', words: `You sneak up on the next enemy. All your moves start that fight with ${Math.min(RULES.full, RULES.start + RULES.stalk)} charge instead of ${RULES.start}.` },
+  { lesson: 'stalk', title: 'Stalk', words: `You sneak up on the next enemy. All your moves start that fight with ${RULES.stalk} more charge than usual.` },
   { lesson: 'retreat', title: 'Retreat', words: 'You go home and keep your DNA. When you come back to this area, you start again at its first fight.' },
 ] });
 const life = (): Sheet => ({ title: 'Between fights', notes: [
-  { lesson: 'dna', title: 'What DNA buys', words: `At home, ${RULES.heal.cost} DNA gives you ${percent(RULES.heal.amount)} of your full health back. Every hurt part gets ${percent(RULES.heal.amount)} back too. A broken part gets nothing: mending it costs ${RULES.mend.cost} DNA. Your first mutation costs ${RULES.mutate[0]} DNA, the second costs ${RULES.mutate[1]}, and each one after that costs more. Beating a boss gives you ${RULES.bossDna} DNA.` },
+  { lesson: 'dna', title: 'What DNA buys', words: `At home, ${RULES.heal.cost} DNA gives you ${percent(RULES.heal.amount)} of your full health back. Every hurt part gets ${percent(RULES.heal.amount)} back too. A broken part gets nothing: mending it costs ${RULES.mend.cost} DNA. Your first mutation costs ${RULES.mutate[0]} DNA, the second costs ${RULES.mutate[1]}, and each one after that costs more. After all six areas have mutated, ${RULES.rally.cost} DNA brings your last stand back. You can buy that once in each life. Beating a boss gives you ${RULES.bossDna} DNA.` },
   { lesson: 'death', title: 'When you die', words: `You start again with a new animal and no DNA. You can now also choose any animal you beat in that life. Your old body stays where you died. Beat the animal that killed you to get ${RULES.body} DNA, and one of your old mutations if you had any.` },
   { lesson: 'goal', title: 'How to win the game', words: 'Beat the bosses of all six areas. Then every area mutates and gets harder. Beat all six again to win.' },
 ] });

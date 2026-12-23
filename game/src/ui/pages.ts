@@ -18,6 +18,8 @@ import { crossingOf, homeName, homeOf, originOf, sameGenome, wanted } from './ho
 import type { Crossing } from './home.ts';
 import { howtoCard } from './howto.ts';
 import { gainOf, healing, priceOf } from './spoils.ts';
+import { standsOf } from '../rules/lives.ts';
+import { canRally } from '../rules/shop.ts';
 import { CROSSING } from './news.ts';
 import { act, anOf, asItIs, cards, chip, FIELD_BOX, FIELDWIDE, picking, resting, SIDE, placeName, whereabouts } from './page.ts';
 import type { At, CardText, Choice, Page, Showing } from './page.ts';
@@ -161,6 +163,13 @@ const mendChips = ({ run, self }: At<'map'>, open: readonly Action[]): Widget[] 
   PARTS.filter((part) => self.parts[part] === 0).map((part, i) => chip([110 + i * 91, 54, 89, 32], {
     wound: { self, part }, title: `mend: ${spoken(part)}`, note: priceOf(RULES.mend.cost, run), meter: self.parts[part], hint: `${RULES.mend.cost} DNA makes your broken ${part} whole again`, press: act(open.find((action) => action.do === 'mend' && action.part === part)),
   }));
+// Beside the heal button, once it can be had: grey while the DNA is short, and gone when it is bought.
+const RALLY = [382, 24, 92, 24] as const;
+const rallyChip = (scene: At<'map'>, open: readonly Action[]): Widget[] => {
+  if (!canRally(scene)) return [];
+  const words = standsOf(scene.self.creature, 'player') > 1 ? 'last stands' : 'last stand';
+  return [chip(RALLY, { kin: 'buy', title: words, note: priceOf(RULES.rally.cost, scene.run), hint: `brings your ${words} back. You can buy this once in each life`, press: act(open.find((action) => action.do === 'rally')) })];
+};
 const mapPage = (game: Game, scene: At<'map'>, showing: Showing): Page => {
   const { run, self } = scene;
   const open = options(game);
@@ -176,7 +185,7 @@ const mapPage = (game: Game, scene: At<'map'>, showing: Showing): Page => {
       ...chartAt(198, 150, self),
       { kind: 'words', x: 330, y: 201, words: showing.caption },
       chip(HEAL, { kin: 'heal', ...healing(scene), press: act(open.find((action) => action.do === 'heal')) }),
-      ...mendChips(scene, open),
+      ...rallyChip(scene, open), ...mendChips(scene, open),
       ...(run.offer.length === 0 ? [] : [{ kind: 'words', x: 142, y: 201, words: 'mutations' } as const]),
       ...run.offer.map((id, i) => chip([110 + i * 123, 219, 120, 47], {
         gene: { creature: self.creature, id }, title: `${mutation(id).part}: ${spoken(mutation(id).name)}`, note: mutation(id).text, price: priceOf(cost, run), press: act(open.find((action) => action.do === 'mutate' && action.id === id)),

@@ -7,6 +7,7 @@ export const RULES = {
   chargeStep: 0.15, // and for each point of it
   full: 6, // as charged as a move gets: it is also harder to dodge, see fullAim
   start: 3, // charge at the start of a fight
+  apart: 1, // one of the three basic attacks starts with this much more, another with this much less
   specialCharge: 3, // charge a special needs before it can be used
   ripe: { bleed: 5, poison: 5, stun: 6, blind: 5, fear: 5, rage: 3 }, // charge needed before a status takes hold
   level: 0.1, // damage gained per move level
@@ -83,6 +84,7 @@ export const RULES = {
   bossDna: 3, // always more than a full heal costs
   heal: { cost: 1, amount: 0.5 }, // of its health, and of every part that is hurt but not broken
   mend: { cost: 2 }, // makes one broken part whole
+  rally: { cost: 10 }, // brings a last stand back, once in a run and only after the areas have mutated
   mutate: [6, 12, 19, 27, 36, 45], // most runs end with two to four; all six takes feasting after most fights
   wary: 3, // how much more a boss likes to guard than other enemies: about two guards a fight
   feint: 0.25,

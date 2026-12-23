@@ -39,7 +39,8 @@ const SAID: readonly (readonly [Lesson, object, string])[] = [
   ['dodge', { aimStep: 0.17 }, '17% off'], ['senses', { aimStep: 0.17 }, 'Each point more adds 17%'], ['senses', { keen: 0.07 }, '7% to your chance of a critical hit'],
   ['senses', { luckMost: 0.71 }, 'up to 71%'], ['senses', { critical: 7 }, '7 times the damage'],
   ['lick', { lick: 0.71 }, '71% of your full health back'], ['lick', { lick: 0.71 }, 'hurt part gets 71% back'], ['feast', { feast: 7 }, 'get 7 DNA'],
-  ['stalk', { stalk: 1 }, 'with 4 charge instead of 3'], ['stalk', { stalk: 9 }, 'with 6 charge instead of 3'],
+  ['stalk', { stalk: 1 }, 'with 1 more charge than usual'], ['charge', { start: 4, apart: 2 }, 'start a fight with 4, but by chance one of your first three has 2 and another 6'], ['watch', { start: 4, apart: 2 }, 'attacks also starts with 6'],
+  ['dna', { rally: { cost: 17 } }, '17 DNA brings your last stand back'],
   ['dna', { heal: { cost: 7, amount: 0.71 } }, '7 DNA gives you 71% of your full health back'], ['dna', { heal: { cost: 7, amount: 0.71 } }, 'hurt part gets 71% back'], ['dna', { mend: { cost: 7 } }, 'mending it costs 7 DNA'], ['dna', { mutate: [71, 82] }, 'costs 71 DNA, the second costs 82'], ['dna', { bossDna: 7 }, 'gives you 7 DNA'],
   ['death', { body: 7 }, 'get 7 DNA'],
 ];
@@ -143,7 +144,7 @@ const stalked = (): void => {
   const game = wonBy('dog', { hp: 1 });
   const { note, hint } = cardIn(game, 'stalk');
   const { fight: { you: { charge } } } = at(act(game, { do: 'stalk' }), 'fight');
-  assert.deepEqual([promised(note), promised(hint)], [charge.bite - RULES.start, charge.bite]);
+  assert.deepEqual([promised(note), promised(hint)], [charge.call - RULES.start, charge.call - RULES.start]); // every fight starts with 3 on a call; the three attacks differ
 };
 check('stalk gives exactly the charge its card says, never past full', () => {
   stalked();

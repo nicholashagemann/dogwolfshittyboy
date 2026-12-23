@@ -7,7 +7,7 @@ import type { Fight, FightEvent, Fighter } from '../src/rules/fight.ts';
 import { forecast, strength } from '../src/rules/force.ts';
 import type { MoveId, MutationId } from '../src/rules/moves.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
-import { check, evenly, landed, SEEDS, strikes, turn } from './arena.ts';
+import { check, evenly, landed, levelled, SEEDS, strikes, turn } from './arena.ts';
 
 const close = (actual: number, expected: number): void => { assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`); };
 const power = (id: SpeciesId, move: MoveId, prepare: (me: Fighter, them: Fighter) => void = () => {}): number => {
@@ -79,7 +79,7 @@ check('the forecast is exactly the damage a clean hit does: aim, focus, ambush, 
   ] as const;
   for (const [you, move, aim, focus] of plans) for (const first of [0, 4]) {
     const ready = (seed: number) => {
-      const fight = begin({ seed }, fighter({ ...born(purebred(you)), secret: move === 'special' ? null : 'stampede' }, 'player'), fighter(born(purebred('moose')), 'player'));
+      const fight = levelled(begin({ seed }, fighter({ ...born(purebred(you)), secret: move === 'special' ? null : 'stampede' }, 'player'), fighter(born(purebred('moose')), 'player')));
       Object.assign(fight, { turn: first, intent: { move: 'call', shown: 'call', aim: 'body', focus: false } });
       Object.assign(fight.foe.parts, { head: 0.6, legs: 0.6 });
       fight.you.streak = first;
