@@ -4,7 +4,7 @@ import type { History } from './history.ts';
 import { counted, illustrated, pill, said, sub, table, text } from './html.ts';
 import type { Block } from './html.ts';
 import { animalImage } from './pictures.ts';
-import { alone, ends, isJudged, isOff, judge, judgedRows, PLAYER_NAMES, playersExplained, stale } from './players.ts';
+import { alone, ends, ENOUGH, isJudged, isOff, judge, judgedRows, PLAYER_NAMES, playersExplained, stale } from './players.ts';
 import { PLAYERS } from './results.ts';
 import type { Band, Dated, Rate, Results, Target, Tried } from './results.ts';
 import { capital, dayOf, NOT_YET, round, SOON } from './words.ts';
@@ -61,7 +61,7 @@ const onTarget = ({ winRates: { strong }, targets, limit }: Results, history: Hi
   if (!isJudged('strong', strong, history)) return 'strong player: not measured on these rules yet';
   const rows = judgedRows(strong, history);
   const missed = rows.filter((row) => isOff(judge(row, targets[row.kind]?.all, limit))).length;
-  return `strong player: ${missed === 0 ? 'every kind is on target' : `${missed} of ${rows.length} off target`}`;
+  return `strong player: ${missed === 0 ? 'no kind is clearly off target' : `${missed} of ${rows.length} off target`}`;
 };
 export const winRates = (results: Results, history: History): Block => {
   const { winRates: tables, targets, limit, trial } = results;
@@ -69,7 +69,7 @@ export const winRates = (results: Results, history: History): Block => {
   return {
     id: 'wins', title: 'Win rates', gist: onTarget(results, history), flags: stale(tables, history), open: true, parts: [
       `<ul class="bars">${Object.keys(targets).map((kind) => bars(kind, results, history)).join('\n')}</ul>`,
-      `<p class="key">Bar: runs won. Shaded: the target, for the strong player only. A miss smaller than the ± counts as on target. Red line: ${limit}%. Nothing may win more than that.</p>`,
+      `<p class="key">Bar: runs won. Shaded: the target, for the strong player only. A miss smaller than the ± counts as on target. With fewer than ${ENOUGH} runs nothing is judged. Red line: ${limit}%. Nothing may win more than that.</p>`,
       playersExplained, ...stamps, ...(trial === undefined ? [] : [sub(SOON), stamp(trial, '', history)]),
     ],
   };

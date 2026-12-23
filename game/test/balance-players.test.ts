@@ -60,7 +60,7 @@ check('a win rate of the strong player is judged by its target and by the limit'
   has(partOf(page, 'wins'), 'Red line: 90%');
 });
 check('a kind that never won is only off target when so many runs should have won', () => {
-  const few = { ...BLANK, rows: [{ kind: 'starters', percent: 0, plusMinus: 25, lives: 12 }] };
+  const few = { ...BLANK, rows: [{ kind: 'starters', percent: 0, plusMinus: 25, lives: 24 }] };
   has(barsOf('strong', 0, { winRates: { strong: few } }), '|0%|on target|');
 });
 check('the usual player’s win rates get no verdict', () => {
@@ -83,6 +83,19 @@ const only = (player: Player, of: Numbers): Results => ({ ...results, winRates: 
 const [ANIMAL, OTHER, CROSS, SECOND] = [STARTERS[0] ?? 'dog', STARTERS[1] ?? 'cat', SECRET_IDS[0] ?? 'dogwolf', SECRET_IDS[1] ?? 'stink'];
 const FAR = but({ [ANIMAL]: 97, [CROSS]: 97, [OTHER]: null, [SECOND]: null });
 
+check('a number from fewer than 20 runs is shown but not judged, and never stands at the top', () => {
+  const few = (lives: number): Results => {
+    const made = crossesOf(but({ [CROSS]: 100, [SECOND]: 0 }));
+    return { ...only('strong', well), crosses: { strong: { ...made, rows: made.rows.map((row) => Object.assign(row, { lives })) } } };
+  };
+  const [thin, firm] = [pageOf(few(19), NOW), pageOf(few(20), NOW)];
+  has(rowIn(thin, `cross-${CROSS}`), '|Too few runs|100%|');
+  has(rowIn(thin, `cross-${SECOND}`), '|Too few runs|0%|');
+  assert.ok(!look(thin).includes('href="#cross'));
+  has(partOf(thin, 'crosses'), 'strong player: too few runs of each to rank them');
+  has(rowIn(firm, `cross-${CROSS}`), '|Over 90%|100%|');
+  assert.ok(look(firm).includes(`href="#cross-${CROSS}"`));
+});
 check('every animal and every special cross shows how often each player wins, or that nobody has measured it', () => {
   const html = pageOf(only('strong', FAR), NOW);
   has(rowIn(html, `animal-${ANIMAL}`), '|Over 90%|97%|±3|not measured|');

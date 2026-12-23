@@ -14,15 +14,20 @@ export const TRIES: Readonly<Record<Player, number>> = { strong: 6, usual: 3 }; 
 const AHEAD: Readonly<Record<Player, number>> = { strong: 4, usual: 3 }; // and how many turns after this one
 export const playersExplained = `<details><summary>The two test players</summary><p>Both are programs that play whole runs. They look at the enemy’s stance, and before every move they try their choices in their head. The strong player tries each choice ${TRIES.strong} times, for this turn and the next ${AHEAD.strong}. The usual player tries each choice ${TRIES.usual} times, for this turn and the next ${AHEAD.usual}. The strong player goes first to the area whose boss looks easiest to beat. When it is losing a fight and has no last stand left, it usually runs away. The usual player picks its areas at random and never runs away. The targets are for the strong player only.</p></details>`;
 
+export const ENOUGH = 20; // with fewer runs than this a number is shown but not judged
+const isThin = ({ percent, lives }: Rate): boolean => percent !== null && lives !== null && lives < ENOUGH;
 export type Verdict = readonly [words: string, tone: Tone];
-// Nothing may be over the limit. Around a target, a miss smaller than the measurement can tell counts as on target.
-export const judge = ({ percent, plusMinus }: Rate, band: Band | undefined, limit: number): Verdict => {
-  const [slack, [low, high]] = [plusMinus ?? 0, band ?? []];
-  if (percent === null) return ['Not measured', 'quiet'];
-  if (percent > limit) return [`Over ${limit}%`, 'bad'];
-  if (low === undefined || high === undefined) return ['No target set', 'quiet'];
+// Around a target, a miss smaller than the measurement can tell counts as on target.
+const against = (percent: number, slack: number, [low = 0, high = 100]: Band): Verdict => {
   if (percent + slack < low) return percent === 0 ? ['Never won', 'bad'] : [`Under ${low}%`, 'warn'];
   return percent - slack > high ? [`Over ${high}%`, 'warn'] : ['On target', 'good'];
+};
+// Nothing may be over the limit.
+export const judge = (rate: Rate, band: Band | undefined, limit: number): Verdict => {
+  if (rate.percent === null) return ['Not measured', 'quiet'];
+  if (isThin(rate)) return ['Too few runs', 'quiet'];
+  if (rate.percent > limit) return [`Over ${limit}%`, 'bad'];
+  return band === undefined ? ['No target set', 'quiet'] : against(rate.percent, rate.plusMinus ?? 0, band);
 };
 export const isOff = ([, tone]: Verdict): boolean => tone === 'warn' || tone === 'bad';
 export const isJudged = (player: string, measured: Dated | undefined, history: History): boolean =>
@@ -35,7 +40,7 @@ export const offIn = (rates: readonly Rate[], band: Band | undefined, limit: num
 // How many special crosses win more than only a few of them should.
 export const highOnes = ({ crosses, targets }: Results, history: History): { readonly count: number; readonly over: number; readonly most: number } | null => {
   const few = targets['specials']?.few;
-  return few === undefined ? null : { ...few, count: judgedRows(crosses.strong, history).filter(({ percent }) => (percent ?? 0) > few.over).length };
+  return few === undefined ? null : { ...few, count: judgedRows(crosses.strong, history).filter((rate) => !isThin(rate) && (rate.percent ?? 0) > few.over).length };
 };
 
 // Out of date, and for which player when it is only one of them.
@@ -57,13 +62,13 @@ export const staleWords = (tables: Both<Dated>, history: History): string | null
 // A table that only one player was measured for.
 export const alone = (table: Dated & { readonly player: string }): Both<Dated> => ({ [table.player === 'strong' ? 'strong' : 'usual']: table });
 
-// One cell for each player. A mark only where the number is judged, and only when it is off.
+// One cell for each player. A mark only where the number is judged, and only when it is off or rests on too few runs.
 export const wonCells = (rates: Both<Rate>, tables: Both<Dated>, band: Band | undefined, limit: number, history: History): Cell[] =>
   PLAYERS.map((player) => {
     const rate = rates[player];
     if (rate === undefined || rate.percent === null) return counted(null);
     const verdict = judge(rate, band, limit);
-    const mark = isJudged(player, tables[player], history) && isOff(verdict) ? `${pill(...verdict)} ` : '';
+    const mark = isJudged(player, tables[player], history) && (isOff(verdict) || isThin(rate)) ? `${pill(...verdict)} ` : '';
     return { html: `${mark}${round(rate.percent)}%${rate.plusMinus === null ? '' : ` <small>±${round(rate.plusMinus)}</small>`}`, by: rate.percent };
   });
 
@@ -78,6 +83,7 @@ export const ends = (rates: readonly Named[]): string => {
 export const endsOfBest = (names: readonly { readonly id: string; readonly name: string }[], tables: Both<Dated & { readonly rows: readonly (Rate & { readonly id: string })[] }>): string => {
   const player = PLAYERS.find((each) => tables[each] !== undefined);
   if (player === undefined) return 'not measured yet';
+  if (tables[player]?.rows.some(isThin) === true) return `${PLAYER_NAMES[player].toLowerCase()}: too few runs of each to rank them`;
   const percentOf = (id: string): number | null => tables[player]?.rows.find((row) => row.id === id)?.percent ?? null;
   const missing = names.filter(({ id }) => percentOf(id) === null).length;
   return `${PLAYER_NAMES[player].toLowerCase()}: ${ends(names.map(({ id, name }) => ({ name, value: percentOf(id), words: ` ${round(percentOf(id) ?? 0)}%` })))}${missing > 0 && missing < names.length ? `, ${missing} not measured` : ''}`;
