@@ -9,7 +9,7 @@ h1, h2, b { font-weight: 600; } canvas { display: block; max-width: 100%; border
 .pair.wide { grid-template-columns: 1fr; }
 </style>
 <body><h1>Animals in smaller dots</h1><p>Only the dots are smaller. Shading, fur and necks come next.</p><main></main>
-<script type="module">
+<script src="./trouble.js"></script><script type="module">
 // The same drawing twice: today's animals, and the second set (../fine). `?time` measures one drawing of each, `?still` stops the movement.
 const ask = new URLSearchParams(location.search), load = async (d) => ({ ...await import(`${d}/beast.js`), ...await import(`${d}/mutations.js`), ...await import(`${d}/hybrid.js`), ...await import(`${d}/looks.js`), ...await import(`${d}/gore.js`) });
 const sets = [['Today', await load('..')], ['Smaller dots', await load('../fine')]], main = document.querySelector('main');

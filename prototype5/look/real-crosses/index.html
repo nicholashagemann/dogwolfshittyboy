@@ -18,7 +18,7 @@ canvas{width:100%;image-rendering:pixelated;display:block}.asks{display:flex;fle
 <div id="list"></div>
 <section id="any"><h2>Try any two</h2><div class="asks"></div><div class="rows"></div><div class="said"></div><p style="margin-top:12px"><button id="shuffle">Shuffle</button></p></section>
 <p id="said" role="status"></p></main>
-<script type="module">
+<script src="../trouble.js"></script><script type="module">
 const load = async d => ({ ...(await import(`${d}/beast.js`)), ...(await import(`${d}/hybrid.js`)) }), SETS = await Promise.all([load('../..'), load('./first'), load('./new')]), TITLES = ['In the game', 'First try', 'New'], [now] = SETS, { W, H } = now;
 const POSES = [{ tick: 4 }, { tick: 4, dy: 1, tilt: .08, head: .05, hx: 6, jaw: .75 }, { tick: 4, tilt: -.42, head: .15, paw: [14, -56], far: [12, -46], jaw: .45 }, { tick: 4, tilt: .28, head: .05, hy: 6, tail: .75, rear: [-42, -40, 1.45], rearFar: [-37, -34, 1.35] }], WHAT = ['standing', 'biting', 'rearing', 'kicking'];
 const CROSSES = [ // head, body, legs, tail

@@ -8,7 +8,7 @@ h2 { font-size: 22px; font-weight: 400; margin: 30px 0 8px; } .row { background:
 </style></head><body><main>
 <h1>How big is a cross?</h1><p>A body on smaller legs shrinks towards them. A body on bigger legs grows a little, and the legs come down to meet it. This is how the game draws them now.</p>
 <div class="ways"><div><b>Before</b></div><div><b>Now</b></div></div><div id="all"></div></main>
-<script type="module">
+<script src="./trouble.js"></script><script type="module">
 const CAST = { 'mammoth-hare': 'Mammoth on hare legs', 'hare-mammoth': 'Mammoth body, hare head and legs', 'elephant-cat': 'Elephant on cat legs', 'rhino-skunk': 'Rhino on skunk legs', 'mammoth-armadillo': 'Fortress: mammoth on armadillo legs (a special cross keeps its size)', 'bull-goat': 'Longhorn on goat legs', 'cat-elephant': 'The other way round: cat on elephant legs', 'hare-on-mammoth': 'Hare on mammoth legs', 'wolf-bull': 'Wolf on longhorn legs' };
 const LEGS = { 'mammoth-hare': 'hare', 'hare-mammoth': 'hare', 'elephant-cat': 'cat', 'rhino-skunk': 'skunk', 'mammoth-armadillo': 'armadillo', 'bull-goat': 'goat', 'cat-elephant': 'elephant', 'hare-on-mammoth': 'mammoth', 'wolf-bull': 'longhorn' };
 const sizes = await (await fetch('crosses/sizes.json')).json(), part = (v) => `${Math.round(v * 100)}%`;

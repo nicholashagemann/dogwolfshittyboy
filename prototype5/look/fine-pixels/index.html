@@ -14,7 +14,7 @@ section{border-top:2px solid #17201a;margin-top:34px;padding-top:12px}
 <h1>Finer pixels</h1>
 <p>For the setting you asked for: low or higher pixels, low by default. Same animals, dots half the size, real fur.</p>
 <div id="list"></div><p id="said" role="status"></p></main>
-<script type="module">
+<script src="../trouble.js"></script><script type="module">
 const SETS = [['Low', await import('./low/beast.js')], ['Higher', await import('./low/fine/beast.js')]];
 const LIST = [['All of them', null, 'Shall I do every animal this way?'], ['Longhorn', 'bull'], ['Elephant', 'elephant'], ['Cat', 'cat'], ['Skunk', 'skunk'], ['Tiger', 'tiger'], ['Grizzly', 'grizzly'], ['Bison', 'bison'], ['Gorilla', 'gorilla'], ['Arctic fox', 'arcticfox'], ['Wolf', 'wolf', 'You called this one perfect. Low keeps it as it is.']];
 const make = (tag, text = '', more = {}) => Object.assign(document.createElement(tag), { textContent: text }, more), said = document.getElementById('said'), list = document.getElementById('list');

@@ -56,7 +56,7 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. (M) = decided by the
 - **Difficulty:** the aim at the top is the newest word. Earlier, Nick called a strong player winning about one later life in three "definitely not too easy".
 
 ## The fight
-- **Hit or miss** (Nick wants misses to matter; the numbers are (M)). When senses equal dodge, a bite or special hits 80% of the time, a leg attack 85%, a body attack 90%. Each point of senses above the enemy's dodge adds 10%, each point below takes 10% off, from 0% to 100%, then halved if blind. Calls always land. A blow that **"ignores dodge"** always hits. A full charge adds 20 points (Nick).
+- **Hit or miss** (Nick wants misses to matter; the numbers are (M)). When senses equal dodge, a bite or special hits 80% of the time, a leg attack 85%, a body attack 90%. Each point of senses above the enemy's dodge adds 10%, each point below takes 10% off. It is never below 30% or above 100% (Nick), then halved if blind. Calls always land. A blow that **"ignores dodge"** always hits. A full charge adds 20 points (Nick).
 - **Critical hits** (M): double damage. 2% for everyone and 2% more for each point of senses, plus whatever senses have left over above 100%, plus 6% for a third eye, and never above 35%. None while blind, and none through a full block.
 - (M) One stat point counts for slightly less than before, now that senses and dodge decide more.
 - Both sides act every turn. The enemy's stance shows its move. You choose. **Speed decides who goes first.**
@@ -69,7 +69,8 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. (M) = decided by the
 - **Focus:** +2 charge to one move (+1 to guard), 3 per **area**, boss included, filled when you enter it (Nick). The dog refills every fight, (M) and its focus adds 3. Fully blocking a real hit gives one back, up to 3, **and charges every move by 1**: without it, reading stances did not pay. **Control is gone.**
 - **Aiming** at head, legs or tail always does less damage to health than hitting the body. The aim stays on the last attack's target, and goes back to the body when that part breaks.
   Head: weakens bite and status. Legs: weakens the leg attack and speed. Tail: removes dodge and lowers speed.
-- **Claws are precise:** aimed at a head, leg or tail they still do 80% of their damage to health; anything else does 60%. No bonus on hurt parts, no bleeding (Nick).
+- **Claws pierce** (Nick): they ignore 40% of the enemy's defense (M). Aimed at a head, leg or tail they do 60% of their damage to health, like anything else. No bonus on hurt parts, no bleeding (Nick).
+- **Luck in the damage** (Nick): a blow that lands does 85% to 100% of the most it can (M).
 - **Bosses can feint**, but there is always a tell: a glint **in the eye**, not on the head.
 - **Signature moves** (Nick): each extinct animal has one, with something extra only at full charge. Irish elk's great antlers blind, sabertooth's saber stab bleeds, the giant ape's grab ignores dodge, the hell pig's bone crusher breaks parts twice as fast, the mammoth's tusk charge also hurts the legs, the giant sloth's giant claws go through guards. A boss may use its move at any charge, bluff with it and feint into it.
 - **Bosses hit at 85% strength in round one, 90% in round two, the very last one at 100%** (`fierce` in `balance.ts`).
@@ -97,8 +98,7 @@ Money, shop and items are gone. DNA is the only currency.
 | Move | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
 | Claw | scratch | swipe | slash | gash | rend | shred |
-| Stomp | stomp | crush | trample | flatten | quake | earthshaker |
-| Kick | kick | buck | hoof smash | rib breaker | jawbreaker | lights out |
+| Kick | kick | buck | stamp | rib breaker | jawbreaker | lights out |
 | Punch | jab | punch | hook | uppercut | haymaker | knockout |
 | Bite | nip | bite | snap | clamp | crunch | gnash |
 | Body | shove | bump | tackle | slam | wallop | bulldoze |

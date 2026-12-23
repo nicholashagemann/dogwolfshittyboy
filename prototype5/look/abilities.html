@@ -21,7 +21,7 @@ footer { position: fixed; inset: auto 0 0; background: #160f24; padding: 11px 24
 <h2>The four calls</h2><p class="soft">They do no damage and last the whole fight. No stat moves further than <span id="shift"></span> this way. The head decides which call it has.</p><div class="kinds" id="calls"></div>
 <h2>Basic attacks</h2><p class="soft">Claws and punches are for paws and fists, kicks and stomps for hooves and flat feet. The legs decide.</p><div class="kinds" id="basics"></div></main>
 <footer><button id="copy">Copy my answers</button><span id="said" class="soft" role="status"></span></footer>
-<script type="module">
+<script src="./trouble.js"></script><script type="module">
 import { AHEAD, GROUPS, LOOSE, UNNAMED, OPEN, SHARP, CROSSED, LEGS_ORDER } from './abilities.js'; import { NAMES, CALLERS, LEGS, ABILITIES, STATUSES, ATTACKS, CALLS, CROSSES, SHIFT } from './abilities-numbers.js'; import { PICKED } from './names.js'; import { draw, BEASTS, W, H, GY } from '../beast.js'; import '../hybrid.js';
 const make = (tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }, $ = s => document.querySelector(s);
 const SHEETS = new Map(); const sheetOf = id => { if (!SHEETS.has(id)) { const c = make('canvas'), px = draw(BEASTS[id], { tick: 8 }); c.width = W; c.height = H; c.getContext('2d').putImageData(new ImageData(px, W, H), 0, 0); let [l, r, t] = [W, 0, H]; for (let i = 3; i < px.length; i += 4) if (px[i]) { const x = (i >> 2) % W, y = (i >> 2) / W | 0; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); } SHEETS.set(id, { c, l, r, t }); } return SHEETS.get(id); };

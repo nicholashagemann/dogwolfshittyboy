@@ -36,3 +36,11 @@ fieldset{border:0;padding:0;margin:0 0 18px}legend{padding:0;font-size:18px;marg
 @media(max-width:700px){.pair,.pair.three{grid-template-columns:1fr}}
 /* The picture takes the room; on a wide screen everything else stands beside it. */
 @media(min-width:960px){#theater{grid-template-columns:minmax(0,calc((100vh - 108px)*1.3926)) minmax(300px,1fr)}#stage{width:100%}#controls{align-content:center;justify-items:stretch;gap:18px}#moves,#extras{justify-content:flex-start}#verdict{width:100%}.ask label{flex-basis:100%;align-items:start;flex-direction:column;gap:4px}.ask textarea{width:100%;min-height:76px}}
+/* Fixes: before and after, as large as two can be. */
+main.wide{max-width:none;padding:0 0 40px}main.wide>p{padding:20px}
+.fix{display:grid;grid-template-columns:minmax(0,1fr)}.fixtabs{display:flex;flex-wrap:wrap;padding-inline:10px;background:var(--ink)}.fixtabs a{display:flex;align-items:center;min-height:44px;padding:8px 10px;color:var(--paper);text-decoration:none}.fixtabs a[aria-current]{color:var(--gold);box-shadow:inset 0 -4px var(--gold)}
+.fixrow{display:flex;flex-wrap:wrap;gap:6px;padding:7px 20px}.fixrow:empty{display:none}.fixrow select{width:auto;max-width:100%}.fixrow button{padding-inline:11px}.fixrow .side{background:#4a3a68;color:var(--paper);margin-inline-start:14px}.fixrow .side[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.fixpair{display:grid;grid-template-columns:1fr 1fr;gap:4px}.fixpair figure{position:relative;border-radius:0}.fixpair canvas{width:100%;height:clamp(300px,calc(100vh - 262px),62vw);aspect-ratio:auto}.fixpair figcaption{position:absolute;left:0;top:0;padding:5px 14px;font-weight:600}
+.withmodel .fixpair{grid-template-columns:2fr 2fr 1fr}.fixfoot{display:flex;flex-wrap:wrap;align-items:center}.fixfoot .ask{flex:1 1 470px;padding:7px 20px}.fixfoot .ask label{flex:1 1 200px;flex-direction:row;align-items:center}.fixfoot .ask textarea{min-height:44px}
+@media(min-width:960px){.tworows .fixpair canvas{height:clamp(300px,calc(100vh - 312px),62vw)}}
+@media(max-width:700px){.fixpair,.withmodel .fixpair{grid-template-columns:minmax(0,1fr)}.fixpair canvas{height:min(74vw,36vh)}.fixrow{padding-inline:16px;flex-wrap:nowrap;overflow-x:auto}.fixrow>*{flex:none}.fixfoot .ask{padding-inline:16px;flex-basis:100%}}

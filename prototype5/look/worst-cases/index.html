@@ -6,7 +6,7 @@ main{max-width:1240px}h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:
 section{border-top:2px solid #17201a;padding-top:10px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}figure{margin:0}figcaption{font-size:15px}
 canvas{width:100%;image-rendering:pixelated;display:block}
 </style></head><body><main><h1>Wounds and mutations: the worst cases</h1><p id="intro"></p><div id="list"></div></main>
-<script type="module">
+<script src="../trouble.js"></script><script type="module">
 const load = async d => ({ ...(await import(`${d}/beast.js`)), ...(await import(`${d}/hybrid.js`)), ...(await import(`${d}/gore.js`)), ...(await import(`${d}/mutations.js`)) }), SETS = await Promise.all([load('../..'), load('../real-crosses/new')]), [{ W, H }] = SETS;
 const T = { tick: 4 }, P = { standing: T, biting: { ...T, dy: 1, tilt: .08, head: .05, hx: 6, jaw: .75 }, rearing: { ...T, tilt: -.54, head: .3, paw: [8, -72], far: [22, -80], jaw: .6 }, kicking: { ...T, tilt: .28, hy: 6, tail: .75, rear: [-42, -40, 1.45], rearFar: [-37, -34, 1.35] }, dead: { ...T, fallen: true } };
 const CASES = [ // what, who, mutation or wound, pose, what was wrong and is fixed

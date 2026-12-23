@@ -6,6 +6,7 @@ import { area, AREA_IDS, species, STARTERS, STATS } from '../game/src/rules/spec
 import { UNIQUE, unique } from '../prototype5/unique.js';
 import { UNIQUE_B } from '../prototype5/unique-b.js';
 import { LOOK_TEXT, MODELS } from './content.js';
+import { keep, kept } from './kept.js';
 import { ask, onNotes, verdictOf } from './notes.js';
 import { again, demo, how, play, show } from './stage.ts';
 
@@ -67,16 +68,18 @@ const perform = (creature, place) => {
   current = creature; document.getElementById('moves').replaceChildren(...moves.map(([id, label]) => { const b = press(title(label), () => play(id)); if (id === 'special') b.className = 'star'; return b; }));
   show(creature, place, first);
 };
-const wound = part => toggle(`Broken ${part}`, () => how.wounds.has(part), on => { if (on) how.wounds.add(part); else how.wounds.delete(part); again(); });
-const foe = el('select', { onchange: () => { how.foe = foe.value; again(); } }, FOES.map(id => el('option', { value: id, textContent: nice(id) }))); foe.id = 'foe';
-document.getElementById('extras').replaceChildren(toggle('Full charge', () => how.full, on => { how.full = on; }), toggle('Slow', () => how.slow, on => { how.slow = on; }), wound('head'), wound('legs'), wound('tail'), el('label', {}, 'Against ', foe));
+how.full = kept.full ?? how.full; how.slow = kept.slow ?? how.slow; if (EVERYONE.includes(kept.foe)) how.foe = kept.foe; for (const part of ['head', 'legs', 'tail']) if (kept.wounds?.includes(part)) how.wounds.add(part);
+const settings = () => keep({ full: how.full, slow: how.slow, foe: how.foe, wounds: [...how.wounds] });
+const wound = part => toggle(`Broken ${part}`, () => how.wounds.has(part), on => { if (on) how.wounds.add(part); else how.wounds.delete(part); settings(); again(); });
+const foe = el('select', { onchange: () => { how.foe = foe.value; settings(); again(); } }, FOES.map(id => el('option', { value: id, selected: id === how.foe, textContent: nice(id) }))); foe.id = 'foe';
+document.getElementById('extras').replaceChildren(toggle('Full charge', () => how.full, on => { how.full = on; settings(); }), toggle('Slow', () => how.slow, on => { how.slow = on; settings(); }), wound('head'), wound('legs'), wound('tail'), el('label', {}, 'Against ', foe));
 
 onNotes(() => { for (const a of document.querySelectorAll('[data-verdict]')) a.dataset.pick = verdictOf(a.dataset.verdict); });
 
 let around = [];
 const step = by => { if (around.length) { const i = around.indexOf(location.hash.slice(1)); location.hash = around[(Math.max(0, i) + by + around.length) % around.length]; } };
 document.getElementById('prev').onclick = () => step(-1); document.getElementById('next').onclick = () => step(1);
-addEventListener('keydown', e => { if (e.target.matches('select')) return; if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+addEventListener('keydown', e => { if (e.target.matches('select, textarea')) return; if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
 
 const animals = id => {
   const { place, name, boss } = homeOf(id), creature = born(purebred(id)), pair = SPECIAL.find(s => secret(s).pair.includes(id)), partner = pair && secret(pair).pair.find(p => p !== id);
@@ -86,25 +89,26 @@ const animals = id => {
   judge(`animal-${id}`, SPRITES, nice(id)); perform(creature, place);
 };
 
-const BEST = { dogwolf: 2, stink: 4, blur: 4, undying: 4, phantom: 6, zen: 4, fortress: 4, ghost: 8, bone: 6, minotaur: 4, reaper: 4, ego: 4, highhorse: 4, loudmouth: 4, hogzilla: 5, awakening: 4 }, chosen = {}; // which of the twelve builds to show first
+const BEST = { dogwolf: 2, stink: 4, blur: 4, undying: 4, phantom: 6, zen: 4, fortress: 4, ghost: 8, bone: 6, minotaur: 4, reaper: 4, ego: 4, highhorse: 4, loudmouth: 4, hogzilla: 5, awakening: 4 }, chosen = { ...kept.chosen }; // which of the twelve builds to show first
 const crossOf = id => ways(...secret(id).pair)[chosen[id] ?? BEST[id] ?? 0];
 const specials = id => {
   const { name, pair } = secret(id), all = ways(...pair), pick = chosen[id] ?? BEST[id] ?? 0, creature = born(all[pick]), focused = document.activeElement?.id === 'build';
   around = SPECIAL.map(each => `special-${each}`);
-  const choose = el('select', { id: 'build', onchange: () => { chosen[id] = Number(choose.value); specials(id); } }, all.flatMap((g, i) => (i % 2 !== pick % 2 ? [] : [el('option', { value: i, selected: i === pick, textContent: `${species(g.head).name} head, ${species(g.body).name} body, ${species(g.legs).name} legs, ${species(g.tail).name} tail` })])));
+  const choose = el('select', { id: 'build', onchange: () => { chosen[id] = Number(choose.value); keep({ chosen }); specials(id); } }, all.flatMap((g, i) => (i % 2 !== pick % 2 ? [] : [el('option', { value: i, selected: i === pick, textContent: `${species(g.head).name} head, ${species(g.body).name} body, ${species(g.legs).name} legs, ${species(g.tail).name} tail` })])));
   main.replaceChildren(sheet(title(name), `${nice(pair[0])} + ${species(pair[1]).name}`, [ownAbility(id), fact('Look', LOOK_TEXT[id].replace(/: press “Face left”|: press any attack and its eyes snap open/, '')), el('label', { className: 'pickone' }, 'Which parts', choose)], creature),
     el('section', { className: 'group' }, el('h3', { textContent: `All ${SPECIAL.length}` }), el('div', { className: 'picks' }, SPECIAL.map(each => tile(`special-${each}`, title(secret(each).name), born(crossOf(each)), 'laboratory', each === id)))));
   judge(`special-${id}`, CROSSES, `${title(name)}: ${['head', 'body', 'legs', 'tail'].map(p => `${all[pick][p]} ${p}`).join(', ')}`); perform(creature, 'laboratory'); if (focused) document.getElementById('build').focus();
 };
 
 const PARTS = ['head', 'body', 'legs', 'tail'], SPLITS = PARTS.flatMap((a, i) => PARTS.slice(i + 1).map(b => [a, b]));
-const lab = { a: 'moose', b: 'zebra', split: 0, senses: 0, grown: {} }, any = list => list[Math.floor(Math.random() * list.length)];
+const lab = { a: 'moose', b: 'zebra', split: 0, senses: 0, grown: {} }, was = kept.lab; if (was && was.a !== was.b && [was.a, was.b].every(id => EVERYONE.includes(id)) && SPLITS[was.split] && [0, 1].includes(was.senses)) Object.assign(lab, was);
+const any = list => list[Math.floor(Math.random() * list.length)];
 const splicer = () => {
   // A move needs the body part it is done with. A special cross has an ability of its own.
   const { a, b, grown } = lab, all = ways(a, b), free = born(all[0]).secret !== null, may = i => free || canUse(all[i], all[i].special);
   if (![0, 1].some(i => may(lab.split * 2 + i))) lab.split = SPLITS.findIndex((_, i) => may(i * 2) || may(i * 2 + 1));
   if (!may(lab.split * 2 + lab.senses)) lab.senses = 1 - lab.senses;
-  const { split, senses } = lab, genome = all[split * 2 + senses], mutations = Object.values(grown).filter(id => MUTATION_IDS.includes(id)), creature = born(genome, 0, mutations), hidden = creature.secret, focus = document.activeElement?.id;
+  keep({ lab }); const { split, senses } = lab, genome = all[split * 2 + senses], mutations = Object.values(grown).filter(id => MUTATION_IDS.includes(id)), creature = born(genome, 0, mutations), hidden = creature.secret, focus = document.activeElement?.id;
   around = []; theater.className = 'fixed';
   const parent = (key, label) => { const s = el('select', { id: `parent-${key}`, onchange: () => { const other = key === 'a' ? 'b' : 'a'; if (lab[other] === s.value) lab[other] = lab[key]; lab[key] = s.value; splicer(); } }, HOMES.map(home => el('optgroup', { label: home.name }, home.ids.map(id => el('option', { value: id, selected: lab[key] === id, textContent: nice(id) }))))); return el('label', { className: 'pickone' }, label, s); };
   const chips = (key, labels, can) => el('div', { className: 'chips' }, labels.map((text, i) => { const c = el('button', { id: `${key}-${i}`, textContent: text, disabled: !can(i), onclick: () => { lab[key] = i; splicer(); } }); c.setAttribute('aria-pressed', lab[key] === i); return c; }));
@@ -122,6 +126,7 @@ const splicer = () => {
 
 const TWISTS = [...UNIQUE, ...UNIQUE_B, { mutation: 'spines', animals: ['porcupine'], name: 'Acupuncture' }], WEARS = { housecat: 'cat', bear: 'grizzly' }; // two heads go by another name in the drawings
 const mutations = (animal = 'wolf', id = 'venom') => {
+  keep({ mutant: [animal, id] });
   const creature = born(purebred(animal), 0, [id]), own = ownName(creature, id); around = []; theater.className = 'fixed';
   const try_ = (who, what, name) => tile('', name, born(purebred(who), 0, [what]), homeOf(who).place, who === animal && what === id, () => { mutations(who, what); theater.scrollIntoView({ block: 'start' }); });
   main.replaceChildren(sheet(own ?? title(mutation(id).name), nice(animal), [fact(title(mutation(id).name), `${title(mutation(id).text)}.`)], creature), ...SLOTS.map(slot => el('section', { className: 'group' }, el('h3', { textContent: title(slot) }), el('div', { className: 'list' }, MUTATION_IDS.filter(each => mutation(each).part === slot).map(each => { const twist = TWISTS.find(u => u.mutation === each), star = WEARS[twist.animals[0]] ?? twist.animals[0]; return el('div', {}, fact(title(mutation(each).name), `${title(mutation(each).text)}.`), el('div', { className: 'two' }, try_(MODELS[each], each, nice(MODELS[each])), try_(star, each, twist.name))); })))));
@@ -130,12 +135,15 @@ const mutations = (animal = 'wolf', id = 'venom') => {
 
 // Loaded only when its tab is opened.
 const lazy = async (load, name) => { theater.hidden = true; around = []; main.replaceChildren(el('p', { textContent: 'Loading…' })); const made = await load(); if (location.hash.slice(1) !== name) return; main.replaceChildren(); made[name](main); };
+const fixing = async key => { theater.hidden = true; around = []; main.replaceChildren(el('p', { textContent: 'Loading…' })); main.className = 'wide'; const here = location.hash, { fixes, PAGE_IDS } = await import('./fixes.js'); if (location.hash !== here) return; main.replaceChildren(); fixes(main, PAGE_IDS.includes(key) ? key : PAGE_IDS.includes(kept.fix) ? kept.fix : PAGE_IDS[0], EVERYONE); if (PAGE_IDS.includes(key)) keep({ fix: key }); };
 const route = () => { try { go(); } catch (error) { main.replaceChildren(); trouble(error); } document.body.dataset.ready = 1; };
 const go = () => {
-  queue.length = 0; waiting.clear(); near.disconnect(); theater.className = ''; theater.hidden = false;
-  const hash = location.hash.slice(1), [view, ...rest] = hash.split('-'), id = rest.join('-'), tab = { animal: 'animals', special: 'special', secret: 'special', secrets: 'special', splicer: 'splicer', mutations: 'mutations', finer: 'finer', engine: 'engine' }[view] ?? 'animals';
+  queue.length = 0; waiting.clear(); near.disconnect(); theater.className = ''; theater.hidden = false; main.className = '';
+  const open = location.hash.slice(1), hash = open || (typeof kept.open === 'string' && kept.open) || 'fixes', [view, ...rest] = hash.split('-'), id = rest.join('-'), tab = { fix: 'fixes', fixes: 'fixes', animal: 'animals', special: 'special', secret: 'special', secrets: 'special', splicer: 'splicer', mutations: 'mutations', finer: 'finer', engine: 'engine' }[view] ?? 'animals';
   for (const a of document.querySelectorAll('nav a')) if (a.getAttribute('href') === `#${tab}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-  if (tab === 'special') specials(SPECIAL.includes(id) ? id : SPECIAL[0]); else if (tab === 'splicer') splicer(); else if (tab === 'mutations') mutations(); else if (tab === 'finer') lazy(() => import('./finer.js'), 'finer').catch(trouble); else if (tab === 'engine') lazy(() => import('./engine.js'), 'engine').catch(trouble); else animals(EVERYONE.includes(id) ? id : 'megatherium');
+  if (!open) { try { history.replaceState(null, '', `#${hash}`); } catch { location.hash = hash; return; } }
+  keep({ open: hash });
+  if (tab === 'fixes') fixing(id).catch(trouble); else if (tab === 'special') specials(SPECIAL.includes(id) ? id : SPECIAL[0]); else if (tab === 'splicer') splicer(); else if (tab === 'mutations') mutations(...(EVERYONE.includes(kept.mutant?.[0]) && MUTATION_IDS.includes(kept.mutant[1]) ? kept.mutant : [])); else if (tab === 'finer') lazy(() => import('./finer.js'), 'finer').catch(trouble); else if (tab === 'engine') lazy(() => import('./engine.js'), 'engine').catch(trouble); else animals(EVERYONE.includes(id) ? id : 'megatherium');
 };
 addEventListener('hashchange', route); route();
 Object.assign(window, { book: { demo, play, EVERYONE, SPECIAL, drawn, born, purebred, crossOf, now: () => current, left: () => waiting.size + queue.length } });

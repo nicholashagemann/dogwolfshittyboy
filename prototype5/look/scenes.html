@@ -6,7 +6,7 @@
 .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; margin-top: 14px; } .row.wide { grid-template-columns: minmax(0, 1fr); } figure { min-width: 0; } figcaption, .name { font: inherit; color: inherit; background: none; border: 0; padding: 4px 2px; min-height: 36px; text-align: left; display: block; } .name { cursor: pointer; } b { font-weight: 600; color: #ffd268; margin-right: 10px; } small { font-size: 16px; color: #b9a6c9; margin-left: 10px; }
 img { display: block; image-rendering: pixelated; border-radius: 6px; max-width: 100%; height: auto; } .on img { box-shadow: 0 0 0 4px #ffd268; } :focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; } @media (max-width: 760px) { .row { grid-template-columns: minmax(0, 1fr); } }
 </style></head><body><main><h1>The scenes</h1><p>Drawn with the dots the places have in the game today. The small dots come with the art pass.</p><div id="all"></div></main>
-<script type="module">
+<script src="./trouble.js"></script><script type="module">
 const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); e.className = cls; e.append(...kids); return e; }, all = document.getElementById('all'), wait = [];
 let row; const group = (title, note = '', cls = '') => { row = el('div', `row ${cls}`); all.append(el('h2', '', title)); if (note) all.append(el('p', '', note)); all.append(row); };
 const IMAGES = [], picture = (file, alt) => { const i = new Image(); i.alt = alt; i.src = `scenes/art/${file}.png`; IMAGES.push(i); wait.push(i.decode()); return i; };

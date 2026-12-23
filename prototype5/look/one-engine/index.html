@@ -15,7 +15,7 @@ table{border-collapse:collapse;margin:8px 0 10px}th,td{text-align:left;padding:4
 <h1>One drawing engine</h1>
 <p>One engine would draw both pixel sizes, in place of two. Low looks the same and draws about three times faster.</p>
 <div id="list"></div><p id="said" role="status"></p></main>
-<script type="module">
+<script src="../trouble.js"></script><script type="module">
 const load = async d => ({ ...await import(`${d}/beast.js`), ...await import(`${d}/hybrid.js`), ...await import(`${d}/looks.js`) });
 await import('../fine-pixels/low/gore.js'); await import('./one/fine/gore.js');
 const OLD = await load('../fine-pixels/low'), ONE = await load('./one/fine');

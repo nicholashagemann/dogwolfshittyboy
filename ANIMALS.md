@@ -11,7 +11,7 @@ VL very low, L low, M medium, H high, VH very high, MAX the most of any animal. 
 | Dog | M | L | L | M | L | H | claw | Good boy*: starts every fight with full focus; focus adds 3 charge and heals it 2% |
 | Cat | VL | L | VL | M | VH | H | claw | Nine lives*: dying costs it a life and sends it home healed; only for a pure cat |
 | Horse | M | L | L | VH | L | L | kick | Bolt*: flees without a parting hit, and hits harder when it goes first |
-| Longhorn | H | H | M | M | VL | VL | stomp | Hook 'em: hits, then flies into a rage |
+| Longhorn | H | H | M | M | VL | VL | kick | Hook 'em: hits, then flies into a rage |
 | Goat | L | M | M | M | M | L | kick | Eats anything*: more DNA from every feast |
 | Pig | H | L | M | L | VL | H | kick | Tough gut*: licking wounds heals more |
 
@@ -35,7 +35,7 @@ VL very low, L low, M medium, H high, VH very high, MAX the most of any animal. 
 | Cougar | M | H | L | H | M | L | claw | Patient hunter*: every turn without an attack makes its next one stronger |
 | Bighorn ram | M | M | H | M | M | L | kick | Skull ram: stuns |
 | Lynx | L | M | VL | H | H | H | claw | Vanish: strikes and cannot be hit this turn; once a fight |
-| Bison | VH | H | H | M | VL | VL | stomp | In its prime: stronger while healthy |
+| Bison | VH | H | H | M | VL | VL | kick | In its prime: stronger while healthy |
 | Wombat | H | L | VH | L | VL | H | claw | Armored rump*: its tail never breaks; its body slams ignore guard |
 | **Sabertooth** (boss) | M | MAX | L | M | L | M | claw | Saber stab: full charge makes the enemy bleed |
 
@@ -47,7 +47,7 @@ VL very low, L low, M medium, H high, VH very high, MAX the most of any animal. 
 | Gorilla | VH | H | L | M | VL | M | punch | Chest beat: more attack and defense |
 | Anteater | M | H | L | L | L | VH | claw | Ant snack*: snacks on ants after every fight, healing it |
 | Armadillo | M | VL | VH | L | M | H | claw | Roll up: strikes while guarding, but blocking earns it nothing |
-| Spider monkey | VL | M | L | H | H | H | claw | Peekaboo: a punch that blinds |
+| Spider monkey | L | M | L | H | H | M | claw | Peekaboo: a punch that blinds |
 | Capybara | H | VL | M | M | M | H | kick | Unsuspecting*: the enemy misses its first turn |
 | **Giant ape** (boss) | VH | VH | H | L | VL | L | punch | Grab: full charge ignores dodge |
 
@@ -60,28 +60,28 @@ VL very low, L low, M medium, H high, VH very high, MAX the most of any animal. 
 | Giraffe | H | M | L | M | VL | VH | kick | Neck swing: slows; full charge stuns |
 | Cheetah | VL | H | VL | VH | H | M | claw | Outrun*: the faster it is than the enemy, the harder it is to hit |
 | Camel | VH | L | M | M | VL | H | kick | Hump*: once a fight, heals when it falls below half health |
-| Elephant | VH | M | M | L | VL | H | stomp | Trunk throw: they lose their charge |
-| **Hell pig** (boss) | H | VH | M | M | L | L | stomp | Bone crusher: full charge breaks parts twice as fast |
+| Elephant | VH | M | M | L | VL | H | kick | Trunk throw: they lose their charge |
+| **Hell pig** (boss) | H | VH | M | M | L | L | kick | Bone crusher: breaks parts twice as fast; full charge hits harder |
 
 ## Tundra (Howling Tundra when mutated)
 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Polar bear | VH | VH | L | L | VL | M | claw | Ice breaker: ignores defense |
-| Musk ox | VH | M | VH | L | VL | L | stomp | Iron skull*: its head never breaks |
+| Musk ox | VH | M | VH | L | VL | L | kick | Iron skull*: its head never breaks |
 | Wolverine | L | VH | H | M | VL | M | claw | Sore loser*: the worse it is hurt, the harder it hits |
 | Arctic hare | VL | L | VL | VH | VH | H | kick | Zigzag*: harder to hit, and every dodge fully charges its moves |
 | Arctic fox | L | L | L | M | H | VH | claw | Snow dive: strikes and cannot be hit this turn |
 | Snow leopard | L | H | VL | H | H | M | claw | Cliff pounce: full charge stuns, if it goes first |
-| **Woolly mammoth** (boss) | MAX | H | VH | VL | VL | L | stomp | Tusk charge: hits the body; full charge also hurts the legs |
+| **Woolly mammoth** (boss) | MAX | H | VH | VL | VL | L | kick | Tusk charge: hits the body; full charge also hurts the legs |
 
 ## Delta (Drowned Delta when mutated)
 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Hippo | VH | VH | H | L | VL | VL | stomp | River jaws: heals it by a small part of the damage |
-| Rhino | H | H | VH | M | VL | VL | stomp | Horn charge: the heaviest blow, but goes last |
-| Cape buffalo | VH | M | H | M | VL | L | stomp | Surefooted giant*: its legs never break |
+| Hippo | VH | VH | H | L | VL | VL | kick | River jaws: heals it by a small part of the damage |
+| Rhino | H | H | VH | M | VL | VL | kick | Horn charge: the heaviest blow, but goes last |
+| Cape buffalo | VH | M | H | M | VL | L | kick | Surefooted giant*: its legs never break |
 | Honey badger | L | M | VH | L | L | H | claw | Fearless*: no fear, stun or poison |
 | Sable antelope | M | H | L | H | L | M | kick | Underdog*: hits harder when the enemy has more health than it |
 | Zebra | M | M | L | VH | M | L | kick | Dazzle*: the enemy cannot aim or land a critical hit |

@@ -13,7 +13,7 @@ img { display: block; width: 100%; border-radius: 6px; margin-top: 12px; }
 <h1>Pick a pixel font</h1>
 <p>From chunkiest to finest. All of them are made of square dots, with steps in every curve. The top and bottom rows are only there to compare: the one you found too pixelated, and today's, which is too clean. Below, each one in the real game. One number is enough.</p>
 <div class="all"></div><div class="each"></div>
-</main><script>
+</main><script src="./trouble.js"></script><script>
 // The last number is the height of a capital at size 1, so all of them show equally large.
 const FONTS = [['X', 'Pixelify Sans', 'Too pixelated, you said.', .7], [51, 'Grandstander, in dots', 'Cartoon lettering.', .67], [52, 'Fredoka, in dots', 'Round, with the thinnest lines.', .71], [53, 'Fredoka, in finer dots', 'Round and a bit bolder.', .7], [54, 'Rubik, in dots', "Today's letters, on a grid.", .7], [55, 'Baloo, in dots', 'Round and bouncy.', .63], [56, 'Patrick Hand, in dots', 'Handwritten and slim.', .7], [57, 'Alegreya Sans, in dots', 'Slim, like an old nature book.', .66], [58, 'Rubik, in finer dots', "Today's letters, finest grid.", .7], [59, 'Geist Pixel', 'Drawn by its makers as a pixel font. Light and wide.', .722], ['now', 'Rubik', "Today's: too clean.", .7]];
 const add = (html, to) => document.querySelector(to).insertAdjacentHTML('beforeend', html), ref = (k) => typeof k === 'string';
