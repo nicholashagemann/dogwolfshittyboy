@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>dogwolfshittyboy: creature book</title>
+<meta name="claude:search" content="A creature book for a pixel-art animal splicing game. Pick any of 48 animals, a special cross or a home-made splice, play each of its moves in a fight scene, add mutations and wounds, and read its stat hexagon and ability. Like a monster index or bestiary with a character viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>dogwolfshittyboy</h1><nav aria-label="Sections"><a href="#animals">Animals</a><a href="#special">Special crosses</a><a href="#splicer">Unholy Union</a><a href="#mutations">Mutations</a></nav></header>
+<p id="news">New sprites and crosses, not in the game yet. They move with the game’s own moves.</p>
+<section id="theater" aria-label="Animal viewer">
+  <div id="stage"><canvas id="scene" role="img"></canvas><canvas id="letters" aria-hidden="true"></canvas><button id="prev" aria-label="Previous">◀</button><button id="next" aria-label="Next">▶</button></div>
+  <div id="controls"><div id="moves" role="group" aria-label="Moves"></div><div id="extras" role="group" aria-label="How it is shown"></div></div>
+</section>
+<main></main>
+<script type="module" src="./book.js"></script>
+</body></html>

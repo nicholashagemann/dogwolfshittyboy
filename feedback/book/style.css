@@ -1,0 +1,30 @@
+@font-face{font-family:rubik;font-weight:400;src:url(rubik-400.woff2)}@font-face{font-family:rubik;font-weight:600;src:url(rubik-600.woff2)}
+:root{color-scheme:dark;--ink:#1a1430;--deep:#2a1f3f;--paper:#f4e7c6;--gold:#ffc94d;--place:#c9b071}
+*{box-sizing:border-box;min-width:0}
+[data-place=farm]{--place:#c9b071}[data-place=woods]{--place:#8ea673}[data-place=mountains]{--place:#9caac0}[data-place=jungle]{--place:#6ea37a}[data-place=savanna]{--place:#d9a860}[data-place=tundra]{--place:#8db4d2}[data-place=delta]{--place:#79b3a5}[data-place=laboratory]{--place:#8a78b8}
+body{margin:0;background:var(--deep);color:var(--paper);font:400 17px/1.45 rubik,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3,b,legend,button{font-weight:600}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:2px 26px;padding:8px 20px;background:var(--ink)}h1{font-size:26px}
+nav{display:flex;flex-wrap:wrap;margin-inline:-10px}nav a{display:flex;align-items:center;padding:8px 11px;min-height:44px;color:var(--paper);text-decoration:none}nav a[aria-current]{color:var(--ink);background:var(--gold)}
+#news{padding:9px 20px;background:var(--gold);color:var(--ink);font-weight:600}
+#theater{background:var(--ink);padding-bottom:14px}
+#stage{position:relative;width:min(100%,calc(62vh*1.3926));aspect-ratio:376/270;margin:auto;overflow:hidden}#stage canvas{position:absolute;left:0;top:0}#scene{image-rendering:pixelated}
+#prev,#next{position:absolute;top:44%;width:48px;height:56px;padding:0;opacity:.85}#prev{left:8px}#next{right:8px}.fixed :is(#prev,#next){display:none}
+#controls{display:grid;gap:10px;padding:12px 16px 0;justify-items:center}#moves,#extras{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+#extras button{background:#4a3a68;color:var(--paper)}#extras button[aria-pressed=true]{background:var(--gold);color:var(--ink)}#extras select{width:auto}
+button,select{min-height:44px;padding:8px 14px;border:0;background:var(--paper);color:var(--ink);font:600 16px rubik,"Trebuchet MS",sans-serif;cursor:pointer;border-radius:4px}select{width:100%;font-weight:400}
+button:hover:enabled{filter:brightness(1.1)}button:disabled{opacity:.4;cursor:default}button[aria-pressed=true],button.star{background:var(--gold)}button.lab{background:#a9e08a}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:24px 20px 60px}
+.sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px) minmax(0,1.5fr);gap:28px;align-items:start}
+h2{font-size:36px;line-height:1.08}h2::first-letter{text-transform:uppercase}h3{font-size:21px;margin-bottom:10px}.where{margin:4px 0 16px;opacity:.85}
+.fact{margin:0 0 14px}.fact b{display:block;color:var(--gold);font-size:19px}
+.hex{display:block;width:100%;max-width:300px;margin:auto;overflow:visible}.hex text{fill:var(--paper);font:600 14px rubik,sans-serif}.hex .n{fill:var(--gold)}
+.hex .web{fill:none;stroke:var(--paper);stroke-opacity:.28}.hex .full{fill:var(--ink);fill-opacity:.45;stroke:var(--paper);stroke-opacity:.6}.hex .mine{fill:var(--gold);fill-opacity:.72;stroke:#fff3c9;stroke-width:2}
+.beside{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}figure{margin:0;background:#9fb5a5;color:var(--ink);border-radius:4px;overflow:hidden}figure canvas,.pick canvas{display:block;width:100%;aspect-ratio:3/2;image-rendering:pixelated}figcaption{padding:5px 8px;text-align:center;background:var(--paper)}
+.group{margin-top:34px}.picks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.picks.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.pick{display:flex;flex-direction:column;padding:0;text-align:center;background:var(--place);overflow:hidden}.pick b{display:grid;place-items:center;flex:1;padding:5px 4px 7px;font-size:15px;line-height:1.15;background:var(--paper)}.pick:is([aria-current],[aria-pressed=true]) b{background:var(--gold)}.pick:is([aria-current],[aria-pressed=true]){background:var(--place);outline:4px solid var(--gold)}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:26px 28px}
+fieldset{border:0;padding:0;margin:0 0 18px}legend{padding:0;font-size:18px;margin-bottom:6px;color:var(--gold)}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pickone{display:block}
+@media(max-width:940px){.picks{grid-template-columns:repeat(5,minmax(0,1fr))}.sheet{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sheet>:last-child{grid-column:1/-1}}
+@media(max-width:600px){.picks,.picks.six{grid-template-columns:repeat(3,minmax(0,1fr))}.sheet{grid-template-columns:minmax(0,1fr)}header,main,#news{padding-inline:16px}h2{font-size:31px}}
