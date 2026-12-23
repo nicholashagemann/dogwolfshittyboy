@@ -29,9 +29,9 @@ export const GROUPS = [
 ];
 // Still open: pick one, or none. The first is the one we would pick.
 export const OPEN = [
-  { id: 'sable', options: [['Payback', 'hits much harder if the enemy has already attacked this turn'], ['Lion killer', 'hits harder if the enemy has more health than it'], ['Red mist', 'flies into a rage the first time a part of it breaks']] },
+  { id: 'sable', options: [['Lion killer', 'hits harder if the enemy has more health than it'], ['Payback', 'hits much harder if the enemy has already attacked this turn'], ['Red mist', 'flies into a rage the first time a part of it breaks']] },
   { id: 'giraffe', options: [['Long neck', 'its bite always goes first'], ['Neck swing', 'as strong as a bite, and slows the enemy'], ['Neck swing', 'weaker than a bite, but stuns at full charge']] },
-  { id: 'irishelk', note: 'Great antlers, at full charge', options: [['Lock antlers', 'the enemy cannot bite for two turns'], ['Toss', 'the enemy goes last next turn'], ['Bellow', 'scares the enemy']] },
+  { id: 'irishelk', note: 'Great antlers, at full charge', options: [['Bellow', 'scares the enemy'], ['Lock antlers', 'the enemy cannot bite for two turns'], ['Toss', 'the enemy goes last next turn']] },
   { id: 'snowleopard', note: 'Dies fast, wins 7 of 100', options: [['Cliff pounce', 'full charge stuns, if it goes first'], ['Cliff pounce', 'makes the enemy bleed']] },
   { id: 'spidermonkey', note: 'Needs to live longer or hit harder', options: [['Peekaboo', 'covers the enemy’s eyes: it is blind'], ['Sticky fingers', 'steals 2 charge from the enemy’s fullest move']] },
   { id: 'hare', options: [['Zigzag', 'every dodge fully charges its moves']] },
