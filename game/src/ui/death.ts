@@ -23,6 +23,7 @@ export const moodAt = (frame: number, calm: boolean): Mood =>
   (calm ? { dark: 1, word: 1, run: DRIPPED } : { dark: upTo(frame / DRAIN), word: upTo((frame - RISE.from) / RISE.length), run: Math.max(0, frame - RISE.from) });
 
 // Over the place, before the animals: the colour drains out, then only a dark red is left.
+export const isDark = ({ frame }: Death): boolean => frame >= DRAIN;
 export const paintDusk = ({ context }: Brush, dark: number): void => {
   const { canvas } = context;
   context.save();

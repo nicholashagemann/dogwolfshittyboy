@@ -12,7 +12,7 @@ export const TRACK_IDS: readonly TrackId[] = (['wild', 'mutated'] as const).flat
 export type Tune = { readonly file: string; readonly seconds: number; readonly loud?: number }; // loud: against the usual, 1 if it is not said
 export const tuneFor = (id: TrackId): Tune => ({ file: `music/${id.replaceAll(' ', '-')}.mp3`, seconds: LOOPS[id] });
 
-// The music goes on through the choice after a fight, and stops when you leave the area.
+// A fight's tune goes on through the choice after it. Every other screen has its own, in ui/tunes.ts.
 export const trackFor = (scene: Scene): TrackId | null => {
   if (scene.at !== 'fight' && scene.at !== 'spoils') return null;
   const { scene: place } = whereabouts(scene);

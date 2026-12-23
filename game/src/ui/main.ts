@@ -4,7 +4,7 @@ import { paintBeast } from './beast.ts';
 import { INK, STAGE } from './brush.ts';
 import type { Brush } from './brush.ts';
 import { Buttons, place } from './buttons.ts';
-import { endingOf, endingPage, isShowing, noiseOfEnding, older, paintBehind, paintEnding, resumed, skipped, slams, tuneAfter } from './ending.ts';
+import { endingOf, endingPage, isShowing, noiseOfEnding, older, paintBehind, paintEnding, resumed, skipped, slams } from './ending.ts';
 import type { Ending } from './ending.ts';
 import { recordPage } from './record.ts';
 import { paintEffect, paintLetters } from './effects.ts';
@@ -40,7 +40,7 @@ import { inOneFrame, Window } from './view.ts';
 import { isLean, isSeat, paint } from './widgets.ts';
 import type { Deed, Press, SeatDeed } from './widgets.ts';
 import { Speaker } from '../sound/speaker.ts';
-import { trackFor, tuneFor } from '../sound/tracks.ts';
+import { tuneOn } from './tunes.ts';
 import { cuesFor } from '../sound/voices.ts';
 import type { VoiceName } from '../sound/voices.ts';
 
@@ -241,8 +241,8 @@ const step = (): void => {
     app.effects = app.effects.map((effect) => ({ ...effect, life: effect.life - 1 })).filter((effect) => effect.life > 0);
     stepShow();
   }
-  const track = app.asking ? null : trackFor((app.playback?.game ?? app.game).scene);
-  speaker.music(track === null ? tuneAfter(app.ending) : tuneFor(track));
+  const { scene } = app.playback?.game ?? app.game;
+  speaker.music(tuneOn({ scene, home: homeOf(scene, app.choice), ending: app.ending, asking: app.asking }));
   render();
 };
 

@@ -3,12 +3,13 @@ import { born, purebred } from '../src/rules/creature.ts';
 import type { Game } from '../src/rules/game.ts';
 import { bossesOf, lastBossOf } from '../src/rules/pack.ts';
 import { area, AREA_IDS } from '../src/rules/species.ts';
-import { endingOf, isShowing, noiseOfEnding, older, resumed, skipped, slams, tuneAfter } from '../src/ui/ending.ts';
+import { endingOf, isShowing, noiseOfEnding, older, resumed, skipped, slams } from '../src/ui/ending.ts';
 import type { Ending } from '../src/ui/ending.ts';
 import { newsOf } from '../src/ui/news.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
 import type { Page, Showing } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
+import { tuneOn } from '../src/ui/tunes.ts';
 import { bossAt, momentOf, placesOf, winPage } from '../src/ui/win.ts';
 import type { Win } from '../src/ui/win.ts';
 import { at, check, choose, finish, hunting } from './arena.ts';
@@ -81,10 +82,12 @@ check('with less motion it is over at once', () => {
   assert.deepEqual(noiseOfEnding(ending), []);
 });
 check('it is silent until it is over, then the place plays its own tune softly', () => {
-  assert.equal(tuneAfter(started()), null);
-  const tune = tuneAfter(skipped(started()));
+  const heard = (ending: Ending | null) => tuneOn({ scene: after.scene, home: 'den', ending, asking: false });
+  assert.equal(heard(started()), null);
+  const tune = heard(skipped(started()));
   assert.match(tune?.file ?? '', /mutated-[a-z]+\.mp3$/);
   assert.ok((tune?.loud ?? 1) < 1);
+  assert.match(heard(resumed(after, 'den'))?.file ?? '', /wild-delta/); // after a reload nobody knows where it was
 });
 check('after a reload the last picture is there, at home, and Again works', () => {
   const page = pageFor(after, UNDECIDED, { ...STILL, home: 'den' });

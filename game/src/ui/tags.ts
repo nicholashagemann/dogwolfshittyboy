@@ -38,7 +38,7 @@ const abilityTags = ({ creature, held, waited, edge, shed, drank, awake, ringing
     [ringing === 'spent', { words: 'stun used', mood: 'used', hint: 'the stunning blow is used, once per fight' }],
     [awake, { words: 'woken up', mood: 'used', hint: 'it has woken up, once per fight' }],
     [shed, { words: 'shed', mood: 'used', hint: 'the antlers broke in place of a part, once per fight' }],
-    [drank, { words: 'hump used', mood: 'used', hint: 'its big drink is gone; it still heals a little each turn below half health' }],
+    [drank, { words: 'hump used', mood: 'used', hint: 'it has had its drink, once per fight' }],
   ];
   return tags.flatMap(([shown, tag]) => (shown ? [tag] : []));
 };

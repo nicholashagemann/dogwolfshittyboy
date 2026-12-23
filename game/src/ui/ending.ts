@@ -1,7 +1,5 @@
 import type { PlaceId } from '../places/places.ts';
 import type { Game } from '../rules/game.ts';
-import { tuneFor } from '../sound/tracks.ts';
-import type { Tune } from '../sound/tracks.ts';
 import type { Cue } from '../sound/voices.ts';
 import type { Brush } from './brush.ts';
 import { deathOf, moodAt, paintDeath, paintDusk } from './death.ts';
@@ -33,11 +31,6 @@ export const noiseOfEnding = (ending: Ending | null): Cue[] => {
   return ending.death.frame === 0 ? [{ voice: 'toll', pitch: 1 }] : [];
 };
 export const slams = (ending: Ending | null): boolean => ending !== null && 'win' in ending && momentOf(ending.win.frame).word === 0;
-// Once it is over, the place you won in plays its tune softly.
-export const tuneAfter = (ending: Ending | null): Tune | null => {
-  if (ending === null || 'death' in ending || ending.win.track === null) return null;
-  return isSettled(ending.win) ? { ...tuneFor(ending.win.track), loud: 0.5 } : null;
-};
 
 export const endingPage = (ending: Ending, showing: Showing): Page => ('death' in ending ? deathPage(ending.death, showing) : winPage(ending.win, showing));
 export const paintBehind = (brush: Brush, ending: Ending, calm: boolean): void => {

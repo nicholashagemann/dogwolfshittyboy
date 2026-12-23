@@ -87,20 +87,37 @@ export class Speaker {
   music(tune: Tune | null): void {
     this.wanted = tune;
     const { context } = this;
-    if (context === null || (this.playing?.file ?? null) === (tune?.file ?? null)) return;
-    if (this.playing !== null) this.fadeOut(context);
-    if (tune === null || this.loading === tune.file) return;
+    if (context === null) return;
+    if (tune === null) {
+      this.fadeOut(context);
+      return;
+    }
+    if (this.playing?.file === tune.file) {
+      this.level(context, tune);
+      return;
+    }
+    if (this.loading === tune.file) return;
     this.loading = tune.file;
     void this.start(context, tune);
   }
 
-  // A missing or broken file is silence. It is not asked for again until another tune has been.
+  // The same tune goes on where it is, only softer or louder.
+  private level({ currentTime }: AudioContext, { loud = 1 }: Tune): void {
+    if (this.playing === null || this.playing.loud === loud) return;
+    const { gain } = this.playing;
+    this.playing = { ...this.playing, loud };
+    gain.gain.cancelScheduledValues(currentTime);
+    gain.gain.setTargetAtTime(LOUDNESS.music * loud, currentTime, FADE / 4);
+  }
+
+  // The last tune plays until the next one is here. A missing or broken file is silence. It is not asked for again until another tune has been.
   private async start(context: AudioContext, tune: Tune): Promise<void> {
     const buffer = await this.read(context, tune.file);
-    if (buffer === null) return;
-    if (this.loading === tune.file) this.loading = '';
+    if (buffer !== null && this.loading === tune.file) this.loading = '';
     // By now another tune may be wanted, or this one may have been asked for twice and be playing already.
-    if (this.wanted?.file === tune.file && this.playing === null) this.loop(context, buffer, tune, 0);
+    if (this.wanted?.file !== tune.file || this.playing?.file === tune.file) return;
+    this.fadeOut(context);
+    if (buffer !== null) this.loop(context, buffer, this.wanted, 0);
   }
 
   // For the listening page: hear the moment where the tune starts again without waiting for it.
@@ -117,11 +134,11 @@ export class Speaker {
     const source = context.createBufferSource();
     const gain = context.createGain();
     Object.assign(source, { buffer, loop: true, loopStart: MARGIN, loopEnd: MARGIN + seconds });
-    gain.gain.setValueAtTime(0, context.currentTime);
-    gain.gain.linearRampToValueAtTime(LOUDNESS.music * loud, context.currentTime + FADE);
+    gain.gain.value = 0;
+    gain.gain.setTargetAtTime(LOUDNESS.music * loud, context.currentTime, FADE / 4); // unlike a ramp, this can be turned round halfway without a jump
     source.connect(gain).connect(this.taps.music);
     source.start(0, MARGIN + from);
-    this.playing = { file, seconds, source, gain };
+    this.playing = { file, seconds, loud, source, gain };
   }
 
   private fadeOut({ currentTime }: AudioContext): void {
