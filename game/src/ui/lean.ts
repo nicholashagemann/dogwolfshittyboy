@@ -12,6 +12,7 @@ export const lean = (what: Lean, choice: Choice, mixing: boolean): Choice => {
     case 'parent': return picking(choice, what.id, mixing);
     case 'build': return { ...choice, build: what.index };
     case 'leaf': return { ...choice, leaf: what.page };
-    case 'desk': return { ...choice, desk: what.to };
+    case 'desk': return { ...choice, desk: what.to, sheet: 0 };
+    case 'sheet': return { ...choice, sheet: what.at };
   }
 };

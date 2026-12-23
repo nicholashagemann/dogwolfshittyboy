@@ -46,18 +46,18 @@ const cardsOf = (game: Game) => widgetsOf(game).flatMap((widget) => (widget.kind
 check('a fight you already ate from still shows its feast, picked clean and out of reach', () => {
   const won = finish(hunting(1, 'dog'));
   const { run, hunt } = at(won, 'spoils');
-  assert.deepEqual(cardsOf(won)[1], ['feast', '', true]);
+  assert.deepEqual(cardsOf(won)[1], ['feast', `+${RULES.feast} DNA`, true]);
   run.eaten[hunt.area] = [hunt.step];
-  assert.deepEqual(cardsOf(won), [['lick wounds', '', true], ['feast', 'picked clean', false], ['stalk', '', true], ['retreat', '', true]]);
+  assert.deepEqual(cardsOf(won), [['lick wounds', 'nothing to heal', true], ['feast', 'picked clean', false], ['stalk', `+${RULES.stalk} charge`, true], ['retreat', '', true]]);
 });
 check('a beaten opossum is a feast like any other, and once it got away you choose again without it', () => {
   const won = finish(hunting(1, 'dog'));
   const { hunt } = at(won, 'spoils');
   const beaten = hunt.foes[hunt.step];
   assert.ok(beaten !== undefined);
-  assert.deepEqual(cardsOf(won)[1], ['feast', '', true]);
+  assert.deepEqual(cardsOf(won)[1], ['feast', `+${RULES.feast} DNA`, true]);
   Object.assign(beaten, { creature: born(purebred('opossum')) });
-  assert.deepEqual(cardsOf(won)[1], ['feast', '', true]); // nothing gives it away
+  assert.deepEqual(cardsOf(won)[1], ['feast', `+${RULES.feast} DNA`, true]); // nothing gives it away
   const after = act(won, { do: 'feast' });
   assert.deepEqual(cardsOf(after), cardsOf(won).map((card, i) => (i === 1 ? ['feast', 'it got away', false] : card)));
 });

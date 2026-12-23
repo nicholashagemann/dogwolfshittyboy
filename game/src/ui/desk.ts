@@ -39,8 +39,8 @@ const ask = (desk: Exclude<Asked, 'howto'>, showing: Showing): Question => {
   }
 };
 
-export const deskPage = (desk: Asked, showing: Showing): Page => {
-  if (desk === 'howto') return howtoPage(showing);
+export const deskPage = (desk: Asked, showing: Showing, sheet: number): Page => {
+  if (desk === 'howto') return howtoPage(showing, sheet);
   const { alt, words, list } = ask(desk, showing);
   const { caption, typed = '', tick, home = 'farm' } = showing;
   const field: Widget = { kind: 'field', box: FIELD_BOX, words: typed, blink: tick % 12 < 7 };

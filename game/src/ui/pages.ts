@@ -17,6 +17,7 @@ import { deskPage } from './desk.ts';
 import { crossingOf, homeName, homeOf, originOf, sameGenome, wanted } from './home.ts';
 import type { Crossing } from './home.ts';
 import { howtoCard } from './howto.ts';
+import { gainOf } from './spoils.ts';
 import { CROSSING } from './news.ts';
 import { act, anOf, asItIs, cards, chip, FIELD_BOX, FIELDWIDE, picking, resting, SIDE, placeName, whereabouts } from './page.ts';
 import type { At, CardText, Choice, Page, Showing } from './page.ts';
@@ -200,9 +201,9 @@ const spoilsPage = (game: Game, scene: At<'spoils'>, showing: Showing): Page => 
   const list = withPicked(options(game)).flatMap((action): CardText[] => {
     if (action === null) return [{ icon: 'helix', cover: 'feast', title: 'feast', press: null, ...missedFeast(scene) }];
     const press = act(action);
-    if (action.do === 'lick') return [{ icon: 'helix', cover: 'lick', title: 'lick wounds', press, hint: 'heals you and your injuries' }];
-    if (action.do === 'feast') return [{ icon: 'helix', cover: 'feast', title: 'feast', press, hint: 'more DNA' }];
-    if (action.do === 'stalk') return [{ icon: 'eye', cover: 'stalk', title: 'stalk', press, hint: 'start the next fight charged' }];
+    if (action.do === 'lick') return [{ icon: 'helix', cover: 'lick', title: 'lick wounds', press, ...gainOf.lick(scene) }];
+    if (action.do === 'feast') return [{ icon: 'helix', cover: 'feast', title: 'feast', press, ...gainOf.feast(scene) }];
+    if (action.do === 'stalk') return [{ icon: 'eye', cover: 'stalk', title: 'stalk', press, ...gainOf.stalk() }];
     if (action.do === 'leave') return [{ icon: 'back', cover: { leaving: self }, title: 'retreat', press, hint: 'go home, this area starts over' }];
     return action.do === 'inherit' ? [{ icon: 'bone', title: mutation(action.id).name, press, hint: 'from your last body' }] : [];
   });
@@ -222,7 +223,7 @@ export const mealPage = (scene: At<'spoils'>, zoom: number): Page => ({
 
 export const pageFor = (game: Game, choice: Choice, showing: Showing): Page => {
   const { scene } = game;
-  if (choice.desk !== 'shut' && choice.desk !== 'record') return deskPage(choice.desk, showing);
+  if (choice.desk !== 'shut' && choice.desk !== 'record') return deskPage(choice.desk, showing, choice.sheet);
   switch (scene.at) {
     case 'lab': return choice.bragging > 0 ? bragPage(game, choice.bragging, showing) : labPage(game, scene, choice, showing);
     case 'map': return mapPage(game, scene, showing);

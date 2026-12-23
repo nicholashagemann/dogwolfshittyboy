@@ -1,28 +1,94 @@
 import { RULES } from '../rules/balance.ts';
+import { born, moveOf, perk, purebred, statOf } from '../rules/creature.ts';
+import { fighter } from '../rules/fight.ts';
+import { strength } from '../rules/force.ts';
+import type { Stat } from '../rules/species.ts';
+import { chip } from './page.ts';
 import type { CardText, Page, Showing } from './page.ts';
+import { points } from './points.ts';
+import type { Widget } from './widgets.ts';
 
-// How to play, on one sheet. A new player sees it once by itself; after that it waits on the start screen and in the settings.
-export type Lesson = 'turn' | 'charge' | 'guard' | 'watch' | 'miss' | 'aim' | 'focus' | 'win' | 'death';
+// How to play, on a few sheets. A new player sees them once by themselves; after that they wait on the start screen and in the settings.
+export type Lesson = Stat | 'turn' | 'charge' | 'guard' | 'watch' | 'card' | 'aim' | 'focus' | 'level' | 'lick' | 'feast' | 'stalk' | 'retreat' | 'dna' | 'death' | 'goal';
 type Note = { readonly lesson: Lesson; readonly title: string; readonly words: string };
-// The words are the game designer's. Any number in them comes from the rules.
-export const lessonsFrom = ({ focus }: { readonly focus: number }): readonly Note[] => [
-  { lesson: 'turn', title: 'Every turn', words: 'You both pick a move. Guard goes first, then the faster animal.' },
-  { lesson: 'charge', title: 'Charge', words: "Moves you don't use grow stronger. Effects start at the flag." },
-  { lesson: 'guard', title: 'Guard', words: 'Stops attacks charged no higher than it is. Halves the rest.' },
-  { lesson: 'watch', title: 'Watch', words: 'How the enemy stands shows its next move. Bosses can bluff.' },
-  { lesson: 'miss', title: 'Attacks can miss', words: "Senses hit, dodge avoids. A full charge hits more often." },
-  { lesson: 'aim', title: 'Aim', words: 'Click a part to weaken what it does. The body loses most health.' },
-  { lesson: 'focus', title: 'Focus', words: `Adds charge to a move. ${focus} an area, and a block gives one back.` },
-  { lesson: 'win', title: 'After a win', words: 'Pick one. DNA heals, mends, and grows mutations.' },
-  { lesson: 'death', title: 'When you die', words: 'Next life, play an animal you beat. Your old body holds DNA.' },
-];
-export const LESSONS = lessonsFrom(RULES);
-export const FINALE = ['Beat all', 'then again, mutated'] as const;
+type Sheet = { readonly title: string; readonly notes: readonly Note[] };
+
+const percent = (share: number): string => `${Math.round(share * 100)}%`;
+const many = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
+const listed = (all: readonly number[]): string => `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`;
+
+// What a fourth point changes about a bite, worked out by the rules themselves.
+const fourth = (name: 'health' | 'attack' | 'defense'): string => {
+  const bite = (value: number): number => {
+    const [me, them] = [fighter(born(purebred('dog')), 'player'), fighter(born(purebred('dog')), 'player')];
+    const who = name === 'attack' ? me : them;
+    who.mods[name] = value - statOf(who.creature, name);
+    const move = moveOf(me.creature, 'bite');
+    return move === null ? 0 : strength(me, them, 'bite', move);
+  };
+  return percent(Math.abs(bite(4) / bite(3) - 1));
+};
+// How much more an attack does at this charge than at the charge a fight starts with.
+const fuller = (charge: number): string => percent((RULES.chargeBase + RULES.chargeStep * charge) / (RULES.chargeBase + RULES.chargeStep * RULES.start) - 1);
+
+// Plain sentences for somebody who has never played. Every number in them comes from the rules, asked for again each time, so none can go stale.
+const fight = (): Sheet => ({ title: 'A fight', notes: [
+  { lesson: 'turn', title: 'Every turn', words: 'You and the enemy each pick one move. A guard always goes first. After that, the animal with more speed goes first, unless a move says it goes first or last.' },
+  { lesson: 'charge', title: 'Charge', words: `The ${RULES.full} bars on a move are its charge. A move you don't use gains 1 charge every turn. A move you use drops back to 1. With all ${RULES.full} bars, an attack does ${fuller(RULES.full)} more damage than with ${RULES.start}. Some attacks can also poison or stun, but only when the bars reach the small flag.` },
+  { lesson: 'guard', title: 'Guard', words: `If your guard has at least as much charge as the attack, you take no damage. You also get 1 focus, and ${RULES.counter} charge on every move. If your guard has less, you take ${percent(RULES.through)} of the damage. A few moves go through guards.` },
+  { lesson: 'watch', title: 'Watch the enemy', words: 'The way the enemy stands shows its next move. A low head with open jaws means it will bite. Leaning back means it will guard. A boss sometimes shows the wrong move to fool you.' },
+] });
+const attacks = (): Sheet => {
+  const focused = Math.min(RULES.full, RULES.start + RULES.focusCharge);
+  const steps = RULES.kills.map((kills, i) => kills - (RULES.kills[i - 1] ?? 0));
+  return { title: 'Your attacks', notes: [
+    { lesson: 'card', title: 'The numbers on an attack', words: `The top number is how hard it hits. The percentage is your chance to hit this enemy, with everything counted. All ${RULES.full} bars add ${percent(RULES.fullAim)} to it. If you miss, the attack does nothing.` },
+    { lesson: 'aim', title: 'Where to hit', words: `Hitting the body takes the most health. Hitting another part takes only ${percent(RULES.aimed)} of that, but weakens the enemy: the head its attack, the legs its speed, the tail its dodge. A broken part is ${percent(RULES.broken)} as strong. If you break a part before the enemy attacks with it, that attack fails.` },
+    { lesson: 'focus', title: 'Focus', words: `Focus gives the move you pick ${RULES.focusCharge} more charge, or ${RULES.focusGuard} for a guard. Going from ${RULES.start} bars to ${focused} is ${fuller(focused)} more damage. You get ${RULES.focus} focus for a whole area. Stopping an attack with a guard gives 1 back. A dog gets ${RULES.focusCharge + perk(born(purebred('dog')), 'good boy')} charge, heals ${points(RULES.praise)} health, and starts every fight with all ${RULES.focus} focus.` },
+    { lesson: 'level', title: 'Attacks level up', words: `When you win a fight, the last attack you hit with gets a skull. It needs ${many(steps[0] ?? 0, 'skull')} to reach level 2. The next levels need ${listed(steps.slice(1))} more. Each level adds ${percent(RULES.level)} damage, and most attacks get a new name. Level ${RULES.kills.length + 1} is the highest.` },
+  ] };
+};
+const stats = (): Sheet => ({ title: 'Your six stats', notes: [
+  { lesson: 'health', title: 'Health', words: `Every animal has 100 health. With more of this stat, each hit takes less of it. With 4 instead of 3, a hit takes ${fourth('health')} less.` },
+  { lesson: 'attack', title: 'Attack', words: `How hard your attacks hit. With 4 instead of 3, they do ${fourth('attack')} more damage.` },
+  { lesson: 'defense', title: 'Defense', words: `How well you are protected. With 4 instead of 3, a hit does ${fourth('defense')} less damage. Some attacks get past defense.` },
+  { lesson: 'speed', title: 'Speed', words: 'The animal with more speed goes first. If you both have the same speed, you go first.' },
+  { lesson: 'dodge', title: 'Dodge', words: `How often attacks miss you. Each point takes ${percent(RULES.aimStep)} off the enemy's chance to hit you.` },
+  { lesson: 'senses', title: 'Senses', words: `If your senses equal the enemy's dodge, a bite hits ${percent(RULES.aim.bite)} of the time. Each point more adds ${percent(RULES.aimStep)}. Each point also adds ${percent(RULES.keen)} to your chance of a critical hit, up to ${percent(RULES.luckMost)}. A critical hit does ${RULES.critical} times the damage.` },
+] });
+const after = (): Sheet => ({ title: 'After you win a fight, pick one', notes: [
+  { lesson: 'lick', title: 'Lick wounds', words: `You get ${points(RULES.lick)} health back. Every hurt part heals by ${percent(RULES.lick)} too.` },
+  { lesson: 'feast', title: 'Feast', words: `You eat the enemy and get ${RULES.feast} DNA. The next page says what DNA buys. Each fight in an area can feed you only once until you beat its boss.` },
+  { lesson: 'stalk', title: 'Stalk', words: `You sneak up on the next enemy. All your moves start that fight with ${Math.min(RULES.full, RULES.start + RULES.stalk)} charge instead of ${RULES.start}.` },
+  { lesson: 'retreat', title: 'Retreat', words: 'You go home and keep your DNA. When you come back to this area, you start again at its first fight.' },
+] });
+const life = (): Sheet => ({ title: 'Between fights', notes: [
+  { lesson: 'dna', title: 'What DNA buys', words: `At home, ${RULES.heal.cost} DNA heals ${points(RULES.heal.amount)} health and ${RULES.mend.cost} DNA heals one hurt part completely. Your first mutation costs ${RULES.mutate[0]} DNA, the second costs ${RULES.mutate[1]}, and each one after that costs more. Beating a boss gives you ${RULES.bossDna} DNA.` },
+  { lesson: 'death', title: 'When you die', words: `You start again with a new animal and no DNA. You can now also choose any animal you beat in that life. Your old body stays where you died. Beat the animal that killed you to get ${RULES.body} DNA, and one of your old mutations if you had any.` },
+  { lesson: 'goal', title: 'How to win the game', words: 'Beat the bosses of all six areas. Then every area mutates and gets harder. Beat all six again to win.' },
+] });
+export const sheets = (): readonly Sheet[] => [fight(), attacks(), stats(), after(), life()];
+const SHEETS = 5;
 
 export const howtoCard: CardText = { icon: 'paw', title: 'how to play', press: { kind: 'desk', to: 'howto' } };
-// Everything on it is read aloud too, and a click anywhere closes it.
-export const howtoPage = ({ home = 'farm' }: Showing): Page => ({
-  place: 'how to play', step: 0, scene: home, zoom: 1, beasts: [],
-  alt: ['How to play.', ...LESSONS.map(({ title, words }) => `${title}: ${words}`), `${FINALE.join(', ')}.`].join(' '),
-  widgets: [{ kind: 'sheet' }, { kind: 'spot', box: [0, 0, 480, 270], label: 'close', hint: '', press: { kind: 'desk', to: 'shut' }, on: false }],
-});
+const SHUT = { kind: 'desk', to: 'shut' } as const;
+// A click anywhere goes on to the next sheet, and the last one closes. The arrow keys turn the sheets, Escape closes them.
+const turning = (at: number): Widget[] => {
+  const last = at === SHEETS - 1;
+  const arrow = (x: number, title: '<' | '>', to: number): Widget => chip([x, 248, 62, 19], { title, label: `${to < at ? 'previous' : 'next'} page`, press: { kind: 'sheet', at: to } });
+  return [
+    { kind: 'spot', box: [0, 0, 480, 270], label: last ? 'done' : 'go on', hint: '', press: last ? SHUT : { kind: 'sheet', at: at + 1 }, on: false },
+    ...(at === 0 ? [] : [arrow(10, '<', at - 1)]),
+    last ? chip([408, 248, 62, 19], { title: 'done', press: SHUT }) : arrow(408, '>', at + 1),
+    chip([446, 3, 24, 16], { title: 'x', label: 'close', press: SHUT }),
+  ];
+};
+// Everything on a sheet is read aloud too.
+export const howtoPage = ({ home = 'farm' }: Showing, at: number): Page => {
+  const { title, notes } = sheets()[at] ?? fight();
+  return {
+    place: 'how to play', step: 0, scene: home, zoom: 1, beasts: [],
+    alt: [`How to play, ${at + 1} of ${SHEETS}. ${title}.`, ...notes.map((note) => `${note.title}: ${note.words}`)].join(' '),
+    widgets: [{ kind: 'sheet', at }, ...turning(at)],
+  };
+};
