@@ -10,7 +10,7 @@ button:hover,button:focus-visible{border-color:#ffd268}button[aria-pressed=true]
 button.game{min-width:150px;text-align:left}button.made{border-style:dashed;border-color:#e58fd0}button.real{border-color:#6fce9a}
 table{border-collapse:collapse}th{text-align:left;font-weight:400;padding:4px 16px 4px 0}td{padding:2px 14px 2px 0;vertical-align:top}tr+tr td{border-top:1px solid #2f2549}thead th{color:#b9a7d0}
 label{margin-right:16px}
-button.heard{outline:2px dashed #ffd268;outline-offset:2px}button.all{min-width:96px}button.take,button.answer{border-color:#ffd268}button.take:disabled{opacity:.35;cursor:default}
+th.group{padding:18px 0 6px;color:#ffd268;font-weight:700}.note{margin:2px 4px;color:#b9a7d0;font-size:13px}button.own{font-weight:700}button.heard{outline:2px dashed #ffd268;outline-offset:2px}button.all{min-width:96px}button.take,button.answer{border-color:#ffd268}button.take:disabled{opacity:.35;cursor:default}
 tr.done{background:#241c40}tr.done .take::after{content:' ✓'}tr.done:has(.none[aria-pressed=true]) .take::after{content:none}
 body{padding-bottom:150px}#bar{position:fixed;inset:auto 0 0;background:#120d24;border-top:2px solid #5d4a72;padding:10px 24px;display:flex;gap:14px;align-items:center}#bar textarea{flex:1;height:84px;background:#1a1430;color:inherit;border:1px solid #5d4a72;font:14px ui-monospace,monospace}
 summary{cursor:pointer;font-size:18px;margin-bottom:8px}
@@ -20,11 +20,15 @@ summary{cursor:pointer;font-size:18px;margin-bottom:8px}
   <p><button class="made" disabled>Dashed pink</button> made with Stable Audio. <button class="real" disabled>Green</button> a real recording or instrument, free to use.</p>
   <p>In each row: <b>Play all</b>, then <b>This one</b> when you hear the one you like (or press any sound yourself first). If none is right, press <b>None of these</b> and I will look for others. Your choices are kept and collect at the bottom: copy them to Claude when you are done. Nothing changes in the game until then.</p>
 </section>
+<section id="voices"><h2>Each animal its own voice</h2><p>All real recordings. <b>Bold</b>: that very animal. Not bold: its nearest relative or a stand-in. <a href="/music/finds/CREDITS.md" style="color:#ffd268">Who recorded them</a></p><table id="finds-animals"></table></section>
+<section><h2>Each move its own sound</h2><p>All real recordings, as loud as in a fight. <b>Bold</b>: a real animal doing it. Not bold: something that sounds like it.</p><table id="finds-moves"></table></section>
 <section><h2>New tunes for home: farm, den, lab, glacier</h2><p>As loud as they would play at home, half as loud as a fight. Each is about a minute; press another one whenever you have heard enough. The first in each row is what plays there now.</p><table id="homes"></table></section>
 <section><h2>New candidates for the two you did not like</h2><table id="new"></table></section>
+<section><h2>What comes of them, as it is now</h2><table id="outcomes"></table></section>
+<details><summary>Older candidates, from before the two lists above</summary>
 <section><h2>Animals, as they are now</h2><table id="animals"></table></section>
 <section><h2>Moves, as they are now</h2><p id="size">Attacker: </p><table id="moves"></table></section>
-<section><h2>What comes of them, as it is now</h2><table id="outcomes"></table></section>
+</details>
 <details><summary>Nothing to decide: these are recordings already</summary><table id="settled"></table></details>
 <details><summary>Nothing to decide: the music</summary><table id="music"></table><button id="stop">Stop</button><button id="end">Jump to 5 seconds before it loops</button></details>
 <div id="bar"><div><b id="count"></b><br><button id="copy">Copy my choices</button> <button id="forget">Clear</button></div><textarea id="text" readonly aria-label="Your choices"></textarea></div>
@@ -71,7 +75,8 @@ const tellAll = () => {
     row.classList.toggle('done', chosen.has(name));
     for (const { it, words } of options) it.setAttribute('aria-pressed', String(chosen.get(name) === words));
   }
-  $('count').textContent = `${rows.filter(({ name }) => chosen.has(name)).length} of ${rows.length} chosen`;
+  const open = rows.filter(({ row }) => row.closest('details') === null); // what is folded away need not be chosen
+  $('count').textContent = `${open.filter(({ name }) => chosen.has(name)).length} of ${open.length} chosen`;
   $('text').value = rows.filter(({ name }) => chosen.has(name)).map(({ name }) => `${name}: ${chosen.get(name)}`).join('\n');
 };
 let queue = []; // what "Play all" still has to play
@@ -84,7 +89,7 @@ const decide = (name, row, options) => {
     other.pause();
     chosen.set(name, words);
     tellAll();
-    const next = rows.slice(rows.findIndex((each) => each.row === row) + 1).find((each) => !chosen.has(each.name));
+    const next = rows.slice(rows.findIndex((each) => each.row === row) + 1).find((each) => !chosen.has(each.name) && each.row.closest('details') === null);
     next?.first.focus();
     next?.row.scrollIntoView({ block: 'center' });
   };
@@ -113,7 +118,30 @@ let size = 'wolf';
 for (const id of ['cat', 'wolf', 'lion', 'mammoth']) $('size').insertAdjacentHTML('beforeend', `<label><input type="radio" name="size" value="${id}"${id === size ? ' checked' : ''}> ${capital(id)}</label>`);
 $('size').addEventListener('change', ({ target }) => { size = target.value; });
 
-// The homes first: what plays there now, then the new ones.
+// Every move and every animal: what plays now, then the recordings found for it.
+const finds = await (await fetch('/music/finds/finds.json')).json();
+for (const [kind, list] of Object.entries(finds)) {
+  const table = $(`finds-${kind}`);
+  if (list.length === 0) table.parentElement.hidden = true;
+  table.innerHTML = '<thead><tr><th></th><th></th><th scope="col">Now</th><th scope="col">New</th></tr></thead><tbody></tbody>';
+  let last = '';
+  for (const { name, group, note, now, options } of list) {
+    if (group !== last) table.tBodies[0].insertRow().innerHTML = `<th colspan="4" class="group">${group}</th>`;
+    last = group;
+    const row = table.tBodies[0].insertRow();
+    const option = (words, look, written, path) => {
+      const play = () => { file(path); };
+      return { it: button(words, look, `${name}: ${words}`, play), words: written, play };
+    };
+    const old = option(name, `game ${isMade(now) ? 'made' : 'real'}`, 'as it is now', `/sounds/${now}.mp3`);
+    const fresh = options.map(({ what, own, file: path }, i) => option(capital(what), own ? 'real own' : 'real', `new ${i + 1} (${what})`, `/music/finds/${path}`));
+    row.insertCell().append(old.it, Object.assign(document.createElement('div'), { className: 'note', textContent: note }));
+    row.insertCell().append(...fresh.map(({ it }) => it));
+    decide(`${name}, new sound`, row, [old, ...fresh]);
+  }
+}
+
+// The homes: what plays there now, then the new ones.
 $('homes').innerHTML = '<thead><tr><th></th><th></th><th scope="col">Now</th><th scope="col">New</th></tr></thead><tbody></tbody>';
 const PLACES = { farm: 'farm', den: 'den', lab: 'laboratory', glacier: 'glacier 1' };
 for (const id of HOME_IDS) {
