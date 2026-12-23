@@ -44,3 +44,7 @@ main.wide{max-width:none;padding:0 0 40px}main.wide>p{padding:20px}
 .withmodel .fixpair{grid-template-columns:2fr 2fr 1fr}.fixfoot{display:flex;flex-wrap:wrap;align-items:center}.fixfoot .ask{flex:1 1 470px;padding:7px 20px}.fixfoot .ask label{flex:1 1 200px;flex-direction:row;align-items:center}.fixfoot .ask textarea{min-height:44px}
 @media(min-width:960px){.tworows .fixpair canvas{height:clamp(300px,calc(100vh - 312px),62vw)}}
 @media(max-width:700px){.fixpair,.withmodel .fixpair{grid-template-columns:minmax(0,1fr)}.fixpair canvas{height:min(74vw,36vh)}.fixrow{padding-inline:16px;flex-wrap:nowrap;overflow-x:auto}.fixrow>*{flex:none}.fixfoot .ask{padding-inline:16px;flex-basis:100%}}
+/* Buttons: today and proposed, at the size they have on a large screen. */
+main:has(>.button){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));padding:0 0 40px}
+.button{padding:22px 20px 24px;border-bottom:1px solid #5d4a72}.button.over{grid-column:1/-1}.button h2{font-size:26px;margin-bottom:4px}.button .both{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;align-items:start;max-width:860px}.button.over .both{grid-template-columns:minmax(0,1fr);max-width:1000px}
+.button figure{background:var(--ink)}.button img{display:block;width:100%;height:auto;image-rendering:pixelated}.button .ask label{flex-direction:row;align-items:center;flex-basis:200px}.button .ask textarea{min-height:44px;height:44px}

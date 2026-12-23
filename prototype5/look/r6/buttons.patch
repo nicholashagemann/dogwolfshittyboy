@@ -1,0 +1,520 @@
+
+--- a/game/src/ui/controls.ts	2026-12-23 01:06:07
++++ b/game/src/ui/controls.ts	2026-12-23 01:11:41
+@@ -1,7 +1,7 @@
+ import { paintAim } from './aim.ts';
+ import { GOLD, INK } from './brush.ts';
+ import { paintAttack } from './attack.ts';
+-import { coloursOf, coverOf, startOf } from './covers.ts';
++import { coloursOf, coverOf, isLow, startOf } from './covers.ts';
+ import { DOT, dull, pictureOf } from './dots.ts';
+ import { homeSkin, homeStrip, stoneRim } from './homes.ts';
+ import type { Icon } from './icons.ts';
+@@ -10,6 +10,7 @@
+ import type { Pen } from './pen.ts';
+ import { AREAS, edgeOf, EMPTY, growthOf, GROWTHS, KINS, MOVES, outline, paintPill, PICKED, SHUT, skin } from './pill.ts';
+ import type { Box, Skin, Touch } from './pill.ts';
++import { layPart, lookOf, paintBrag, paintLabel, paintSmall, partSkin } from './plain.ts';
+ import { portraitOf } from './portrait.ts';
+ import { LEAVING, rearOf } from './rear.ts';
+ import { sceneryOf } from './scenery.ts';
+@@ -17,7 +18,10 @@
+ 
+ // What is on each button.
+ 
+-const coverSkin = (cover: Cover): Skin => skin(...(typeof cover === 'string' ? coloursOf(cover) : LEAVING));
++const coverSkin = (cover: Cover): Skin => {
++  if (typeof cover === 'string') return skin(...coloursOf(cover));
++  return 'left' in cover ? growthOf(cover.left) : skin(...LEAVING);
++};
+ // A picture keeps the size of its pixels: it stands on the bottom of the button, and whatever is too high is cut off.
+ const lay = (pen: Pen, picture: HTMLCanvasElement, [x, y, w, h]: Box): void => {
+   const high = (picture.height * w) / picture.width;
+@@ -26,17 +30,24 @@
+ const layCover = (pen: Pen, cover: Cover, box: Box, shut: boolean): void => {
+   const [x, y, w, h] = box;
+   const high = Math.round(h / DOT);
+-  pen.dots(typeof cover === 'string' ? coverOf(cover, high, shut) : rearOf(cover.leaving, [Math.round(w / DOT), high], shut), x, y);
++  if (typeof cover === 'string') pen.dots(coverOf(cover, high, shut), x, y);
++  else pen.dots('left' in cover ? pictureOf('plain bones', high) : rearOf(cover.leaving, [Math.round(w / DOT), high], shut), x, y);
+ };
+ 
+ // Two signs tell you something: what is still locked, and the area where your last body lies.
+ export const signOn = ({ icon, place }: Pick<Of<'card'>, 'icon' | 'place'>): Icon | null => (icon === 'lock' || (icon === 'bone' && place !== null) ? icon : null);
+ const PITCH = 9;
+ // On a picture, whatever goes with the name stands under it. An animal that walks away does so to the right of its word.
+-const paintOver = (pen: Pen, { title, note, cover, press }: Of<'card'>, [x, row, w]: Box, { ink, ledge }: Pick<Skin, 'ink' | 'ledge'>): void => {
+-  const start = typeof cover === 'string' ? startOf(cover) : 9;
++const paintOver = (pen: Pen, { title, note, cover, press }: Of<'card'>, [x, row, w, h]: Box, { ink, ledge }: Pick<Skin, 'ink' | 'ledge'>): void => {
++  const high = Math.round(h / DOT);
++  const start = typeof cover === 'string' ? startOf(cover, high) : 9;
+   const edge = edgeOf({ ledge, ink });
+   const [from, at] = start === null ? [x + w / 2, { align: 'middle', room: w - 16, edge } as const] : [x + start, { room: w - start - 6, edge }];
++  if (typeof cover === 'string' && isLow(cover, high) && start !== null) { // one line is all there is room for
++    pen.text(title, x + start, row, ink, { room: w - start - 8 - (note === '' ? 0 : pen.width(note) + 6), edge });
++    pen.text(note, x + w - 10, row, press === null ? ink : GOLD, { align: 'right', edge });
++    return;
++  }
+   const lines = note === '' ? [] : note.split('\n');
+   const up = lines.length * 4;
+   pen.text(title, from, row - up, ink, at);
+@@ -133,24 +144,27 @@
+   pen.rect(x + 14, y, w - 28, h, shut ? dull(face) : face);
+ };
+ // What lies on the face of a plain button, if anything does.
+-const underlay = (pen: Pen, { kin, icon, press }: Of<'chip'>): ((box: Box) => void) | undefined => {
+-  if (icon === 'compare') return ([x, y, , h]) => { pen.dots(pictureOf('compare', Math.round(h / DOT)), x, y); };
++const underlay = (pen: Pen, { kin, press }: Of<'chip'>): ((box: Box) => void) | undefined => {
+   return kin === 'heal' ? (box) => { layHeal(pen, box, press === null); } : undefined;
+ };
+-const plainSkin = ({ press, on, kin }: Of<'chip'>): Skin => {
+-  if (on) return PICKED;
+-  return press === null ? SHUT[kin] : KINS[kin];
+-};
+ const paintPlain = (pen: Pen, chip: Of<'chip'>, touch: Touch): void => {
+-  const { box, icon, meter, press, on, left } = chip;
+-  const look = plainSkin(chip);
+-  const face = paintPill(pen, box, look, press === null ? 'none' : touch, underlay(pen, chip));
++  const { box, icon, meter, press, on, left, kin } = chip;
+   if (press?.kind === 'aim') {
+-    paintAim(pen, chip, press.part, face, look);
++    const { part } = press;
++    const look = partSkin(part, on, meter <= 0);
++    paintAim(pen, chip, part, paintPill(pen, box, look, touch, (whole) => { layPart(pen, part, whole, look); }), look);
+     return;
+   }
++  if (kin === 'label' || kin === 'brag') {
++    (kin === 'label' ? paintLabel : paintBrag)(pen, chip);
++    return;
++  }
++  const own = kin === 'heal' ? null : lookOf(kin);
++  const heal = press === null ? SHUT.heal : KINS.heal;
++  const [face, look] = own === null ? [paintPill(pen, box, heal, press === null ? 'none' : touch, underlay(pen, chip)), heal] as const : paintSmall(pen, chip, own, touch);
++  if (own?.from !== undefined) return;
+   const [x, y, w, h] = face;
+-  if (icon !== null && icon !== 'compare') pen.icon(icon, x + w / 2 - 6.5, y + h / 2 - 6.5, look.ink);
++  if (icon !== null) pen.icon(icon, x + w / 2 - 6.5, y + h / 2 - 6.5, look.ink);
+   if (left === null) paintLines(pen, chip, face, look.ink);
+   else paintLeft(pen, chip, left, face, look.ink);
+   if (meter >= 0) paintMeter(pen, meter, [x + 9, y + h - 3.6, w - 18, 1.8], on);
+
+--- a/game/src/ui/covers.ts	2026-12-22 14:48:18
++++ b/game/src/ui/covers.ts	2026-12-23 01:11:41
+@@ -1,17 +1,32 @@
+-import { dull, pictureOf } from './dots.ts';
++import { dull, isPicture, pictureOf } from './dots.ts';
++import type { PictureId } from './dots.ts';
+ 
+ // The pictures on the buttons that are not attacks or areas (Nick's choices, rounds four and five). `from`: where the name starts, if something else stands in the middle.
+-type Look = { readonly colours: readonly [face: string, ledge: string]; readonly from?: number };
++// art: the drawing, if it is not called the same. low: the one for a button in a long list, and where its name starts.
++type Look = { readonly colours: readonly [face: string, ledge: string]; readonly from?: number; readonly art?: PictureId; readonly low?: PictureId };
++const LOW = { high: 44, from: 36 } as const;
+ const COVERS = {
+   begin: { colours: ['#c2701f', '#74390a'] }, union: { colours: ['#3a2f6e', '#1f1844'] }, brags: { colours: ['#8a5f16', '#513506'] }, record: { colours: ['#4c5468', '#292e3c'] },
+-  play: { colours: ['#3f93b8', '#1c5230'], from: 16 }, howto: { colours: ['#2f4f4a', '#1a2e2c'] },
++  play: { colours: ['#3f93b8', '#1c5230'], from: 16 }, howto: { colours: ['#2f4f4a', '#1a2e2c'], low: 'plain howto' },
+   lick: { colours: ['#1f6e46', '#103f27'], from: 9 }, feast: { colours: ['#8f2f2a', '#521512'] }, stalk: { colours: ['#1a3a1c', '#173316'] },
+-  back: { colours: ['#4a5a6e', '#28323f'], from: 50 }, heal: { colours: ['#1f6e46', '#103f27'] },
++  back: { colours: ['#4a5a6e', '#28323f'], from: 50, low: 'plain back' }, heal: { colours: ['#1f6e46', '#103f27'] },
++  sound: { colours: ['#1f6b6e', '#0f3f42'], low: 'plain sound' }, 'sound off': { colours: ['#1b4448', '#0f2a2d'], low: 'plain sound off' },
++  music: { colours: ['#3579a6', '#1b4566'], low: 'plain music' }, 'music off': { colours: ['#2a3f58', '#172638'], low: 'plain music off' },
++  player: { colours: ['#a8362f', '#5a1512'], low: 'plain player' }, credits: { colours: ['#a2603a', '#5a2f18'], low: 'plain credits' },
++  rename: { colours: ['#5f5342', '#332b20'], from: 38, art: 'plain rename tall', low: 'plain rename' }, delete: { colours: ['#4a1416', '#22080a'], from: 36, art: 'plain delete tall', low: 'plain delete' },
++  restart: { colours: ['#a8566a', '#5e2838'], from: 38, art: 'plain restart tall', low: 'plain restart' }, senses: { colours: ['#2b5f63', '#153538'], from: 38, art: 'plain senses tall', low: 'plain senses' },
++  more: { colours: ['#8a5f16', '#513506'], art: 'plain more' }, skip: { colours: ['#4b7280', '#28414b'], from: 12, art: 'plain skip' },
+ } as const satisfies Record<string, Look>;
+ export type CoverId = keyof typeof COVERS;
+-export const COVER_IDS = ['begin', 'union', 'brags', 'record', 'play', 'howto', 'lick', 'feast', 'stalk', 'back', 'heal'] as const satisfies readonly CoverId[];
++export const COVER_IDS = ['begin', 'union', 'brags', 'record', 'play', 'howto', 'lick', 'feast', 'stalk', 'back', 'heal', 'sound', 'sound off', 'music', 'music off', 'player', 'credits', 'rename', 'delete', 'restart', 'senses', 'more', 'skip'] as const satisfies readonly CoverId[];
+ const lookOf = (id: CoverId): Look => COVERS[id];
+ export const coloursOf = (id: CoverId): readonly [string, string] => lookOf(id).colours;
+-export const startOf = (id: CoverId): number | null => lookOf(id).from ?? null;
++const artOf = (id: CoverId, high: number): PictureId => {
++  const { low, art } = lookOf(id);
++  if (low !== undefined && (high <= LOW.high || !(art !== undefined || isPicture(id)))) return low;
++  return art ?? (isPicture(id) ? id : 'back');
++};
++export const isLow = (id: CoverId, high: number): boolean => lookOf(id).low !== undefined && high <= LOW.high;
++export const startOf = (id: CoverId, high: number): number | null => (isLow(id, high) ? LOW.from : lookOf(id).from ?? null);
+ 
+-export const coverOf = (id: CoverId, high: number, shut: boolean): HTMLCanvasElement => (shut ? pictureOf(id, high, dull, 'shut') : pictureOf(id, high));
++export const coverOf = (id: CoverId, high: number, shut: boolean): HTMLCanvasElement => (shut ? pictureOf(artOf(id, high), high, dull, 'shut') : pictureOf(artOf(id, high), high));
+
+--- a/game/src/ui/desk.ts	2026-12-22 23:57:04
++++ b/game/src/ui/desk.ts	2026-12-23 01:11:41
+@@ -9,20 +9,20 @@
+ const back = (to: Desk, hint = ''): CardText => ({ icon: 'back', title: 'back', press: { kind: 'desk', to }, hint });
+ 
+ const settings = ({ quiet = { sound: false, music: false }, player = '' }: Showing): Question => ({ alt: 'settings', words: '', list: [
+-  { icon: 'sound', title: 'sound', note: quiet.sound ? 'off' : 'on', press: { kind: 'sound' } },
+-  { icon: 'music', title: 'music', note: quiet.music ? 'off' : 'on', press: { kind: 'music' } },
+-  { icon: 'paw', title: player, press: { kind: 'who' }, hint: 'switch player' },
+-  { icon: 'pencil', title: 'rename', press: { kind: 'desk', to: 'rename' }, hint: 'a new name, the same game' },
+-  { icon: 'bin', title: 'delete', press: { kind: 'desk', to: 'forget' }, hint: 'delete this player' },
+-  { icon: 'again', title: 'restart', press: { kind: 'desk', to: 'sure' }, hint: 'start a new life' },
+-  howtoCard,
+-  { icon: 'trophy', title: 'credits', press: { kind: 'credits' }, hint: 'who made what' },
++  { icon: 'sound', cover: quiet.sound ? 'sound off' : 'sound', title: 'sound', note: quiet.sound ? 'off' : 'on', press: { kind: 'sound' } },
++  { icon: 'music', cover: quiet.music ? 'music off' : 'music', title: 'music', note: quiet.music ? 'off' : 'on', press: { kind: 'music' } },
++  { icon: 'paw', cover: 'player', title: player, press: { kind: 'who' }, hint: 'switch player' },
++  { icon: 'pencil', cover: 'rename', title: 'rename', press: { kind: 'desk', to: 'rename' }, hint: 'a new name, the same game' },
++  { icon: 'bin', cover: 'delete', title: 'delete', press: { kind: 'desk', to: 'forget' }, hint: 'delete this player' },
++  { icon: 'again', cover: 'restart', title: 'restart', press: { kind: 'desk', to: 'sure' }, hint: 'start a new life' },
++  { ...howtoCard, cover: 'howto' },
++  { icon: 'trophy', cover: 'credits', title: 'credits', press: { kind: 'credits' }, hint: 'who made what' },
+   back('shut'),
+ ] });
+ const renaming = ({ player = '', typed = '', names = [] }: Showing): Question => {
+   const taken = names.includes(typed);
+   return { alt: 'type a new name', words: taken && typed !== player ? `${typed} already plays here` : '', list: [
+-    { icon: 'pencil', title: 'rename', press: typed === '' || taken ? null : { kind: 'rename' } }, back('open'),
++    { icon: 'pencil', cover: 'rename', title: 'rename', press: typed === '' || taken ? null : { kind: 'rename' } }, back('open'),
+   ] };
+ };
+ const ask = (desk: Exclude<Asked, 'howto'>, showing: Showing): Question => {
+@@ -31,10 +31,10 @@
+     case 'open': return settings(showing);
+     case 'rename': return renaming(showing);
+     case 'sure': return { alt: 'start over? this life ends', words: 'this life ends, but you keep every animal you beat and every achievement', list: [
+-      { icon: 'again', title: 'restart', press: { kind: 'restart' }, hint: 'this life ends' }, back('open', 'keep playing'),
++      { icon: 'again', cover: 'restart', title: 'restart', press: { kind: 'restart' }, hint: 'this life ends' }, back('open', 'keep playing'),
+     ] };
+     case 'forget': return { alt: `delete ${player}?`, words: `delete ${player}? Every animal, achievement and record goes too`, list: [
+-      { icon: 'bin', title: 'delete', press: { kind: 'forget' }, hint: 'there is no way back' }, back('open', 'keep playing'),
++      { icon: 'bin', cover: 'delete', title: 'delete', press: { kind: 'forget' }, hint: 'there is no way back' }, back('open', 'keep playing'),
+     ] };
+   }
+ };
+
+--- a/game/src/ui/dots.ts	2026-12-22 14:10:41
++++ b/game/src/ui/dots.ts	2026-12-23 01:11:41
+@@ -7,6 +7,7 @@
+ type Picture = { readonly w: number; readonly h: number; readonly colours: readonly string[]; readonly dots: string };
+ export type PictureId = keyof typeof data.pictures;
+ const PICTURES: Readonly<Record<PictureId, Picture>> = data.pictures;
++export const isPicture = (id: string): id is PictureId => id in PICTURES;
+ export const sizeOf = (id: PictureId): readonly [w: number, h: number] => [PICTURES[id].w, PICTURES[id].h];
+ 
+ // Colours go by letter; a number says how often one is repeated, and a full stop leaves a dot open.
+@@ -38,7 +39,7 @@
+ export const dull = (colour: string): string => {
+   const [r, g, b] = rgbOf(colour);
+   const light = (r * 0.3 + g * 0.59 + b * 0.11) / 255;
+-  return `#${[42, 34, 62].map((low) => Math.round(low + light * 62).toString(16).padStart(2, '0')).join('')}`;
++  return `#${[40, 45, 56].map((low) => Math.round(low + light * 62).toString(16).padStart(2, '0')).join('')}`;
+ };
+ 
+ const MADE = new Map<string, HTMLCanvasElement>();
+
+--- a/game/src/ui/duel.ts	2026-12-23 00:57:53
++++ b/game/src/ui/duel.ts	2026-12-23 01:11:41
+@@ -108,8 +108,9 @@
+   const { you, foe } = fight;
+   const aimed = aimedAt(fight, choice);
+   return [
+-    chip([110, 246, 62, 20], { title: 'focus', on: choice.focus && canFocus(you, 'bite'), press: canFocus(you, 'bite') ? { kind: 'focus' } : null, ...focusLeft(you) }),
++    chip([110, 246, 62, 20], { title: 'focus', kin: 'focus', on: choice.focus && canFocus(you, 'bite'), press: canFocus(you, 'bite') ? { kind: 'focus' } : null, ...focusLeft(you) }),
+     chip([175, 246, 58, 20], { title: 'flee', cover: { leaving: you }, hint: perk(you.creature, 'bolt') > 0 ? 'no parting hit for this one' : 'it gets one free hit', press: act(options(game).find((action) => action.do === 'flee')) }),
++    chip([246, 246, 40, 20], { title: '', kin: 'log', label: 'log', press: { kind: 'desk', to: 'record' } }),
+     ...PARTS.map((part, i) => chip([298 + i * 44, 246, 42, 20], { title: part, on: aimed === part, meter: part === 'body' ? foe.hp : foe.parts[part], press: aimAt(part, fight), hint: part !== 'body' && aimless(fight) ? 'you cannot aim now' : '' })),
+     ...PARTS.map((part): Widget => ({ kind: 'spot', box: boxes[part], label: `aim at its ${part}`, hint: '', press: aimAt(part, fight), on: aimed === part })),
+   ];
+@@ -170,7 +171,7 @@
+       ...cards(list),
+       { kind: 'plate', x: 118, fighter: you, level: levelIn(run) },
+       { kind: 'plate', x: 336, fighter: foe, level: levelIn(run) },
+-      chip([273, 25, 40, 22], { title: '', icon: 'compare', label: '', hint: 'compare stats', on: choice.compare, press: { kind: 'compare' } }),
++      chip([273, 25, 40, 22], { title: '', kin: 'compare', icon: 'compare', label: '', hint: 'compare stats', on: choice.compare, press: { kind: 'compare' } }),
+       ...signs(118, you, game.found), ...signs(336, foe, game.found),
+       ...(choice.compare && idle ? [{ kind: 'chart', x: 292, y: 93, animals: [you, foe] } as const] : []),
+       { kind: 'words', x: 292, y: 230, words: caption },
+
+--- a/game/src/ui/header.ts	2026-12-23 01:06:07
++++ b/game/src/ui/header.ts	2026-12-23 01:11:41
+@@ -1,5 +1,6 @@
+ import { GOLD, INK, TINTS } from './brush.ts';
+ import type { Channel, Quiet } from '../sound/speaker.ts';
++import { pictureOf } from './dots.ts';
+ import type { Pen } from './pen.ts';
+ import type { Widget } from './widgets.ts';
+ 
+@@ -8,7 +9,8 @@
+ const GEAR = [458, 0, 18, 14] as const;
+ const paintSwitch = (pen: Pen, channel: Channel, off: boolean): void => {
+   const [x, y] = SWITCHES[channel];
+-  pen.icon(off ? `${channel}off` : channel, x + 3.5, y, TINTS[channel][2], 14);
++  if (off) pen.dots(pictureOf(channel === 'sound' ? 'plain frog asleep' : 'plain bird asleep'), x + 2, y);
++  else pen.icon(channel, x + 3.5, y, TINTS[channel][2], 14);
+ };
+ 
+ type Heading = { readonly place: string; readonly step: number; readonly quiet: Quiet; readonly settings: boolean };
+@@ -17,7 +19,7 @@
+   paintSwitch(pen, 'sound', quiet.sound);
+   paintSwitch(pen, 'music', quiet.music);
+   pen.text(place, 292, 3.5, '#b9a6c9', { align: 'middle' });
+-  if (settings) pen.icon('gear', GEAR[0] + 3, 1, TINTS.gear[2], 12);
++  if (settings) pen.dots(pictureOf('plain gear'), GEAR[0] + 2, 0);
+   if (step === 0) return;
+   for (let k = 0; k < 4; k++) {
+     const size = k === 3 ? 5.5 : 4;
+
+--- a/game/src/ui/howto.ts	2026-12-23 01:02:43
++++ b/game/src/ui/howto.ts	2026-12-23 01:11:41
+@@ -76,12 +76,12 @@
+ // A click anywhere goes on to the next sheet, and the last one closes. The arrow keys turn the sheets, Escape closes them.
+ const turning = (at: number): Widget[] => {
+   const last = at === SHEETS - 1;
+-  const arrow = (x: number, title: '<' | '>', to: number): Widget => chip([x, 248, 62, 19], { title, label: `${to < at ? 'previous' : 'next'} page`, press: { kind: 'sheet', at: to } });
++  const arrow = (x: number, title: '<' | '>', to: number): Widget => chip([x, 248, 62, 19], { title, kin: to < at ? 'leaf back' : 'leaf on', label: `${to < at ? 'previous' : 'next'} page`, press: { kind: 'sheet', at: to } });
+   return [
+     { kind: 'spot', box: [0, 0, 480, 270], label: last ? 'done' : 'go on', hint: '', press: last ? SHUT : { kind: 'sheet', at: at + 1 }, on: false },
+     ...(at === 0 ? [] : [arrow(10, '<', at - 1)]),
+-    last ? chip([408, 248, 62, 19], { title: 'done', press: SHUT }) : arrow(408, '>', at + 1),
+-    chip([446, 3, 24, 16], { title: 'x', label: 'close', press: SHUT }),
++    last ? chip([408, 248, 62, 19], { title: 'done', kin: 'done', press: SHUT }) : arrow(408, '>', at + 1),
++    chip([446, 3, 24, 16], { title: 'x', kin: 'close', label: 'close', press: SHUT }),
+   ];
+ };
+ // Everything on a sheet is read aloud too.
+
+--- a/game/src/ui/page.ts	2026-12-23 00:59:43
++++ b/game/src/ui/page.ts	2026-12-23 01:11:41
+@@ -67,9 +67,8 @@
+   [title, level > 0 ? `level ${level}` : '', note.replace('\n', ', '), ...effects.map(({ word }) => word), all > 0 ? `${all - made} more to level ${level + 1}` : ''].filter((words) => words !== '').join(', ');
+ export const cards = (list: readonly CardText[]): Widget[] => {
+   const pitch = Math.min(46, Math.floor(248 / list.length));
+-  const wayBack = pitch > 34 ? 'back' : null; // a lower button would cut the signpost in half
+   return list.map((text, i) => {
+-    const card = { ...PLAIN, ...text, cover: text.cover ?? (text.icon === 'back' ? wayBack : null) } as const; // every way back looks the same
++    const card = { ...PLAIN, ...text, cover: text.cover ?? (text.icon === 'back' ? 'back' : null) } as const; // every way back looks the same
+     return { ...card, kind: 'card', box: [5, 22 + i * pitch, 93, pitch - 5], on: false, label: readOut(card) };
+   });
+ };
+
+--- a/game/src/ui/pages.ts	2026-12-23 00:59:16
++++ b/game/src/ui/pages.ts	2026-12-23 01:11:41
+@@ -40,7 +40,7 @@
+   const page = leaf ?? Math.max(0, Math.floor(ids.indexOf(parents[1]) / LEAF));
+   const pages = Math.ceil(ids.length / LEAF);
+   const turn = (x: number, title: '<' | '>', by: number): Widget =>
+-    chip([x, 18, 16, 44], { title, label: `${by < 0 ? 'previous' : 'next'} animals`, press: { kind: 'leaf', page: (page + by + pages) % pages } });
++    chip([x, 18, 16, 44], { title, kin: by < 0 ? 'way back' : 'way on', label: `${by < 0 ? 'previous' : 'next'} animals`, press: { kind: 'leaf', page: (page + by + pages) % pages } });
+   const [from, pitch] = pages > 1 ? [127, 82] : [110, 91]; // the arrows need room
+   return [
+     ...(pages > 1 ? [turn(108, '<', -1)] : []),
+@@ -67,7 +67,7 @@
+   return special.kind === 'move' ? `needs ${name} ${special.move.part}` : '';
+ };
+ const sensesCard = ({ senses, special }: Genome, swapped: Crossing['swapped'], turnTo: (index: number) => Press | null): CardText => ({
+-  icon: 'eye', title: 'senses', ...(typeof swapped === 'number'
++  icon: 'eye', cover: 'senses', title: 'senses', ...(typeof swapped === 'number'
+     ? { press: turnTo(swapped), hint: `senses ${species(senses).name} - ability ${species(special).name}` }
+     : { press: null, hint: missing(swapped.lacks) }),
+ });
+@@ -104,7 +104,7 @@
+       ...chartAt(198, 170, { creature }),
+       { kind: 'words', x: 292, y: 68, words: `${calledIn(game, leaning.parents, creature)}${leaning === choice ? '' : '? Not picked yet'}` },
+       { kind: 'words', x: 292, y: 228, words: showing.caption === '' ? words : showing.caption },
+-      ...PARTS.map((part, i) => chip([110 + i * 91, 246, 89, 22], { title: part, note: species(shown[part]).name, press: null })),
++      ...PARTS.map((part, i) => chip([110 + i * 91, 246, 89, 22], { title: part, kin: 'label', note: species(shown[part]).name, press: null })),
+     ],
+   };
+ };
+@@ -127,12 +127,12 @@
+     widgets: [
+       ...cards([
+         { icon: 'back', title: 'back', press: { kind: 'brag', page: 0 } },
+-        { icon: 'trophy', title: 'more', pips: [page, pages], press: { kind: 'brag', page: page % pages + 1 } },
++        { icon: 'trophy', cover: 'more', title: 'more', pips: [page, pages], press: { kind: 'brag', page: page % pages + 1 } },
+       ]),
+       ...ACHIEVEMENT_IDS.slice((page - 1) * BRAG_ROWS, page * BRAG_ROWS).map((id, i): Widget => {
+         const { title, how } = achievement(id);
+         const earned = found.includes(id);
+-        return chip([112 + (i % 2) * 182, 18 + (i >> 1) * 18, 178, 14], { title, on: earned, hint: earned ? how : halfOf(id), press: null });
++        return chip([112 + (i % 2) * 182, 18 + (i >> 1) * 18, 178, 14], { title, kin: 'brag', on: earned, hint: earned ? how : halfOf(id), press: null });
+       }),
+       { kind: 'words', x: 292, y: 249, words: showing.caption },
+     ],
+@@ -150,7 +150,7 @@
+       ...(name === null ? [] : [{ icon: 'back', title: 'back', press: { kind: 'who' } } as const]),
+     ]),
+     { kind: 'field', box: FIELD_BOX, words: typed, blink: tick % 12 < 7 },
+-    ...names.slice(0, SHOWN).map((each, i) => chip([110 + (i % 4) * 91, 100 + Math.floor(i / 4) * 17, 89, 15], { title: each, on: each === name, press: { kind: 'player', name: each } })),
++    ...names.slice(0, SHOWN).map((each, i) => chip([110 + (i % 4) * 91, 100 + Math.floor(i / 4) * 17, 89, 15], { title: each, kin: 'player', on: each === name, press: { kind: 'player', name: each } })),
+   ],
+ });
+ 
+@@ -204,7 +204,7 @@
+     if (action.do === 'feast') return [{ icon: 'helix', cover: 'feast', title: 'feast', press, ...gainOf.feast(scene) }];
+     if (action.do === 'stalk') return [{ icon: 'eye', cover: 'stalk', title: 'stalk', press, ...gainOf.stalk() }];
+     if (action.do === 'leave') return [{ icon: 'back', cover: { leaving: self }, title: 'retreat', press, hint: 'go home, this area starts over' }];
+-    return action.do === 'inherit' ? [{ icon: 'bone', title: mutation(action.id).name, press, hint: 'from your last body' }] : [];
++    return action.do === 'inherit' ? [{ icon: 'bone', cover: { left: action.id }, title: mutation(action.id).name, press, hint: 'from your last body' }] : [];
+   });
+   return {
+     ...whereabouts(scene), ...resting(asItIs(self), FIELDWIDE, showing), alt: `${titleOf(self.creature)} won, ${points(self.hp)} health left`,
+@@ -217,7 +217,7 @@
+ 
+ // While it eats there is only one thing to press.
+ export const mealPage = (scene: At<'spoils'>, zoom: number): Page => ({
+-  ...whereabouts(scene), zoom, beasts: [], alt: `${titleOf(scene.self.creature)} is eating`, widgets: cards([{ icon: 'skip', title: 'skip', press: { kind: 'skip' } }]),
++  ...whereabouts(scene), zoom, beasts: [], alt: `${titleOf(scene.self.creature)} is eating`, widgets: cards([{ icon: 'skip', cover: 'skip', title: 'skip', press: { kind: 'skip' } }]),
+ });
+ 
+ export const pageFor = (game: Game, choice: Choice, showing: Showing): Page => {
+
+--- a/game/src/ui/pill.ts	2026-12-23 01:06:22
++++ b/game/src/ui/pill.ts	2026-12-23 01:11:41
+@@ -5,7 +5,6 @@
+ import type { AreaPlace } from '../places/places.ts';
+ import type { Pen } from './pen.ts';
+ import type { Mood } from './tags.ts';
+-import type { Kin } from './widgets.ts';
+ 
+ // Every button in the game: one solid colour, very round, on a small ledge that it sinks onto when pressed (Nick's choice, style B).
+ export type Touch = 'none' | 'over' | 'down';
+@@ -40,11 +39,11 @@
+ };
+ export const growthOf = (id: MutationId): Skin => GROWTHS[mutation(id).part];
+ // Healing is green.
+-export const KINS: Readonly<Record<Kin, Skin>> = { plain: skin('#54418a', '#33265c'), heal: skin('#23804a', '#14502d') };
++export const KINS: Readonly<Record<'plain' | 'heal', Skin>> = { plain: skin('#54418a', '#33265c'), heal: skin('#23804a', '#14502d') };
+ // Out of reach, each keeps a dark shade of its own.
+ export const PICKED: Skin = { face: GOLD, ledge: '#a87a1c', ink: DARK, rim: 0.4 };
+-const shut = (face: string, ledge: string): Skin => ({ face, ledge, ink: '#b3a6c9', rim: LIT });
+-export const SHUT: Readonly<Record<Kin, Skin>> = { plain: shut('#3d3355', '#2a2240'), heal: shut('#1b4233', '#102b20') };
++const shut = (face: string, ledge: string): Skin => ({ face, ledge, ink: '#b4bcc9', rim: LIT });
++export const SHUT: Readonly<Record<'plain' | 'heal', Skin>> = { plain: shut('#3a414e', '#252a34'), heal: shut('#1b4233', '#102b20') };
+ 
+ const veil = (touch: Touch): string => ({ none: 'rgba(0,0,0,0)', over: 'rgba(255,255,255,.07)', down: 'rgba(16,8,34,.22)' })[touch];
+ // A colour of its own, so a dark picture on the button cannot darken it.
+
+--- a/game/src/ui/plain.ts	1969-12-31 17:00:00
++++ b/game/src/ui/plain.ts	2026-12-23 01:16:25
+@@ -0,0 +1,74 @@
++import { CREAM, INK } from './brush.ts';
++import { DOT, dull, mix, pictureOf } from './dots.ts';
++import type { PictureId } from './dots.ts';
++import type { Pen } from './pen.ts';
++import { edgeOf, GROWTHS, KINS, paintPill, PICKED, SHUT, skin } from './pill.ts';
++import type { Box, Skin, Touch } from './pill.ts';
++import { PARTS } from '../rules/moves.ts';
++import type { Part } from '../rules/moves.ts';
++import type { Kin, Of } from './widgets.ts';
++
++// The small buttons, each with a look of its own. Whatever goes to another page is wood, like the signpost of the way back.
++const WOOD = skin('#9a6636', '#4e3017');
++const COLLAR = skin('#a8362f', '#5a1512');
++type Look = { readonly skin: Skin; readonly art: PictureId | null; readonly from?: number | null }; // from: where the name starts; null if the picture says it all
++const LOOKS: Readonly<Record<Exclude<Kin, 'heal' | 'label' | 'brag'>, Look>> = {
++  plain: { skin: KINS.plain, art: null },
++  'way back': { skin: WOOD, art: 'plain way back', from: null }, 'way on': { skin: WOOD, art: 'plain way on', from: null },
++  'leaf back': { skin: WOOD, art: 'plain leaf back', from: null }, 'leaf on': { skin: WOOD, art: 'plain leaf on', from: null },
++  older: { skin: WOOD, art: 'plain older', from: 20 }, done: { skin: WOOD, art: 'plain done' }, close: { skin: skin('#7a2f2a', '#431512'), art: 'plain close', from: null },
++  focus: { skin: skin('#173a56', '#0a1d2d'), art: 'plain focus' }, compare: { skin: skin('#1f5f6b', '#0f3640'), art: 'plain compare', from: null },
++  player: { skin: COLLAR, art: 'plain strap', from: 15 }, log: { skin: skin('#7d3a24', '#43190c'), art: 'plain log', from: null },
++};
++export const lookOf = (kin: Exclude<Kin, 'heal' | 'label' | 'brag'>): Look => LOOKS[kin];
++
++const lay = (pen: Pen, art: PictureId, [x, y, , h]: Box, shut: boolean): void => {
++  const high = Math.round(h / DOT);
++  pen.dots(shut ? pictureOf(art, high, dull, 'shut') : pictureOf(art, high), x, y);
++};
++const GILT: ReadonlyMap<string, string> = new Map([['#a8362f', PICKED.face], ['#84241f', '#e9b64a'], ['#f0b8a0', '#b98420']]);
++// Picked, it is gold all over, except where the picture is all there is.
++export const paintSmall = (pen: Pen, { box, press, on, title }: Of<'chip'>, { skin: own, art, from }: Look, touch: Touch): readonly [Box, Skin] => {
++  const shut = press === null;
++  const gold = on && from !== null;
++  const worn = press?.kind === 'player';
++  const look = on ? { ...PICKED, face: gold ? PICKED.face : own.face } : shut ? SHUT.plain : own;
++  const face = paintPill(pen, box, look, shut ? 'none' : touch, art === null || (gold && !worn) ? undefined : (whole) => {
++    if (gold) pen.dots(pictureOf(art, Math.round(whole[3] / DOT), (colour) => GILT.get(colour) ?? colour, 'gilt'), whole[0], whole[1]);
++    else lay(pen, art, whole, shut);
++  });
++  const [x, y, w, h] = face;
++  if (from === undefined) return [face, look];
++  if (from !== null) pen.text(title, x + from, y + h / 2 - 3.5, look.ink, { room: w - from - 6, edge: edgeOf(look) });
++  return [face, look];
++};
++
++// The part of the body has the colour of its mutations, and a trace of itself behind its name.
++export const partSkin = (part: Part, on: boolean, gone: boolean): Skin => {
++  if (on) return PICKED;
++  return gone ? SHUT.plain : GROWTHS[part];
++};
++export const layPart = (pen: Pen, part: Part, [x, y, , h]: Box, look: Skin): void => {
++  pen.dots(pictureOf(`plain part ${part}`, Math.round(h / DOT), () => mix(look.face, look.ledge, 0.42), look.face), x, y);
++};
++
++// Nothing to press: a cream label, like the plate with your health.
++const DARK = '#2b1d3f';
++export const paintLabel = (pen: Pen, { box: [x, y, w, h], title, note }: Of<'chip'>): void => {
++  pen.slab([x, y, w, h], INK, 5);
++  pen.slab([x + 1, y + 1, w - 2, h - 2], CREAM, 4);
++  const part = PARTS.find((each) => each === title);
++  if (part !== undefined) pen.dots(pictureOf(`aim ${part}`, undefined, (colour) => (colour === '#010101' ? DARK : CREAM), 'label'), x + 5, y + h / 2 - 3.5);
++  const middle = x + w / 2 + (part === undefined ? 0 : 5);
++  const room = w - (part === undefined ? 12 : 24);
++  pen.text(title, middle, y + h / 2 - 8.2, DARK, { align: 'middle', room });
++  pen.text(note, middle, y + h / 2 + 0.6, '#8f5710', { align: 'middle', room, size: 0.88 });
++};
++// An achievement: a cup on a plaque, gold once it is yours.
++const PLAQUE = skin('#39465a', '#212a38');
++export const paintBrag = (pen: Pen, { box, title, on }: Of<'chip'>): void => {
++  const look = on ? PICKED : { ...PLAQUE, ink: '#c3cedd' };
++  const [x, y, w, h] = paintPill(pen, box, look, 'none');
++  for (const left of [x + 6, x + w - 13]) pen.dots(pictureOf(on ? 'plain cup won' : 'plain cup lost'), left, y + h / 2 - 3.5);
++  pen.text(title, x + w / 2, y + h / 2 - 3.5, look.ink, { align: 'middle', room: w - 38, edge: edgeOf(look) });
++};
+
+--- a/game/src/ui/record.ts	2026-12-22 02:10:17
++++ b/game/src/ui/record.ts	2026-12-23 01:11:41
+@@ -36,9 +36,9 @@
+ 
+ // Hovering over the best run tells what it wore, if it wore anything.
+ const bestChip = (best: Best): Widget =>
+-  chip([112, 20, 174, 24], { title: titleOf(wearerOf(best)), note: `best run, ${best.areas} of ${EVERY_AREA} areas`, hint: best.mutations.map((id) => mutation(id).name).join(', '), press: null });
++  chip([112, 20, 174, 24], { title: titleOf(wearerOf(best)), note: `best run, ${best.areas} of ${EVERY_AREA} areas`, hint: best.mutations.map((id) => mutation(id).name).join(', '), kin: 'label', press: null });
+ const nemesisChip = ({ id, times }: Killer): Widget =>
+-  chip([298, 20, 174, 24], { title: species(id).name, note: `nemesis, killed you ${timesOf(times)}`, press: null });
++  chip([298, 20, 174, 24], { title: species(id).name, note: `nemesis, killed you ${timesOf(times)}`, kin: 'label', press: null });
+ 
+ export const recordPage = (records: Records, showing: Showing): Page => {
+   const { lives, fights, wins, best } = records;
+@@ -51,7 +51,7 @@
+       ...cards([{ icon: 'back', title: 'back', press: { kind: 'desk', to: 'shut' } }]),
+       ...(best === null ? [] : [bestChip(best)]), ...(nemesis === null ? [] : [nemesisChip(nemesis)]),
+       { kind: 'words', x: 292, y: best === null ? 120 : 224, words: best === null ? 'nobody has died here yet' : showing.caption },
+-      ...numbers.map(([title, number], i) => chip([112 + i * 122, 244, 116, 24], { title, note: String(number), press: null })),
++      ...numbers.map(([title, number], i) => chip([112 + i * 122, 244, 116, 24], { title, note: String(number), kin: 'label', press: null })),
+     ],
+   };
+ };
+
+--- a/game/src/ui/widgets.ts	2026-12-23 00:55:54
++++ b/game/src/ui/widgets.ts	2026-12-23 01:11:41
+@@ -59,9 +59,9 @@
+ export type Gene = { readonly creature: Creature; readonly id: MutationId }; // a mutation, and the animal that would grow it
+ export type Wound = { readonly self: Fighter; readonly part: Part }; // an injured part, and the animal it is on
+ export type Origin = { readonly home: AreaId | 'farm'; readonly extinct: boolean }; // where an animal comes from
+-export type Cover = CoverId | { readonly leaving: Fighter }; // the picture on a button; leaving: this animal, walking away
++export type Cover = CoverId | { readonly leaving: Fighter } | { readonly left: MutationId }; // the picture on a button; leaving: this animal, walking away
+ export type Odds = { readonly hit: number; readonly critical: number }; // from 0 to 1, for a blow at this enemy
+-export type Kin = 'plain' | 'heal'; // what a chip is for, told by its colour
++export type Kin = 'plain' | 'heal' | 'way back' | 'way on' | 'leaf back' | 'leaf on' | 'older' | 'done' | 'close' | 'focus' | 'compare' | 'player' | 'log' | 'label' | 'brag'; // what a chip is for, told by its colour
+ export type Widget =
+   | (Pressable & { readonly kind: 'card'; readonly icon: Icon; readonly title: string; readonly note: string; readonly level: number; readonly move: MoveId | null; readonly place: AreaPlace | null; readonly cover: Cover | null; readonly effects: readonly Effect[]; readonly kills: Pips; readonly pips: Pips; readonly odds: Odds | null }) // move: which attack it is; kills: how many it still needs for its next level
+   | (Pressable & { readonly kind: 'chip'; readonly kin: Kin; readonly icon: Icon | null; readonly title: string; readonly note: string; readonly price: string; readonly meter: number; readonly left: Pips | null; readonly gene: Gene | null; readonly cover: Cover | null; readonly origin: Origin | null; readonly wound: Wound | null })
+
+--- a/game/src/ui/win.ts	2026-12-23 01:06:07
++++ b/game/src/ui/win.ts	2026-12-23 01:11:41
+@@ -88,7 +88,7 @@
+     ...where, zoom, beasts: [...(shape === null ? [] : shapeOf(shape, win.scene, showing.tick)), ...beasts],
+     alt: word < 0 ? 'the last one is down' : [WORD, said(self), grownOn(self)].filter((words) => words !== '').join('. '),
+     widgets: over
+-      ? [...cards([{ icon: 'again', title: 'again', press: frame < endOf(win) + PAUSE ? null : act({ do: 'again' }) }]), { kind: 'words', x: 292, y: 24, words: showing.caption }]
++      ? [...cards([{ icon: 'again', cover: 'restart', title: 'again', press: frame < endOf(win) + PAUSE ? null : act({ do: 'again' }) }]), { kind: 'words', x: 292, y: 24, words: showing.caption }]
+       : [{ kind: 'spot', box: [0, 0, STAGE.w, STAGE.h], label: 'go on', hint: '', press: { kind: 'skip' }, on: false }],
+   };
+ };
