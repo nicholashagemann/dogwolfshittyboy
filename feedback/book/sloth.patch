@@ -1,0 +1,51 @@
+--- a/prototype5/animals-b.js
++++ b/prototype5/animals-b.js
+@@ -218,15 +218,20 @@
+     else { poly(T, f([[-15, 0], [-16, -5], [-12, -9], [-3, -7], [5, -6], [10, -3], [11, 0]]), 3); poly(T, f([[-12, -8], [-3, -7], [5, -6], [9, -4], [-4, -4]]), 4); for (const x of [4, 7]) poly(T, f([[x, -3], [x + 1.1, -3], [x + 1.1, 0], [x, 0]]), 1); }
+     out.stamp(T, coat, { far });
+   } },
+-  sloth: { arm: .88, draw({ out, poly, blank, above, coat, bare }, F, far, striking, front) { // hooks as long as the foot in front, short ones behind
+-    const f = P => P.map(([x, y]) => [F[0] + x, F[1] + y]), T = poly(poly(blank(), f([...(front ? [[-6, 0], [-9, -3]] : [[-9, 0]]), [-9, -7], [-5, -12], [5, -12], [10, -8], [12, -3], [12, 0]]), 2), f([[-4, -11], [5, -12], [10, -8], [3, -8]]), 3);
+-    out.stamp(T, coat, { far });
+-    const [n, d, w] = front ? striking ? [16, 11, 5] : [13, 6.4, 3.6] : [8, 2.6, 3.4];
+-    for (const [x, y] of front ? striking ? [[11, -3.4], [4.5, -4.4], [-2, -5.2]] : [[10.5, -7], [3.5, -7], [-3.5, -7]] : [[9.6, -2.8], [4, -3.4]]) { // each claw, then a furry knuckle over its root
+-      const bone = blank(); poly(bone, f(curve(x - 1, y, n + 2, d, w + 2)), 0); poly(bone, f(curve(x, y, n, d, w)), 3); poly(bone, f(curve(x + 1, y - .8, n - 3, d - 2, w * .45)), 5);
+-      if (!bare) out.stamp(front && striking ? bone : above(bone, F[1]), 'bone', { far: far * 2, line: false });
+-      out.stamp(poly(poly(blank(), f([[x - 4.5, y - 2.4], [x - 1, y - 3.8], [x + 2.6, y - 2.4], [x + 3.4, y + .6], [x + 1.6, y + 3], [x - 3, y + 3.2]]), 2), f([[x - 3.4, y - 2.4], [x - .6, y - 3.4], [x + 2, y - 2], [x + 1, y - .6], [x - 2.4, y - .8]]), 3), coat, { far });
++  sloth: { arm: .88, draw({ out, poly, blank, above, zx, coat, bare }, F, far, striking, front) { // claws as long as the foot in front, short ones behind; they grow out of its low front end
++    const f = P => P.map(([x, y]) => [F[0] + x, F[1] + y]), air = front && striking, roots = blank();
++    const [n, d, w] = front ? air ? [19, 11, 5] : [18, 6.4, 4.2] : [10, 3.2, 3.4];
++    // The toe on the far side first, the near one last, so each claw lies over the one behind it.
++    if (!bare) for (const [x, y] of front ? air ? [[6, -9], [6.5, -5.6], [5, -2.4]] : [[7, -7.4], [4.5, -5.6], [1.5, -3.8]] : [[7.5, -4], [4, -2.8]]) {
++      const bone = blank(); poly(bone, f(curve(x, y, n, d, w)), 3); poly(bone, f(curve(x + 1, y - .4, n - 3, d - 1.4, w * .42)), 5); poly(roots, f(curve(x, y, n, d, w)), 1);
++      out.stamp(air ? bone : above(bone, F[1]), 'bone', { far: far * 2, line: false });
+     }
++    // The foot is the end of the leg: it slopes down to the toes, and its hair hangs over the roots of the claws. No line where it meets either.
++    const toes = front ? air ? [[9, -10], [11.5, -7.6], [8.6, -7], [11.6, -4.4], [8.4, -3.8], [9.6, -.8], [6, 0]] : [[8, -8.4], [11, -5.4], [7.8, -5.4], [8.6, -3], [5.2, -3.2], [5.4, 0]] : [[7.6, -6.6], [11.4, -3.4], [8, -3], [7.4, 0]];
++    const T = poly(blank(), f([[front ? -7 : -9, 0], [-9, -5], [-7, -11], [3, -12], ...toes]), 2);
++    poly(T, f([[-4, -11], [3, -12], [toes[0][0], toes[0][1]], [toes[1][0] - 1.5, toes[1][1]], [3, -8]]), 3);
++    if (air) poly(T, f([[-8, -2], [-3, -1.2], [2, -2], [6, -1.2], [9.4, -1.6], [6, 0], [-7, 0]]), 1);
++    out.stamp(T, coat, { far, join: (i, x) => (roots[i] >= 0 || (air ? out.own?.[i] >= 0 : x < zx(F[0] + 3)) ? 1 : 0) });
+   } },
+ };
+ // The bands of a stink bomb's quill, from the skin up: dark and cream like any porcupine's, and only the point is wet and green. From, to, half as wide at each, tone.
+--- a/prototype5/beast.js
++++ b/prototype5/beast.js
+@@ -296,7 +296,7 @@
+     const size = own?.arm ? 1 : length(sh, wr, Math.hypot(cx + 6 - B.foreX, cy + 15), family ? family[1] : 1.03, B.seg[2] + B.seg[3], air), el = bend(sh, wr, B.seg[2] * size, B.seg[3] * size, 1);
+     const shade = m => far && B.farTop ? (x, y, v, t, n) => Math.min(m ? m(x, y, v, t, n) : v, B.farTop) : m;
+     const L = leg([a3(sh, 8.5 * k ** .5), a3(el, 5 * k), a3(wr, 3.3 * k * B.shin), a3([F[0], F[1] - 4], 3 * k * B.shin)], { fur: B.fur * .3, even: B.even, inside: far ? null : hide, near: cr * .55, mark: shade(legWorn(MARKS[g.legMark])) }, flat && (lift[1] < -6 ? GY : F[1]));
+-    out.stamp(L, g.legCoat || g.coat, { far, edge: B.edge, join: far ? null : grown(cr * .55) }); settle(L, far, sh, el);
++    out.stamp(L, g.legCoat || g.coat, { far, edge: B.edge, join: far ? null : grown(cr * .55) }); out.own = L; settle(L, far, sh, el);
+     foot(F, far, lift[1] < -6, true);
+     limb({ top: sh, bend: el, low: wr, foot: F, far, front: true });
+   };
+@@ -304,7 +304,7 @@
+   const foot = (...where) => { out.rim = true; paw(...where); out.rim = false; };
+   const paw = (F, far, striking, front, a = 0) => {
+     const at = P => P.map(v => spun(v, a)).map(([x, y]) => [F[0] + x, F[1] + y]), coat = g.legCoat || g.coat;
+-    if (own) { own.draw({ out, poly, blank, above, coat: g.pawCoat || coat, bare: front && g.look?.scythes }, F, far, striking, front); return; }
++    if (own) { own.draw({ out, poly, blank, above, zx, coat: g.pawCoat || coat, bare: front && g.look?.scythes }, F, far, striking, front); return; }
+     if (B.paw === 'hoof') { // a sloped ankle and a dark hoof
+       out.stamp(poly(poly(blank(), at([[-3, -7], [4, -7], [8, 0], [-3, 0]]), 2), at([[-2, -6], [2, -6], [4, -1], [-2, -1]]), 3), 'hoof', { far });
+       return;

@@ -48,3 +48,8 @@ main.wide{max-width:none;padding:0 0 40px}main.wide>p{padding:20px}
 main:has(>.button){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));padding:0 0 40px}
 .button{padding:22px 20px 24px;border-bottom:1px solid #5d4a72}.button.over{grid-column:1/-1}.button h2{font-size:26px;margin-bottom:4px}.button .both{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;align-items:start;max-width:860px}.button.over .both{grid-template-columns:minmax(0,1fr);max-width:1000px}
 .button figure{background:var(--ink)}.button img{display:block;width:100%;height:auto;image-rendering:pixelated}.button .ask label{flex-direction:row;align-items:center;flex-basis:200px}.button .ask textarea{min-height:44px;height:44px}
+.fourfold canvas{height:clamp(170px,calc((100vh - 268px)/2),42vw)}
+@media(max-width:700px){.fixpair.fourfold{grid-template-columns:1fr 1fr}.fixpair.fourfold canvas{height:min(44vw,28vh)}.fourfold figcaption{padding:3px 8px}}
+.arena-box{position:relative;overflow:hidden;width:100%;aspect-ratio:376/270;max-height:calc(100vh - 268px);max-width:calc((100vh - 268px)*1.3926);margin-inline:auto}.arena-stage{position:absolute;top:0;left:-27.66%;width:127.66%;height:100%}.fixpair .arena-stage canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;aspect-ratio:auto}
+@media(max-width:700px){.arena-box{max-height:none;max-width:none}}
+.fixrow .apart{margin-inline-start:14px}

@@ -4,6 +4,9 @@ import { secret } from '../game/src/rules/secrets.ts';
 import { species } from '../game/src/rules/species.ts';
 import { poseFor } from '../game/src/ui/motion.ts';
 import { atFull, lengthOf, motionOf } from '../game/src/ui/motions.ts';
+import * as WAS from '../ptoday/beast.js';
+import * as WASMIX from '../ptoday/hybrid.js';
+import { maim as wasMaim } from '../ptoday/gore.js';
 import * as OLD from '../pold/beast.js';
 import * as OLDMIX from '../pold/hybrid.js';
 import { dress as oldDress } from '../pold/looks.js';
@@ -16,28 +19,30 @@ import { keep, kept } from './kept.js';
 import { ask } from './notes.js';
 import { how } from './stage.ts';
 
-const SETS = [['Before', { ...OLD, ...OLDMIX, dress: oldDress, maim: oldMaim }], ['After', { ...NEW, ...NEWMIX, dress, maim }]], PARTS = ['head', 'body', 'legs', 'tail'];
+const SETS_AFTER = { ...NEW, ...NEWMIX, dress, maim };
+const SETS = [['Before', { ...OLD, ...OLDMIX, dress: oldDress, maim: oldMaim }], ['After', SETS_AFTER]], TODAY = [['Today', { ...WAS, ...WASMIX, dress: oldDress, maim: wasMaim }], ['Fixed', SETS_AFTER]], PARTS = ['head', 'body', 'legs', 'tail'];
 const title = text => text.charAt(0).toUpperCase() + text.slice(1), nice = id => title(species(id).name);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
 const STAND = ['stand', 'Standing', null], of = (id, name) => [name, title(name), name];
 const own = id => { const c = born(purebred(id)), { special } = species(id), seen = new Set(), all = [['leg', motionOf(c, 'leg')], ['body', motionOf(c, 'body')], ...(special.kind === 'move' ? [['special', atFull(motionOf(c, 'special'))]] : [])]; return all.filter(([, m]) => !seen.has(m) && seen.add(m)).map(([k, m]) => [k, k === 'leg' ? 'Kick' : k === 'body' ? 'Body slam' : title(special.move.name), m]); };
 const parts = (head, body, legs, tail) => [head, body, legs, tail].join('.');
 const NARROW = { [parts('cheetah', 'cheetah', 'elephant', 'elephant')]: 'Cheetah, elephant legs', [parts('horse', 'horse', 'megatherium', 'megatherium')]: 'Horse, giant sloth legs', [parts('sable', 'sable', 'hippo', 'hippo')]: 'Sable, hippo legs' };
+const LABELS = { ...NARROW, 'megatherium~legs': 'Broken leg', [parts('polarbear', 'polarbear', 'megatherium', 'megatherium')]: 'Polar bear, giant sloth legs' };
 const TAILLESS = ['porcupine', 'wombat', 'gorilla', 'gigantopithecus', 'capybara'];
 const STINKS = ways(...secret('stink').pair).filter((_, i) => i % 2 === 0).map(g => [parts(g.head, g.body, g.legs, g.tail), `${title(species(g.head).name)} head, ${species(g.body).name} body, ${species(g.legs).name} legs, ${species(g.tail).name} tail`]);
 
 const PAGES = {
   necks: { name: 'Necks', first: ['bull', 'moose', 'bison', 'horse', 'camel', 'giraffe', 'irishelk', 'elephant'], start: 'growl', moves: id => [STAND, ...['growl', 'guard', 'howl', 'roar'].map(m => of(id, m)), ...own(id)] },
-  claws: { name: 'Sloth’s claws', first: ['megatherium'], start: 'stand', moves: id => [STAND, of(id, 'growl'), of(id, 'guard'), ...own(id).filter(([k]) => k === 'special')] },
+  claws: { name: 'Sloth’s claws', sets: TODAY, first: ['megatherium', 'megatherium~legs', parts('horse', 'horse', 'megatherium', 'megatherium'), parts('polarbear', 'polarbear', 'megatherium', 'megatherium')], start: 'stand', moves: () => [STAND, of('', 'growl'), of('', 'guard'), ['leg', 'Claw', 'maul'], ['special', 'Giant claws', 'cleaved']] },
   tails: { name: 'Broken tails', first: ['megatherium', 'cougar'], rest: id => !TAILLESS.includes(id), start: 'stand', broken: 'tail', moves: id => [STAND, of(id, 'growl')] },
   legs: { name: 'Broken legs', first: ['grizzly', 'megatherium', 'polarbear', 'hippo', 'rhino', 'elephant', 'mammoth', 'bison', 'gorilla', 'gigantopithecus', 'opossum', ...Object.keys(NARROW)], rest: () => true, start: 'stand', broken: 'legs', moves: id => [STAND, of(id, 'growl')] },
   faces: { name: 'Faces', first: ['megatherium', 'pig', 'mammoth', 'bison', 'muskox', 'hippo', 'porcupine', 'wombat'], start: 'stand', close: true, moves: id => [STAND, of(id, 'growl')] },
   stinkbomb: { name: 'Stink bomb', first: [], builds: STINKS, start: 'stand', look: 'stink', moves: id => [STAND, of(id, 'growl'), of(id, 'guard')] },
 };
-const labelOf = id => NARROW[id] ?? nice(id);
-const geneOf = (E, page, id) => {
-  const four = id.split('.'), [head, body, legs, tail] = four.length > 1 ? four : [id, id, id, id], plain = E.hybrid({ head, body, legs, tail }, page.look ? 0 : E.MIXED), looked = page.look ? E.dress(plain, page.look) : plain;
-  return page.broken ? E.maim(looked, [page.broken]) : looked;
+const labelOf = id => LABELS[id] ?? nice(id);
+const geneOf = (E, page, all) => {
+  const [id, broken = page.broken] = all.split('~'), four = id.split('.'), [head, body, legs, tail] = four.length > 1 ? four : [id, id, id, id], plain = E.hybrid({ head, body, legs, tail }, page.look ? 0 : E.MIXED), looked = page.look ? E.dress(plain, page.look) : plain;
+  return broken ? E.maim(looked, [broken]) : looked;
 };
 // The room one picture takes, from the point it stands on.
 const extent = (E, px, into, up) => { const { W, H } = E, dots = new Uint32Array(px.buffer, px.byteOffset, W * H); for (let i = 0; i < dots.length; i++) if (dots[i]) { const x = i % W - E.GX, y = (i - i % W) / W - E.GY - up; if (x < into[0]) into[0] = x; if (y < into[1]) into[1] = y; if (x > into[2]) into[2] = x; if (y > into[3]) into[3] = y; } };
@@ -51,7 +56,7 @@ export const fixes = (main, key, everyone) => {
   let id = all.includes(saved.id) ? saved.id : choices[0], move = saved.move ?? page.start, motion = null, t = 0, tick = 0, pause = 0, room = [0, 0, 1, 1], stages = [];
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), save = () => keep({ fixes: { ...kept.fixes, [key]: { id, move } } });
   const stage = name => { const canvas = el('canvas'); canvas.setAttribute('role', 'img'); return { canvas, figure: el('figure', {}, canvas, el('figcaption', { textContent: name })) }; };
-  const shots = SETS.map(([name, E]) => ({ name, E, ...stage(name) })), model = page.close ? { name: 'The model: the wolf', E: SETS[1][1], ...stage('The model: the wolf') } : null;
+  const shots = (page.sets ?? SETS).map(([name, E]) => ({ name, E, ...stage(name) })), model = page.close ? { name: 'The model: the wolf', E: SETS[1][1], ...stage('The model: the wolf') } : null;
   const picks = el('div', { className: 'fixrow' }), moves = el('div', { className: 'fixrow' });
   const slow = el('button', { textContent: 'Slow', onclick: () => { how.slow = !how.slow; slow.setAttribute('aria-pressed', how.slow); keep({ slow: how.slow }); } }); slow.setAttribute('aria-pressed', how.slow); slow.className = 'side';
   const paint = ({ E, canvas, gene, room }, stance) => {
