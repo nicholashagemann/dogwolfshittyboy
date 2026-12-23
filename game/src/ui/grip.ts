@@ -78,6 +78,11 @@ export const walkUp = (grip: Grip, name: MotionName, t: number): Fit => {
   return { ...fit, step: fit.step + stepFor(grip, name, t) };
 };
 
+// A trunk lifts nobody up behind the name plates. Whoever it throws may fly there.
+const PLATES = 164;
+const roomOver = ({ stand }: Grip, name: MotionName, it: Standing, thrown: number): number =>
+  motion(name).by === 'trunk' && thrown === 0 ? Math.max(0, PLATES * Math.max(1, stand.need) - tall(it)) : Infinity;
+
 // A boar throws a wolf high, a mammoth hardly at all, and nobody throws a mammoth far.
 const HEAVY = 20000; // as much as anyone can throw all the way up
 const weightOf = ({ reach: { top, front, back }, growth }: Standing): number => top * (front + back) * growth ** 2;
@@ -94,5 +99,5 @@ export const heldBy = (grip: Grip, name: MotionName, t: number): Held => {
   const over = turned || (up > CLEAR && up + tall(it) > CEILING);
   const spot = over ? tall(it) - then.up : then.up; // the height of the held spot above whatever is lowest
   const walked = stepFor(grip, name, t) - stepFor(grip, name, closed);
-  return { shift: ((now.along - then.along) * d + walked) * hold, rise: rise + Math.max(0, now.up - spot) * hold, over };
+  return { shift: ((now.along - then.along) * d + walked) * hold, rise: rise + Math.min(roomOver(grip, name, it, rise), Math.max(0, now.up - spot) * hold), over };
 };

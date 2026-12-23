@@ -35,6 +35,16 @@ const turning = (gene: Gene, growth: number, stage: Stage, gone: number): Stage 
   return { ...stage, tilt: stage.tilt + gone / (((chest[0] - rump[0]) / 2) * growth) };
 };
 
+// The name plates hang over the field. Whoever rears or lands up there ducks, as far as its neck is long.
+const CEILING = 156;
+const STIFF = 34; // this much of a neck does not bend
+const ducked = (gene: Gene, growth: number, stage: Stage, need: number): Stage => {
+  const { nape, neck, lip, size } = pointsOf(gene, stage);
+  const over = Math.max(nape[1], lip[1]) * growth + stage.rise - CEILING * Math.max(1, need);
+  const long = Math.hypot(nape[0] - neck[0], nape[1] - neck[1]) / size - STIFF;
+  return over <= 0 || long <= 0 || stage.ball ? stage : { ...stage, hy: stage.hy + Math.min(over / (size * growth), long) };
+};
+
 const LOOSE: ReadonlySet<Doing['kind']> = new Set(['taking', 'leaving']);
 const isLoose = (does: Doing): boolean => LOOSE.has(does.kind) || (does.kind === 'acting' && fromBehind(does.motion));
 type Scene = { readonly fight: Fight; readonly stand: Stand; readonly doing: Readonly<Record<Side, Doing>>; readonly tick: number };
@@ -46,5 +56,6 @@ export const placeOf = ({ fight, stand, doing, tick }: Scene, side: Side): { rea
   const { shift, ...free } = placed({ does, plain: standingAs(fight[side], does, tick, side), gripOf, side, target });
   const kept = isLoose(does) ? free : { ...free, off: Math.max(free.off, -roomBehind(stand, side)) }; // nobody steps back out of the picture
   const deep = Math.max(0, kept.sink) * Math.max(8, reachOf(gene).spots.eye[1] - 7) * growth;
-  return { x: x + shift, stage: turning(gene, growth, { ...kept, rise: kept.rise - deep }, kept.off * (kept.off > 0 ? stand.lunge : 1) + shift * facing(side)) };
+  const risen = { ...kept, rise: kept.rise - deep };
+  return { x: x + shift, stage: turning(gene, growth, does.kind === 'acting' ? ducked(gene, growth, risen, stand.need) : risen, kept.off * (kept.off > 0 ? stand.lunge : 1) + shift * facing(side)) };
 };
