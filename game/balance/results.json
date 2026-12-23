@@ -587,7 +587,11 @@
         },
         "percent": 50.4,
         "plusMinus": 4.5,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "new tricks",
+          "text": "each kill counts twice"
+        }
       },
       {
         "id": "stink",
@@ -601,7 +605,11 @@
         },
         "percent": 48.3,
         "plusMinus": 4.5,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "eye-watering",
+          "text": "touching it blinds"
+        }
       },
       {
         "id": "blur",
@@ -615,7 +623,11 @@
         },
         "percent": 50.2,
         "plusMinus": 4.5,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "double time",
+          "text": "every third turn it moves twice"
+        }
       },
       {
         "id": "undying",
@@ -629,7 +641,11 @@
         },
         "percent": 64.8,
         "plusMinus": 4.3,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "not today",
+          "text": "two last stands"
+        }
       },
       {
         "id": "phantom",
@@ -643,7 +659,11 @@
         },
         "percent": 47.9,
         "plusMinus": 4.5,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "missed me",
+          "text": "a dodge gives it a focus, and its next attack is critical"
+        }
       },
       {
         "id": "zen",
@@ -657,7 +677,11 @@
         },
         "percent": 47.5,
         "plusMinus": 4.5,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "happy place",
+          "text": "guarding a real hit heals it"
+        }
       },
       {
         "id": "fortress",
@@ -671,7 +695,11 @@
         },
         "percent": 84.2,
         "plusMinus": 3.3,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "immovable object",
+          "text": "guarding uses up only 2 of its charge"
+        }
       },
       {
         "id": "ghost",
@@ -685,7 +713,11 @@
         },
         "percent": 50.8,
         "plusMinus": 4.5,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "deep cuts",
+          "text": "every bite bleeds, and the bleeding hurts twice as much"
+        }
       },
       {
         "id": "bone",
@@ -699,7 +731,11 @@
         },
         "percent": 69.0,
         "plusMinus": 4.1,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "crunch time",
+          "text": "heals when it breaks a part"
+        }
       },
       {
         "id": "eyes",
@@ -713,7 +749,11 @@
         },
         "percent": 57.9,
         "plusMinus": 4.4,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "bullseye",
+          "text": "aimed blows lose nothing"
+        }
       },
       {
         "id": "minotaur",
@@ -727,7 +767,11 @@
         },
         "percent": 68.1,
         "plusMinus": 4.2,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "seeing red",
+          "text": "pays health, not focus, for a full charge, and flies into a rage"
+        }
       },
       {
         "id": "reaper",
@@ -741,7 +785,11 @@
         },
         "percent": 67.1,
         "plusMinus": 4.2,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "knock knock",
+          "text": "full charge smashes guards and hits harder"
+        }
       },
       {
         "id": "evergreen",
@@ -755,7 +803,11 @@
         },
         "percent": 66.5,
         "plusMinus": 4.2,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "back in bloom",
+          "text": "every third turn, broken parts grow back halfway and it heals a little"
+        }
       },
       {
         "id": "juggernaut",
@@ -769,7 +821,11 @@
         },
         "percent": 71.7,
         "plusMinus": 4.0,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "walk it off",
+          "text": "broken parts never stop it and weaken it half as much; nothing stuns it"
+        }
       },
       {
         "id": "devil",
@@ -783,7 +839,11 @@
         },
         "percent": 52.9,
         "plusMinus": 4.5,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "jump scare",
+          "text": "the enemy starts every fight scared, losing charge"
+        }
       },
       {
         "id": "ego",
@@ -797,7 +857,11 @@
         },
         "percent": 59.4,
         "plusMinus": 4.4,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "showing off",
+          "text": "hits harder until it is badly hurt"
+        }
       },
       {
         "id": "headbanger",
@@ -811,7 +875,11 @@
         },
         "percent": 74.8,
         "plusMinus": 3.9,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "return to sender",
+          "text": "the first hit it guards each fight loads a blow that stuns"
+        }
       },
       {
         "id": "highhorse",
@@ -825,7 +893,11 @@
         },
         "percent": 61.0,
         "plusMinus": 4.4,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "legs for days",
+          "text": "too tall: kicks land harder, and its head cannot break until its legs do"
+        }
       },
       {
         "id": "loudmouth",
@@ -839,7 +911,11 @@
         },
         "percent": 71.0,
         "plusMinus": 4.1,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "no indoor voice",
+          "text": "its calls are twice as strong"
+        }
       },
       {
         "id": "ninetails",
@@ -853,7 +929,11 @@
         },
         "percent": 71.9,
         "plusMinus": 4.0,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "yoink",
+          "text": "every clean hit steals a charge"
+        }
       },
       {
         "id": "unbreakable",
@@ -867,7 +947,11 @@
         },
         "percent": 78.8,
         "plusMinus": 3.7,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "built to last",
+          "text": "its parts cannot break, and its hide is thicker"
+        }
       },
       {
         "id": "hogzilla",
@@ -881,7 +965,11 @@
         },
         "percent": 63.1,
         "plusMinus": 4.3,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "growing boy",
+          "text": "grows with every feast, adding health, then attack, in turn"
+        }
       },
       {
         "id": "awakening",
@@ -895,7 +983,11 @@
         },
         "percent": 77.5,
         "plusMinus": 3.7,
-        "lives": 480
+        "lives": 480,
+        "ability": {
+          "name": "poked the bear",
+          "text": "once a fight, at half health, every move charges fully, and its next hit lands harder and cannot miss"
+        }
       },
       {
         "id": "stampede",
@@ -909,7 +1001,487 @@
         },
         "percent": 66.2,
         "plusMinus": 4.2,
+        "lives": 480,
+        "ability": {
+          "name": "another one",
+          "text": "each attack in a row hits harder"
+        }
+      }
+    ]
+  },
+  "trial": {
+    "date": "2026-12-22",
+    "note": "Whole games won in the test version, played by the same scripted player. Farm animals and the hare: 1,000 games each. The others: 360 each. Not in these numbers yet: the changes to senses, the dog and most mutations. The sabertooth was measured with 20 points and the Irish elk with its old ability. Provisional: still waiting for a choice, a new number or a new run.",
+    "ranges": {
+      "starters": [
+        1,
+        8
+      ],
+      "wild": [
+        0,
+        40
+      ],
+      "extinct": [
+        35,
+        50
+      ],
+      "specials": [
+        55,
+        80
+      ]
+    },
+    "kinds": [
+      {
+        "kind": "starters",
+        "percent": 3.3,
+        "plusMinus": 1.0,
+        "lives": 1200
+      },
+      {
+        "kind": "wild",
+        "percent": 23.1,
+        "plusMinus": 3.8,
         "lives": 480
+      },
+      {
+        "kind": "extinct",
+        "percent": 46.2,
+        "plusMinus": 4.5,
+        "lives": 480
+      },
+      {
+        "kind": "crosses",
+        "percent": 61.5,
+        "plusMinus": 3.9,
+        "lives": 600
+      },
+      {
+        "kind": "specials",
+        "percent": 61.3,
+        "plusMinus": 4.4,
+        "lives": 480
+      }
+    ],
+    "animals": [
+      {
+        "id": "buffalo",
+        "percent": 51.9,
+        "plusMinus": 5.2,
+        "lives": 360,
+        "provisional": true,
+        "ability": {
+          "name": "surefooted giant",
+          "text": "its legs never break, and its stomps hit harder"
+        }
+      },
+      {
+        "id": "megatherium",
+        "percent": 51.9,
+        "plusMinus": 5.2,
+        "lives": 360,
+        "ability": {
+          "name": "giant claws",
+          "text": "full charge goes through guards"
+        }
+      },
+      {
+        "id": "gigantopithecus",
+        "percent": 50.6,
+        "plusMinus": 5.2,
+        "lives": 360,
+        "ability": {
+          "name": "grab",
+          "text": "full charge ignores dodge"
+        }
+      },
+      {
+        "id": "polarbear",
+        "percent": 49.2,
+        "plusMinus": 5.2,
+        "lives": 360,
+        "provisional": true,
+        "ability": {
+          "name": "ice breaker",
+          "text": "ignores defense"
+        }
+      },
+      {
+        "id": "wombat",
+        "percent": 47.8,
+        "plusMinus": 5.2,
+        "lives": 360,
+        "provisional": true,
+        "ability": {
+          "name": "armored rump",
+          "text": "its tail never breaks; its body slams ignore guard and hit harder"
+        }
+      },
+      {
+        "id": "mammoth",
+        "percent": 47.8,
+        "plusMinus": 5.2,
+        "lives": 360,
+        "ability": {
+          "name": "tusk charge",
+          "text": "hits the body; full charge also hurts the legs"
+        }
+      },
+      {
+        "id": "smilodon",
+        "percent": 47.5,
+        "plusMinus": 5.2,
+        "lives": 360,
+        "provisional": true,
+        "stats": {
+          "health": 3,
+          "attack": 6,
+          "defense": 2,
+          "speed": 3,
+          "dodge": 2,
+          "senses": 3
+        },
+        "ability": {
+          "name": "saber stab",
+          "text": "full charge makes the enemy bleed"
+        }
+      },
+      {
+        "id": "sable",
+        "percent": 44.4,
+        "plusMinus": 5.1,
+        "lives": 360,
+        "provisional": true,
+        "ability": {
+          "name": "lion killer",
+          "text": "hits harder when the enemy has more health than it"
+        }
+      },
+      {
+        "id": "irishelk",
+        "percent": 42.8,
+        "plusMinus": 5.1,
+        "lives": 360,
+        "provisional": true,
+        "ability": {
+          "name": "great antlers",
+          "text": "full charge blinds"
+        }
+      },
+      {
+        "id": "muskox",
+        "percent": 42.5,
+        "plusMinus": 5.1,
+        "lives": 360,
+        "provisional": true,
+        "ability": {
+          "name": "iron skull",
+          "text": "its head never breaks, and its bites hit harder"
+        }
+      },
+      {
+        "id": "wolverine",
+        "percent": 40.3,
+        "plusMinus": 5.1,
+        "lives": 360,
+        "ability": {
+          "name": "sore loser",
+          "text": "the worse it is hurt, the harder it hits"
+        }
+      },
+      {
+        "id": "grizzly",
+        "percent": 39.4,
+        "plusMinus": 5.0,
+        "lives": 360,
+        "ability": {
+          "name": "maul",
+          "text": "a heavy blow that makes the enemy bleed"
+        }
+      },
+      {
+        "id": "daeodon",
+        "percent": 35.0,
+        "plusMinus": 4.9,
+        "lives": 360,
+        "stats": {
+          "health": 4,
+          "attack": 5,
+          "defense": 3,
+          "speed": 3,
+          "dodge": 2,
+          "senses": 2
+        },
+        "ability": {
+          "name": "bone crusher",
+          "text": "full charge breaks parts twice as fast"
+        }
+      },
+      {
+        "id": "bison",
+        "percent": 33.6,
+        "plusMinus": 4.9,
+        "lives": 360
+      },
+      {
+        "id": "rhino",
+        "percent": 33.6,
+        "plusMinus": 4.9,
+        "lives": 360
+      },
+      {
+        "id": "bighorn",
+        "percent": 33.3,
+        "plusMinus": 4.9,
+        "lives": 360
+      },
+      {
+        "id": "elephant",
+        "percent": 32.5,
+        "plusMinus": 4.8,
+        "lives": 360
+      },
+      {
+        "id": "porcupine",
+        "percent": 27.5,
+        "plusMinus": 4.6,
+        "lives": 360,
+        "ability": {
+          "name": "quills",
+          "text": "whoever hits its guard gets hurt"
+        }
+      },
+      {
+        "id": "boar",
+        "percent": 27.5,
+        "plusMinus": 4.6,
+        "lives": 360
+      },
+      {
+        "id": "armadillo",
+        "percent": 24.7,
+        "plusMinus": 4.5,
+        "lives": 360,
+        "ability": {
+          "name": "roll up",
+          "text": "strikes while guarding, but blocking earns it nothing"
+        }
+      },
+      {
+        "id": "moose",
+        "percent": 23.6,
+        "plusMinus": 4.4,
+        "lives": 360,
+        "ability": {
+          "name": "shed",
+          "text": "once a fight, its antlers break instead of another part"
+        }
+      },
+      {
+        "id": "hippo",
+        "percent": 23.3,
+        "plusMinus": 4.4,
+        "lives": 360,
+        "ability": {
+          "name": "river jaws",
+          "text": "heals it by a small part of the damage"
+        }
+      },
+      {
+        "id": "capybara",
+        "percent": 21.7,
+        "plusMinus": 4.3,
+        "lives": 360
+      },
+      {
+        "id": "gorilla",
+        "percent": 21.1,
+        "plusMinus": 4.2,
+        "lives": 360
+      },
+      {
+        "id": "wolf",
+        "percent": 18.6,
+        "plusMinus": 4.0,
+        "lives": 360
+      },
+      {
+        "id": "tiger",
+        "percent": 18.1,
+        "plusMinus": 4.0,
+        "lives": 360
+      },
+      {
+        "id": "hyena",
+        "percent": 17.8,
+        "plusMinus": 3.9,
+        "lives": 360,
+        "ability": {
+          "name": "easy pickings",
+          "text": "hits harder when the enemy is below half health"
+        }
+      },
+      {
+        "id": "giraffe",
+        "percent": 17.5,
+        "plusMinus": 3.9,
+        "lives": 360,
+        "provisional": true,
+        "ability": {
+          "name": "neck swing",
+          "text": "slows"
+        }
+      },
+      {
+        "id": "opossum",
+        "percent": 15.3,
+        "plusMinus": 3.7,
+        "lives": 360
+      },
+      {
+        "id": "lynx",
+        "percent": 13.1,
+        "plusMinus": 3.5,
+        "lives": 360
+      },
+      {
+        "id": "lion",
+        "percent": 11.4,
+        "plusMinus": 3.3,
+        "lives": 360
+      },
+      {
+        "id": "anteater",
+        "percent": 9.4,
+        "plusMinus": 3.0,
+        "lives": 360,
+        "ability": {
+          "name": "ant snack",
+          "text": "snacks on ants after every fight, healing it"
+        }
+      },
+      {
+        "id": "cougar",
+        "percent": 8.6,
+        "plusMinus": 2.9,
+        "lives": 360,
+        "ability": {
+          "name": "patient hunter",
+          "text": "every turn without an attack makes its next one stronger"
+        }
+      },
+      {
+        "id": "zebra",
+        "percent": 8.6,
+        "plusMinus": 2.9,
+        "lives": 360,
+        "ability": {
+          "name": "dazzle",
+          "text": "the enemy cannot aim or land a critical hit"
+        }
+      },
+      {
+        "id": "snowleopard",
+        "percent": 6.9,
+        "plusMinus": 2.6,
+        "lives": 360,
+        "provisional": true
+      },
+      {
+        "id": "arcticfox",
+        "percent": 6.7,
+        "plusMinus": 2.6,
+        "lives": 360
+      },
+      {
+        "id": "honeybadger",
+        "percent": 6.7,
+        "plusMinus": 2.6,
+        "lives": 360
+      },
+      {
+        "id": "pig",
+        "percent": 5.6,
+        "plusMinus": 1.4,
+        "lives": 1000
+      },
+      {
+        "id": "bull",
+        "percent": 5.2,
+        "plusMinus": 1.4,
+        "lives": 1000
+      },
+      {
+        "id": "hare",
+        "percent": 4.8,
+        "plusMinus": 1.3,
+        "lives": 1000,
+        "ability": {
+          "name": "zigzag",
+          "text": "harder to hit, and every dodge fully charges its moves"
+        }
+      },
+      {
+        "id": "cheetah",
+        "percent": 3.6,
+        "plusMinus": 1.9,
+        "lives": 360,
+        "ability": {
+          "name": "outrun",
+          "text": "the faster it is than the enemy, the harder it is to hit"
+        }
+      },
+      {
+        "id": "horse",
+        "percent": 2.6,
+        "plusMinus": 1.0,
+        "lives": 1000
+      },
+      {
+        "id": "skunk",
+        "percent": 2.5,
+        "plusMinus": 1.6,
+        "lives": 360
+      },
+      {
+        "id": "cat",
+        "percent": 2.3,
+        "plusMinus": 0.9,
+        "lives": 1000
+      },
+      {
+        "id": "goat",
+        "percent": 1.5,
+        "plusMinus": 0.8,
+        "lives": 1000
+      },
+      {
+        "id": "dog",
+        "percent": 1.1,
+        "plusMinus": 0.6,
+        "lives": 1000,
+        "provisional": true
+      },
+      {
+        "id": "spidermonkey",
+        "percent": 0.6,
+        "plusMinus": 0.8,
+        "lives": 360,
+        "provisional": true,
+        "ability": {
+          "name": "tail grab",
+          "text": "lowers speed; the enemy cannot dodge this turn or the next"
+        }
+      },
+      {
+        "id": "camel",
+        "percent": null,
+        "plusMinus": null,
+        "lives": null,
+        "provisional": true,
+        "ability": {
+          "name": "hump",
+          "text": "heals while below half health"
+        }
       }
     ]
   },

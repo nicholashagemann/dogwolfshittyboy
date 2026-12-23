@@ -5,7 +5,7 @@ export type Tone = 'good' | 'warn' | 'bad' | 'quiet';
 export type Cell = { readonly html: string; readonly by?: number | string }; // by: what the column sorts on
 // more: what a press on the name shows. group: the small heading it stands under until the table is sorted.
 export type Row = { readonly id?: string; readonly cells: readonly Cell[]; readonly tone?: Tone | undefined; readonly kind?: string; readonly group?: string; readonly more?: readonly string[] };
-export type Column = { readonly title: string; readonly number?: boolean; readonly words?: boolean };
+export type Column = { readonly title: string; readonly number?: boolean; readonly words?: boolean; readonly about?: string }; // about: small, under the title
 
 const MARKS: Readonly<Record<string, string>> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const text = (words: string): string => words.replaceAll(/[&<>"']/g, (mark) => MARKS[mark] ?? mark);
@@ -19,8 +19,8 @@ export const named = (name: string, about = '', from = ''): Cell =>
   ({ html: `${text(name)}${about === '' ? '' : ` <small>${text(about)}</small>`}${from === '' ? '' : ` <small class="from">${text(from)}</small>`}`, by: name.toLowerCase() });
 export const detail = (name: string, html: string): string => `<p><b>${text(name)}</b> ${html}</p>`;
 
-const head = ({ title, number = false }: Column, sorts: boolean): string =>
-  `<th scope="col"${number ? ' class="number"' : ''}>${sorts ? `<button type="button">${text(title)}</button>` : text(title)}</th>`;
+const head = ({ title, number = false, about = '' }: Column, sorts: boolean): string =>
+  `<th scope="col"${number ? ' class="number"' : ''}>${sorts ? `<button type="button">${text(title)}</button>` : text(title)}${about === '' ? '' : `<small>${text(about)}</small>`}</th>`;
 const cellOf = ({ html, by }: Cell, { number = false, words = false }: Column): string => {
   const look = [number ? 'number' : '', words ? 'words' : ''].filter((name) => name !== '').join(' ');
   return `${look === '' ? '' : ` class="${look}"`}${by === undefined ? '' : ` data-by="${text(String(by))}"`}>${html}`;

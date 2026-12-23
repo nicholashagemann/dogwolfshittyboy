@@ -3,8 +3,8 @@ import type { SpeciesId } from '../src/rules/species.ts';
 import type { History } from './history.ts';
 import { counted, pill, said, table, text } from './html.ts';
 import type { Block, Cell, Tone } from './html.ts';
-import type { Dated, Rate, Results } from './results.ts';
-import { capital, dayOf, round } from './words.ts';
+import type { Dated, Rate, Results, Tried } from './results.ts';
+import { capital, dayOf, NOT_YET, NOW, round, SOON } from './words.ts';
 
 // The tables of what was measured: each one says when, on which rules, how often, and whether the rules have moved on.
 export const EXTINCT: readonly SpeciesId[] = AREA_IDS.map((id) => area(id).boss);
@@ -16,7 +16,7 @@ const thousands = (count: number): string => count.toLocaleString('en-US');
 export const stale = (measured: Dated | undefined, history: History): string[] => (measured?.commit !== undefined && history.isOld(measured.commit) ? [pill('Out of date', 'warn')] : []);
 const age = (commit: string, history: History): string => (history.isOld(commit) ? 'The rules have changed since.' : 'These are still the rules.');
 export const stamp = ({ date, commit, note }: Dated, size: string, history: History): string =>
-  `<p class="stamp">${commit === undefined ? 'Proposed' : 'Measured'} ${text(dayOf(date))}${commit === undefined ? '' : ` on rules ${text(commit)}`}${size === '' ? '' : `, ${text(size)}`}.${commit === undefined ? '' : ` ${age(commit, history)}`}</p><details><summary>How it was measured</summary><p>${text(note)}</p></details>`;
+  `<p class="stamp">Measured ${text(dayOf(date))} ${commit === undefined ? 'in the test version' : `on rules ${text(commit)}`}${size === '' ? '' : `, ${text(size)}`}.${commit === undefined ? '' : ` ${age(commit, history)}`}</p><details><summary>How it was measured</summary><p>${text(note)}</p></details>`;
 export const gamesEach = (rates: readonly Rate[]): string => {
   const lives = rates.flatMap(({ lives: count }) => (count === null ? [] : [count]));
   const [low, high] = [Math.min(...lives), Math.max(...lives)];
@@ -57,22 +57,29 @@ const band = (aim: readonly number[] | undefined): string => {
   const [low, high] = aim ?? [];
   return low === undefined || high === undefined ? '' : `<i class="aim" style="left:${low}%;width:${high - low}%"></i>`;
 };
-const bar = (kind: string, rate: Rate, { aim, goal }: { aim?: readonly number[] | undefined; goal?: string | undefined }, caps: Caps): string => {
-  const { percent, plusMinus, lives } = rate;
-  const [words, tone] = verdict(rate, aim, caps);
-  const games = `${plusMinus === null ? '' : `±${round(plusMinus)}`}${lives === null ? '' : ` in ${thousands(lives)} games`}`;
-  const wanted = aim === undefined ? '' : `Target ${aim.join('–')}%`;
-  return `<li><b>${text(KINDS[kind] ?? kind)}</b><span class="rate">${percent === null ? '–' : `${round(percent)}%`}</span>${pill(words, tone)}
-<div class="bar" aria-hidden="true">${band(aim)}<i class="fill" style="width:${percent ?? 0}%"></i><i class="cap warn" style="left:${caps.soft}%"></i><i class="cap bad" style="left:${caps.hard}%"></i></div>
-<small>${text([goal === undefined ? '' : capital(goal), wanted, games].filter((part) => part.trim() !== '').join(' · '))}</small></li>`;
+type Aimed = Results['winRates']['rows'][number];
+const line = (which: string, rate: Tried, { aim }: Aimed, caps: Caps): string => {
+  const { percent, plusMinus, lives, provisional = false } = rate;
+  const games = `${plusMinus === null ? '' : `±${round(plusMinus)}`}${lives === null ? '' : ` in ${thousands(lives)} games`}`.trim();
+  return `<span>${which}</span><span class="rate">${percent === null ? '–' : `${round(percent)}%`}</span><span>${pill(...verdict(rate, aim, caps))}${provisional ? ` ${pill('Provisional', 'quiet')}` : ''}${games === '' ? '' : ` <small>${text(games)}</small>`}</span>
+<div class="bar" aria-hidden="true">${band(aim)}<i class="fill" style="width:${percent ?? 0}%"></i><i class="cap warn" style="left:${caps.soft}%"></i><i class="cap bad" style="left:${caps.hard}%"></i></div>`;
 };
-export const winRates = ({ winRates: rates, caps }: Results, history: History): Block => {
-  const missed = rates.rows.filter((row) => ['warn', 'bad'].includes(verdict(row, row.aim, caps)[1])).length;
+const bars = (row: Aimed, tried: Tried | undefined, caps: Caps): string => {
+  const { kind, aim, goal } = row;
+  const wanted = [goal === undefined ? '' : capital(goal), aim === undefined ? '' : `Target ${aim.join('–')}%`].filter((part) => part !== '').join(' · ');
+  const soon = tried === undefined ? '' : `\n${line(`${text(SOON)} <small>${text(NOT_YET)}</small>`, tried, row, caps)}`;
+  return `<li><b>${text(KINDS[kind] ?? kind)}${wanted === '' ? '' : ` <small>${text(wanted)}</small>`}</b>\n${line(text(NOW), row, row, caps)}${soon}</li>`;
+};
+export const winRates = ({ winRates: rates, caps, trial }: Results, history: History): Block => {
+  const tried = (kind: string): Tried | undefined => trial?.kinds.find((each) => each.kind === kind);
+  const isOff = (rate: Rate, aim: Aimed['aim']): boolean => ['warn', 'bad'].includes(verdict(rate, aim, caps)[1]);
+  const missed = rates.rows.filter((row) => isOff(row, row.aim)).length;
+  const soon = rates.rows.filter(({ kind, aim }) => { const rate = tried(kind); return rate !== undefined && isOff(rate, aim); }).length;
   return {
-    id: 'wins', title: 'Win rates', gist: missed === 0 ? 'every kind with a target is on it' : `${missed} of ${rates.rows.length} off target`, flags: stale(rates, history), open: true, parts: [
-      `<ul class="bars">${rates.rows.map((row) => bar(row.kind, row, row, caps)).join('\n')}</ul>`,
+    id: 'wins', title: 'Win rates', gist: `${missed === 0 ? 'every kind with a target is on it' : `${missed} of ${rates.rows.length} off target`}${trial === undefined ? '' : `; ${SOON.toLowerCase()}, ${soon === 0 ? 'none off target' : `${soon} of ${rates.rows.length}`}`}`, flags: stale(rates, history), open: true, parts: [
+      `<ul class="bars">${rates.rows.map((row) => bars(row, tried(row.kind), caps)).join('\n')}</ul>`,
       `<p class="key">Bar: whole games won. Shaded: the target. Lines: ${caps.soft}%, the limit to stay under, and ${caps.hard}%, the limit nothing may pass. A miss smaller than the ± counts as on target.</p>`,
-      stamp(rates, '', history),
+      stamp(rates, '', history), ...(trial === undefined ? [] : [stamp(trial, '', history)]),
     ],
   };
 };

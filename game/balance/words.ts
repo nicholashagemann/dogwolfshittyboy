@@ -5,6 +5,10 @@ import { species, STATS } from '../src/rules/species.ts';
 import type { SpeciesId, Stat } from '../src/rules/species.ts';
 
 // What each rule does, in plain words around its live number. A new ability has no words yet, and `npm run check` says so.
+// The two sets of numbers: the game as it is, and the version in which the next changes are tested.
+export const NOW = 'In the game now';
+export const SOON = 'With today’s changes';
+export const NOT_YET = 'not in the game yet';
 export const round = (value: number): string => String(Math.round(value * 10) / 10);
 export const share = (value: number): string => `${round(value * 100)}%`;
 const points = (value: number): string => `${round(value * 100)} points`;

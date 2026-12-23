@@ -82,6 +82,12 @@ check('everything measured belongs to something in the game', () => {
   assert.deepEqual(results.mutations.rows.map(({ id }) => id).toSorted(), MUTATION_IDS.toSorted());
   if (results.animals !== undefined) assert.deepEqual(results.animals.rows.map(({ id }) => id).toSorted(), EVERYONE.toSorted());
   if (results.lines !== undefined) assert.deepEqual(results.lines.rows.map(({ id }) => id).toSorted(), SECRET_IDS.toSorted());
+  const { trial } = results;
+  if (trial !== undefined) {
+    assert.deepEqual(trial.animals.map(({ id }) => id).toSorted(), EVERYONE.toSorted());
+    assert.deepEqual(trial.kinds.map(({ kind }) => kind).toSorted(), results.winRates.rows.map(({ kind }) => kind).toSorted());
+    for (const kind of Object.keys(trial.ranges)) assert.ok(['starters', 'wild', 'extinct', 'specials'].includes(kind), kind);
+  }
   for (const { id, build } of results.specials?.rows ?? []) assert.ok(SECRET_IDS.some((each) => each === id) && isBuild(build), id);
   const days = [results.updated, ...measured(results).map(([, { date }]) => date), ...[...results.testing, ...results.waiting].map(({ since }) => since)];
   for (const day of days) assert.match(day, /^\d{4}-\d\d-\d\d$/);
@@ -120,6 +126,43 @@ check('every animal and every special cross shows how often it wins, or that nob
   has(partOf(html, 'crosses'), '1 over 90%', '1 not measured', '480 games each', 'Proposed, not in the game yet');
   assert.ok(!partOf(html, 'crosses').includes('Out of date'));
   has(partOf(html, 'animals'), `strongest ${species(animal).name} 91.2%`);
+});
+// The second set of numbers, made up: a wild animal over its range, others over it by less than the ±, one with other stats and another ability, one that is far too strong, and a cross below its range.
+const WILD = AREA_IDS.flatMap((id) => area(id).prey);
+const now = (id: SpeciesId): string => `|${tidy(results.animals?.rows.find((row) => row.id === id)?.percent ?? 0)}%|`;
+const trialPage = (): string => {
+  const [over, changed, wrong] = WILD;
+  const tried = (id: SpeciesId) => {
+    if (id === over) return { id, ...rate(44), provisional: true };
+    if (id === changed) return { id, ...rate(20), stats: LINE, ability: { name: 'Shed', text: 'its antlers break <first>' } };
+    return { id, ...rate(id === wrong ? 97 : 42) };
+  };
+  return pageOf({
+    ...results, trial: { date: BLANK.date, note: '', ranges: { wild: [0, 40], specials: [55, 80] }, kinds: results.winRates.rows.map(({ kind }) => Object.assign(rate(kind === 'extinct' ? 77 : 42), { kind })), animals: EVERYONE.map(tried) },
+    lines: { date: BLANK.date, note: '', rows: SECRET_IDS.map((id, i) => Object.assign(rate(i === 0 ? 51 : 53), { id, stats: LINE })) },
+  }, NOW);
+};
+check('what was measured with the coming changes stands beside what is in the game, and says when it is off', () => {
+  const html = trialPage();
+  const [over, changed, wrong, fine] = WILD;
+  assert.ok(over !== undefined && changed !== undefined && wrong !== undefined && fine !== undefined);
+  has(rowIn(html, `animal-${over}`), now(over), '|Over 40%|Provisional|44%|±3|');
+  has(rowIn(html, `animal-${changed}`), now(changed), '|20%|±3|', '|changes|', 'Shed instead of', 'its antlers break <first>', 'health 6, now', '20.5 points, now');
+  has(rowIn(html, `animal-${wrong}`), '|Over 95%|97%|');
+  const plainRow = rowIn(html, `animal-${fine}`);
+  has(plainRow, now(fine), '|42%|±3|');
+  assert.doesNotMatch(plainRow, /Over|Under|Provisional|changes/);
+  has(partOf(html, 'animals'), '2 outside their range', 'In the game now', 'With today’s changes|not in the game yet');
+  const [first, second] = SECRET_IDS;
+  has(rowIn(html, `cross-${first ?? ''}`), '|Under 55%|51%|');
+  assert.doesNotMatch(rowIn(html, `cross-${second ?? ''}`), /Under|Over/);
+  has(partOf(html, 'crosses'), '1 outside 55–80%');
+  assert.equal(partOf(html, 'wins').split('|42%|').length - 1, 4);
+  has(partOf(html, 'wins'), '|77%|Too high|');
+});
+check('without a second set of numbers there is no empty column for it', () => {
+  const html = pageOf({ ...results, trial: undefined }, NOW);
+  for (const id of ['wins', 'animals']) assert.ok(!partOf(html, id).includes('With today'), id);
 });
 const look = (html: string): string => /<section class="look".*?<\/section>/s.exec(html)?.[0] ?? '';
 check('whatever is off stands at the top, with a link to its place', () => {
