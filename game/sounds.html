@@ -35,6 +35,20 @@ summary{cursor:pointer;font-size:18px;margin-bottom:8px}
 <details><summary>Nothing to decide: these are recordings already</summary><table id="settled"></table></details>
 <details><summary>Nothing to decide: the music</summary><table id="music"></table><button id="stop">Stop</button><button id="end">Jump to 5 seconds before it loops</button></details>
 <div id="bar"><div><b id="count"></b> <button id="next">Next one left</button><br><button id="copy">Copy my choices</button> <button id="forget">Clear</button></div><div id="keys"><label><input type="checkbox" id="auto"> play the next row by itself</label><br><kbd>←</kbd> <kbd>→</kbd> hear one &nbsp; <kbd>Enter</kbd> this one &nbsp; <kbd>X</kbd> none of these<br><kbd>↑</kbd> <kbd>↓</kbd> another row &nbsp; <kbd>Space</kbd> play all &nbsp; <kbd>N</kbd> next one left &nbsp; <kbd>Esc</kbd> stop</div><textarea id="text" readonly aria-label="Your choices"></textarea></div>
+<script>
+// localhost and 127.0.0.1 are the same page, but a browser keeps what you chose apart. Everything is kept under 127.0.0.1, and brought along.
+{
+  const KEY = 'dogwolfshittyboy-listening';
+  const kept = localStorage.getItem(KEY) ?? '[]';
+  if (location.hostname === 'localhost') {
+    localStorage.removeItem(KEY); // or it would come back after you clear it
+    location.replace(`${location.href.split('#')[0].replace('//localhost', '//127.0.0.1')}#kept=${encodeURIComponent(kept)}`);
+  } else if (location.hash.startsWith('#kept=')) {
+    localStorage.setItem(KEY, JSON.stringify([...new Map([...JSON.parse(decodeURIComponent(location.hash.slice(6))), ...JSON.parse(kept)])]));
+    history.replaceState(null, '', location.pathname);
+  }
+}
+</script>
 <script type="module">
 import { Speaker } from '/src/sound/speaker.ts';
 import { pitchOf, VOICE_NAMES } from '/src/sound/voices.ts';
