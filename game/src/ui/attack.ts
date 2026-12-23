@@ -66,9 +66,9 @@ const paintSign = (pen: Pen, card: Card, { face, ledge, ink }: Skin, [x, y]: Box
   if (edgeOf({ ledge, ink }) !== '') pen.dots(pictureOf(id, undefined, () => shade, shade), at[0] + 1, at[1] + 1);
   pen.dots(pictureOf(id, undefined, (colour) => tones[colour] ?? colour, face + ink), ...at);
 };
-const paintLevel = (pen: Pen, { level }: Card, [x, y]: Box): void => {
+const paintLevel = (pen: Pen, { level, kills }: Card, [x, y]: Box): void => {
   if (level === 0) return;
-  const top = level === 6;
+  const top = kills[1] === 0; // nothing left to learn
   pen.slab([x + 4.5, y + 17, 18.5, 5.5], top ? GOLD : INK, 2);
   say(pen, `Lv. ${level}`, [x + 14, y + 19.6], top ? INK : GOLD, { size: TINY, align: 'middle' });
 };
@@ -76,7 +76,7 @@ const paintLevel = (pen: Pen, { level }: Card, [x, y]: Box): void => {
 // One flag for everything that takes hold at the same charge. Two words share it.
 type Flag = { readonly needs: number; readonly words: readonly string[]; readonly tint: string };
 export const flagsOf = (effects: readonly Effect[]): Flag[] => {
-  const marked = effects.flatMap(({ word, status, needs }) => (status === null ? [] : [{ word, status, needs }]));
+  const marked = effects.filter(({ needs }) => needs > 0);
   return [...new Set(marked.map(({ needs }) => needs))].map((needs) => {
     const here = marked.filter((each) => each.needs === needs);
     return { needs, words: here.map(({ word }) => word), tint: MOODS[here[0]?.status ?? 'up'] };
@@ -114,7 +114,7 @@ export const noteIn = (words: readonly string[], room: number, width: (words: st
 const paintNote = (pen: Pen, { effects, level }: Card, flags: readonly Stood[], { ink, edge }: { readonly ink: string; readonly edge: string }, [x, y]: Box): void => {
   const from = level > 0 ? LEFT + 1 : LEFT;
   const end = level > 0 ? Math.min(RIGHT, ...flags.map(({ left }) => left - 2)) : RIGHT;
-  const { said, size } = noteIn(effects.filter(({ status }) => status === null).map(({ word }) => word), end - from, (words, each) => pen.width(words, { size: each }));
+  const { said, size } = noteIn(effects.filter(({ needs }) => needs === 0).map(({ word }) => word), end - from, (words, each) => pen.width(words, { size: each }));
   const high = flags.length === 0 ? 18.5 : 14.5; // a call has no level, so its note can make way for the flag
   say(pen, said, [x + from, y + (level > 0 ? 22 : high)], ink, { size, edge });
 };
@@ -124,7 +124,7 @@ export const paintAttack = (pen: Pen, card: Card, box: Box, look: Skin): void =>
   const { ink } = look;
   const { title, note, effects, pips: [full, , extra = 0] } = card;
   const edge = edgeOf(look);
-  const flags = stand(pen, flagsOf(effects), effects.some(({ status }) => status === null));
+  const flags = stand(pen, flagsOf(effects), effects.some(({ needs }) => needs === 0));
   paintSign(pen, card, look, box);
   paintLevel(pen, card, box);
   say(pen, title, [x + LEFT, y + 7.3], ink, { edge, room: RIGHT - LEFT - (note === '' ? 0 : pen.width(note) + 3) });

@@ -4,6 +4,7 @@ import { maim } from '../../../prototype5/gore.js';
 import { hybrid, MIXED } from '../../../prototype5/hybrid.js';
 import { dress } from '../../../prototype5/looks.js';
 import { mutate } from '../../../prototype5/mutations.js';
+import { crowned, shed } from '../../../prototype5/shed.js';
 import type { Creature } from '../rules/creature.ts';
 import type { Fighter } from '../rules/fight.ts';
 import { PARTS } from '../rules/moves.ts';
@@ -14,20 +15,27 @@ export const SHEET = { w: W, h: H, x: GX, y: GY } as const;
 type Looks = Pick<Creature, 'genome' | 'secret'> & { readonly mutations: Readonly<Creature['mutations']> };
 
 const GENES = new Map<string, Gene>();
-export const geneOf = ({ genome, mutations, secret }: Looks, broken: readonly Part[] = []): Gene => {
-  const { head, body, legs, tail } = genome;
-  const key = [head, body, legs, tail, secret ?? '', ...mutations, '-', ...broken].join(' ');
+export type Gone = Part | 'antlers';
+const sheds = ({ genome, secret }: Looks): boolean => secret === null && genome.special === 'moose'; // a special pair has an ability of its own
+const hurt = (gene: Gene, broken: readonly Gone[]): Gene => {
+  const parts = broken.filter((part) => part !== 'antlers');
+  const maimed = parts.length === 0 ? gene : maim(gene, parts);
+  return broken.includes('antlers') ? shed(maimed) : maimed;
+};
+export const geneOf = (looks: Looks, broken: readonly Gone[] = []): Gene => {
+  const { genome: { head, body, legs, tail }, mutations, secret } = looks;
+  const key = [head, body, legs, tail, secret ?? '', sheds(looks) ? 'sheds' : '', ...mutations, '-', ...broken].join(' ');
   const known = GENES.get(key);
   if (known !== undefined) return known;
   const plain = hybrid({ head, body, legs, tail }, secret === null ? MIXED : 0); // parents' colours blend, but a special pair has a coat of its own
   if (plain === null) throw new Error(`no picture of ${key}`);
   const born = secret === null ? plain : dress(plain, secret);
-  const grown = mutations.length === 0 ? born : mutate(born, mutations);
-  const gene = broken.length === 0 ? grown : maim(grown, broken);
+  const topped = sheds(looks) ? crowned(born) : born;
+  const gene = hurt(mutations.length === 0 ? topped : mutate(topped, mutations), broken);
   GENES.set(key, gene);
   return gene;
 };
-export const woundsOf = ({ parts }: Fighter): Part[] => PARTS.filter((part) => part !== 'body' && parts[part] === 0);
+export const woundsOf = (fighter: Fighter): Gone[] => [...PARTS.filter((part) => part !== 'body' && fighter.parts[part] === 0), ...(fighter.shed ? ['antlers' as const] : [])];
 
 // How far an animal reaches from the point it stands on, and where its parts are, measured from the picture itself.
 export type Reach = { readonly front: number; readonly back: number; readonly top: number; readonly spots: Readonly<Record<Part, readonly [number, number]>> };
@@ -52,7 +60,7 @@ export const reachOf = (gene: Gene): Reach => {
 };
 
 export const isDrawn = (id: string): boolean => BEASTS[id] !== undefined;
-export type { Anchors, Gene } from '../../../prototype5/beast.js';
+export type { Anchors, Gene, Pose } from '../../../prototype5/beast.js';
 export { draw } from '../../../prototype5/beast.js';
 export { feast, FEAST, remains } from '../../../prototype5/feast.js';
 export { lick, LICK } from '../../../prototype5/lick.js';

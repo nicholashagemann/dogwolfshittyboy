@@ -54,7 +54,10 @@ check('every move says what it does, with the charge its status needs', () => {
     for (const move of movesOf(creature)) {
       const hint = hintFor(facing(creature), move);
       assert.ok(hint.length > 3 && hint.length <= 90, `${id} ${move}: ${hint}`);
-      for (const status of inflicts(creature, move)) assert.ok(hint.includes(`${ripeOf(creature, move, status)} charge`), `${id} ${move}: ${hint}`);
+      for (const status of inflicts(creature, move)) {
+        const needs = ripeOf(creature, move, status);
+        assert.ok(hint.includes(`${needs} charge`) || (needs === RULES.full && hint.includes('full charge')), `${id} ${move}: ${hint}`);
+      }
     }
   }
 });

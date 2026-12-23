@@ -15,8 +15,9 @@ type Line = Readonly<Record<Stat, number>>;
 // provisional: this number may still move. stats and ability: only where they differ from the game.
 export type Tried = Rate & { readonly provisional?: boolean | undefined; readonly stats?: Line | undefined; readonly ability?: { readonly name: string; readonly text: string } | undefined };
 type Lines = Dated & { readonly rows: readonly (Tried & { readonly id: string; readonly stats: Line })[] };
-// Everything measured again in the test version. ranges: what a single animal of that kind should win.
-type Trial = Dated & { readonly ranges: Readonly<Record<string, readonly number[] | undefined>>; readonly kinds: readonly (Tried & { readonly kind: string })[]; readonly animals: readonly (Tried & { readonly id: string })[] };
+type Ranges = Readonly<Record<string, readonly number[] | undefined>>; // what a single animal of that kind should win
+// Everything measured again in the test version.
+type Trial = Dated & { readonly ranges: Ranges; readonly kinds: readonly (Tried & { readonly kind: string })[]; readonly animals: readonly (Tried & { readonly id: string })[] };
 export type Results = {
   readonly updated: string;
   readonly caps: { readonly soft: number; readonly hard: number };
@@ -25,6 +26,7 @@ export type Results = {
   readonly stats: Fights & { readonly rows: readonly { readonly stat: string; readonly duel: Percent; readonly boss: Percent }[] };
   readonly mutations: Fights & { readonly rows: readonly { readonly id: string; readonly duel: Percent; readonly boss: Percent; readonly view: string; readonly change?: string | undefined }[] };
   readonly animals?: (Measured & { readonly rows: readonly (Rate & { readonly id: string })[] }) | undefined;
+  readonly ranges?: Ranges | undefined;
   readonly trial?: Trial | undefined;
   readonly lines?: Lines | undefined; // one fixed line of stats for each special cross
   readonly specials?: (Measured & { readonly rows: readonly (Played & { readonly id: string })[] }) | undefined; // only the strongest builds: used until there are lines

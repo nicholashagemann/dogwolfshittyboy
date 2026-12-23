@@ -1,5 +1,5 @@
 import { movesOf, perk } from '../rules/creature.ts';
-import type { Fight, FightEvent, Side } from '../rules/fight.ts';
+import type { Fight, FightEvent, Fighter, Side } from '../rules/fight.ts';
 import type { Game } from '../rules/game.ts';
 import { PARTS, STATUSES } from '../rules/moves.ts';
 import type { Status } from '../rules/moves.ts';
@@ -24,27 +24,40 @@ const other = (side: Side): Side => (side === 'you' ? 'foe' : 'you');
 const chargeLost = (was: Fight, is: Fight, on: Side): number =>
   Math.max(0, ...movesOf(is[on].creature).map((id) => was[on].charge[id] - is[on].charge[id]));
 
+const focusGained = (was: Fight, is: Fight, on: Side): Letter[] => {
+  const gained = is[on].focus - was[on].focus;
+  return gained > 0 ? [{ on, tone: 'focus', words: `+${gained} Focus` }] : [];
+};
 // Only a guard that stops the whole blow gives focus back. With all of it left there was nothing to gain, and a minotaur has none.
 const guardLetters = ({ result, after }: Of<'move'>, was: Fight, on: Side): Letter[] => {
   const { focus, creature, stance } = after[on];
-  if (result === 'guarded') return [{ on, tone: 'guard', words: 'blocked' }, ...(focus > was[on].focus ? [{ on, tone: 'focus', words: `+${focus - was[on].focus} Focus` } as const] : [])];
-  if (stance !== 'covered') return [];
-  const missed = on === 'you' && focus < RULES.focus && perk(creature, 'blood focus') === 0;
+  if (result === 'guarded') return [{ on, tone: 'guard', words: 'blocked' }, ...focusGained(was, after, on)];
+  if (stance !== 'covered' && stance !== 'rolled') return [];
+  const missed = stance === 'covered' && on === 'you' && focus < RULES.focus && perk(creature, 'blood focus') === 0;
   return [{ on, tone: 'guard', words: missed ? 'broke through: no focus' : 'broke through' }];
 };
+const partLetters = (was: Fighter, is: Fighter, on: Side): Letter[] => [
+  ...PARTS.filter((part) => was.parts[part] > 0 && is.parts[part] === 0).map((part): Letter => ({ on, tone: 'part', words: `${part} broken` })),
+  ...(is.shed && !was.shed ? [{ on, tone: 'part', words: 'shed' } as const] : []),
+];
+// What a blow sets off on the one it hits.
+const suffered = ({ result, move, after }: Of<'move'>, was: Fight, on: Side): Letter[] => [
+  ...partLetters(was[on], after[on], on),
+  ...(result === 'hit' && move.grip > 0 ? [{ on, tone: 'status', words: 'held' } as const] : []),
+];
 const moveLetters = (event: Of<'move'>, was: Fight): Letter[] => {
   const { by, result, after } = event;
   const them = other(by);
   switch (result) {
     case 'stunned': return [{ on: by, tone: 'status', words: "can't move" }];
     case 'broken': return [{ on: by, tone: 'part', words: 'too hurt to strike' }];
-    case 'dodged': return [was[by].status.blind > 0 ? { on: by, tone: 'dodge', words: 'missed' } : { on: them, tone: 'dodge', words: 'dodged' }];
+    case 'dodged': return [was[by].status.blind > 0 ? { on: by, tone: 'dodge', words: 'missed' } : { on: them, tone: 'dodge', words: 'dodged' }, ...focusGained(was, after, them)];
     case 'done': return [];
     case 'hit': case 'guarded': {
       const lost = result === 'hit' ? chargeLost(was, after, them) : 0;
       return [
         ...guardLetters(event, was, them),
-        ...PARTS.filter((part) => was[them].parts[part] > 0 && after[them].parts[part] === 0).map((part): Letter => ({ on: them, tone: 'part', words: `${part} broken` })),
+        ...suffered(event, was, them),
         ...(lost > 0 ? [{ on: them, tone: 'charge', words: `-${lost} Charge` } as const] : []),
       ];
     }

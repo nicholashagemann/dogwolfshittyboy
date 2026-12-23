@@ -35,7 +35,7 @@ const brimming = (senses: number, dodge: number) => ({ you, foe }: Fight): void 
 check('a full charge hits more often, also when focus fills it, and looking does not spend the focus', () => {
   assert.match(said(brimming(6, 0)), /^can't be dodged, /);
   assert.doesNotMatch(said(brimming(0, 6)), /^can't be dodged/);
-  const fight = ready(({ you }) => { you.mods.senses = 6; you.charge.bite = RULES.full - 1; });
+  const fight = ready(({ you, foe }) => { you.mods.senses = 2; foe.mods.dodge = -1; you.charge.bite = RULES.full - 1; }); // close to even, so a bite is not certain without a full charge
   const before = structuredClone(fight);
   assert.match(oddsIn(fight, { move: 'bite', aim: 'body', focus: true }), /^can't be dodged, /);
   assert.doesNotMatch(oddsIn(fight, { move: 'bite', aim: 'body', focus: false }), /^can't be dodged/);

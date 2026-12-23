@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import { born, purebred } from '../src/rules/creature.ts';
-import { begin, fighter, isCalm, takeTurn } from '../src/rules/fight.ts';
+import { begin, fighter, takeTurn } from '../src/rules/fight.ts';
+import { isCalm } from '../src/rules/mind.ts';
 import type { Fight, FightEvent, Plan } from '../src/rules/fight.ts';
 import { act, newGame, options } from '../src/rules/game.ts';
 import type { Action, Game, Scene } from '../src/rules/game.ts';

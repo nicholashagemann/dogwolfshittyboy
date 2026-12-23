@@ -14,7 +14,8 @@ type Fallen = { readonly step: number; readonly killer: SpeciesId }; // where yo
 
 const makeFoe = (dice: Dice, genome: Genome, { level, mutants, finale }: Wild, rank: 'prey' | 'boss'): Fighter => {
   const wild = trained(dice, genome, level);
-  return fighter({ ...wild, mutations: drawMutations(dice, wild, mutants + Number(finale && rank === 'boss')) }, rank);
+  const mutations = drawMutations(dice, wild, mutants + Number(finale && rank === 'boss'));
+  return fighter({ ...wild, mutations, ...(rank === 'boss' ? { signature: true } : {}) }, rank);
 };
 
 const purebreds = (dice: Dice, prey: readonly SpeciesId[], fallen: Fallen | null): Genome[] => {
@@ -37,10 +38,10 @@ const crosses = (dice: Dice, prey: readonly SpeciesId[], fallen: Fallen | null):
 // A round-two boss is new every run: the area's extinct animal's body, crossed with one of the animals there. Good, not slow, and never a special cross.
 const points = (creature: Creature): number => STATS.reduce((sum, stat) => sum + statOf(creature, stat), 0);
 const isGood = (creature: Creature): boolean => creature.secret === null && points(creature) >= RULES.crossed.points && statOf(creature, 'speed') >= RULES.crossed.speed;
-// Every boss an area can have, by the animal it is crossed with, so that each partner is as likely as the next.
+// It keeps the extinct animal's signature move. Every boss an area can have, by the animal it is crossed with, so that each partner is as likely as the next.
 export const bossesOf = (id: AreaId): Genome[][] => {
   const { boss, prey } = area(id);
-  return prey.map((each) => builds(boss, each).filter((genome) => genome.body === boss && isGood(born(genome)))).filter((some) => some.length > 0);
+  return prey.map((each) => builds(boss, each).map((genome) => Object.assign(genome, { special: boss })).filter((genome) => genome.body === boss && isGood(born(genome)))).filter((some) => some.length > 0);
 };
 
 // The very last boss is the special cross of its kind instead, such as the mammoth's fortress. Each reads head, body, legs, tail, senses, special.

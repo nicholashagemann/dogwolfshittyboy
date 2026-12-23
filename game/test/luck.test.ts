@@ -36,11 +36,11 @@ const seen = (senses: number, dodge: number, charge: number, focus = false) => {
   assert.ok(odds !== null);
   return odds.hit;
 };
-check('a card promises what the dice do; only a full charge can make a hit certain, and dodge still counts against it', () => {
+check('a card promises what the dice do; anything from never to always, and dodge counts at full charge too', () => {
   close(seen(3, 3, 3), RULES.aim.bite);
   close(seen(4, 3, 3), RULES.aim.bite + RULES.aimStep);
-  close(seen(6, 0, 3), RULES.aimHigh);
-  close(seen(0, 6, 3), RULES.aimLow);
+  close(seen(6, 0, 3), 1);
+  close(seen(0, 6, 3), RULES.aim.bite - 6 * RULES.aimStep);
   close(seen(3, 3, RULES.full), Math.min(1, RULES.aim.bite + RULES.fullAim));
   for (const [charge, focus] of [[RULES.full, false], [4, true]] as const) close(seen(2, 5, charge, focus), RULES.aim.bite - 3 * RULES.aimStep + RULES.fullAim);
   assert.equal(seen(6, 0, RULES.full), 1);
@@ -69,9 +69,9 @@ const odds = (id: MutationId, foe: SpeciesId) => {
   return oddsOf(fight, 'you', { move: 'bite', aim: 'body', focus: false }) ?? { hit: 0, critical: 0 };
 };
 const hiding = (worn: MutationId[]) => SEEDS.filter((seed) => turn({ you: 'dog', foe: 'lynx', move: 'bite', foeMove: 'special', prepare: (fight) => { fight.you.creature.mutations.push(...worn); fight.foe.stance = 'hidden'; fight.foe.stale = 1; } }, seed).yours?.result === 'dodged').length;
-check('echolocation finds an animal that hides, and one behind its stripes', () => {
+check('echolocation finds an animal that hides, and one that darts about', () => {
   assert.ok(hiding(['echo']) < hiding([]) - 20);
-  close(odds('echo', 'zebra').hit - odds('third', 'zebra').hit, RULES.dazzle); // both have the same senses
+  close(odds('echo', 'hare').hit - odds('third', 'hare').hit, RULES.elusive); // both have the same senses
 });
 const bleeding = ({ foe }: Fight) => { foe.mods.dodge = 8; foe.status.bleed = 3; };
 check('a bloodhound rarely misses the bleeding', () => {
@@ -85,7 +85,7 @@ check('a stinger drains only at full charge, and a call can scare early', () => 
   assert.ok(weak !== undefined && weak - 1 === full);
   const dread = born(purebred('wolf'), 0, ['dread', 'saw']);
   assert.ok(ripeOf(dread, 'call', 'fear') < RULES.ripe.fear && ripeOf(dread, 'bite', 'bleed') < RULES.ripe.bleed);
-  assert.equal(ripeOf(born(purebred('smilodon')), 'special', 'bleed'), RULES.ripe.bleed);
+  assert.equal(ripeOf(born(purebred('smilodon')), 'special', 'bleed'), RULES.full);
 });
 check('at most one blow in four is critical, however slow the enemy', () => {
   const { fight } = turn({ you: 'lynx', foe: 'mammoth', move: 'guard' });

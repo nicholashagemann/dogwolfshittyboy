@@ -17,7 +17,7 @@ import type { Showing } from './page.ts';
 import { pointsLost } from './points.ts';
 
 // Playing back a turn. `game` is what the screen shows: it catches up with each event as that event lands.
-export type Playback = { readonly game: Game; readonly events: readonly FightEvent[]; readonly t: number; readonly focused?: boolean }; // focused: you spent focus on this turn, which shows when it begins
+export type Playback = { readonly game: Game; readonly events: readonly FightEvent[]; readonly t: number; readonly focused?: boolean; readonly shed?: Side | null }; // focused: you spent focus on this turn, which shows when it begins
 export type Frame = { readonly playback: Playback | null; readonly landed: FightEvent | null };
 
 const NOTE = 9; // frames spent on anything that is not an attack
@@ -26,6 +26,7 @@ const LAST_PAUSE = 14; // long enough to see it fall
 const FALL = 3; // frames between the last blow and lying flat
 const STANDING = { length: 18, hit: 1 }; // time to read it
 const LEAVING = { length: 16, hit: 1 };
+const DROP = 11; // frames for antlers to fall and settle
 const RUSE = { length: 30, hit: 13 }; // it lies still for a second, then it is up and away
 type Moved = Extract<FightEvent, { kind: 'move' }>;
 const motionIn = ({ after, by, id }: Moved): MotionName => motionOf(after[by].creature, id);
@@ -36,19 +37,25 @@ const beats = (event: FightEvent): { length: number; hit: number } => {
   return event.kind === 'move' && event.result !== 'stunned' && event.result !== 'broken' ? { length: lengthOf(motionIn(event)), hit: motion(motionIn(event)).hit } : { length: NOTE, hit: 1 };
 };
 
+export const fightIn = ({ scene }: Game): Fight | null => (scene.at === 'fight' ? scene.fight : null);
+const SIDES = ['you', 'foe'] as const;
 const isDown = ({ after }: FightEvent, side: Side): boolean => after[side].hp <= 0;
 const showAfter = (game: Game, { after }: FightEvent): Game => (game.scene.at === 'fight' ? { ...game, scene: { ...game.scene, fight: after } } : game);
 
-export const advance = ({ game, events, t }: Playback): Frame => {
+const shedBy = ({ after }: FightEvent, was: Fight | null): Side | null => SIDES.find((side) => after[side].shed && was?.[side].shed === false) ?? null;
+const dropEnds = (shed: Side | null, hit: number): number => (shed === null ? 0 : hit + DROP);
+export const advance = (playback: Playback): Frame => {
+  const { game, events, t } = playback;
   const [event, ...rest] = events;
   if (event === undefined) return { playback: null, landed: null };
   const { length, hit } = beats(event);
   const landed = t + 1 === hit ? event : null;
   const shown = landed === null ? game : showAfter(game, landed);
-  const fell = isDown(event, 'you') || isDown(event, 'foe');
-  const done = t + 1 >= length + (fell ? LAST_PAUSE : PAUSE);
+  const fell = SIDES.some((side) => isDown(event, side));
+  const shed = landed === null ? playback.shed ?? null : shedBy(landed, fightIn(game));
+  const done = t + 1 >= Math.max(length + (fell ? LAST_PAUSE : PAUSE), dropEnds(shed, hit));
   if (done && rest.length === 0) return { landed, playback: null }; // one more frame with nothing to play would stand the dead up again
-  return { landed, playback: done ? { game: shown, events: rest, t: 0 } : { game: shown, events, t: t + 1 } };
+  return { landed, playback: done ? { game: shown, events: rest, t: 0 } : { game: shown, events, t: t + 1, shed } };
 };
 
 const other = (side: Side): Side => (side === 'you' ? 'foe' : 'you');
@@ -77,7 +84,7 @@ const showMove = (event: Moved, t: number): Pick<Showing, 'flash'> & Pair => {
   return { flash: hurts && t === hit ? other(event.by) : null, doing: pair(event.by, acting, hurts ? HURT : WAITING) };
 };
 
-type Shown = Pick<Showing, 'tick' | 'doing' | 'flash' | 'caption'>;
+type Shown = Pick<Showing, 'tick' | 'doing' | 'flash' | 'caption' | 'shed'>;
 const showEvent = (event: FightEvent, t: number, tick: number): Shown & Pair => {
   const caption = captionFor(event);
   if (event.kind === 'move') return { tick, caption, ...showMove(event, t) };
@@ -88,11 +95,11 @@ const showEvent = (event: FightEvent, t: number, tick: number): Shown & Pair => 
   }
   return { tick, caption, flash: null, doing: pair(event.on, event.kind === 'harm' && t < 5 ? HURT : WAITING, WAITING) };
 };
-export const show = ({ events: [event], t }: Playback, tick: number): Shown => {
+export const show = ({ events: [event], t, shed = null }: Playback, tick: number): Shown => {
   if (event === undefined) return { tick, doing: pair('you', WAITING, WAITING), flash: null, caption: '' };
   const shown = showEvent(event, t, tick);
   const lies = (side: Side): Doing => (isDown(event, side) && t >= beats(event).hit + FALL ? FALLEN : shown.doing[side]);
-  return { ...shown, doing: { you: lies('you'), foe: lies('foe') } };
+  return { ...shown, doing: { you: lies('you'), foe: lies('foe') }, shed: shed === null ? {} : { [shed]: Math.min(1, (t + 1 - beats(event).hit) / DROP) } };
 };
 
 // Where a part of someone is in the world. The parts of a giant that are off the screen are hit at its edge.
@@ -121,9 +128,8 @@ const blowEffects = (event: FightEvent, before: Fight): Effect[] => {
 const burstOn = (after: Fight, { on, status }: Burst): Effect => ({ kind: 'mood', status, life: BURST, ...spotOn(standFor(after)[on], FACING[on], anchorOf(status)) });
 export const effectsOf = (event: FightEvent, before: Fight): Effect[] => [
   ...blowEffects(event, before), ...burstsFor(event).map((burst) => burstOn(event.after, burst)),
-  ...(['you', 'foe'] as const).filter((side) => isDown(event, side)).map((side): Effect => ({ kind: 'dust', x: spotOn(standFor(event.after)[side], FACING[side], 'body').x, y: WORLD.floor, d: 1, life: DUST + FALL })),
+  ...SIDES.filter((side) => isDown(event, side)).map((side): Effect => ({ kind: 'dust', x: spotOn(standFor(event.after)[side], FACING[side], 'body').x, y: WORLD.floor, d: 1, life: DUST + FALL })),
 ];
-export const fightIn = ({ scene }: Game): Fight | null => (scene.at === 'fight' ? scene.fight : null);
 export const lastEffects = (game: Game): Effect[] => {
   const { scene } = game;
   return scene.at === 'fight' ? fearAfter(game).map((burst) => burstOn(scene.fight, burst)) : [];

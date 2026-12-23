@@ -4,6 +4,7 @@ import { saveNote } from '../balance/notes.ts';
 import { pageOf } from '../balance/page.ts';
 import { inGame } from '../balance/rules.ts';
 import { results } from '../balance/results.ts';
+import { capital } from '../balance/words.ts';
 import type { Build, Dated, Results } from '../balance/results.ts';
 import { RULES } from '../src/rules/balance.ts';
 import { born, builds, purebred, statOf } from '../src/rules/creature.ts';
@@ -39,7 +40,7 @@ check('every animal is on the balance page, with the stats it has in the game', 
   }
 });
 const numbersOf = (perks: Perks): string[] => {
-  const known = [[perks.thorns, RULES.thorns, '% health'], [perks.grit, RULES.grit, '%'], [perks.lucky, RULES.insight, ' points'], ...[perks['slip bite'], perks['slip leg'], perks['slip body']].map((slip) => [slip, RULES.slip, ' points'] as const)] as const;
+  const known = [[perks.thorns, RULES.thorns, '% health'], [perks.grit, RULES.grit, '%'], [perks.lucky, RULES.insight, ' points'], ...[perks['slip bite'], perks['slip leg'], perks['slip body']].map((slip) => [slip, RULES.slip, '%'] as const)] as const;
   return known.flatMap(([n, each, unit]) => (n === undefined ? [] : [`${tidy(n * each * 100)}${unit}`]));
 };
 check('every mutation is on it, with its numbers', () => {
@@ -58,10 +59,10 @@ check('every status is on it, with the charge it needs and how long it lasts', (
 });
 check('every special cross is on it, with its parents and its points', () => {
   for (const id of SECRET_IDS) {
-    const { name, pair } = secret(id);
+    const { name, ability, pair } = secret(id);
     const beasts = builds(...pair).map((genome) => born(genome));
     const row = rowIn(page, `cross-${id}`);
-    has(row, `|${name}|`, ...pair.map((each) => species(each).name), ...pair.map((each) => `, ${nameOfAbility(each)}:`));
+    has(row, `|${name}|`, ...pair.map((each) => species(each).name), `${capital(ability)}:`);
     for (const stat of STATS) has(row, ...[Math.min, Math.max].map((end) => tidy(end(...beasts.map((beast) => statOf(beast, stat))))));
     const points = beasts.map((beast) => STATS.reduce((sum, stat) => sum + statOf(beast, stat), 0));
     has(row, tidy(Math.min(...points)), tidy(Math.max(...points)));
@@ -134,7 +135,7 @@ const trialPage = (): string => {
   const [over, changed, wrong] = WILD;
   const tried = (id: SpeciesId) => {
     if (id === over) return { id, ...rate(44), provisional: true };
-    if (id === changed) return { id, ...rate(20), stats: LINE, ability: { name: 'Shed', text: 'its antlers break <first>' } };
+    if (id === changed) return { id, ...rate(20), stats: LINE, ability: { name: 'Juggling', text: 'its antlers break <first>' } };
     return { id, ...rate(id === wrong ? 97 : 42) };
   };
   return pageOf({
@@ -147,7 +148,7 @@ check('what was measured with the coming changes stands beside what is in the ga
   const [over, changed, wrong, fine] = WILD;
   assert.ok(over !== undefined && changed !== undefined && wrong !== undefined && fine !== undefined);
   has(rowIn(html, `animal-${over}`), now(over), '|Over 40%|Provisional|44%|±3|');
-  has(rowIn(html, `animal-${changed}`), now(changed), '|20%|±3|', '|changes|', 'Shed instead of', 'its antlers break <first>', 'health 6, now', '20.5 points, now');
+  has(rowIn(html, `animal-${changed}`), now(changed), '|20%|±3|', '|changes|', 'Juggling instead of', 'its antlers break <first>', 'health 6, now', '20.5 points, now');
   has(rowIn(html, `animal-${wrong}`), '|Over 95%|97%|');
   const plainRow = rowIn(html, `animal-${fine}`);
   has(plainRow, now(fine), '|42%|±3|');
@@ -163,6 +164,15 @@ check('what was measured with the coming changes stands beside what is in the ga
 check('without a second set of numbers there is no empty column for it', () => {
   const html = pageOf({ ...results, trial: undefined }, NOW);
   for (const id of ['wins', 'animals']) assert.ok(!partOf(html, id).includes('With today'), id);
+});
+check('the ranges outlive the second set of numbers', () => {
+  const [low, over] = WILD;
+  assert.ok(low !== undefined && over !== undefined);
+  const animals = { ...BLANK, note: '', rows: EVERYONE.map((id) => Object.assign(rate(id === over ? 44 : 20), { id })) };
+  const html = pageOf({ ...results, animals, trial: undefined, ranges: { wild: [0, 40] } }, NOW);
+  has(rowIn(html, `animal-${over}`), '|Over 40%|44%|±3|');
+  assert.doesNotMatch(rowIn(html, `animal-${low}`), /Over|Under/);
+  assert.doesNotMatch(rowIn(pageOf({ ...results, animals, trial: undefined, ranges: undefined }, NOW), `animal-${over}`), /Over/);
 });
 const look = (html: string): string => /<section class="look".*?<\/section>/s.exec(html)?.[0] ?? '';
 check('whatever is off stands at the top, with a link to its place', () => {

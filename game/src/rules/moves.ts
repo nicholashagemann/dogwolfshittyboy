@@ -9,7 +9,7 @@ export const MOVES = ['bite', 'leg', 'body', 'call', 'special', 'guard'] as cons
 export type MoveId = (typeof MOVES)[number];
 export const STATUSES = ['bleed', 'poison', 'stun', 'blind', 'fear', 'rage'] as const;
 export type Status = (typeof STATUSES)[number];
-export type Stance = 'open' | 'covered' | 'hidden';
+export type Stance = 'open' | 'covered' | 'rolled' | 'hidden'; // rolled up it guards, but earns nothing by it
 
 type Shift = Readonly<Partial<Record<Stat, number>>>;
 
@@ -28,17 +28,22 @@ export type Move = {
   readonly opening?: number; // extra on a hurt part
   readonly healthy?: number; // extra while healthy
   readonly finish?: number; // extra on a weak enemy
-  readonly surge?: number; // extra at full charge
+  readonly easy?: number; // extra on an enemy below half health
   readonly drain?: number; // enemy charge lost
+  readonly feeds?: number; // share of its damage it heals
+  readonly wide?: number; // cannot be aimed: it always hits the body
   readonly far?: number; // it never touches the enemy
   readonly once?: number; // works once per fight
+  readonly grip?: number; // the enemy has no dodge while it is held
   readonly sap?: Shift; // changes the enemy's stats
   readonly lift?: Shift; // changes your own
   readonly inflict?: Status;
   readonly self?: Status;
+  readonly ripe?: number; // charge its status needs, if not the usual
+  readonly peak?: Omit<Move, 'name' | 'power' | 'part' | 'peak'>; // what it does besides, at full charge only
 };
 
-type Perk = 'good boy' | 'nine lives' | 'bolt' | 'feast' | 'lick' | 'thorns' | 'ambush' | 'grit' | 'hump' | 'batter' | 'dazzle' | 'zigzag' | 'possum' | 'unseen' | 'sees through' | 'true aim' | 'quick study' | 'stinks' | 'blur' | 'undying' | 'phantom' | 'zen' | 'tireless' | 'ponderous' | 'ghost saber' | 'bone eater' | 'blood focus' | 'reaper' | 'evergreen' | 'unstoppable' | 'devil horns' | 'big ego' | 'headbanger' | 'high horse' | 'loudmouth' | 'nine tails' | 'thick hide' | 'hogzilla' | 'finds' | 'trail' | 'lucky' | 'gentle' | 'rude awakening' | 'stampede' | `slip ${MoveId}` | `no ${Status}` | `firm ${Part}`;
+type Perk = 'patient' | 'shed' | 'baffling' | 'quills' | 'good boy' | 'nine lives' | 'bolt' | 'feast' | 'lick' | 'thorns' | 'ambush' | 'grit' | 'hump' | 'snack' | 'sore' | 'outrun' | 'batter' | 'underdog' | 'elusive' | 'zigzag' | 'possum' | 'unseen' | 'sees through' | 'true aim' | 'quick study' | 'stinks' | 'blur' | 'undying' | 'phantom' | 'zen' | 'tireless' | 'ghost saber' | 'bone eater' | 'blood focus' | 'reaper' | 'evergreen' | 'unstoppable' | 'devil horns' | 'big ego' | 'headbanger' | 'high horse' | 'loudmouth' | 'nine tails' | 'thick hide' | 'hogzilla' | 'finds' | 'trail' | 'lucky' | 'gentle' | 'rude awakening' | 'stampede' | `slip ${MoveId}` | `no ${Status}` | `firm ${Part}`;
 export type Perks = Readonly<Partial<Record<Perk, number>>>;
 
 export type Special =
@@ -47,7 +52,7 @@ export type Special =
 
 // Every knob at rest, so the fight never asks whether one is missing.
 const PLAIN = {
-  haste: 0, stance: 'open', sure: 0, breach: 0, raw: 0, maim: 0, opening: 0, healthy: 0, finish: 0, surge: 0, drain: 0, far: 0, once: 0, sap: {}, lift: {},
+  haste: 0, stance: 'open', sure: 0, breach: 0, raw: 0, maim: 0, opening: 0, healthy: 0, finish: 0, easy: 0, drain: 0, feeds: 0, wide: 0, far: 0, once: 0, grip: 0, sap: {}, lift: {},
 } satisfies Omit<Move, 'name' | 'power' | 'part'>;
 export type FullMove = Move & Required<Pick<Move, keyof typeof PLAIN>>;
 export const complete = (move: Move): FullMove => ({ ...PLAIN, ...move });
@@ -81,13 +86,14 @@ export const TELLS: Readonly<Record<MoveId, string>> = {
   guard: 'leaning away',
 };
 
+// A seventh name is for a dogwolf, the only one that gets that far.
 export const LADDERS = {
-  bite: ['nip', 'bite', 'snap', 'clamp', 'crunch', 'death grip'],
-  claw: ['scratch', 'swipe', 'slash', 'gash', 'rend', 'shred'],
+  bite: ['nip', 'bite', 'snap', 'clamp', 'crunch', 'death grip', 'big bad bite'],
+  claw: ['scratch', 'swipe', 'slash', 'gash', 'rend', 'shred', 'ribbons'],
   kick: ['kick', 'buck', 'hoof smash', 'rib breaker', 'jawbreaker', 'stampede kick'],
   stomp: ['stomp', 'crush', 'trample', 'flatten', 'quake', 'earthshaker'],
   punch: ['jab', 'punch', 'hook', 'uppercut', 'haymaker', 'knockout'],
-  body: ['shove', 'bump', 'tackle', 'slam', 'body check', 'bulldoze'],
+  body: ['shove', 'bump', 'tackle', 'slam', 'body check', 'bulldoze', 'wrecking ball'],
 } satisfies Record<keyof typeof BASICS, readonly string[]>;
 
 type Mutation = {
@@ -105,7 +111,7 @@ const MUTATIONS = {
   dread: { name: 'dread throat', text: 'call scares: charge drains', part: 'head', inflict: { call: 'fear' }, ripe: 2 },
   spines: { name: 'spines', text: 'biting it or using a leg attack on it hurts', part: 'body', perks: { thorns: 1 } },
   plates: { name: 'plates', text: 'more defense, less speed', part: 'body', stats: { defense: 2, speed: -0.5 } },
-  glow: { name: 'flash organs', text: 'call blinds, a little more dodge', part: 'body', inflict: { call: 'blind' }, ripe: 2, stats: { dodge: 0.5 } },
+  glow: { name: 'lantern skin', text: 'call blinds, a little more dodge', part: 'body', inflict: { call: 'blind' }, ripe: 2, stats: { dodge: 0.5 } },
   shock: { name: 'shock pads', text: 'leg attack stuns, less speed', part: 'legs', inflict: { leg: 'stun' }, stats: { speed: -0.5 } },
   tendons: { name: 'spring tendons', text: 'more speed', part: 'legs', stats: { speed: 2 } },
   adrenal: { name: 'adrenal glands', text: 'hits harder when hurt', part: 'legs', perks: { grit: 0.7 } },
@@ -116,8 +122,8 @@ const MUTATIONS = {
   echo: { name: 'echolocation', text: 'cannot be blinded, finds the hidden', part: 'senses', perks: { 'no blind': 1, finds: 1 }, stats: { senses: 1 } },
   hound: { name: 'bloodhound', text: 'more senses, the bleeding cannot dodge', part: 'senses', perks: { trail: 1 }, stats: { senses: 2 } },
   skin: { name: 'loose skin', text: 'bites often miss it, a little more dodge', part: 'reflexes', perks: { 'slip bite': 1 }, stats: { dodge: 0.5 } },
-  trigger: { name: 'hair trigger', text: 'leg attacks often miss it, a little more dodge', part: 'reflexes', perks: { 'slip leg': 1.4 }, stats: { dodge: 0.5 } },
-  ragdoll: { name: 'ragdoll', text: 'body attacks often miss it, a little more dodge', part: 'reflexes', perks: { 'slip body': 1.2 }, stats: { dodge: 0.5 } },
+  trigger: { name: 'hair trigger', text: 'leg attacks often miss it, a little more dodge', part: 'reflexes', perks: { 'slip leg': 1 }, stats: { dodge: 0.5 } },
+  ragdoll: { name: 'ragdoll', text: 'body attacks often miss it, a little more dodge', part: 'reflexes', perks: { 'slip body': 1 }, stats: { dodge: 0.5 } },
 } satisfies Record<string, Mutation>;
 export type MutationId = keyof typeof MUTATIONS;
 export const mutation = (id: MutationId): Mutation => MUTATIONS[id];

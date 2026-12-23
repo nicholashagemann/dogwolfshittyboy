@@ -36,38 +36,45 @@ const PERKS: Readonly<Record<Plain, (n: number) => string>> = {
   thorns: (n) => `each bite or leg attack that hits it costs the attacker ${share(RULES.thorns * n)} health`,
   ambush: (n) => `${share(RULES.ambush * n)} more damage on the first turn`,
   grit: (n) => `more damage the more health it has lost, up to ${share(RULES.grit * n)}`,
-  hump: (n) => `heals ${share(RULES.hump * n)} after every fight`,
+  hump: (n) => `heals ${share(RULES.hump * n)} at the end of the turn it falls below half health, once a fight`,
+  snack: (n) => `heals ${share(RULES.snack * n)} after every fight`,
+  outrun: (n) => `enemies hit it ${points(RULES.outrun.step * n)} less often for each point of speed it has over them, up to ${points(RULES.outrun.most * n)}`,
+  sore: (n) => `${RULES.sore.below.map((_, i) => share(RULES.sore.step * n * (i + 1))).join(', ')} more damage below ${RULES.sore.below.map(share).join(', ')} health`,
   batter: () => 'body attacks ignore guard',
-  dazzle: (n) => `enemies hit it ${points(RULES.dazzle * n)} less often`,
-  zigzag: (n) => `every dodge adds ${round(RULES.zigzag * n)} charge to all its moves`,
+  shed: () => 'once a fight, a blow that would break a part breaks its antlers instead, and the part stays as it was',
+  baffling: () => 'enemies cannot aim at its parts or land a critical hit',
+  elusive: (n) => `enemies hit it ${points(RULES.elusive * n)} less often`,
+  underdog: (n) => `${share(RULES.underdog * n)} more damage to an enemy with a higher health number`,
+  zigzag: (n) => `every dodge ${RULES.zigzag * n >= RULES.full - 1 ? 'fully charges' : `adds ${round(RULES.zigzag * n)} charge to`} all its moves`,
+  patient: (n) => `every turn it does not attack makes its next attack ${share(RULES.patience * n)} stronger, up to ${share(RULES.patience * n * RULES.patient)}`,
+  quills: (n) => `an attack stopped by its guard costs the attacker ${share(RULES.quills * n)} health`,
   possum: () => `a deadly blow sends it home with ${share(RULES.playDead)} health; once, and once more in round two`,
   unseen: () => 'the enemy loses its first turn',
   'sees through': () => `bosses cannot trick it with a false stance (others are tricked ${share(RULES.feint)} of the time)`,
   'true aim': () => `aimed at the head, legs or tail it keeps all its damage; others keep ${share(RULES.aimed)}`,
-  'quick study': (n) => `every move is born with ${RULES.prodigy} kills, and each kill counts ${times(1 + n)}`,
+  'quick study': (n) => `each kill counts ${times(1 + n)}; its moves can reach level ${RULES.kills.length + 2}, at ${RULES.seventh} kills`,
   stinks: () => 'every attack that touches it blinds the attacker',
   blur: () => 'acts twice every third turn',
   undying: (n) => `${round(1 + n)} last stands instead of 1`,
-  phantom: (n) => `enemies hit it ${points(RULES.stripes * n)} less often; after a dodge its next blow cannot miss and does ${round(RULES.phantom)} times the damage`,
+  phantom: () => 'after a dodge, its next attack cannot miss and is a critical hit',
   zen: (n) => `heals ${share(RULES.zen * n)} when it blocks a hit completely`,
-  tireless: () => `after a guard it keeps up to ${RULES.fortress} guard charge; others fall to 1`,
-  ponderous: () => 'goes last, except with moves that always go first',
+  tireless: () => `guarding costs its guard ${RULES.fortress} charge; others fall to 1`,
   'ghost saber': (n) => `every bite causes bleeding, and it takes ${share(RULES.bleed * (1 + RULES.deep * n))} a turn instead of ${share(RULES.bleed)}`,
   'bone eater': (n) => `heals ${share(RULES.boneMeal * n)} for every part it breaks`,
-  'blood focus': () => `focus costs ${share(RULES.blood)} health; it fills the charge, and an attack then cannot miss and does ${round(RULES.fury)} times the damage`,
+  'blood focus': () => `focus works on attacks only and costs ${share(RULES.blood)} health; it fills the charge and enrages it`,
   reaper: (n) => `at full charge, ${share(RULES.reaper * n)} more damage, straight through a guard`,
   evergreen: () => `every third turn, hurt parts grow back to ${share(RULES.regrow)} and it heals ${share(RULES.sap)}`,
   unstoppable: (n) => `a broken part never stops a move, and still works at ${share(RULES.broken + (1 - RULES.broken) * RULES.regrow * n)}; others at ${share(RULES.broken)}`,
   'devil horns': () => `the enemy starts every fight scared, for ${RULES.horned} turn`,
   'big ego': (n) => `${share(RULES.ego * n)} more damage while above ${share(RULES.humbled)} health`,
   headbanger: () => `the first hit it blocks each fight loads a blow that stuns, at ${share(RULES.ring)} of the damage`,
-  'high horse': (n) => `leg attacks do ${share(RULES.stilts * n)} more damage; until its legs break, attacks with the head hit it ${points(RULES.tall * n)} less often and its head is safe`,
+  'high horse': (n) => `leg attacks do ${share(RULES.stilts * n)} more damage; its head cannot break until its legs do`,
   loudmouth: (n) => `its calls are ${times(1 + n)} as strong`,
   'nine tails': (n) => `every clean hit steals ${round(n)} charge from each enemy move`,
   'thick hide': (n) => `takes damage as if it had ${round(RULES.hide * n)} more defense`,
-  hogzilla: (n) => `${signed(RULES.hog * n * 10)} health and attack for every 10 feasts`,
-  finds: () => 'finds hidden animals, and stripes do not fool it',
-  trail: () => `hits a bleeding enemy ${share(RULES.aimHigh)} of the time`,
+  hogzilla: (n) => `${signed(RULES.hog * n)} health from one feast, ${signed(RULES.hog * n)} attack from the next, and so on`,
+  finds: () => 'finds hidden animals, can aim at a zebra, and a darting hare does not fool it',
+  trail: () => 'always hits a bleeding enemy',
   lucky: (n) => `${points(RULES.insight * n)} more chance of a critical hit`,
   gentle: () => 'its body attack drains charge only at full charge',
   'rude awakening': () => `once a fight, at half health, every move fills up, and the next blow cannot miss and does ${round(RULES.rude)} times the damage`,
@@ -79,7 +86,7 @@ const isMove = (name: string): name is MoveId => name in MOVE_NAMES;
 const perkWords = (name: string, n: number): string => {
   if (isPlain(name)) return PERKS[name](n);
   const [kind = '', what = ''] = name.split(' ');
-  if (kind === 'slip' && isMove(what)) return `${MOVE_NAMES[what]}s hit it ${points(RULES.slip * n)} less often`;
+  if (isMove(what)) return `${MOVE_NAMES[what]}s hit it ${share(RULES.slip * n)} less often`;
   if (kind === 'no' && isStatus(what)) return `cannot be ${PASSIVE[what]}`;
   if (kind === 'firm') return `its ${what} never break${what === 'legs' ? '' : 's'}`;
   throw new Error(`no words for "${name}"`);
@@ -92,27 +99,38 @@ const inflictWords = (status: Status, ripe: number): string => `${DOES[status]} 
 
 // A special move, knob by knob.
 const HASTE: Readonly<Record<number, string>> = { 2: 'goes first, like a guard', 1: 'goes first', [-1]: 'goes last' };
-const STANCE = { open: '', covered: 'guards at the same time', hidden: `then cannot be hit that turn; hiding again at once works ${share(RULES.tired)} as well` } as const;
-const moveWords = (given: Move): string[] => {
-  const move = complete(given);
+const STANCE = { open: '', covered: 'guards at the same time', rolled: 'guards at the same time, but earns no focus and no charge that turn', hidden: `then cannot be hit that turn; hiding again at once works ${share(RULES.tired)} as well` } as const;
+// What a move does besides damage.
+const extras = (given: Omit<Move, 'name' | 'power' | 'part'>): string[] => {
+  const move = complete({ name: '', power: 0, part: 'body', ...given });
   const knobs: readonly (readonly [number, string])[] = [
-    [move.sure, `ignores dodge: hits ${share(RULES.aimHigh)}`],
+    [move.sure, 'ignores dodge: always hits'],
     [move.raw, `ignores ${share(move.raw)} of defense`],
     [move.maim, `breaks parts ${share(move.maim)} faster`],
     [move.opening, `up to ${share(move.opening)} more damage on a hurt part`],
     [move.healthy, `up to ${share(move.healthy)} more damage while healthy`],
     [move.finish, `up to ${share(move.finish)} more damage on a weak enemy`],
-    [move.surge, `${share(move.surge)} more damage at full charge`],
+    [move.easy, `${share(move.easy)} more damage on an enemy below half health`],
     [move.once, 'works once per fight'],
+    [move.grip, 'the enemy has no dodge until the end of the next turn'],
+    [move.breach, 'goes through guards'],
+    [move.wide, 'always hits the body'],
+    [move.feeds, `heals it by ${share(move.feeds)} of the damage`],
     [move.drain, `takes ${move.drain} charge from every enemy move`],
   ];
   return [
-    move.power > 0 ? `${share(move.power)} of a bite’s damage` : 'does no damage', HASTE[move.haste] ?? '', move.once > 0 && move.stance === 'hidden' ? 'then cannot be hit that turn' : STANCE[move.stance],
     ...knobs.flatMap(([n, words]) => (n === 0 ? [] : [words])),
     move.splash === undefined ? '' : `also hurts the ${move.splash}`,
     ...shiftWords(move.sap).map((words) => `enemy ${words}`), ...shiftWords(move.lift),
-    move.inflict === undefined ? '' : inflictWords(move.inflict, RULES.ripe[move.inflict]),
+    move.inflict === undefined ? '' : inflictWords(move.inflict, move.ripe ?? RULES.ripe[move.inflict]),
     move.self === undefined ? '' : `then it is ${PASSIVE[move.self]}`,
+  ].filter((words) => words !== '');
+};
+const moveWords = (given: Move): string[] => {
+  const { power, haste, once, stance } = complete(given);
+  return [
+    power > 0 ? `${share(power)} of a bite’s damage` : 'does no damage', HASTE[haste] ?? '', once > 0 && stance === 'hidden' ? 'then cannot be hit that turn' : STANCE[stance],
+    ...extras(given), ...extras(given.peak ?? {}).map((words) => `at full charge ${words}`),
   ].filter((words) => words !== '');
 };
 export const abilityOf = (special: Special): { readonly name: string; readonly details: string[] } =>

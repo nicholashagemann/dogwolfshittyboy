@@ -8,6 +8,7 @@ export type Stage = Readonly<Record<'tick' | 'dy' | 'tilt' | 'head' | 'hx' | 'hy
   readonly off: number; readonly rise: number; // how far it has lunged, and how high it is off the ground
   readonly turned: boolean; readonly glare: boolean; readonly quake: number;
   readonly fade: number; // 0 solid to 1 gone
+  readonly shed?: number; // its antlers on their way down: 0 on its head, 1 on the ground
 };
 export type Doing =
   | { readonly kind: 'waiting' }

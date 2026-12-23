@@ -1,8 +1,10 @@
 import type { AchievementId } from './achievements.ts';
+import { canAim } from './aim.ts';
 import { RULES } from './balance.ts';
-import { born, builds, drawMutations, moveOf, perk, purebred } from './creature.ts';
+import { born, builds, drawMutations, perk, purebred } from './creature.ts';
 import type { Genome } from './creature.ts';
-import { begin, fighter, freshCharge, isCalm, parley, partingHit, takeTurn, usable } from './fight.ts';
+import { begin, fighter, freshCharge, parley, partingHit, takeTurn } from './fight.ts';
+import { isCalm, usable } from './mind.ts';
 import type { Fight, FightEvent, Fighter, Plan } from './fight.ts';
 import { canFocus } from './focus.ts';
 import { canFeast, clear, isTrick, remainsOf } from './larder.ts';
@@ -71,14 +73,12 @@ const mapOptions = ({ run, self }: At<'map'>): Action[] => {
   ];
 };
 
-export const fightPlans = ({ you }: Fight): Plan[] => {
-  const aims = you.status.blind > 0 ? (['body'] as const) : PARTS;
-  return usable(you).flatMap((move) =>
-    ((moveOf(you.creature, move)?.power ?? 0) === 0 ? (['body'] as const) : aims).flatMap((aim) => [
+export const fightPlans = ({ you, foe }: Fight): Plan[] =>
+  usable(you).flatMap((move) =>
+    (canAim(you, foe, move) ? PARTS : (['body'] as const)).flatMap((aim) => [
       { move, aim, focus: false },
       { move, aim, focus: true },
-    ])).filter(({ focus }) => !focus || canFocus(you));
-};
+    ])).filter(({ move, focus }) => !focus || canFocus(you, move));
 const fightOptions = (fight: Fight): Action[] => [...fightPlans(fight).map((plan): Action => ({ do: 'turn', plan })), { do: 'flee' }];
 
 // Leaving comes last: saves remember the place of each pick in this list. After a boss there is nothing left to leave.
@@ -152,7 +152,7 @@ const recover = (game: Game, run: Run, hunt: Hunt, self: Fighter): readonly Muta
 const win = (game: Game, { run, hunt, fight }: At<'fight'>): Scene => {
   const self = settle(fight.you);
   self.creature.xp[fight.blow] += 1 + perk(self.creature, 'quick study');
-  self.hp = Math.min(1, self.hp + RULES.hump * perk(self.creature, 'hump'));
+  self.hp = Math.min(1, self.hp + RULES.snack * perk(self.creature, 'snack'));
   if (!isCalm(fight.foe)) unlock(run, fight.foe.creature.genome.body);
   const gifts = recover(game, run, hunt, self);
   if (!isBoss(hunt)) return { at: 'spoils', run, hunt, self, gifts, tricked: false };

@@ -1,5 +1,6 @@
-import { moveOf, movesOf } from '../src/rules/creature.ts';
-import { takeTurn, usable } from '../src/rules/fight.ts';
+import { moveAt, movesOf } from '../src/rules/creature.ts';
+import { takeTurn } from '../src/rules/fight.ts';
+import { usable } from '../src/rules/mind.ts';
 import type { Fight, Fighter, Plan } from '../src/rules/fight.ts';
 import { chanceOf } from '../src/rules/aim.ts';
 import { strength } from '../src/rules/force.ts';
@@ -20,7 +21,7 @@ const DEPTH = 3; // turns imagined after the choice itself
 
 const strongest = (me: Fighter, them: Fighter): Plan => {
   const worth = (id: MoveId): number => {
-    const move = moveOf(me.creature, id);
+    const move = moveAt(me, id);
     return move === null ? 0 : strength(me, them, id, move) * chanceOf(me, them, id, move);
   };
   const [move = 'bite'] = usable(me).toSorted((a, b) => worth(b) - worth(a));
@@ -30,7 +31,7 @@ const strongest = (me: Fighter, them: Fighter): Plan => {
 // In the turns it imagines, it guards when a real blow is coming that its guard would stop.
 const WORTH_GUARDING = 0.12;
 const sensible = ({ you, foe, intent: { move: id } }: Fight): Plan => {
-  const move = moveOf(foe.creature, id);
+  const move = moveAt(foe, id);
   const coming = move === null || move.power === 0 ? 0 : strength(foe, you, id, move);
   const stops = coming > WORTH_GUARDING && foe.charge[id] <= you.charge.guard && usable(you).includes('guard');
   return stops ? { move: 'guard', aim: 'body', focus: false } : strongest(you, foe);

@@ -30,7 +30,7 @@ const heard = ({ prepare, ...setup }: Setup): Letter[] => {
 };
 const over = (side: Side, setup: Setup): string[] => heard(setup).filter(({ on }) => on === side).map(({ words }) => words);
 
-const guard = (yours: number, theirs: number, focus: number): string[] => over('you', { you: 'dog', foe: 'moose', move: 'guard', foeMove: 'bite', prepare: ({ you, foe }) => {
+const guard = (yours: number, theirs: number, focus: number): string[] => over('you', { you: 'dog', foe: 'bison', move: 'guard', foeMove: 'bite', prepare: ({ you, foe }) => {
   Object.assign(you, { focus });
   you.charge.guard = yours;
   foe.charge.bite = theirs;
@@ -42,32 +42,32 @@ check('a guard that stops the blow says so and gives focus; one that does not sa
   assert.deepEqual(guard(1, 6, RULES.focus), ['broke through']); // nothing to gain, so nothing missed
 });
 check('a guard is judged over the enemy too, without a word about focus', () => {
-  const found = over('foe', { you: 'wolf', foe: 'moose', move: 'bite', foeMove: 'guard', prepare: ({ you, foe }) => {
+  const found = over('foe', { you: 'wolf', foe: 'bison', move: 'bite', foeMove: 'guard', prepare: ({ you, foe }) => {
     you.charge.bite = 6;
     foe.charge.guard = 1;
     foe.focus = 0;
   } });
   assert.deepEqual(found, ['broke through']);
 });
-const shove = (charge: number): string[] => over('foe', { you: 'dog', foe: 'moose', move: 'body', prepare: ({ foe }) => { for (const id of ['bite', 'leg', 'body', 'call', 'special', 'guard'] as const) foe.charge[id] = charge; } });
+const shove = (charge: number): string[] => over('foe', { you: 'dog', foe: 'bison', move: 'body', prepare: ({ foe }) => { for (const id of ['bite', 'leg', 'body', 'call', 'special', 'guard'] as const) foe.charge[id] = charge; } });
 check('a body attack says how much charge it took, and nothing if there was none to take', () => {
   assert.deepEqual([shove(3).includes('-1 Charge'), shove(1).some((words) => words.includes('Charge'))], [true, false]);
 });
-const bite = (legs: number): string[] => over('foe', { you: 'wolf', foe: 'moose', move: 'bite', aim: 'legs', prepare: ({ foe }) => { foe.parts.legs = legs; } });
+const bite = (legs: number): string[] => over('foe', { you: 'wolf', foe: 'bison', move: 'bite', aim: 'legs', prepare: ({ foe }) => { foe.parts.legs = legs; } });
 check('a part that breaks is named once, when it breaks', () => {
   assert.deepEqual([bite(0.01).filter((words) => words === 'legs broken').length, bite(0).includes('legs broken')], [1, false]);
 });
 check('a status is said when it takes hold, when it hurts and when it is over', () => {
-  const stab = heard({ you: 'smilodon', foe: 'moose', move: 'special', prepare: ({ you }) => { you.charge.special = 6; } });
+  const stab = heard({ you: 'smilodon', foe: 'bison', move: 'special', prepare: ({ you }) => { you.charge.special = 6; } });
   assert.ok(stab.some(({ on, words, tone }) => on === 'foe' && words === 'bleeding' && tone === 'status'));
-  const last = over('you', { you: 'dog', foe: 'moose', move: 'guard', foeMove: 'guard', prepare: ({ you }) => { Object.assign(you.status, { bleed: 1, poison: 1 }); } });
+  const last = over('you', { you: 'dog', foe: 'bison', move: 'guard', foeMove: 'guard', prepare: ({ you }) => { Object.assign(you.status, { bleed: 1, poison: 1 }); } });
   assert.match(last[0] ?? '', /^bleeding: -[1-9]/);
   assert.match(last[1] ?? '', /^poison: -[1-9]/);
   assert.deepEqual(last.slice(2), ['bleeding over']); // poison stays
 });
-const scared = (fear: number): string[] => over('you', { you: 'dog', foe: 'moose', move: 'guard', foeMove: 'guard', prepare: ({ you }) => { you.status.fear = fear; } });
+const scared = (fear: number): string[] => over('you', { you: 'dog', foe: 'bison', move: 'guard', foeMove: 'guard', prepare: ({ you }) => { you.status.fear = fear; } });
 check('fear is not blamed when there was no charge left to take', () => {
-  const found = over('you', { you: 'dog', foe: 'moose', move: 'guard', foeMove: 'guard', prepare: ({ you }) => {
+  const found = over('you', { you: 'dog', foe: 'bison', move: 'guard', foeMove: 'guard', prepare: ({ you }) => {
     you.status.fear = 2;
     for (const id of ['bite', 'leg', 'body', 'call', 'special'] as const) you.charge[id] = 1;
     you.charge.guard = 4; // used this turn, so it starts over with or without fear
@@ -78,20 +78,20 @@ check('fear says that it takes charge, every turn it lasts', () => {
   assert.deepEqual([scared(0), scared(1), scared(2)], [[], ['fear: -1 Charge', 'fear over'], ['fear: -1 Charge']]);
 });
 check('health that comes back says how much: from a block, a broken part, or growing at the end of a turn', () => {
-  const zen = over('you', { you: 'dog', foe: 'moose', move: 'guard', foeMove: 'bite', secret: 'zen', prepare: ({ you, foe }) => {
+  const zen = over('you', { you: 'dog', foe: 'bison', move: 'guard', foeMove: 'bite', secret: 'zen', prepare: ({ you, foe }) => {
     Object.assign(you, { hp: 0.5, focus: RULES.focus });
     you.charge.guard = 6;
     foe.charge.bite = 6;
   } });
   assert.deepEqual(zen, ['blocked', `+${Math.round(RULES.zen * 100)} Health`]);
-  const bone = over('you', { you: 'wolf', foe: 'moose', move: 'bite', aim: 'legs', foeMove: 'guard', secret: 'bone', prepare: ({ you, foe }) => {
+  const bone = over('you', { you: 'wolf', foe: 'bison', move: 'bite', aim: 'legs', foeMove: 'guard', secret: 'bone', prepare: ({ you, foe }) => {
     you.hp = 0.5;
     you.charge.bite = 6;
     foe.parts.legs = 0.01;
   } });
   assert.deepEqual(bone, [`+${Math.round(RULES.boneMeal * 100)} Health`]);
 });
-const grown = (turn: number, poison: number, hp: number): string[] => over('you', { you: 'dog', foe: 'moose', move: 'guard', foeMove: 'guard', secret: 'evergreen', prepare: (fight) => {
+const grown = (turn: number, poison: number, hp: number): string[] => over('you', { you: 'dog', foe: 'bison', move: 'guard', foeMove: 'guard', secret: 'evergreen', prepare: (fight) => {
   fight.turn = turn;
   fight.you.hp = hp;
   fight.you.status.poison = poison;
@@ -102,7 +102,7 @@ check('an evergreen says what it grew back every third turn, whatever poison too
   assert.deepEqual(grown(2, 3, 0.5).slice(1), [words]);
 });
 check('bleeding belongs to the end of a turn, as poison does: what ran out is still said', () => {
-  const { events, fight } = landed({ you: 'dog', foe: 'moose', move: 'guard', foeMove: 'guard' });
+  const { events, fight } = landed({ you: 'dog', foe: 'bison', move: 'guard', foeMove: 'guard' });
   const [before, bled] = [structuredClone(fight), structuredClone(fight)];
   before.you.status.bleed = 1;
   Object.assign(bled.you, { hp: 0.5 });
@@ -112,7 +112,7 @@ check('bleeding belongs to the end of a turn, as poison does: what ran out is st
   const said = endLetters({ events: turn, scene: { ...at(hunting(1, 'dog'), 'fight'), fight: bled } });
   assert.deepEqual(said.map(({ on, words }) => `${on} ${words}`), ['you bleeding over']);
 });
-const robbery = (theirs: number, yours: number, foeMove: 'guard' | 'call'): Letter[] => heard({ you: 'wolf', foe: 'moose', move: 'bite', foeMove, secret: 'ninetails', prepare: ({ you, foe }) => {
+const robbery = (theirs: number, yours: number, foeMove: 'guard' | 'call'): Letter[] => heard({ you: 'wolf', foe: 'bison', move: 'bite', foeMove, secret: 'ninetails', prepare: ({ you, foe }) => {
   for (const id of ['bite', 'leg', 'body', 'call', 'special', 'guard'] as const) Object.assign(foe.charge, { [id]: theirs });
   for (const id of ['bite', 'leg', 'body', 'call', 'special', 'guard'] as const) Object.assign(you.charge, { [id]: yours });
 } }).filter(({ tone }) => tone === 'charge');
@@ -123,7 +123,7 @@ check('stolen charge is said over both, only as much as there was, and not when 
   assert.deepEqual(said(robbery(3, 3, 'guard')), []);
 });
 check('a stunned animal says it cannot move, and not that anything wore off', () => {
-  assert.deepEqual(over('foe', { you: 'dog', foe: 'moose', move: 'guard', foeMove: 'bite', prepare: ({ foe }) => { foe.status.stun = 1; } }), ["can't move"]);
+  assert.deepEqual(over('foe', { you: 'dog', foe: 'bison', move: 'guard', foeMove: 'bite', prepare: ({ foe }) => { foe.status.stun = 1; } }), ["can't move"]);
 });
 const missed = (blind: number): Letter | undefined => {
   for (let seed = 1; seed < 400; seed++) {

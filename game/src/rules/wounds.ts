@@ -64,8 +64,19 @@ export const shift = (me: Fighter, by: FullMove['sap'], times = 1): void => {
 const aloof = (them: Fighter, part: Part): boolean => part === 'head' && them.parts.legs > 0 && perk(them.creature, 'high horse') > 0;
 export const breakable = (them: Fighter, part: Part): boolean => part !== 'body' && !aloof(them, part) && perk(them.creature, `firm ${part}`) === 0;
 export const crack = (them: Fighter, part: Part, amount: number): void => {
-  if (breakable(them, part)) them.parts[part] = Math.max(0, them.parts[part] - amount * RULES.part);
+  if (!breakable(them, part)) return;
+  const left = Math.max(0, them.parts[part] - amount * RULES.part);
+  // The antlers take the blow that would break it, once a fight: the part stays as it was.
+  if (left === 0 && them.parts[part] > 0 && !them.shed && perk(them.creature, 'shed') > 0) them.shed = true;
+  else them.parts[part] = left;
 };
 
 export const brokenParts = (them: Fighter): number => PARTS.filter((part) => them.parts[part] === 0).length;
 export const heal = (me: Fighter, amount: number): void => { if (me.hp > 0) me.hp = Math.min(1, me.hp + amount); };
+
+// A camel lives off its hump once it is badly hurt.
+export const drink = (me: Fighter): void => {
+  if (me.drank || me.hp <= 0 || me.hp >= 0.5 || perk(me.creature, 'hump') === 0) return;
+  heal(me, RULES.hump);
+  me.drank = true;
+};

@@ -4,16 +4,34 @@
     "soft": 90,
     "hard": 95
   },
+  "ranges": {
+    "starters": [
+      1,
+      8
+    ],
+    "wild": [
+      0,
+      40
+    ],
+    "extinct": [
+      35,
+      50
+    ],
+    "specials": [
+      55,
+      80
+    ]
+  },
   "winRates": {
     "date": "2026-12-22",
-    "commit": "3783af2",
-    "note": "Share of whole games won by a scripted player that reads the enemy's stance. Crosses: ten good ordinary ones. Specials: all 288 special builds. The caps are Nick's; the ranges are the game manager's reading of what Nick asked for. One rare case differed: a blinded animal using a special that ignores dodge at full charge.",
+    "commit": "c7df5a6",
+    "note": "Measured in the test version shortly before these rules went into the game. A full new run on the rules as they are now is under way. Share of whole games won by a scripted player that reads the enemy's stance. Crosses: ten good ordinary ones. Specials: all 24, with any of the twelve ways to build them. The caps are Nick's; the ranges are the game manager's reading of what Nick asked for.",
     "rows": [
       {
         "kind": "starters",
-        "percent": 2.0,
-        "plusMinus": 0.6,
-        "lives": 2400,
+        "percent": 3.3,
+        "plusMinus": 1.0,
+        "lives": 1200,
         "aim": [
           1,
           8
@@ -22,13 +40,13 @@
       },
       {
         "kind": "wild",
-        "percent": 20.2,
-        "plusMinus": 3.6,
+        "percent": 23.1,
+        "plusMinus": 3.8,
         "lives": 480
       },
       {
         "kind": "extinct",
-        "percent": 49.2,
+        "percent": 46.2,
         "plusMinus": 4.5,
         "lives": 480,
         "aim": [
@@ -39,9 +57,9 @@
       },
       {
         "kind": "crosses",
-        "percent": 70.5,
-        "plusMinus": 2.8,
-        "lives": 1000,
+        "percent": 61.5,
+        "plusMinus": 3.9,
+        "lives": 600,
         "aim": [
           55,
           70
@@ -50,9 +68,9 @@
       },
       {
         "kind": "specials",
-        "percent": 66.6,
-        "plusMinus": 1.4,
-        "lives": 4608,
+        "percent": 61.3,
+        "plusMinus": 4.4,
+        "lives": 480,
         "aim": [
           55,
           80
@@ -278,949 +296,86 @@
   },
   "animals": {
     "date": "2026-12-22",
-    "commit": "3783af2",
-    "note": "Whole games won by each animal on its own, uncrossed, taking mutations as they are offered. Played by the same scripted player. Farm animals: 1,600 games each. The others: 360 each. The cat, wolf and lynx were measured again after their latest changes, 1,200 games each.",
+    "commit": "c7df5a6",
+    "note": "Measured in the test version shortly before these rules went into the game. A full new run on the rules as they are now is under way. Whole games won by each animal on its own, uncrossed, taking mutations as they are offered. Farm animals and the hare: 1,000 games each. The others: 360 each. These still have their earlier numbers: Cape buffalo, musk ox, wombat, sable antelope, polar bear, sabertooth and Irish elk. The camel was not measured with its new ability.",
     "rows": [
-      {
-        "id": "mammoth",
-        "percent": 61.4,
-        "plusMinus": 5.0,
-        "lives": 360
-      },
-      {
-        "id": "gigantopithecus",
-        "percent": 59.4,
-        "plusMinus": 5.1,
-        "lives": 360
-      },
-      {
-        "id": "irishelk",
-        "percent": 55.3,
-        "plusMinus": 5.1,
-        "lives": 360
-      },
-      {
-        "id": "smilodon",
-        "percent": 54.7,
-        "plusMinus": 5.1,
-        "lives": 360
-      },
-      {
-        "id": "megatherium",
-        "percent": 54.2,
-        "plusMinus": 5.1,
-        "lives": 360
-      },
-      {
-        "id": "armadillo",
-        "percent": 45.6,
-        "plusMinus": 5.1,
-        "lives": 360
-      },
-      {
-        "id": "bison",
-        "percent": 41.4,
-        "plusMinus": 5.1,
-        "lives": 360
-      },
-      {
-        "id": "buffalo",
-        "percent": 40.6,
-        "plusMinus": 5.1,
-        "lives": 360
-      },
-      {
-        "id": "muskox",
-        "percent": 37.2,
-        "plusMinus": 5.0,
-        "lives": 360
-      },
-      {
-        "id": "bighorn",
-        "percent": 35.0,
-        "plusMinus": 4.9,
-        "lives": 360
-      },
-      {
-        "id": "moose",
-        "percent": 34.7,
-        "plusMinus": 4.9,
-        "lives": 360
-      },
-      {
-        "id": "wombat",
-        "percent": 34.2,
-        "plusMinus": 4.9,
-        "lives": 360
-      },
-      {
-        "id": "wolverine",
-        "percent": 33.6,
-        "plusMinus": 4.9,
-        "lives": 360
-      },
-      {
-        "id": "hippo",
-        "percent": 33.3,
-        "plusMinus": 4.9,
-        "lives": 360
-      },
-      {
-        "id": "polarbear",
-        "percent": 33.1,
-        "plusMinus": 4.9,
-        "lives": 360
-      },
-      {
-        "id": "grizzly",
-        "percent": 31.1,
-        "plusMinus": 4.8,
-        "lives": 360
-      },
-      {
-        "id": "porcupine",
-        "percent": 30.8,
-        "plusMinus": 4.8,
-        "lives": 360
-      },
-      {
-        "id": "rhino",
-        "percent": 29.7,
-        "plusMinus": 4.7,
-        "lives": 360
-      },
-      {
-        "id": "elephant",
-        "percent": 29.4,
-        "plusMinus": 4.7,
-        "lives": 360
-      },
-      {
-        "id": "sable",
-        "percent": 29.4,
-        "plusMinus": 4.7,
-        "lives": 360
-      },
-      {
-        "id": "boar",
-        "percent": 24.4,
-        "plusMinus": 4.4,
-        "lives": 360
-      },
-      {
-        "id": "capybara",
-        "percent": 23.1,
-        "plusMinus": 4.4,
-        "lives": 360
-      },
-      {
-        "id": "daeodon",
-        "percent": 22.5,
-        "plusMinus": 4.3,
-        "lives": 360
-      },
-      {
-        "id": "giraffe",
-        "percent": 21.1,
-        "plusMinus": 4.2,
-        "lives": 360
-      },
-      {
-        "id": "wolf",
-        "percent": 18.4,
-        "plusMinus": 2.2,
-        "lives": 1200
-      },
-      {
-        "id": "camel",
-        "percent": 17.5,
-        "plusMinus": 3.9,
-        "lives": 360
-      },
-      {
-        "id": "gorilla",
-        "percent": 16.9,
-        "plusMinus": 3.9,
-        "lives": 360
-      },
-      {
-        "id": "lion",
-        "percent": 16.1,
-        "plusMinus": 3.8,
-        "lives": 360
-      },
-      {
-        "id": "opossum",
-        "percent": 15.8,
-        "plusMinus": 3.8,
-        "lives": 360
-      },
-      {
-        "id": "lynx",
-        "percent": 14.5,
-        "plusMinus": 2.0,
-        "lives": 1200
-      },
-      {
-        "id": "tiger",
-        "percent": 14.4,
-        "plusMinus": 3.6,
-        "lives": 360
-      },
-      {
-        "id": "hyena",
-        "percent": 12.5,
-        "plusMinus": 3.4,
-        "lives": 360
-      },
-      {
-        "id": "arcticfox",
-        "percent": 10.0,
-        "plusMinus": 3.1,
-        "lives": 360
-      },
-      {
-        "id": "honeybadger",
-        "percent": 9.2,
-        "plusMinus": 3.0,
-        "lives": 360
-      },
-      {
-        "id": "zebra",
-        "percent": 7.8,
-        "plusMinus": 2.8,
-        "lives": 360
-      },
-      {
-        "id": "snowleopard",
-        "percent": 6.7,
-        "plusMinus": 2.6,
-        "lives": 360
-      },
-      {
-        "id": "cougar",
-        "percent": 6.4,
-        "plusMinus": 2.5,
-        "lives": 360
-      },
-      {
-        "id": "anteater",
-        "percent": 5.8,
-        "plusMinus": 2.4,
-        "lives": 360
-      },
-      {
-        "id": "hare",
-        "percent": 5.6,
-        "plusMinus": 2.4,
-        "lives": 360
-      },
-      {
-        "id": "bull",
-        "percent": 5.6,
-        "plusMinus": 1.1,
-        "lives": 1600
-      },
-      {
-        "id": "pig",
-        "percent": 5.3,
-        "plusMinus": 1.1,
-        "lives": 1600
-      },
-      {
-        "id": "horse",
-        "percent": 2.9,
-        "plusMinus": 0.8,
-        "lives": 1600
-      },
-      {
-        "id": "cat",
-        "percent": 2.9,
-        "plusMinus": 1.0,
-        "lives": 1200
-      },
-      {
-        "id": "spidermonkey",
-        "percent": 2.2,
-        "plusMinus": 1.5,
-        "lives": 360
-      },
-      {
-        "id": "goat",
-        "percent": 1.9,
-        "plusMinus": 0.7,
-        "lives": 1600
-      },
-      {
-        "id": "skunk",
-        "percent": 1.7,
-        "plusMinus": 1.3,
-        "lives": 360
-      },
-      {
-        "id": "cheetah",
-        "percent": 1.4,
-        "plusMinus": 1.2,
-        "lives": 360
-      },
-      {
-        "id": "dog",
-        "percent": 0.8,
-        "plusMinus": 0.4,
-        "lives": 1600
-      }
-    ]
-  },
-  "lines": {
-    "date": "2026-12-22",
-    "note": "Measured in the test version, not in the game yet: hit chance from 0 to 100%, bosses at 85, 90 and 100%, and only its own ability for every special cross. 480 games each, with any of the twelve ways to build that cross. Lines and abilities may still change. Stink Bomb, Ghost Saber, Zen, Phantom Stripes and Dogwolf show their newest lines and abilities, but their win rates were measured before those changes. Blur’s ability is being reworked.",
-    "rows": [
-      {
-        "id": "dogwolf",
-        "stats": {
-          "health": 3,
-          "attack": 4,
-          "defense": 4,
-          "speed": 4,
-          "dodge": 3,
-          "senses": 4
-        },
-        "percent": 50.4,
-        "plusMinus": 4.5,
-        "lives": 480,
-        "ability": {
-          "name": "new tricks",
-          "text": "each kill counts twice, and its moves reach level 7"
-        },
-        "provisional": true
-      },
-      {
-        "id": "stink",
-        "stats": {
-          "health": 4,
-          "attack": 3,
-          "defense": 6,
-          "speed": 2,
-          "dodge": 3,
-          "senses": 4
-        },
-        "percent": 48.3,
-        "plusMinus": 4.5,
-        "lives": 480,
-        "ability": {
-          "name": "eye-watering",
-          "text": "touching it blinds"
-        },
-        "provisional": true
-      },
-      {
-        "id": "blur",
-        "stats": {
-          "health": 2,
-          "attack": 3,
-          "defense": 1,
-          "speed": 6,
-          "dodge": 6,
-          "senses": 4
-        },
-        "percent": 50.2,
-        "plusMinus": 4.5,
-        "lives": 480,
-        "ability": {
-          "name": "double time",
-          "text": "every third turn it moves twice"
-        },
-        "provisional": true
-      },
-      {
-        "id": "undying",
-        "stats": {
-          "health": 3,
-          "attack": 4,
-          "defense": 4,
-          "speed": 3,
-          "dodge": 2,
-          "senses": 4
-        },
-        "percent": 64.8,
-        "plusMinus": 4.3,
-        "lives": 480,
-        "ability": {
-          "name": "not today",
-          "text": "two last stands"
-        }
-      },
-      {
-        "id": "phantom",
-        "stats": {
-          "health": 3,
-          "attack": 4,
-          "defense": 2,
-          "speed": 4,
-          "dodge": 6,
-          "senses": 3
-        },
-        "percent": 47.9,
-        "plusMinus": 4.5,
-        "lives": 480,
-        "ability": {
-          "name": "missed me",
-          "text": "after a dodge its next attack cannot miss and is critical"
-        },
-        "provisional": true
-      },
-      {
-        "id": "zen",
-        "stats": {
-          "health": 5,
-          "attack": 3,
-          "defense": 4,
-          "speed": 3,
-          "dodge": 2,
-          "senses": 5
-        },
-        "percent": 47.5,
-        "plusMinus": 4.5,
-        "lives": 480,
-        "ability": {
-          "name": "happy place",
-          "text": "guarding a real hit heals it"
-        },
-        "provisional": true
-      },
-      {
-        "id": "fortress",
-        "stats": {
-          "health": 6,
-          "attack": 5,
-          "defense": 6,
-          "speed": 0,
-          "dodge": 0,
-          "senses": 3
-        },
-        "percent": 84.2,
-        "plusMinus": 3.3,
-        "lives": 480,
-        "ability": {
-          "name": "immovable object",
-          "text": "guarding uses up only 2 of its charge"
-        }
-      },
-      {
-        "id": "ghost",
-        "stats": {
-          "health": 3,
-          "attack": 5,
-          "defense": 2,
-          "speed": 4,
-          "dodge": 4,
-          "senses": 4
-        },
-        "percent": 50.8,
-        "plusMinus": 4.5,
-        "lives": 480,
-        "ability": {
-          "name": "deep cuts",
-          "text": "every bite bleeds, and the bleeding hurts twice as much"
-        },
-        "provisional": true
-      },
-      {
-        "id": "bone",
-        "stats": {
-          "health": 4,
-          "attack": 6,
-          "defense": 3,
-          "speed": 3,
-          "dodge": 1,
-          "senses": 3
-        },
-        "percent": 69.0,
-        "plusMinus": 4.1,
-        "lives": 480,
-        "ability": {
-          "name": "crunch time",
-          "text": "heals when it breaks a part"
-        }
-      },
-      {
-        "id": "eyes",
-        "stats": {
-          "health": 3,
-          "attack": 4,
-          "defense": 2,
-          "speed": 4,
-          "dodge": 3,
-          "senses": 6
-        },
-        "percent": 57.9,
-        "plusMinus": 4.4,
-        "lives": 480,
-        "ability": {
-          "name": "bullseye",
-          "text": "aimed blows lose nothing"
-        }
-      },
-      {
-        "id": "minotaur",
-        "stats": {
-          "health": 5,
-          "attack": 5,
-          "defense": 4,
-          "speed": 3,
-          "dodge": 1,
-          "senses": 2
-        },
-        "percent": 68.1,
-        "plusMinus": 4.2,
-        "lives": 480,
-        "ability": {
-          "name": "seeing red",
-          "text": "pays health, not focus, for a full charge, and flies into a rage"
-        }
-      },
-      {
-        "id": "reaper",
-        "stats": {
-          "health": 4,
-          "attack": 5,
-          "defense": 4,
-          "speed": 2,
-          "dodge": 1,
-          "senses": 4
-        },
-        "percent": 67.1,
-        "plusMinus": 4.2,
-        "lives": 480,
-        "ability": {
-          "name": "knock knock",
-          "text": "full charge smashes guards and hits harder"
-        }
-      },
-      {
-        "id": "evergreen",
-        "stats": {
-          "health": 5,
-          "attack": 4,
-          "defense": 3,
-          "speed": 3,
-          "dodge": 2,
-          "senses": 3
-        },
-        "percent": 66.5,
-        "plusMinus": 4.2,
-        "lives": 480,
-        "ability": {
-          "name": "back in bloom",
-          "text": "every third turn, broken parts grow back halfway and it heals a little"
-        }
-      },
-      {
-        "id": "juggernaut",
-        "stats": {
-          "health": 5,
-          "attack": 4,
-          "defense": 5,
-          "speed": 2,
-          "dodge": 1,
-          "senses": 3
-        },
-        "percent": 71.7,
-        "plusMinus": 4.0,
-        "lives": 480,
-        "ability": {
-          "name": "walk it off",
-          "text": "broken parts never stop it and weaken it half as much; nothing stuns it"
-        }
-      },
-      {
-        "id": "devil",
-        "stats": {
-          "health": 3,
-          "attack": 4,
-          "defense": 3,
-          "speed": 4,
-          "dodge": 3,
-          "senses": 3
-        },
-        "percent": 52.9,
-        "plusMinus": 4.5,
-        "lives": 480,
-        "ability": {
-          "name": "jump scare",
-          "text": "the enemy starts every fight scared, losing charge"
-        }
-      },
-      {
-        "id": "ego",
-        "stats": {
-          "health": 3,
-          "attack": 4,
-          "defense": 2,
-          "speed": 4,
-          "dodge": 4,
-          "senses": 3
-        },
-        "percent": 59.4,
-        "plusMinus": 4.4,
-        "lives": 480,
-        "ability": {
-          "name": "showing off",
-          "text": "hits harder until it is badly hurt"
-        }
-      },
-      {
-        "id": "headbanger",
-        "stats": {
-          "health": 5,
-          "attack": 3,
-          "defense": 5,
-          "speed": 3,
-          "dodge": 1,
-          "senses": 3
-        },
-        "percent": 74.8,
-        "plusMinus": 3.9,
-        "lives": 480,
-        "ability": {
-          "name": "return to sender",
-          "text": "the first hit it guards each fight loads a blow that stuns"
-        }
-      },
-      {
-        "id": "highhorse",
-        "stats": {
-          "health": 4,
-          "attack": 3,
-          "defense": 3,
-          "speed": 4,
-          "dodge": 2,
-          "senses": 4
-        },
-        "percent": 61.0,
-        "plusMinus": 4.4,
-        "lives": 480,
-        "ability": {
-          "name": "legs for days",
-          "text": "too tall: kicks land harder, and its head cannot break until its legs do"
-        }
-      },
-      {
-        "id": "loudmouth",
-        "stats": {
-          "health": 5,
-          "attack": 5,
-          "defense": 4,
-          "speed": 2,
-          "dodge": 1,
-          "senses": 3
-        },
-        "percent": 71.0,
-        "plusMinus": 4.1,
-        "lives": 480,
-        "ability": {
-          "name": "no indoor voice",
-          "text": "its calls are twice as strong"
-        }
-      },
-      {
-        "id": "ninetails",
-        "stats": {
-          "health": 3,
-          "attack": 4,
-          "defense": 2,
-          "speed": 4,
-          "dodge": 4,
-          "senses": 5
-        },
-        "percent": 71.9,
-        "plusMinus": 4.0,
-        "lives": 480,
-        "ability": {
-          "name": "yoink",
-          "text": "every clean hit steals a charge"
-        }
-      },
-      {
-        "id": "unbreakable",
-        "stats": {
-          "health": 4,
-          "attack": 3,
-          "defense": 6,
-          "speed": 2,
-          "dodge": 2,
-          "senses": 5
-        },
-        "percent": 78.8,
-        "plusMinus": 3.7,
-        "lives": 480,
-        "ability": {
-          "name": "built to last",
-          "text": "its parts cannot break, and its hide is thicker"
-        }
-      },
-      {
-        "id": "hogzilla",
-        "stats": {
-          "health": 5,
-          "attack": 4,
-          "defense": 3,
-          "speed": 2,
-          "dodge": 2,
-          "senses": 4
-        },
-        "percent": 63.1,
-        "plusMinus": 4.3,
-        "lives": 480,
-        "ability": {
-          "name": "growing boy",
-          "text": "grows with every feast, adding health, then attack, in turn"
-        }
-      },
-      {
-        "id": "awakening",
-        "stats": {
-          "health": 5,
-          "attack": 4,
-          "defense": 4,
-          "speed": 3,
-          "dodge": 1,
-          "senses": 3
-        },
-        "percent": 77.5,
-        "plusMinus": 3.7,
-        "lives": 480,
-        "ability": {
-          "name": "poked the bear",
-          "text": "once a fight, at half health, every move charges fully, and its next hit lands harder and cannot miss"
-        }
-      },
-      {
-        "id": "stampede",
-        "stats": {
-          "health": 4,
-          "attack": 4,
-          "defense": 4,
-          "speed": 3,
-          "dodge": 2,
-          "senses": 3
-        },
-        "percent": 66.2,
-        "plusMinus": 4.2,
-        "lives": 480,
-        "ability": {
-          "name": "another one",
-          "text": "each attack in a row hits harder"
-        }
-      }
-    ]
-  },
-  "trial": {
-    "date": "2026-12-22",
-    "note": "Whole games won in the test version, played by the same scripted player. Farm animals and the hare: 1,000 games each. The others: 360 each. Not in these numbers yet: the changes to senses, the dog and most mutations. Measured before their latest ruling, so these numbers will change: Cape buffalo, musk ox and wombat (measured with 15% more damage), polar bear (with 100% of a bite), sable antelope (with 30%), sabertooth (with 20 points) and Irish elk (taking charge, not blinding). The camel is not measured yet. Provisional: still waiting for a choice, a new number or a new run.",
-    "ranges": {
-      "starters": [
-        1,
-        8
-      ],
-      "wild": [
-        0,
-        40
-      ],
-      "extinct": [
-        35,
-        50
-      ],
-      "specials": [
-        55,
-        80
-      ]
-    },
-    "kinds": [
-      {
-        "kind": "starters",
-        "percent": 3.3,
-        "plusMinus": 1.0,
-        "lives": 1200
-      },
-      {
-        "kind": "wild",
-        "percent": 23.1,
-        "plusMinus": 3.8,
-        "lives": 480
-      },
-      {
-        "kind": "extinct",
-        "percent": 46.2,
-        "plusMinus": 4.5,
-        "lives": 480
-      },
-      {
-        "kind": "crosses",
-        "percent": 61.5,
-        "plusMinus": 3.9,
-        "lives": 600
-      },
-      {
-        "kind": "specials",
-        "percent": 61.3,
-        "plusMinus": 4.4,
-        "lives": 480
-      }
-    ],
-    "animals": [
       {
         "id": "buffalo",
         "percent": 51.9,
         "plusMinus": 5.2,
-        "lives": 360,
-        "provisional": true,
-        "ability": {
-          "name": "surefooted giant",
-          "text": "its legs never break"
-        }
+        "lives": 360
       },
       {
         "id": "megatherium",
         "percent": 51.9,
         "plusMinus": 5.2,
-        "lives": 360,
-        "ability": {
-          "name": "giant claws",
-          "text": "full charge goes through guards"
-        }
+        "lives": 360
       },
       {
         "id": "gigantopithecus",
         "percent": 50.6,
         "plusMinus": 5.2,
-        "lives": 360,
-        "ability": {
-          "name": "grab",
-          "text": "full charge ignores dodge"
-        }
+        "lives": 360
       },
       {
         "id": "polarbear",
         "percent": 49.2,
         "plusMinus": 5.2,
-        "lives": 360,
-        "provisional": true,
-        "ability": {
-          "name": "ice breaker",
-          "text": "ignores defense, with 80% of a bite's damage"
-        }
+        "lives": 360
       },
       {
         "id": "wombat",
         "percent": 47.8,
         "plusMinus": 5.2,
-        "lives": 360,
-        "provisional": true,
-        "ability": {
-          "name": "armored rump",
-          "text": "its tail never breaks; body attacks ignore guard"
-        }
+        "lives": 360
       },
       {
         "id": "mammoth",
         "percent": 47.8,
         "plusMinus": 5.2,
-        "lives": 360,
-        "ability": {
-          "name": "tusk charge",
-          "text": "hits the body; full charge also hurts the legs"
-        }
+        "lives": 360
       },
       {
         "id": "smilodon",
         "percent": 47.5,
         "plusMinus": 5.2,
-        "lives": 360,
-        "provisional": true,
-        "stats": {
-          "health": 3,
-          "attack": 6,
-          "defense": 2,
-          "speed": 3,
-          "dodge": 2,
-          "senses": 3
-        },
-        "ability": {
-          "name": "saber stab",
-          "text": "full charge makes the enemy bleed"
-        }
+        "lives": 360
       },
       {
         "id": "sable",
         "percent": 44.4,
         "plusMinus": 5.1,
-        "lives": 360,
-        "provisional": true,
-        "ability": {
-          "name": "lion killer",
-          "text": "hits harder when the enemy has more health than it"
-        }
+        "lives": 360
       },
       {
         "id": "irishelk",
         "percent": 42.8,
         "plusMinus": 5.1,
-        "lives": 360,
-        "provisional": true,
-        "ability": {
-          "name": "great antlers",
-          "text": "full charge blinds"
-        }
+        "lives": 360
       },
       {
         "id": "muskox",
         "percent": 42.5,
         "plusMinus": 5.1,
-        "lives": 360,
-        "provisional": true,
-        "ability": {
-          "name": "iron skull",
-          "text": "its head never breaks"
-        }
+        "lives": 360
       },
       {
         "id": "wolverine",
         "percent": 40.3,
         "plusMinus": 5.1,
-        "lives": 360,
-        "ability": {
-          "name": "sore loser",
-          "text": "the worse it is hurt, the harder it hits"
-        }
+        "lives": 360
       },
       {
         "id": "grizzly",
         "percent": 39.4,
         "plusMinus": 5.0,
-        "lives": 360,
-        "ability": {
-          "name": "maul",
-          "text": "a heavy blow that makes the enemy bleed"
-        }
+        "lives": 360
       },
       {
         "id": "daeodon",
         "percent": 35.0,
         "plusMinus": 4.9,
-        "lives": 360,
-        "stats": {
-          "health": 4,
-          "attack": 5,
-          "defense": 3,
-          "speed": 3,
-          "dodge": 2,
-          "senses": 2
-        },
-        "ability": {
-          "name": "bone crusher",
-          "text": "full charge breaks parts twice as fast"
-        }
+        "lives": 360
       },
       {
         "id": "bison",
@@ -1250,11 +405,7 @@
         "id": "porcupine",
         "percent": 27.5,
         "plusMinus": 4.6,
-        "lives": 360,
-        "ability": {
-          "name": "quills",
-          "text": "whoever hits its guard gets hurt"
-        }
+        "lives": 360
       },
       {
         "id": "boar",
@@ -1266,31 +417,19 @@
         "id": "armadillo",
         "percent": 24.7,
         "plusMinus": 4.5,
-        "lives": 360,
-        "ability": {
-          "name": "roll up",
-          "text": "strikes while guarding, but blocking earns it nothing"
-        }
+        "lives": 360
       },
       {
         "id": "moose",
         "percent": 23.6,
         "plusMinus": 4.4,
-        "lives": 360,
-        "ability": {
-          "name": "shed",
-          "text": "once a fight, its antlers break instead of another part"
-        }
+        "lives": 360
       },
       {
         "id": "hippo",
         "percent": 23.3,
         "plusMinus": 4.4,
-        "lives": 360,
-        "ability": {
-          "name": "river jaws",
-          "text": "heals it by a small part of the damage"
-        }
+        "lives": 360
       },
       {
         "id": "capybara",
@@ -1320,22 +459,13 @@
         "id": "hyena",
         "percent": 17.8,
         "plusMinus": 3.9,
-        "lives": 360,
-        "ability": {
-          "name": "easy pickings",
-          "text": "hits harder when the enemy is below half health"
-        }
+        "lives": 360
       },
       {
         "id": "giraffe",
         "percent": 17.5,
         "plusMinus": 3.9,
-        "lives": 360,
-        "provisional": true,
-        "ability": {
-          "name": "neck swing",
-          "text": "slows"
-        }
+        "lives": 360
       },
       {
         "id": "opossum",
@@ -1359,38 +489,25 @@
         "id": "anteater",
         "percent": 9.4,
         "plusMinus": 3.0,
-        "lives": 360,
-        "ability": {
-          "name": "ant snack",
-          "text": "snacks on ants after every fight, healing it"
-        }
+        "lives": 360
       },
       {
         "id": "cougar",
         "percent": 8.6,
         "plusMinus": 2.9,
-        "lives": 360,
-        "ability": {
-          "name": "patient hunter",
-          "text": "every turn without an attack makes its next one stronger"
-        }
+        "lives": 360
       },
       {
         "id": "zebra",
         "percent": 8.6,
         "plusMinus": 2.9,
-        "lives": 360,
-        "ability": {
-          "name": "dazzle",
-          "text": "the enemy cannot aim or land a critical hit"
-        }
+        "lives": 360
       },
       {
         "id": "snowleopard",
         "percent": 6.9,
         "plusMinus": 2.6,
-        "lives": 360,
-        "provisional": true
+        "lives": 360
       },
       {
         "id": "arcticfox",
@@ -1420,21 +537,13 @@
         "id": "hare",
         "percent": 4.8,
         "plusMinus": 1.3,
-        "lives": 1000,
-        "ability": {
-          "name": "zigzag",
-          "text": "harder to hit, and every dodge fully charges its moves"
-        }
+        "lives": 1000
       },
       {
         "id": "cheetah",
         "percent": 3.6,
         "plusMinus": 1.9,
-        "lives": 360,
-        "ability": {
-          "name": "outrun",
-          "text": "the faster it is than the enemy, the harder it is to hit"
-        }
+        "lives": 360
       },
       {
         "id": "horse",
@@ -1464,38 +573,372 @@
         "id": "dog",
         "percent": 1.1,
         "plusMinus": 0.6,
-        "lives": 1000,
-        "provisional": true
+        "lives": 1000
       },
       {
         "id": "spidermonkey",
         "percent": 0.6,
         "plusMinus": 0.8,
-        "lives": 360,
-        "provisional": true,
-        "ability": {
-          "name": "tail grab",
-          "text": "lowers speed; the enemy cannot dodge this turn or the next"
-        }
+        "lives": 360
       },
       {
         "id": "camel",
         "percent": null,
         "plusMinus": null,
-        "lives": null,
-        "provisional": true,
-        "ability": {
-          "name": "hump",
-          "text": "heals 10% once a fight, when it drops below half health"
-        }
+        "lives": null
       }
     ]
   },
+  "lines": {
+    "date": "2026-12-22",
+    "note": "Measured in the test version shortly before these rules went into the game. A full new run on the rules as they are now is under way. 480 games each, with any of the twelve ways to build that cross. The win rates of Stink Bomb, Ghost Saber, Zen, Phantom Stripes and Dogwolf are from before their latest changes. Blur's ability is being reworked.",
+    "rows": [
+      {
+        "id": "dogwolf",
+        "stats": {
+          "health": 3,
+          "attack": 4,
+          "defense": 4,
+          "speed": 4,
+          "dodge": 3,
+          "senses": 4
+        },
+        "percent": 50.4,
+        "plusMinus": 4.5,
+        "lives": 480,
+        "provisional": true
+      },
+      {
+        "id": "stink",
+        "stats": {
+          "health": 4,
+          "attack": 3,
+          "defense": 6,
+          "speed": 2,
+          "dodge": 3,
+          "senses": 4
+        },
+        "percent": 48.3,
+        "plusMinus": 4.5,
+        "lives": 480,
+        "provisional": true
+      },
+      {
+        "id": "blur",
+        "stats": {
+          "health": 2,
+          "attack": 3,
+          "defense": 1,
+          "speed": 6,
+          "dodge": 6,
+          "senses": 4
+        },
+        "percent": 50.2,
+        "plusMinus": 4.5,
+        "lives": 480,
+        "provisional": true
+      },
+      {
+        "id": "undying",
+        "stats": {
+          "health": 3,
+          "attack": 4,
+          "defense": 4,
+          "speed": 3,
+          "dodge": 2,
+          "senses": 4
+        },
+        "percent": 64.8,
+        "plusMinus": 4.3,
+        "lives": 480
+      },
+      {
+        "id": "phantom",
+        "stats": {
+          "health": 3,
+          "attack": 4,
+          "defense": 2,
+          "speed": 4,
+          "dodge": 6,
+          "senses": 3
+        },
+        "percent": 47.9,
+        "plusMinus": 4.5,
+        "lives": 480,
+        "provisional": true
+      },
+      {
+        "id": "zen",
+        "stats": {
+          "health": 5,
+          "attack": 3,
+          "defense": 4,
+          "speed": 3,
+          "dodge": 2,
+          "senses": 5
+        },
+        "percent": 47.5,
+        "plusMinus": 4.5,
+        "lives": 480,
+        "provisional": true
+      },
+      {
+        "id": "fortress",
+        "stats": {
+          "health": 6,
+          "attack": 5,
+          "defense": 6,
+          "speed": 0,
+          "dodge": 0,
+          "senses": 3
+        },
+        "percent": 84.2,
+        "plusMinus": 3.3,
+        "lives": 480
+      },
+      {
+        "id": "ghost",
+        "stats": {
+          "health": 3,
+          "attack": 5,
+          "defense": 2,
+          "speed": 4,
+          "dodge": 4,
+          "senses": 4
+        },
+        "percent": 50.8,
+        "plusMinus": 4.5,
+        "lives": 480,
+        "provisional": true
+      },
+      {
+        "id": "bone",
+        "stats": {
+          "health": 4,
+          "attack": 6,
+          "defense": 3,
+          "speed": 3,
+          "dodge": 1,
+          "senses": 3
+        },
+        "percent": 69.0,
+        "plusMinus": 4.1,
+        "lives": 480
+      },
+      {
+        "id": "eyes",
+        "stats": {
+          "health": 3,
+          "attack": 4,
+          "defense": 2,
+          "speed": 4,
+          "dodge": 3,
+          "senses": 6
+        },
+        "percent": 57.9,
+        "plusMinus": 4.4,
+        "lives": 480
+      },
+      {
+        "id": "minotaur",
+        "stats": {
+          "health": 5,
+          "attack": 5,
+          "defense": 4,
+          "speed": 3,
+          "dodge": 1,
+          "senses": 2
+        },
+        "percent": 68.1,
+        "plusMinus": 4.2,
+        "lives": 480
+      },
+      {
+        "id": "reaper",
+        "stats": {
+          "health": 4,
+          "attack": 5,
+          "defense": 4,
+          "speed": 2,
+          "dodge": 1,
+          "senses": 4
+        },
+        "percent": 67.1,
+        "plusMinus": 4.2,
+        "lives": 480
+      },
+      {
+        "id": "evergreen",
+        "stats": {
+          "health": 5,
+          "attack": 4,
+          "defense": 3,
+          "speed": 3,
+          "dodge": 2,
+          "senses": 3
+        },
+        "percent": 66.5,
+        "plusMinus": 4.2,
+        "lives": 480
+      },
+      {
+        "id": "juggernaut",
+        "stats": {
+          "health": 5,
+          "attack": 4,
+          "defense": 5,
+          "speed": 2,
+          "dodge": 1,
+          "senses": 3
+        },
+        "percent": 71.7,
+        "plusMinus": 4.0,
+        "lives": 480
+      },
+      {
+        "id": "devil",
+        "stats": {
+          "health": 3,
+          "attack": 4,
+          "defense": 3,
+          "speed": 4,
+          "dodge": 3,
+          "senses": 3
+        },
+        "percent": 52.9,
+        "plusMinus": 4.5,
+        "lives": 480
+      },
+      {
+        "id": "ego",
+        "stats": {
+          "health": 3,
+          "attack": 4,
+          "defense": 2,
+          "speed": 4,
+          "dodge": 4,
+          "senses": 3
+        },
+        "percent": 59.4,
+        "plusMinus": 4.4,
+        "lives": 480
+      },
+      {
+        "id": "headbanger",
+        "stats": {
+          "health": 5,
+          "attack": 3,
+          "defense": 5,
+          "speed": 3,
+          "dodge": 1,
+          "senses": 3
+        },
+        "percent": 74.8,
+        "plusMinus": 3.9,
+        "lives": 480
+      },
+      {
+        "id": "highhorse",
+        "stats": {
+          "health": 4,
+          "attack": 3,
+          "defense": 3,
+          "speed": 4,
+          "dodge": 2,
+          "senses": 4
+        },
+        "percent": 61.0,
+        "plusMinus": 4.4,
+        "lives": 480
+      },
+      {
+        "id": "loudmouth",
+        "stats": {
+          "health": 5,
+          "attack": 5,
+          "defense": 4,
+          "speed": 2,
+          "dodge": 1,
+          "senses": 3
+        },
+        "percent": 71.0,
+        "plusMinus": 4.1,
+        "lives": 480
+      },
+      {
+        "id": "ninetails",
+        "stats": {
+          "health": 3,
+          "attack": 4,
+          "defense": 2,
+          "speed": 4,
+          "dodge": 4,
+          "senses": 5
+        },
+        "percent": 71.9,
+        "plusMinus": 4.0,
+        "lives": 480
+      },
+      {
+        "id": "unbreakable",
+        "stats": {
+          "health": 4,
+          "attack": 3,
+          "defense": 6,
+          "speed": 2,
+          "dodge": 2,
+          "senses": 5
+        },
+        "percent": 78.8,
+        "plusMinus": 3.7,
+        "lives": 480
+      },
+      {
+        "id": "hogzilla",
+        "stats": {
+          "health": 5,
+          "attack": 4,
+          "defense": 3,
+          "speed": 2,
+          "dodge": 2,
+          "senses": 4
+        },
+        "percent": 63.1,
+        "plusMinus": 4.3,
+        "lives": 480
+      },
+      {
+        "id": "awakening",
+        "stats": {
+          "health": 5,
+          "attack": 4,
+          "defense": 4,
+          "speed": 3,
+          "dodge": 1,
+          "senses": 3
+        },
+        "percent": 77.5,
+        "plusMinus": 3.7,
+        "lives": 480
+      },
+      {
+        "id": "stampede",
+        "stats": {
+          "health": 4,
+          "attack": 4,
+          "defense": 4,
+          "speed": 3,
+          "dodge": 2,
+          "senses": 3
+        },
+        "percent": 66.2,
+        "plusMinus": 4.2,
+        "lives": 480
+      }
+    ],
+    "commit": "c7df5a6"
+  },
   "testing": [
-    {
-      "what": "Whole games won with these changes together: farm animals 3.3%, wild animals 23.1%, extinct animals 46.2%, ten good crosses 61.5%, special crosses 61.3%. Not counted yet: the changes to senses, the dog and most mutations, and the rulings made after that run, which are the lines below marked \"since the last run\"",
-      "since": "2026-12-22"
-    },
     {
       "what": "Senses: more critical hits, with a cap above 25%",
       "since": "2026-12-22"
@@ -1525,175 +968,7 @@
       "since": "2026-12-22"
     },
     {
-      "what": "Loose skin, hair trigger and ragdoll: that kind of attack hits half as often",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Hit chance from 0 to 100%, without the lowest and highest limits",
-      "since": "2026-12-22"
-    },
-    {
       "what": "The dog's ability, made stronger",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Sabertooth: 3 speed, so 19 points instead of 20 (since the last run)",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Phantom Stripes: 3 health and 3 senses; after a dodge its next attack cannot miss and is a critical hit (since the last run)",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Minotaur: focus costs 10% health, fully charges an attack and enrages it; attacks only",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Bone Eater: heals 10% for every part it breaks, with 6 attack",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Reaper: a full charge goes through guards and does 10% more damage, with 5 attack",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Special crosses: only their own ability, and no special move from a parent",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "High Horse: head attacks no longer miss it more often; its leg attacks do 40 or 50% more damage",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Dogwolf: each kill counts twice, and its moves can reach level 7 (since the last run)",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Hogzilla: every feast adds 0.1 health or 0.1 attack, in turn",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Unbreakable: 4 health and 6 defense",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Anteater: heals 10% after every fight",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Cougar: every turn without an attack makes its next one stronger",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Camel: heals 10% once a fight, when it drops below half health (since the last run)",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Hyena: Easy pickings does 50% more damage to an enemy below half health",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Cheetah: the faster it is than the enemy, the harder it is to hit",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Polar bear: ignores defense with 80% of a bite's damage, and no longer goes last (since the last run)",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Bosses: the first ones hit at 85% of a player's strength, mutant bosses at 90%, the last boss at 100%",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Bosses: may use their signature move from 3 charge, bluff with it, and show it to draw out a guard",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Extinct animals: weaker signature moves, with something extra at full charge",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Last bosses: the extinct parent's signature move besides their own ability",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Hell pig: 5 attack and 2 senses; its move breaks parts twice as fast at full charge",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Mammoth: Tusk charge always hits the body, and the legs too at full charge",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Giant sloth: a full charge goes through guards",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Bison: Stampede does up to 30% more damage, not 60%",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Porcupine: an attack its guard stops costs the attacker 10% health",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Armadillo: blocking while rolled up earns it nothing",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Spider monkey: Tail grab stops the enemy dodging, this turn and the next (may still change)",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Wolverine: 10%, 20% and 30% more damage below 75%, 50% and 25% health",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Grizzly: Maul makes the enemy bleed, with 100% of a bite's damage",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Moose: once a fight, its antlers break instead of another part",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Zebra: enemies cannot land a critical hit on it or aim at its parts",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Cape buffalo, musk ox and wombat: the part never breaks, with no extra damage (since the last run)",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Hippo: River jaws heals it by 20% of the damage",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Sable antelope: 20% more damage to an enemy with more health than it (since the last run)",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Arctic hare: harder to hit, and every dodge fully charges its moves",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Special crosses: one fixed line of stats each, and Fortress has 0 speed",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Irish elk: Great antlers blinds at full charge (since the last run)",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Stink Bomb: 4 health and 6 defense (since the last run)",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Ghost Saber: 4 dodge and 4 senses (since the last run)",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Zen: 3 attack and 5 senses (since the last run)",
       "since": "2026-12-22"
     },
     {
@@ -1701,7 +976,7 @@
       "since": "2026-12-22"
     },
     {
-      "what": "Wild animals: none should win more than 40% of games",
+      "what": "Giraffe, snow leopard and spider monkey: abilities may still change",
       "since": "2026-12-22"
     }
   ],

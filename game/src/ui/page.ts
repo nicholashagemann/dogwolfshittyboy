@@ -7,6 +7,7 @@ import { area, STARTERS } from '../rules/species.ts';
 import type { AreaId, SpeciesId } from '../rules/species.ts';
 import type { Quiet } from '../sound/speaker.ts';
 import { woundsOf } from '../art/animal.ts';
+import type { Gone } from '../art/animal.ts';
 import type { Beast } from './beast.ts';
 import type { Effect } from './facts.ts';
 import type { Icon } from './icons.ts';
@@ -49,7 +50,7 @@ export type Page = World & { readonly place: string; readonly step: number; read
 export type At<Place extends Scene['at']> = Extract<Scene, { at: Place }>;
 export type Showing = {
   readonly tick: number; readonly dots: number; // screen pixels for each pixel of the picture
-  readonly doing: Readonly<Record<Side, Doing>> | null; readonly flash: Side | null; readonly caption: string; readonly calm: boolean;
+  readonly doing: Readonly<Record<Side, Doing>> | null; readonly flash: Side | null; readonly shed?: Partial<Record<Side, number>>; readonly caption: string; readonly calm: boolean;
   readonly typed?: string; readonly names?: readonly string[]; // what is being written, and who plays here
   readonly home?: PlaceId; // where you are between fights
   readonly over?: Press | null; // what the pointer or the keyboard is on
@@ -93,7 +94,7 @@ export const whereabouts = (scene: At<'fight'> | At<'spoils'>): Pick<Page, 'plac
 };
 
 // One animal with nothing to do, somewhere between two edges of the screen.
-type Resting = { readonly creature: Creature; readonly hp?: number; readonly broken?: readonly Part[] };
+type Resting = { readonly creature: Creature; readonly hp?: number; readonly broken?: readonly Gone[] };
 export const resting = ({ creature, hp = 1, broken = [] }: Resting, room: readonly [number, number], { tick, dots, doing }: Showing): Pick<Page, 'zoom' | 'beasts'> => {
   const { x, zoom, growth } = standAlone(creature, room, dots);
   return { zoom, beasts: [{ x, growth, creature, broken, flip: false, lunge: 0, stage: poseFor(doing?.you ?? { kind: 'waiting' }, hp, tick, 3), flash: false, mark: null, glint: false, down: false, moods: [], shade: null }] };

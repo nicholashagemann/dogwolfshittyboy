@@ -10,6 +10,7 @@ import { secret, SECRET_IDS } from '../rules/secrets.ts';
 import { unique, UNIQUE_IDS } from '../rules/uniques.ts';
 import { AREA_IDS, species, STARTERS } from '../rules/species.ts';
 import type { SpeciesId } from '../rules/species.ts';
+import { abilityOf, bornWith } from './ability.ts';
 import { fightPage } from './duel.ts';
 import type { Beast } from './beast.ts';
 import { deskPage } from './desk.ts';
@@ -26,16 +27,9 @@ import { livesSpots } from './lives.ts';
 import { winPage, wonAt } from './win.ts';
 
 // ---------- lab ----------
-const specialText = (id: SpeciesId): string => {
-  const { special } = species(id);
-  return `${special.kind === 'move' ? special.move.name : special.name} - ${special.text}`;
-};
-
-// A secret pair only hints at itself until it has been made once.
-const rumor = ({ found }: Game, { secret: hidden }: Creature): string => {
-  if (hidden === null) return '';
-  return found.includes(hidden) ? ` - ${secret(hidden).name}: ${secret(hidden).text}` : ' - ???';
-};
+// The animals in it, and what a special pair is called once it has been made.
+const calledIn = ({ found }: Game, parents: Choice['parents'], { secret: hidden }: Creature): string =>
+  `${[...new Set(parents)].map((id) => species(id).name).join(' + ')}${hidden !== null && found.includes(hidden) ? ` = ${secret(hidden).name}` : ''}`;
 
 // A few animals at a time, opening where the chosen one is. The arrows on both sides go round and round.
 const LEAF = 8;
@@ -49,7 +43,7 @@ const parentChips = (unlocked: readonly SpeciesId[], { parents, leaf }: Choice):
   return [
     ...(pages > 1 ? [turn(108, '<', -1)] : []),
     ...ids.slice(page * LEAF, (page + 1) * LEAF).map((id, i) =>
-      chip([from + (i % 4) * pitch, 18 + Math.floor(i / 4) * 24, pitch - 2, 20], { title: species(id).name, on: parents.includes(id), hint: specialText(id), press: { kind: 'parent', id }, origin: originOf(id) })),
+      chip([from + (i % 4) * pitch, 18 + Math.floor(i / 4) * 24, pitch - 2, 20], { title: species(id).name, on: parents.includes(id), hint: bornWith(id), press: { kind: 'parent', id }, origin: originOf(id) })),
     ...(pages > 1 ? [turn(458, '>', 1)] : []),
   ];
 };
@@ -74,7 +68,7 @@ const labCards = (game: Game, choice: Choice, genome: Genome): CardText[] => {
     game.mixing
       ? { icon: 'helix', cover: 'union', title: CROSSING, press: turnTo((choice.build + 2) % 12), pips: [pure ? 0 : (choice.build >> 1) + 1, 6], hint: 'which two parts from each' }
       : { icon: 'lock', cover: 'union', title: CROSSING, press: null, hint: 'beat a mutant boss first' },
-    ...(game.mixing ? [{ icon: 'eye', title: 'senses', press: turnTo(choice.build % 2 === 0 ? choice.build + 1 : choice.build - 1), hint: `senses ${species(genome.senses).name} - special ${species(genome.special).name}` } as const] : []),
+    ...(game.mixing && born(genome).secret === null ? [{ icon: 'eye', title: 'senses', press: turnTo(choice.build % 2 === 0 ? choice.build + 1 : choice.build - 1), hint: `senses ${species(genome.senses).name} - ability ${species(genome.special).name}` } as const] : []),
     { icon: 'trophy', cover: 'brags', title: 'brags', note: String(game.found.length), hint: `${game.found.length} of ${ACHIEVEMENT_IDS.length} achievements`, press: { kind: 'brag', page: 1 } },
     { icon: 'bone', cover: 'record', title: 'record', hint: 'your best run, and what kills you', press: { kind: 'desk', to: 'record' } },
     { ...howtoCard, cover: 'howto' },
@@ -88,14 +82,14 @@ const labPage = (game: Game, lab: At<'lab'>, choice: Choice, showing: Showing): 
   const leaning = tried(choice, showing, game.mixing);
   const shown = wanted(leaning);
   const creature = born(shown);
-  const words = game.mixing && pure && showing.over?.kind !== 'parent' ? 'begin, or add a second animal' : `${specialText(shown.special)}${rumor(game, creature)}`;
+  const words = game.mixing && pure && showing.over?.kind !== 'parent' ? 'begin, or add a second animal' : abilityOf(creature, game.found);
   return {
     place, step: 0, scene: home, ...onShow(creature, genome, showing), alt: `${place}, ${nameOf(shown)}, ${words}`,
     widgets: [
       ...cards(labCards(game, choice, genome)),
       ...parentChips(lab.parents, choice),
       ...chartAt(198, 170, { creature }),
-      { kind: 'words', x: 292, y: 68, words: `${[...new Set(leaning.parents)].map((id) => species(id).name).join(' + ')}${leaning === choice ? '' : '? Not picked yet'}` },
+      { kind: 'words', x: 292, y: 68, words: `${calledIn(game, leaning.parents, creature)}${leaning === choice ? '' : '? Not picked yet'}` },
       { kind: 'words', x: 292, y: 228, words: showing.caption === '' ? words : showing.caption },
       ...PARTS.map((part, i) => chip([110 + i * 91, 246, 89, 22], { title: part, note: species(shown[part]).name, press: null })),
     ],

@@ -1,6 +1,5 @@
 import { achievement } from '../rules/achievements.ts';
-import { RULES } from '../rules/balance.ts';
-import { levelOf, moveOf, perk } from '../rules/creature.ts';
+import { goalsOf, levelOf, moveOf, perk } from '../rules/creature.ts';
 import type { Creature } from '../rules/creature.ts';
 import { levelIn } from '../rules/game.ts';
 import type { Game } from '../rules/game.ts';
@@ -20,7 +19,8 @@ const levelAt = ({ scene }: Game): number => ('run' in scene ? levelIn(scene.run
 
 const moveNews = (was: Creature, is: Creature, id: MoveId): MoveNews[] => {
   const [level, now] = [levelOf(was, id), levelOf(is, id)];
-  const [floor, goal] = [RULES.kills[level - 2] ?? 0, RULES.kills[level - 1]];
+  const goals = goalsOf(is);
+  const [floor, goal] = [goals[level - 2] ?? 0, goals[level - 1]];
   if (is.xp[id] === was.xp[id] || goal === undefined) return []; // nothing learned, or nothing left to learn
   const nameOf = (creature: Creature): string => moveOf(creature, id)?.name ?? id;
   return [{ kind: 'move', id, creature: is, from: nameOf(was), to: nameOf(is), level: now, up: now > level, pips: [was.xp[id] - floor, Math.min(goal, is.xp[id]) - floor, goal - floor] }];

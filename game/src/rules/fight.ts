@@ -1,17 +1,17 @@
 import { RULES } from './balance.ts';
-import { inflicts, moveOf, movesOf, perk, ripeOf } from './creature.ts';
+import { inflicts, moveAt, moveOf, perk, ripeOf } from './creature.ts';
 import type { Creature } from './creature.ts';
-import { chanceOf, hits, isCritical } from './aim.ts';
+import { hits, isCritical } from './aim.ts';
 import { concentrate } from './focus.ts';
-import { goesFirst, stat, strength, weight } from './force.ts';
+import { goesFirst, weight } from './force.ts';
+import { held, passing } from './guard.ts';
 import { rusesOf, standsOf } from './lives.ts';
+import { isCalm, scheme } from './mind.ts';
 import { PARTS, STATUSES } from './moves.ts';
 import type { FullMove, MoveId, Part, Stance, Status } from './moves.ts';
-import { pick, roll } from './rng.ts';
 import type { Dice } from './rng.ts';
-import { CALM } from './species.ts';
 import type { Stat } from './species.ts';
-import { addCharge, afflict, breakable, brokenParts, crack, harm, heal, lose, other, over, shift, snap, stand } from './wounds.ts';
+import { addCharge, afflict, brokenParts, crack, harm, heal, lose, other, over, shift, snap, stand, drink } from './wounds.ts';
 
 export type Side = 'you' | 'foe';
 export type Rank = keyof typeof RULES.tough;
@@ -25,23 +25,28 @@ export type Fighter = {
   readonly mods: Record<Stat, number>;
   focus: number; // has to last a whole area
   stale: number; // turns spent guarding or hiding in a row
+  shed: boolean; // its antlers broke in place of a part
   spent: boolean; // it has used the move that works once per fight
+  drank: boolean; // a camel has used its hump
+  held: number; // turns it still cannot dodge
   ruse: number; // how often it can still play dead and get away
   last: number; // Last Stands still to come
+  edge: boolean; // its next attack cannot miss, and is a critical hit
   sneak: number; // how much harder the next blow lands, and it cannot miss; 1 is an ordinary blow
   ringing: 'not yet' | 'now' | 'spent'; // a headbanger's first guarded hit of the fight: the next blow stuns
   awake: boolean; // a rude awakening has had its once a fight
   streak: number; // attacks in a row
+  waited: number; // turns since its last attack, for a patient hunter
   wall: number; // the highest charge its guard stops this turn
   stance: Stance;
 };
 export type Plan = { readonly move: MoveId; readonly aim: Part; readonly focus: boolean };
-type Intent = Plan & { readonly shown: MoveId }; // what its stance shows; a feint shows something else
+export type Intent = Plan & { readonly shown: MoveId }; // what its stance shows; a feint shows something else
 export type Fight = { readonly you: Fighter; readonly foe: Fighter; intent: Intent; turn: number; first: Side; blow: MoveId };
 
 type Result = 'hit' | 'guarded' | 'dodged' | 'done' | 'broken' | 'stunned';
 export type FightEvent = { readonly after: Fight } & (
-  | { readonly kind: 'move'; readonly by: Side; readonly id: MoveId; readonly move: FullMove; readonly aim: Part; readonly result: Result; readonly damage: number; readonly critical: boolean }
+  | { readonly kind: 'move'; readonly by: Side; readonly id: MoveId; readonly move: FullMove; readonly aim: Part; readonly result: Result; readonly damage: number; readonly critical: boolean; readonly full: boolean } // full: made at full charge
   | { readonly kind: 'status'; readonly on: Side; readonly status: Status }
   | { readonly kind: 'harm'; readonly on: Side; readonly from: 'bleed' | 'poison' | 'thorns' }
   | { readonly kind: 'ruse'; readonly on: 'you' } // it only played dead, and gets away
@@ -56,34 +61,12 @@ export const freshCharge = (): Record<MoveId, number> => ({ bite: RULES.start, l
 
 
 export const fighter = (creature: Creature, rank: Rank): Fighter => ({
-  creature, rank, hp: 1, stale: 0, spent: false, stance: 'open', last: standsOf(creature, rank), ruse: rusesOf(creature, rank), sneak: 1, ringing: 'not yet', awake: false, streak: 0, wall: 0, charge: freshCharge(),
+  creature, rank, hp: 1, stale: 0, spent: false, shed: false, drank: false, held: 0, waited: 0, stance: 'open', last: standsOf(creature, rank), ruse: rusesOf(creature, rank), sneak: 1, edge: false, ringing: 'not yet', awake: false, streak: 0, wall: 0, charge: freshCharge(),
   parts: { head: 1, body: 1, legs: 1, tail: 1, senses: 1 },
   status: { bleed: 0, poison: 0, stun: 0, blind: 0, fear: 0, rage: 0 },
   mods: { health: 0, attack: 0, defense: 0, speed: 0, dodge: 0, senses: 0 },
   focus: RULES.focus,
 });
-
-export const usable = (me: Fighter): MoveId[] => movesOf(me.creature).filter((id) => {
-  if (id === 'special') return me.charge.special >= RULES.specialCharge && !(me.spent && moveOf(me.creature, id)?.once === 1);
-  return id !== 'guard' || me.status.rage === 0;
-});
-
-// What a fighter gains from taking a blow on its guard.
-const held = (them: Fighter): void => {
-  them.focus = Math.min(RULES.focus, them.focus + 1);
-  addCharge(them, RULES.counter);
-  heal(them, RULES.zen * perk(them.creature, 'zen'));
-  if (them.ringing !== 'not yet' || perk(them.creature, 'headbanger') === 0) return;
-  them.ringing = 'now';
-  them.sneak = RULES.ring;
-};
-
-// The share of a blow that gets past a guard: none if the guard is charged as high, half if not, all of it if there is no guard or the blow ignores one.
-const passing = (me: Fighter, them: Fighter, { plan: { move: id }, move }: Blow): number => {
-  const smashes = move.breach > 0 || (perk(me.creature, 'reaper') > 0 && me.charge[id] === RULES.full);
-  if (them.stance !== 'covered' || smashes) return 1;
-  return me.charge[id] <= them.wall ? 0 : RULES.through;
-};
 
 // A blow that connects: what it does to health, to the part, and to charge.
 interface Struck { readonly result: Result; readonly damage: number; readonly critical: boolean; readonly saved: boolean }
@@ -92,12 +75,13 @@ const land = (table: Table, blow: Blow): Struck => {
   const [me, them] = [table.fight[by], table.fight[other(by)]];
   const through = passing(me, them, blow);
   const guarded = through === 0;
-  const critical = !guarded && isCritical(table.dice, me, them, id, move);
+  const critical = !guarded && isCritical(table.dice, me, them, id);
   const { force, damage } = weight(table.fight, blow, critical ? through * RULES.critical : through);
   const saved = lose(table, other(by), damage);
   const whole = brokenParts(them);
   crack(them, aim, force * (1 + move.maim));
   if (move.splash !== undefined) crack(them, move.splash, force);
+  heal(me, move.feeds * damage);
   heal(me, RULES.boneMeal * perk(me.creature, 'bone eater') * (brokenParts(them) - whole));
   if (!guarded) addCharge(them, perk(me.creature, 'gentle') > 0 && me.charge[id] < RULES.full ? 0 : -move.drain);
   if (guarded) held(them);
@@ -128,21 +112,25 @@ const attempt = (table: Table, blow: Blow, whole: Fighter['parts']): Struck => {
   const struck = hits(table.dice, me, them, blow.plan.move, move) ? land(table, blow) : stopped('dodged');
   if (struck.result === 'dodged') {
     addCharge(them, RULES.zigzag * perk(them.creature, 'zigzag'));
-    if (perk(them.creature, 'phantom') > 0) them.sneak = RULES.phantom;
+    them.edge ||= perk(them.creature, 'phantom') > 0;
   }
   me.sneak = 1;
+  me.edge = false;
   me.streak += 1;
+  me.waited = -1; // this turn does not count
   return struck;
 };
 
 const perform = (table: Table, by: Side, plan: Plan, whole: Fighter['parts']): void => {
   const me = table.fight[by];
-  const move = moveOf(me.creature, plan.move);
+  const move = moveAt(me, plan.move);
   if (move === null) throw new Error(`no ${plan.move} to use`);
+  const full = me.charge[plan.move] === RULES.full;
   const { result, damage, critical, saved } = attempt(table, { by, plan, move }, whole);
   if (result === 'stunned') me.status.stun = 0;
-  table.events.push({ kind: 'move', by, id: plan.move, move, aim: plan.aim, result, damage, critical, ...snap(table) });
+  table.events.push({ kind: 'move', by, id: plan.move, move, aim: plan.aim, result, damage, critical, full, ...snap(table) });
   if (saved) stand(table, other(by));
+  if (result === 'guarded' && move.far === 0) harm(table, by, 'thorns', RULES.quills * perk(table.fight[other(by)].creature, 'quills'));
   if (result === 'hit' || result === 'done') follow(table, by, plan.move, move);
 };
 
@@ -171,6 +159,7 @@ const follow = (table: Table, by: Side, id: MoveId, move: FullMove): void => {
   const [me, them] = [table.fight[by], table.fight[other(by)]];
   const loud = id === 'call' ? 1 + perk(me.creature, 'loudmouth') : 1;
   shift(them, move.sap, loud);
+  if (move.grip > 0) them.held = RULES.grip;
   shift(me, move.lift, loud);
   if (move.power > 0) strike(table, by);
   touch(table, by, id, move);
@@ -185,7 +174,7 @@ const recharge = ({ events }: Table, me: Fighter, side: Side, used: MoveId): voi
   const dazed = events.some((event) => event.kind === 'move' && event.by === side && event.result === 'stunned');
   addCharge(me, me.status.fear > 0 ? -1 : 1);
   if (dazed) me.charge[used] = ready;
-  else me.charge[used] = used === 'guard' && perk(me.creature, 'tireless') > 0 ? Math.min(me.charge.guard, RULES.fortress) : 1;
+  else me.charge[used] = used === 'guard' && perk(me.creature, 'tireless') > 0 ? Math.max(1, me.charge.guard - RULES.fortress) : 1;
 };
 
 const rest = (table: Table, side: Side, used: MoveId): void => {
@@ -193,47 +182,15 @@ const rest = (table: Table, side: Side, used: MoveId): void => {
   harm(table, side, 'bleed', Number(me.status.bleed > 0) * RULES.bleed * (1 + RULES.deep * perk(table.fight[other(side)].creature, 'ghost saber')));
   harm(table, side, 'poison', Number(me.status.poison > 0) * RULES.poison);
   recharge(table, me, side, used);
+  drink(me);
   me.stance = 'open';
+  me.held = Math.max(0, me.held - 1);
+  me.waited = Math.min(RULES.patient, me.waited + 1);
   if (table.fight.turn % 3 === 2 && perk(me.creature, 'evergreen') > 0) {
     for (const part of PARTS) me.parts[part] = Math.max(me.parts[part], RULES.regrow);
     heal(me, RULES.sap);
   }
   for (const status of STATUSES) if (status !== 'stun' && status !== 'poison') me.status[status] = Math.max(0, me.status[status] - 1);
-};
-
-const weigh = (me: Fighter, them: Fighter, id: MoveId): number => {
-  const move = moveOf(me.creature, id);
-  if (move === null) return 0;
-  if (id === 'guard') return 0.017 * me.charge.guard * (me.rank === 'boss' ? RULES.wary : 1);
-  return move.power > 0 ? strength(me, them, id, move) * chanceOf(me, them, id, move) : 0.02 * me.charge[id];
-};
-
-const cunningAim = (me: Fighter, them: Fighter): Part => {
-  const reasons: readonly (readonly [boolean, Part])[] = [
-    [Math.max(them.charge.bite, them.charge.special) === RULES.full, 'head'],
-    [stat(them, 'speed') > stat(me, 'speed'), 'legs'],
-    [stat(them, 'dodge') >= 4, 'tail'],
-  ];
-  if (them.hp < 0.35) return 'body';
-  return reasons.find(([applies, part]) => applies && breakable(them, part) && them.parts[part] > 0)?.[1] ?? 'body';
-};
-
-const chooseAim = (dice: Dice, me: Fighter, them: Fighter): Part => {
-  if (me.status.blind > 0) return 'body';
-  if (me.rank === 'boss' || me.creature.mutations.length > 0) return cunningAim(me, them);
-  return roll(dice) < 0.75 ? 'body' : pick(dice, PARTS);
-};
-
-export const isCalm = ({ creature }: Fighter): boolean => creature.genome.body === CALM;
-
-const scheme = (dice: Dice, me: Fighter, them: Fighter): Intent => {
-  if (isCalm(me)) return { move: 'guard', shown: 'guard', aim: 'body', focus: false };
-  const [move = 'bite', next = move] = usable(me)
-    .map((id) => ({ id, score: weigh(me, them, id) ** 2 * roll(dice) }))
-    .toSorted((a, b) => b.score - a.score)
-    .map(({ id }) => id);
-  const feints = me.rank === 'boss' && perk(them.creature, 'sees through') === 0 && roll(dice) < RULES.feint;
-  return { move, focus: false, aim: chooseAim(dice, me, them), shown: feints ? next : move };
 };
 
 export const begin = (dice: Dice, you: Fighter, foe: Fighter): Fight => {

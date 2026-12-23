@@ -38,7 +38,7 @@ const example = (you: SpeciesId, foe: SpeciesId): readonly [string, string] => {
   const sum = RULES.aim.bite + RULES.aimStep * (senses - dodge);
   const { hit, critical } = odds(fight, 'bite', RULES.start);
   const steps = `Senses ${round(senses)} against dodge ${round(dodge)}: ${share(RULES.aim.bite)} ${senses < dodge ? '−' : '+'} ${round(Math.abs(senses - dodge))} × ${share(RULES.aimStep)} = ${share(sum)}`;
-  const spare = sum > RULES.aimHigh ? `, held at ${share(RULES.aimHigh)}; the rest becomes luck` : '';
+  const spare = sum > 1 ? '; what is over 100% becomes luck' : '';
   return [`${capital(species(you).name)} bites ${species(foe).name}`, `${steps}${spare}. It hits ${share(hit)} of the time, ${share(odds(fight, 'bite', RULES.full).hit)} at full charge, and ${share(critical)} of its hits are critical.`];
 };
 
@@ -46,15 +46,15 @@ export const hitRules = (): Block => ({ id: 'hits', title: 'Chance to hit', gist
   facts([
     ['Senses equal dodge', ATTACKS.map((move) => `${MOVE_NAMES[move]} ${share(RULES.aim[move])}`).join(', ')],
     ['Each point of senses over dodge', `+${share(RULES.aimStep)}, and −${share(RULES.aimStep)} for each point under`],
-    ['Lowest and highest', `${share(RULES.aimLow)} and ${share(RULES.aimHigh)}`],
-    ['Full charge', `+${share(RULES.fullAim)}, up to ${share(Math.min(1, RULES.aimHigh + RULES.fullAim))}`],
+    ['Lowest and highest', '0% and 100%'],
+    ['Full charge', `+${share(RULES.fullAim)}, up to 100%`],
     ['Blinded', 'half the chance, and no critical hits'],
     ['Calls and guards', 'always work'],
   ]),
   sub('Critical hits'),
   facts([
     ['Damage', `${RULES.critical} times as much`],
-    ['Chance', `${share(RULES.luck)} for everyone, plus whatever senses have left over above ${share(RULES.aimHigh)}`],
+    ['Chance', `${share(RULES.luck)} for everyone, plus whatever senses have left over above 100%`],
     ['Most', share(RULES.luckMost)],
   ]),
   sub('Every gap between senses and dodge'),

@@ -11,7 +11,7 @@ import type { AreaId, SpeciesId, Stat } from '../src/rules/species.ts';
 import type { History } from './history.ts';
 import { counted, detail, facts, named, pill, said, sentence, sub, table, text } from './html.ts';
 import type { Block, Cell, Row } from './html.ts';
-import { capVerdict, ends, EVERYONE, EXTINCT, fights, gamesEach, mostOf, nameOf, rateCell, stale, stamp, strength } from './measured.ts';
+import { ends, EVERYONE, EXTINCT, fights, gamesEach, mostOf, nameOf, rateCell, stale, stamp, strength } from './measured.ts';
 import type { Build, Results, Tried } from './results.ts';
 import { changesOf, isOutside, rangeVerdict, TRIAL_COLUMN, trialCell, worstOf } from './trial.ts';
 import { abilityOf, capital, causesOf, lastsWords, mutationWords, NOW, perksWords, round, SOON, share, STATUS_WORDS } from './words.ts';
@@ -28,9 +28,10 @@ const kindOf = (id: SpeciesId): string => {
 const homeOf = (id: SpeciesId): string | null => { const home = AREA_IDS.find((each) => area(each).prey.includes(id) || area(each).boss === id); return home === undefined ? null : capital(area(home).name); };
 const SORTS = 'Press a heading to sort, again to turn it round, and a third time to put it back.';
 
-const named6 = (six: readonly string[]): string[] => (six.length === 0 ? [] : [`born with 6 ${six.join(' and ')}`]);
-const rangeOf = (id: SpeciesId, { trial }: Results): readonly number[] | undefined => trial?.ranges[{ Farm: 'starters', Extinct: 'extinct' }[kindOf(id)] ?? 'wild'];
+const rangesIn = ({ ranges, trial }: Results): Results['ranges'] => trial?.ranges ?? ranges;
+const rangeOf = (id: SpeciesId, results: Results): readonly number[] | undefined => rangesIn(results)?.[{ Farm: 'starters', Extinct: 'extinct' }[kindOf(id)] ?? 'wild'];
 const triedOf = (id: SpeciesId, { trial }: Results): Tried | undefined => trial?.animals.find((row) => row.id === id);
+const markedFor = (results: Results): string => (rangesIn(results) === undefined ? '' : ' A mark shows what is outside the range for its kind by more than the ±.');
 const animalRow = (id: SpeciesId, results: Results): Row => {
   const { animals: measured, caps, trial } = results;
   const beast = born(purebred(id));
@@ -40,8 +41,8 @@ const animalRow = (id: SpeciesId, results: Results): Row => {
   const coming = changesOf(id, lineOf(beast), tried);
   const about = [...(kind === 'Extinct' ? ['extinct'] : []), ...(coming.length === 0 ? [] : ['changes'])].join(', ');
   return {
-    id: `animal-${id}`, kind, group: home ?? 'Farm', tone: worstOf([rate && capVerdict(rate.percent, caps), tried && rangeVerdict(tried, range, caps)]),
-    cells: [named(nameOf(id), about, home ?? 'Farm'), said(capital(name)), rateCell(rate, caps), ...(trial === undefined ? [] : [trialCell(tried, range, caps)]), ...STATS.map((stat) => counted(statOf(beast, stat))), counted(pointsOf(beast))],
+    id: `animal-${id}`, kind, group: home ?? 'Farm', tone: worstOf([rate && rangeVerdict(rate, trial === undefined ? range : undefined, caps), tried && rangeVerdict(tried, range, caps)]),
+    cells: [named(nameOf(id), about, home ?? 'Farm'), said(capital(name)), ...(trial === undefined ? [trialCell(rate, range, caps)] : [rateCell(rate, caps), trialCell(tried, range, caps)]), ...STATS.map((stat) => counted(statOf(beast, stat))), counted(pointsOf(beast))],
     more: [detail(`${capital(name)}.`, sentence(details)), ...coming],
   };
 };
@@ -52,7 +53,7 @@ export const animals = (results: Results, history: History): Block => {
   return {
     id: 'animals', title: 'Animals', gist: `${EVERYONE.length} · ${measured === undefined ? 'win rates not measured yet' : ends(rates.map(({ name, row }) => ({ name, value: row?.percent ?? null, words: ` ${round(row?.percent ?? 0)}%` })))}`, flags: [...(off === 0 ? [] : [pill(`${off} outside their range, ${SOON.toLowerCase()}`, 'warn')]), ...stale(measured, history)], parts: [
       `<p class="chips" role="group" aria-label="Show">${['All', 'Farm', 'Wild', 'Extinct'].map((kind, i) => `<button type="button" data-show="${kind}" aria-pressed="${i === 0}">${kind}</button>`).join('')}</p>`,
-      `<p class="key">Press a name for what its ability does. ${SORTS}${trial === undefined ? '' : ' A mark shows what is outside the range for its kind by more than the ±.'}</p>`,
+      `<p class="key">Press a name for what its ability does. ${SORTS}${markedFor(results)}</p>`,
       table('Animals', [{ title: 'Animal' }, { title: 'Ability' }, { title: trial === undefined ? 'Games won' : NOW, number: true, ...(trial === undefined ? {} : { about: 'games won' }) }, ...(trial === undefined ? [] : [TRIAL_COLUMN]), ...STATS.map((stat) => ({ title: capital(stat), number: true })), { title: 'Points', number: true }], EVERYONE.map((id) => animalRow(id, results)), true),
       ...(measured === undefined ? [] : [stamp(measured, gamesEach(measured.rows), history)]), ...(trial === undefined ? [] : [stamp(trial, gamesEach(trial.animals), history)]),
     ],
@@ -108,14 +109,9 @@ const proposed = ({ lines }: Results, id: SecretId): Line | null => {
   return wanted === undefined || inGame(linesInGame(id), wanted) ? null : wanted;
 };
 const spread = (lines: readonly Line[], of: (line: Line) => number): Cell => { const values = lines.map(of); return { html: between(values), by: Math.max(...values) }; };
-// It also has the ability of one parent: whichever gave it that part.
-const inherited = (id: SpeciesId): string => {
-  const { name, details } = abilityOf(species(id).special);
-  return detail(`With the ${nameOf(id).toLowerCase()}’s ability, ${name}:`, sentence(details));
-};
-const crossRange = ({ lines, trial }: Results): readonly number[] | undefined => (lines === undefined ? undefined : trial?.ranges['specials']);
+const crossRange = (results: Results): readonly number[] | undefined => (results.lines === undefined ? undefined : rangesIn(results)?.['specials']);
 const crossRow = (id: SecretId, results: Results): Row => {
-  const { name, pair, perks, six = [] } = secret(id);
+  const { name, ability, pair, perks } = secret(id);
   const [rate, now, coming] = [crossRate(results, id), linesInGame(id), proposed(results, id)];
   const shown = coming === null ? now : [coming];
   const range = crossRange(results);
@@ -123,7 +119,7 @@ const crossRow = (id: SecretId, results: Results): Row => {
   return {
     id: `cross-${id}`, tone: worstOf([rate && rangeVerdict(rate, range, results.caps)]),
     cells: [named(capital(name)), trialCell(rate, range, results.caps), ...STATS.map((stat) => spread(shown, (line) => line[stat])), spread(shown, total)],
-    more: [detail('Made of:', text(pair.map(nameOf).join(' + '))), detail('Ability:', sentence([...perksWords(perks), ...named6(six)])), ...pair.map(inherited),
+    more: [detail('Made of:', text(pair.map(nameOf).join(' + '))), detail(`${capital(ability)}:`, sentence(perksWords(perks))),
       ...(soon === undefined ? [] : [detail(`${SOON}, only its own ability, ${soon.name}:`, sentence([soon.text.replace(/\.$/, '')]))]),
       ...(coming === null ? [] : [detail('In the game now, depending on the build:', text(`${STATS.map((stat) => `${stat} ${between(now.map((each) => each[stat]))}`).join(', ')}; ${between(now.map(total))} points`))])],
   };
@@ -148,8 +144,8 @@ export const crosses = (results: Results, history: History): Block => {
     id: 'crosses', title: 'Special crosses', gist: `${SECRET_IDS.length} · ${ends(known.map(({ name, rate }) => ({ name, value: rate?.percent ?? null, words: ` ${round(rate?.percent ?? 0)}%` })))}${missing > 0 && rates.length > 0 ? `, ${missing} not measured` : ''}`,
     flags: [...crossMarks(results, rates), ...(waiting ? [pill('Proposed stats', 'quiet')] : []), ...stale(measured, history)], parts: [
       ...(waiting ? [`<p>${pill('Proposed, not in the game yet', 'warn')} One fixed line of stats for each special cross, whatever parts it is built from. In the game, the stats still depend on the build.</p>`] : []),
-      `<p>Two of the four body parts come from each animal. One gives its senses, the other its ability. A special cross has ${RULES.floor} to ${RULES.cap.special} points; an ordinary one at most ${RULES.cap.cross}.</p>`,
-      `<p class="key">${lines === undefined ? 'Games won: by its best build. ' : ''}Press a name for its ability, its parents and theirs. ${SORTS}</p>`,
+      `<p>Two of the four body parts come from each animal. One gives its senses, the other its ability. A special cross has one fixed line of stats and only its own ability, whatever parts it got; an ordinary one holds at most ${RULES.cap} points.</p>`,
+      `<p class="key">${lines === undefined ? 'Games won: by its best build. ' : ''}Press a name for its ability and its parents. ${SORTS}</p>`,
       table('Special crosses', [{ title: 'Cross' }, lines === undefined ? { title: 'Games won', number: true } : TRIAL_COLUMN, ...STATS.map((stat) => ({ title: capital(stat), number: true })), { title: 'Points', number: true }], SECRET_IDS.map((id) => crossRow(id, results)).toSorted((a, b) => rank(b) - rank(a)), true),
       ...(measured === undefined ? [] : [stamp(measured, gamesEach(rates), history)]),
     ],
@@ -168,9 +164,9 @@ export const roundTwo = (): Block => ({
   id: 'round-two', title: 'Round two', gist: `crosses with ${RULES.mutants[0]} to ${RULES.mutants[5]} mutations, the last boss has ${LAST}`, parts: [
     facts([
       ['Each area', 'its six animals pair off into three crosses, then the boss'],
-      ['A boss', `the body of the area’s extinct animal, crossed with one of the area’s animals; ${RULES.crossed.points} to ${RULES.cap.cross} points, speed ${RULES.crossed.speed} or more, never a special cross, new every run`],
+      ['A boss', `the body of the area’s extinct animal, crossed with one of the area’s animals; ${RULES.crossed.points} to ${RULES.cap} points, speed ${RULES.crossed.speed} or more, never a special cross, new every run`],
       ['The very last boss', 'a special cross, a different one for each area'],
-      ['Attack and toughness', `animals hit at ${share(RULES.fierce.prey)} and take ${share(RULES.tough.prey)} of what you can; bosses ${share(RULES.fierce.boss)} and ${share(RULES.tough.boss)}`],
+      ['Attack and toughness', `animals hit at ${share(RULES.fierce.prey)} and take ${share(RULES.tough.prey)} of what you can; bosses ${share(RULES.fierce.boss)}, mutant bosses ${share(RULES.fierce.mutant)} and the last one ${share(RULES.fierce.last)}, and ${share(RULES.tough.boss)}`],
       ['Tricks', `a boss shows a false stance ${share(RULES.feint)} of the time`],
     ]),
     sub('Mutations in each area'),

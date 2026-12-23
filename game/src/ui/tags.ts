@@ -1,3 +1,5 @@
+import { RULES } from '../rules/balance.ts';
+import { perk } from '../rules/creature.ts';
 import type { Fight, FightEvent, Fighter, Side } from '../rules/fight.ts';
 import { STATUSES } from '../rules/moves.ts';
 import type { Status } from '../rules/moves.ts';
@@ -6,7 +8,7 @@ import type { Stat } from '../rules/species.ts';
 import type { Letter } from './letters.ts';
 
 // What is wrong with an animal, and how far its numbers have been pushed: little labels under its health, each explained when you point at it.
-export type Mood = Status | 'up' | 'down';
+export type Mood = Status | 'up' | 'down' | 'used';
 type Tag = { readonly words: string; readonly mood: Mood; readonly hint: string; readonly box: readonly [number, number, number, number] };
 const STATUS_HINTS: Readonly<Record<Status, string>> = {
   bleed: 'loses more health', poison: 'loses a little health every turn', stun: 'loses its next turn',
@@ -25,9 +27,24 @@ const lasting = (status: Status, left: number): string => {
 };
 const statusTag = (each: Status, left: number): Label => ({ words: each, mood: each, hint: `${each}: ${STATUS_HINTS[each]}${lasting(each, left)}` });
 const statTag = (stat: Stat, by: number): Label => ({ words: `${stat} ${signed(by)}`, mood: by > 0 ? 'up' : 'down', hint: `${stat} ${signed(by)} for the rest of this fight` });
+// What an ability is doing right now, and what it can do only once a fight and has done.
+const abilityTags = ({ creature, held, waited, edge, shed, drank, awake, ringing }: Fighter): Label[] => {
+  const eager = Math.round(RULES.patience * perk(creature, 'patient') * waited * 100);
+  const tags: readonly (readonly [boolean, Label])[] = [
+    [held > 0, { words: 'held', mood: 'down', hint: 'held: cannot dodge' }],
+    [eager > 0, { words: `waited +${eager}%`, mood: 'up', hint: `the next attack hits ${eager}% harder` }],
+    [edge, { words: 'on edge', mood: 'up', hint: 'the next attack cannot miss and is critical' }],
+    [ringing === 'now', { words: 'stuns next', mood: 'up', hint: 'the next hit stuns' }],
+    [ringing === 'spent', { words: 'stun used', mood: 'used', hint: 'the stunning blow is used, once per fight' }],
+    [awake, { words: 'woken up', mood: 'used', hint: 'it has woken up, once per fight' }],
+    [shed, { words: 'shed', mood: 'used', hint: 'the antlers broke in place of a part, once per fight' }],
+    [drank, { words: 'hump used', mood: 'used', hint: 'its big drink is gone; it still heals a little each turn below half health' }],
+  ];
+  return tags.flatMap(([shown, tag]) => (shown ? [tag] : []));
+};
 export const tagsOf = (fighter: Fighter, x: number): Tag[] => {
   const { status, mods } = fighter;
-  return [...STATUSES.filter((each) => status[each] > 0).map((each) => statusTag(each, status[each])), ...STATS.filter((each) => mods[each] !== 0).map((each) => statTag(each, mods[each]))]
+  return [...abilityTags(fighter), ...STATUSES.filter((each) => status[each] > 0).map((each) => statusTag(each, status[each])), ...STATS.filter((each) => mods[each] !== 0).map((each) => statTag(each, mods[each]))]
     .map(({ words, mood, hint }, i) => ({ words, mood, hint, box: [x + (i % PER_ROW) * SIZE.across, 50 + Math.floor(i / PER_ROW) * SIZE.down, SIZE.w, SIZE.h] }));
 };
 

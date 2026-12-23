@@ -10,7 +10,7 @@ const UNIQUES = {
   dutch: { name: 'double dutch', title: 'watch me whip', mutation: 'whip', part: 'tail', animals: ['spidermonkey'], how: 'a whip on a spider monkey tail' },
   dish: { name: 'satellite dish', title: 'can you hear me now?', mutation: 'echo', part: 'head', animals: ['hare'], how: 'echolocation on an Arctic hare head' },
   metal: { name: 'full metal armadillo', title: 'tanks a lot', mutation: 'plates', part: 'body', animals: ['armadillo'], how: 'plates on an armadillo body' },
-  beams: { name: 'high beams', title: 'lights, camel, action', mutation: 'glow', part: 'body', animals: ['camel'], how: 'flash organs on a camel body' },
+  beams: { name: 'high beams', title: 'lights, camel, action', mutation: 'glow', part: 'body', animals: ['camel'], how: 'lantern skin on a camel body' },
   bolt: { name: 'bull lightning', title: 'mess with the bull, get the volts', mutation: 'shock', part: 'head', animals: ['bull'], how: 'shock pads with a longhorn head' },
   neck: { name: 'turtleneck', title: 'needs ironing', mutation: 'skin', part: 'head', animals: ['giraffe'], how: 'loose skin with a giraffe head' },
   kiss: { name: 'kiss of death', title: "I licked it, it's mine", mutation: 'venom', part: 'head', animals: ['anteater'], how: 'venom on an anteater head' },

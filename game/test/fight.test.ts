@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { RULES } from '../src/rules/balance.ts';
 import { born, moveOf, purebred } from '../src/rules/creature.ts';
-import { begin, fighter, takeTurn, usable } from '../src/rules/fight.ts';
+import { begin, fighter, takeTurn } from '../src/rules/fight.ts';
+import { usable } from '../src/rules/mind.ts';
 import type { Fight, FightEvent, Fighter } from '../src/rules/fight.ts';
 import { forecast, strength } from '../src/rules/force.ts';
 import type { MoveId, MutationId } from '../src/rules/moves.ts';
-import { species } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { check, landed, SEEDS, strikes, turn } from './arena.ts';
 
@@ -22,13 +22,12 @@ const mover = (event: ReturnType<typeof firstMove>) => (event?.kind === 'move' ?
 const armored = (_: Fighter, them: Fighter) => { them.mods.defense = 2; };
 const headShare = landed({ you: 'dog', move: 'bite', aim: 'head' });
 const torn = (move: MoveId) => {
-  const { fight, yours } = landed({ you: 'hyena', move, aim: 'legs', prepare: ({ you }) => { you.charge[move] = 1; } });
+  const { fight, yours } = landed({ you: 'daeodon', move, aim: 'legs', prepare: ({ you, foe }) => { you.charge[move] = RULES.full; you.mods.attack = -4; foe.mods.defense = 4; } }); // too weak to break the leg outright
   return (1 - fight.foe.parts.legs) / yours.damage;
 };
 const ripAt = (legs: number) => landed({ you: 'boar', move: 'special', aim: 'legs', prepare: ({ foe }) => { foe.parts.legs = legs; } }).yours.damage;
 const half = (me: Fighter) => { me.hp = 0.5; };
 const weak = (_: Fighter, them: Fighter) => { them.hp = 0.5; };
-const charged = (charge: number) => (me: Fighter) => { me.charge.special = charge; };
 const angry = (me: Fighter) => { me.status.rage = 2; };
 const misses = (blind: number) => SEEDS.filter((seed) => turn({ you: 'dog', move: 'bite', prepare: ({ you }) => { you.status.blind = blind; } }, seed).yours?.result === 'dodged').length;
 const aimsAt = (id: SpeciesId) => new Set(SEEDS.map((seed) => {
@@ -39,14 +38,13 @@ const aimsAt = (id: SpeciesId) => new Set(SEEDS.map((seed) => {
   takeTurn({ seed }, fight, { move: 'guard', aim: 'body', focus: false });
   return fight.intent.aim;
 }));
-const answer = (head: number) => landed({ you: 'cougar', move: 'special', aim: 'head', foeMove: 'bite', prepare: ({ foe }) => { foe.parts.head = head; } }).theirs?.result;
+const answer = (head: number) => landed({ you: 'cheetah', move: 'bite', aim: 'head', foeMove: 'bite', prepare: ({ foe }) => { foe.parts.head = head; } }).theirs?.result;
 const caught = (stale: number) => SEEDS.filter((seed) => turn({ you: 'arcticfox', foe: 'bison', move: 'special', foeMove: 'bite', prepare: ({ you }) => { you.stale = stale; } }, seed).theirs?.result === 'hit').length;
 const pounce = (now: number) => landed({ you: 'tiger', move: 'bite', prepare: (fight) => { fight.turn = now; } }).yours.damage;
-const missed = (foe: SpeciesId) => SEEDS.filter((seed) => turn({ you: 'wolf', foe, move: 'bite' }, seed).yours?.result === 'dodged').length;
 const after = (result: string) => SEEDS.map((seed) => turn({ you: 'hare', foe: 'bison', move: 'guard', foeMove: 'bite', prepare: ({ you }) => { you.charge.guard = RULES.full; } }, seed)).find(({ theirs }) => theirs?.result === result)?.fight.you.charge.bite;
 const blow = (sneak: number) => landed({ you: 'opossum', move: 'bite', prepare: ({ you }) => { you.sneak = sneak; } });
 const grown = (id: MutationId, side: 'you' | 'foe') => (fight: Fight): void => { fight[side].creature.mutations.push(id); };
-const interrupted = (foe: SpeciesId) => landed({ you: 'cougar', foe, move: 'special', aim: 'head', foeMove: 'bite', prepare: (fight) => { fight.foe.parts.head = 0.01; } });
+const interrupted = (foe: SpeciesId) => landed({ you: 'cheetah', foe, move: 'bite', aim: 'head', foeMove: 'bite', prepare: (fight) => { fight.foe.parts.head = 0.01; } });
 const theirResult = (events: readonly FightEvent[]) => strikes(events).find(({ by }) => by === 'foe')?.result;
 const slips = (move: MoveId, id: MutationId) => SEEDS.filter((seed) => turn({ you: 'bison', move, prepare: grown(id, 'foe') }, seed).yours?.result === 'dodged').length;
 const aimed = (aim: 'head' | 'body') => landed({ you: 'dog', move: 'bite', aim, secret: 'eyes' }).yours.damage;
@@ -54,16 +52,16 @@ const feints = (mutations: MutationId[]) => SEEDS.filter((seed) => {
   const { intent } = begin({ seed }, fighter(born(purebred('dog'), 0, mutations), 'player'), fighter(born(purebred('mammoth')), 'boss'));
   return intent.shown !== intent.move;
 }).length;
-const hareDodges = (move: MoveId) => SEEDS.filter((seed) => turn({ you: 'anteater', foe: 'hare', move }, seed).yours?.result === 'dodged').length;
+const hareDodges = (move: MoveId) => SEEDS.filter((seed) => turn({ you: 'gigantopithecus', foe: 'hare', move, prepare: ({ you }) => { you.charge.special = RULES.full; } }, seed).yours?.result === 'dodged').length;
 
 // ---------- knobs ----------
-check('haste: a leap beats a hare, an ice breaker loses a tie', () => {
-  assert.equal(mover(firstMove('cougar', 'hare', 'bite')), 'foe');
-  assert.equal(mover(firstMove('cougar', 'hare', 'special')), 'you');
-  assert.equal(mover(firstMove('polarbear', 'mammoth', 'bite')), 'you');
-  assert.equal(mover(firstMove('polarbear', 'mammoth', 'special')), 'foe');
+check('haste: a snow dive beats a hare, a horn charge comes last', () => {
+  assert.equal(mover(firstMove('arcticfox', 'hare', 'bite')), 'foe');
+  assert.equal(mover(firstMove('arcticfox', 'hare', 'special')), 'you');
+  assert.equal(mover(firstMove('sable', 'rhino', 'bite')), 'you');
+  assert.equal(mover(firstMove('rhino', 'mammoth', 'special')), 'foe');
 });
-check('sure: a hooked hug ignores how well a hare dodges, a bite does not', () => {
+check('sure: a grab ignores how well a hare dodges, a bite does not', () => {
   assert.ok(hareDodges('special') < SEEDS.length * 0.12 && hareDodges('bite') > SEEDS.length * 0.15, `${hareDodges('special')} and ${hareDodges('bite')}`);
 });
 // How often each side's bite is dodged by a hare, at a given charge.
@@ -81,7 +79,7 @@ check('the forecast is exactly the damage a clean hit does: aim, focus, ambush, 
   ] as const;
   for (const [you, move, aim, focus] of plans) for (const first of [0, 4]) {
     const ready = (seed: number) => {
-      const fight = begin({ seed }, fighter({ ...born(purebred(you)), secret: 'stampede' }, 'player'), fighter(born(purebred('moose')), 'player'));
+      const fight = begin({ seed }, fighter({ ...born(purebred(you)), secret: move === 'special' ? null : 'stampede' }, 'player'), fighter(born(purebred('moose')), 'player'));
       Object.assign(fight, { turn: first, intent: { move: 'call', shown: 'call', aim: 'body', focus: false } });
       Object.assign(fight.foe.parts, { head: 0.6, legs: 0.6 });
       fight.you.streak = first;
@@ -100,27 +98,22 @@ check('raw: a cliff pounce does not care about defense', () => {
 check('aiming at a part costs damage to health', () => { close(headShare.yours.damage / landed({ you: 'dog', move: 'bite' }).yours.damage, RULES.aimed); });
 check('maim and splash: more harm to the part, or to a second one', () => {
   close(torn('special') / torn('bite'), 2);
-  const { parts } = landed({ you: 'mammoth', move: 'special', aim: 'head' }).fight.foe;
+  const { parts } = landed({ you: 'mammoth', move: 'special', aim: 'head', prepare: ({ you }) => { you.charge.special = RULES.full; } }).fight.foe;
   assert.ok(parts.head < 1 && parts.legs < 1 && parts.tail === 1);
 });
 check('opening: a tusk rip doubles down on a hurt part', () => {
   close(ripAt(0.5) / ripAt(1), 1.5);
 });
-check('healthy, finish, surge and grit each follow their own condition', () => {
-  close(power('bison', 'special') / power('bison', 'special', half), 1.6 / 1.3);
+check('healthy, finish and hurt pride each follow their own condition', () => {
+  close(power('bison', 'special') / power('bison', 'special', half), 1.3 / 1.15);
   close(power('gorilla', 'leg', weak) / power('gorilla', 'leg'), 1.2);
-  close(power('hippo', 'special', charged(6)) / power('hippo', 'special', charged(5)), (1.4 / 1.25) * 1.8);
-  close(power('wolverine', 'bite', half) / power('wolverine', 'bite'), 1 + RULES.grit / 2);
+  close(power('wolverine', 'bite', half) / power('wolverine', 'bite'), 1 + RULES.sore.step);
 });
 check('drain: a trunk throw empties their charge', () => {
   assert.equal(landed({ you: 'elephant', move: 'special' }).yours.after.foe.charge.bite, 1);
 });
-check('dazzle: stripes make every blow likelier to miss', () => {
-  assert.equal(species('zebra').stats.dodge, species('snowleopard').stats.dodge - 1);
-  assert.ok(missed('zebra') > missed('cougar'));
-});
-check('zigzag: a hare that dodges charges its moves', () => {
-  assert.equal(after('dodged'), RULES.start + 1 + 2 * RULES.zigzag);
+check('zigzag: a hare that dodges charges its moves fully', () => {
+  assert.equal(after('dodged'), RULES.full);
   assert.equal(after('guarded'), RULES.start + 1 + RULES.counter);
 });
 const last = (id: SpeciesId, rank: 'player' | 'prey' | 'boss'): number => fighter(born(purebred(id)), rank).last;
@@ -193,7 +186,8 @@ check('an attack stopped that way costs that one attack and does not stun', () =
   assert.equal(fight.foe.status.stun, 0);
   fight.intent = { move: 'bite', shown: 'bite', aim: 'body', focus: false };
   fight.foe.charge.bite = RULES.full;
-  assert.equal(theirResult(takeTurn({ seed: 1 }, fight, { move: 'call', aim: 'body', focus: false })), 'hit');
+  const next = SEEDS.map((seed) => theirResult(takeTurn({ seed }, structuredClone(fight), { move: 'call', aim: 'body', focus: false })));
+  assert.ok(next.includes('hit') && next.every((result) => result === 'hit' || result === 'dodged'));
 });
 check('unsuspecting: the enemy loses the first turn and only the first', () => {
   const dice = { seed: 3 };

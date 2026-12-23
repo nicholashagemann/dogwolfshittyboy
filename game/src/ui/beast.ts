@@ -1,6 +1,6 @@
 import { draw, geneOf, reachOf, SHEET } from '../art/animal.ts';
 import { bayer, WORLD } from '../places/plot.ts';
-import type { Anchors, Reach } from '../art/animal.ts';
+import type { Anchors, Gone, Pose, Reach } from '../art/animal.ts';
 import type { Creature } from '../rules/creature.ts';
 import type { Part, Status } from '../rules/moves.ts';
 import { makeCanvas } from './brush.ts';
@@ -11,7 +11,7 @@ import type { Stage } from './motion.ts';
 
 // One animal standing in the world.
 export type Beast = {
-  readonly x: number; readonly flip: boolean; readonly creature: Creature; readonly broken: readonly Part[]; readonly growth: number; readonly lunge: number;
+  readonly x: number; readonly flip: boolean; readonly creature: Creature; readonly broken: readonly Gone[]; readonly growth: number; readonly lunge: number;
   readonly stage: Stage; readonly flash: boolean; readonly mark: Part | null; readonly glint: boolean;
   readonly down: boolean; readonly moods: readonly Status[]; readonly shade: Shade | null;
 };
@@ -66,10 +66,13 @@ const sparkle = (brush: Brush, x: number, y: number): void => {
 // Every animal goes through this one sheet. Kept off the graphics chip, or Safari mixes up one animal with the next.
 const sheet = makeCanvas(SHEET.w, SHEET.h);
 const onSheet = sheet.getContext('2d', { willReadFrequently: true });
-const stamp = ({ context }: Brush, { creature, broken, growth, stage, flash, down, shade }: Beast, at: number, facing: number, { shift, drop }: Sheet): Anchors => {
+// Shed antlers stay where they fell while the animal lunges, jumps or turns around.
+const left = ({ x, flip, stage }: Beast, at: number, facing: number): Pick<Pose, 'stay' | 'about' | 'lift'> => ({ stay: (x - at) * facing, about: facing * (flip ? -1 : 1), lift: Math.round(stage.rise) });
+const stamp = ({ context }: Brush, beast: Beast, at: number, facing: number, { shift, drop }: Sheet): Anchors => {
+  const { creature, broken, growth, stage, flash, down, shade } = beast;
   const out: Anchors = {};
   const gene = geneOf(creature, broken);
-  const pixels = draw({ ...gene, size: (gene.size ?? 1) * growth }, { ...(down ? { fallen: true } : stage), flip: facing < 0, shift, drop, out });
+  const pixels = draw({ ...gene, size: (gene.size ?? 1) * growth }, { ...(down ? { fallen: true } : { ...stage, ...left(beast, at, facing) }), flip: facing < 0, shift, drop, out });
   const tint = flash ? FLASH : shade;
   if (tint !== null || stage.fade > 0) treat(pixels, tint, stage.fade);
   onSheet?.putImageData(new ImageData(pixels, SHEET.w, SHEET.h), 0, 0);

@@ -1,6 +1,6 @@
 import { oddsOf } from '../rules/aim.ts';
 import { RULES } from '../rules/balance.ts';
-import { inflicts, levelOf, moveOf, perk, ripeOf } from '../rules/creature.ts';
+import { goalsOf, inflicts, levelOf, moveOf, perk, ripeOf } from '../rules/creature.ts';
 import type { Creature } from '../rules/creature.ts';
 import type { Fight, Fighter, Plan } from '../rules/fight.ts';
 import { concentrate } from '../rules/focus.ts';
@@ -12,7 +12,7 @@ import { points } from './points.ts';
 import { pushed, signed } from './tags.ts';
 
 // What a move does besides damage: a word for its card and a few more for when you point at it. Both come from the move's own numbers, so they cannot drift from the rules.
-type Fact = { readonly short: string; readonly words: string; readonly status?: Status };
+type Fact = { readonly short: string; readonly words: string; readonly status?: Status; readonly needs?: number }; // needs: the charge it takes, if it is no status
 const HARMS: Readonly<Record<Status, string>> = { bleed: 'bleeds', poison: 'poisons', stun: 'stuns', blind: 'blinds', fear: 'frightens', rage: 'enrages' };
 
 // In the order they matter.
@@ -20,7 +20,8 @@ const KNOBS: readonly { readonly short: string; readonly when: (move: FullMove) 
   { short: 'goes first', when: ({ haste }) => haste === 1, words: () => 'goes first' },
   { short: 'goes last', when: ({ haste }) => haste < 0, words: () => 'goes last' },
   { short: "can't be hit", when: ({ stance }) => stance === 'hidden', words: () => 'nothing can hit you this turn' },
-  { short: 'guards too', when: ({ stance }) => stance === 'covered', words: () => 'guards too' },
+  { short: 'guards too', when: ({ stance }) => stance === 'covered' || stance === 'rolled', words: () => 'guards too' },
+  { short: 'hits body', when: ({ wide }) => wide > 0, words: () => 'always hits the body' },
   { short: 'breaks guard', when: ({ breach }) => breach > 0, words: () => 'ignores guard' },
   { short: 'ignores dodge', when: ({ sure }) => sure > 0, words: () => 'ignores dodge' },
   { short: 'hurts legs', when: ({ splash }) => splash !== undefined, words: ({ splash = '' }) => `also hurts the ${splash}` },
@@ -28,8 +29,10 @@ const KNOBS: readonly { readonly short: string; readonly when: (move: FullMove) 
   { short: 'breaks parts', when: ({ maim }) => maim > 0, words: () => 'breaks parts' },
   { short: 'tears wounds', when: ({ opening }) => opening > 0, words: () => 'worse on a hurt part' },
   { short: 'finishes', when: ({ finish }) => finish > 0, words: () => 'harder on a weak enemy' },
+  { short: 'finishes', when: ({ easy }) => easy > 0, words: () => 'harder on an enemy below half health' },
   { short: 'best healthy', when: ({ healthy }) => healthy > 0, words: () => 'stronger while healthy' },
-  { short: 'best full', when: ({ surge }) => surge > 0, words: () => 'monstrous at full charge' },
+  { short: 'heals you', when: ({ feeds }) => feeds > 0, words: () => 'heals you by a small part of the damage' },
+  { short: 'holds', when: ({ grip }) => grip > 0, words: () => 'the enemy cannot dodge next turn' },
   { short: 'drains', when: ({ drain }) => drain > 0, words: ({ drain }) => `its moves lose ${drain} charge` },
 ];
 
@@ -45,6 +48,11 @@ const shifts = ({ you, foe }: Duel, { sap, lift }: FullMove, times: number): Fac
     });
   });
 
+// What a signature move does at full charge only.
+const atItsPeak = (move: FullMove): Fact[] => {
+  const full: FullMove = { ...move, ...move.peak };
+  return KNOBS.filter(({ when }) => when(full) && !when(move)).map(({ short, words }) => ({ short, words: `${words(full)} at full charge`, needs: RULES.full }));
+};
 const factsOf = (duel: Duel, id: MoveId): Fact[] => {
   const { creature } = duel.you;
   const move = moveOf(creature, id);
@@ -52,7 +60,7 @@ const factsOf = (duel: Duel, id: MoveId): Fact[] => {
   return [
     ...inflicts(creature, id).map((status) => ({ short: HARMS[status], status, words: `${HARMS[status]} at ${ripeOf(creature, id, status)} charge` })),
     ...(move.self === undefined ? [] : [{ short: `you ${move.self}`, words: `then you ${move.self}` }]),
-    ...KNOBS.filter(({ when }) => when(move)).map(({ short, words }) => ({ short, words: words(move) })),
+    ...atItsPeak(move), ...KNOBS.filter(({ when }) => when(move)).map(({ short, words }) => ({ short, words: words(move) })),
     ...shifts(duel, move, id === 'call' ? 1 + perk(creature, 'loudmouth') : 1),
   ];
 };
@@ -61,7 +69,7 @@ const CALLED: Readonly<Record<string, string>> = { howl: 'your blows get stronge
 const plainly = (creature: Creature, id: MoveId, facts: readonly Fact[]): string => {
   const { special } = species(creature.genome.special);
   const [first] = inflicts(creature, id);
-  if (id === 'special') return special.text + (first === undefined ? '' : ` (needs ${ripeOf(creature, id, first)} charge)`);
+  if (id === 'special') return special.text + (first === undefined || special.text.includes('full charge') ? '' : ` (needs ${ripeOf(creature, id, first)} charge)`);
   if (id === 'guard') return 'goes first; stops attacks of its charge or less for 1 focus; halves the rest, no focus';
   const call = id === 'call' ? CALLED[moveOf(creature, id)?.name ?? ''] : undefined;
   const said = [...facts.map(({ words }) => words).slice(0, 3), ...(call === undefined ? [] : [call])];
@@ -83,8 +91,9 @@ export const hintFor = (duel: Duel, id: MoveId): string => plainly(duel.you.crea
 // Kills with this move since its last level, and how many the next one takes. None at the top.
 export const killsFor = (creature: Creature, id: MoveId): readonly [made: number, all: number] => {
   const level = levelShown(creature, id);
-  const goal = RULES.kills[level - 1];
-  const from = RULES.kills[level - 2] ?? 0;
+  const goals = goalsOf(creature);
+  const goal = goals[level - 1];
+  const from = goals[level - 2] ?? 0;
   return goal === undefined ? [0, 0] : [creature.xp[id] - from, goal - from];
 };
 
@@ -101,4 +110,4 @@ export const powerOf = (you: Fighter, id: MoveId, focus: boolean): string => {
 // Everything it does besides damage, most important first. needs: the charge at which it takes hold.
 export type Effect = { readonly word: string; readonly status: Status | null; readonly needs: number };
 export const effectsFor = (duel: Duel, id: MoveId): Effect[] =>
-  factsOf(duel, id).map(({ short, status }) => ({ word: short, status: status ?? null, needs: status === undefined ? 0 : ripeOf(duel.you.creature, id, status) }));
+  factsOf(duel, id).map(({ short, status, needs = 0 }) => ({ word: short, status: status ?? null, needs: status === undefined ? needs : ripeOf(duel.you.creature, id, status) }));
