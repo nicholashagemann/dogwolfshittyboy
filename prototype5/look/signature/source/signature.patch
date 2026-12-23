@@ -10,33 +10,8 @@ index fe308ad..87efb4d 100644
 +export { draw, handsOf } from '../../../prototype5/beast.js';
  export { feast, FEAST, remains } from '../../../prototype5/feast.js';
  export { lick, LICK } from '../../../prototype5/lick.js';
-diff --git a/game/src/rules/fight.ts b/game/src/rules/fight.ts
-index 0db5924..0516152 100644
---- a/game/src/rules/fight.ts
-+++ b/game/src/rules/fight.ts
-@@ -41,7 +41,7 @@ export type Fight = { readonly you: Fighter; readonly foe: Fighter; intent: Inte
- 
- type Result = 'hit' | 'guarded' | 'dodged' | 'done' | 'broken' | 'stunned';
- export type FightEvent = { readonly after: Fight } & (
--  | { readonly kind: 'move'; readonly by: Side; readonly id: MoveId; readonly move: FullMove; readonly aim: Part; readonly result: Result; readonly damage: number; readonly critical: boolean }
-+  | { readonly kind: 'move'; readonly by: Side; readonly id: MoveId; readonly move: FullMove; readonly aim: Part; readonly result: Result; readonly damage: number; readonly critical: boolean; readonly full: boolean } // full: struck with a full charge
-   | { readonly kind: 'status'; readonly on: Side; readonly status: Status }
-   | { readonly kind: 'harm'; readonly on: Side; readonly from: 'bleed' | 'poison' | 'thorns' }
-   | { readonly kind: 'ruse'; readonly on: 'you' } // it only played dead, and gets away
-@@ -139,9 +139,10 @@ const perform = (table: Table, by: Side, plan: Plan, whole: Fighter['parts']): v
-   const me = table.fight[by];
-   const move = moveOf(me.creature, plan.move);
-   if (move === null) throw new Error(`no ${plan.move} to use`);
-+  const full = me.charge[plan.move] === RULES.full;
-   const { result, damage, critical, saved } = attempt(table, { by, plan, move }, whole);
-   if (result === 'stunned') me.status.stun = 0;
--  table.events.push({ kind: 'move', by, id: plan.move, move, aim: plan.aim, result, damage, critical, ...snap(table) });
-+  table.events.push({ kind: 'move', by, id: plan.move, move, aim: plan.aim, result, damage, critical, full, ...snap(table) });
-   if (saved) stand(table, other(by));
-   if (result === 'hit' || result === 'done') follow(table, by, plan.move, move);
- };
 diff --git a/game/src/sound/voices.ts b/game/src/sound/voices.ts
-index 8d49c3a..25394d8 100644
+index 8d49c3a..e40609f 100644
 --- a/game/src/sound/voices.ts
 +++ b/game/src/sound/voices.ts
 @@ -29,7 +29,7 @@ const CALLS: Readonly<Record<SpeciesId, VoiceName>> = {
@@ -44,7 +19,7 @@ index 8d49c3a..25394d8 100644
  };
  const MADE_BY: Readonly<Record<MotionName, VoiceName | 'own'>> = {
 -  bite: 'bite', snap: 'bite', hamstring: 'bite', chomp: 'chomp', nip: 'nip', swipe: 'claw', flurry: 'claw', maul: 'maul', rampage: 'maul', vanish: 'vanish',
-+  bite: 'bite', snap: 'bite', hamstring: 'bite', chomp: 'chomp', nip: 'nip', swipe: 'claw', flurry: 'claw', maul: 'maul', grabbed: 'maul', grab: 'maul', rampage: 'maul', vanish: 'vanish',
++  bite: 'bite', snap: 'bite', hamstring: 'bite', chomp: 'chomp', nip: 'nip', swipe: 'claw', flurry: 'claw', maul: 'maul', grabbed: 'maul', grab: 'maul', cleaved: 'maul', cleave: 'claw', stabbed: 'chomp', stab: 'bite', crushed: 'chomp', crush: 'chomp', raked: 'gore', rake: 'gore', tusked: 'gore', tusks: 'gore', rampage: 'maul', vanish: 'vanish',
    punch: 'punch', buck: 'kick', chop: 'kick', stomp: 'stomp', slam: 'slam', crash: 'slam', rump: 'slam', butt: 'butt', pounce: 'pounce', hook: 'gore', charge: 'gore',
    beat: 'drum', spray: 'spray', guard: 'guard', howl: 'own', moonsong: 'own', roar: 'own', growl: 'own', glare: 'own',
  };
@@ -101,20 +76,21 @@ index 0000000..f79056f
 +  }
 +};
 diff --git a/game/src/ui/duel.ts b/game/src/ui/duel.ts
-index ad441e4..5e32d39 100644
+index a048f32..c003bd0 100644
 --- a/game/src/ui/duel.ts
 +++ b/game/src/ui/duel.ts
 @@ -1,4 +1,4 @@
 -import { woundsOf } from '../art/animal.ts';
 +import { geneOf, woundsOf } from '../art/animal.ts';
  import { moveOf, movesOf, perk, statOf, titleOf } from '../rules/creature.ts';
- import { isCalm } from '../rules/fight.ts';
- import { standsOf } from '../rules/lives.ts';
-@@ -10,14 +10,16 @@ import { RULES } from '../rules/balance.ts';
+ import { canAim } from '../rules/aim.ts';
+ import { isCalm } from '../rules/mind.ts';
+@@ -11,14 +11,17 @@ import { RULES } from '../rules/balance.ts';
  import { PARTS, TELLS } from '../rules/moves.ts';
  import type { MoveId, Part } from '../rules/moves.ts';
  import type { Beast } from './beast.ts';
-+import { heldBy } from './grip.ts';
++import { heldBy, stepFor } from './grip.ts';
++import type { Grip } from './grip.ts';
  import { FIELD, pivot, standFor, toScreen, zoomFor } from './camera.ts';
  import type { Stand } from './camera.ts';
 +import { brewOf } from './brew.ts';
@@ -128,7 +104,7 @@ index ad441e4..5e32d39 100644
  import { oddsOf } from '../rules/aim.ts';
  import { effectsFor, hintFor, killsFor, levelShown, oddsIn, powerOf } from './facts.ts';
  import type { Effect } from './facts.ts';
-@@ -65,7 +67,7 @@ const moveCard = (allowed: readonly Action[], fight: Fight, choice: Choice, id:
+@@ -64,7 +67,7 @@ const moveCard = (allowed: readonly Action[], fight: Fight, choice: Choice, id:
  };
  
  const mannerOf = ({ foe, intent: { shown } }: Fight): { readonly doing: Doing; readonly words: string } =>
@@ -137,7 +113,7 @@ index ad441e4..5e32d39 100644
  
  // Each part of the enemy can be pressed where it is on the screen. Parts close together get smaller buttons, so none hides another.
  type Point = readonly [number, number];
-@@ -105,6 +107,10 @@ const controls = (game: Game, { you, foe }: Fight, choice: Choice, boxes: Return
+@@ -104,6 +107,10 @@ const controls = (game: Game, { you, foe }: Fight, choice: Choice, boxes: Return
  ];
  
  // Pointing at the heart on a plate, or at a label under it, says what it is.
@@ -148,7 +124,7 @@ index ad441e4..5e32d39 100644
  const signs = (x: number, fighter: Fighter): Widget[] => [
    ...(standsOf(fighter.creature, fighter.rank) === 0 ? [] : [{ box: [x + 114, 25, 15, 12], hint: 'last stand: survives one killing blow' } as const]), ...tagsOf(fighter, x),
  ].map(({ box, hint }): Widget => ({ kind: 'spot', box, label: '', hint, press: null, on: false })).concat(livesSpots(fighter, x));
-@@ -115,14 +121,17 @@ const STILL: ReadonlySet<Doing['kind']> = new Set(['waiting', 'threatening']);
+@@ -114,14 +121,19 @@ const STILL: ReadonlySet<Doing['kind']> = new Set(['waiting', 'threatening']);
  const NIGHT = { you: { colour: [70, 20, 26], amount: 0.55 }, foe: { colour: [12, 7, 16], amount: 0.96 } } as const;
  // Fear shows as a tremble of one pixel, only while it stands waiting, so it is never mistaken for a stance.
  const tremble = (fear: number, { doing, calm, tick }: Showing): number => Number(fear > 0 && doing === null && !calm && tick % 4 === 0);
@@ -158,7 +134,9 @@ index ad441e4..5e32d39 100644
 +  (doing.foe.kind === 'taking' ? ['foe', 'you'] as const : ['you', 'foe'] as const).map((side) => { // whoever is picked up is behind the hands
      const { x, growth } = stand[side];
 +    const does = doing[side];
-+    const { shift, ...held } = does.kind === 'taking' ? heldBy({ stand, by: other(side), gene: geneOf(fight[other(side)].creature) }, does.motion, does.t) : { shift: 0 };
++    const gripOf = (by: Side): Grip => ({ stand, by, gene: geneOf(fight[by].creature) });
++    const step = does.kind === 'acting' ? stepFor(gripOf(side), does.motion, does.t) : 0;
++    const { shift, ...held } = does.kind === 'taking' ? heldBy(gripOf(other(side)), does.motion, does.t) : { shift: step };
      const { tick, flash } = showing;
      const { creature, hp, status } = fight[side];
      return {
@@ -169,7 +147,7 @@ index ad441e4..5e32d39 100644
        down: doing[side].kind === 'fallen', moods: dark === 0 && STILL.has(doing[side].kind) ? shownMoods(status, tick) : [], shade: dark > 0 ? { ...NIGHT[side], amount: NIGHT[side].amount * dark } : null,
      };
    });
-@@ -150,7 +159,7 @@ export const fightPage = (game: Game, scene: At<'fight'>, choice: Choice, showin
+@@ -149,7 +161,7 @@ export const fightPage = (game: Game, scene: At<'fight'>, choice: Choice, showin
        { kind: 'plate', x: 118, fighter: you, level: levelIn(run) },
        { kind: 'plate', x: 336, fighter: foe, level: levelIn(run) },
        chip([273, 25, 40, 22], { title: '', icon: 'compare', label: '', hint: 'compare stats', on: choice.compare, press: { kind: 'compare' } }),
@@ -180,39 +158,68 @@ index ad441e4..5e32d39 100644
        ...(idle ? controls(game, fight, choice, boxes) : []),
 diff --git b/game/src/ui/grip.ts b/game/src/ui/grip.ts
 new file mode 100644
-index 0000000..fda7b98
+index 0000000..6f4e3a8
 --- /dev/null
 +++ b/game/src/ui/grip.ts
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,56 @@
 +import { handsOf } from '../art/animal.ts';
 +import type { Gene } from '../art/animal.ts';
 +import type { Side } from '../rules/fight.ts';
 +import { pivot } from './camera.ts';
 +import type { Stand, Standing } from './camera.ts';
 +import { poseFor } from './motion.ts';
++import { motion } from './motions.ts';
 +import type { MotionName } from './motions.ts';
 +
-+// A signature move can pick the enemy up. It hangs between the attacker's front paws, wherever its legs let them reach, by its own size.
++// A signature move can pick the enemy up. The attacker walks up until its front paws are around it; from then on the spot they hold stays between them.
 +export type Grip = { readonly stand: Stand; readonly by: Side; readonly gene: Gene }; // gene: the attacker's
 +type Held = { readonly shift: number; readonly rise: number; readonly over: boolean };
-+const DEEP = 12; // how far the paws reach over it
++const DEEP = 0.36; // how far past its nose the paws reach, as a share of what it has in front of its middle
++const CEILING = 215; // whoever would stick out above this is turned over sooner,
++const CLEAR = 36; // though not before it is well off the ground
 +const TOO_BIG = 1.7; // this many times taller than the attacker, and it only gets a yank
 +const YANK = 16;
 +const tall = ({ reach, growth }: Standing): number => reach.top * growth;
++const sidesOf = ({ stand, by }: Grip): readonly [me: Standing, it: Standing, d: number] => (by === 'you' ? [stand.you, stand.foe, 1] : [stand.foe, stand.you, -1]);
 +
-+export const heldBy = ({ stand, by, gene }: Grip, name: MotionName, t: number): Held => {
-+  const [me, it, d] = by === 'you' ? [stand.you, stand.foe, 1] : [stand.foe, stand.you, -1];
-+  const mine = poseFor({ kind: 'acting', motion: name, t }, 1, 0, 0);
-+  const { hold, lift, over, rise } = poseFor({ kind: 'taking', motion: name, t }, 1, 0, 0);
-+  if (tall(it) > tall(me) * TOO_BIG) return { shift: -YANK * hold * d, rise: 0, over: false };
-+  const [along, up] = handsOf(gene, mine).map((each) => each * me.growth);
-+  const paws = me.x + (mine.off * (mine.off > 0 ? stand.lunge : 1) + (mine.turned ? pivot(me.reach, me.growth) : 0) + (along ?? 0)) * d;
-+  const { front, back } = it.reach;
-+  const goal = paws + (front - Math.min(DEEP, (front + back) / 2)) * it.growth * d;
-+  return { shift: (goal - it.x) * hold, rise: rise + Math.max(0, (up ?? 0) - tall(it) / 2) * lift, over };
++// The frame in which the paws close, or -1 if this motion holds nobody.
++export const closesAt = (name: MotionName): number => motion(name).them?.find(([, { hold = 0 }]) => hold === 1)?.[0] ?? -1;
++
++type Paws = { readonly along: number; readonly up: number; readonly off: number };
++const pawsAt = ({ stand, gene, ...grip }: Grip, name: MotionName, t: number): Paws => {
++  const [me] = sidesOf({ stand, gene, ...grip });
++  const pose = poseFor({ kind: 'acting', motion: name, t }, 1, 0, 0);
++  const [along, up] = handsOf(gene, pose);
++  return { along: pose.off * (pose.off > 0 ? stand.lunge : 1) + (pose.turned ? pivot(me.reach, me.growth) : 0) + along * me.growth, up: up * me.growth, off: pose.off };
++};
++
++// How much further than usual the attacker goes, so that its paws close around the enemy where it stands.
++export const stepFor = (grip: Grip, name: MotionName, t: number): number => {
++  const closed = closesAt(name);
++  if (closed < 0) return 0;
++  const [me, it, d] = sidesOf(grip);
++  const there = pawsAt(grip, name, closed);
++  const { front } = it.reach;
++  const goal = (it.x - me.x) * d - front * (1 - DEEP) * it.growth;
++  return (goal - there.along) * d * Math.max(0, pawsAt(grip, name, t).off / there.off);
++};
++
++export const heldBy = (grip: Grip, name: MotionName, t: number): Held => {
++  const closed = closesAt(name);
++  const { hold, over: turned, rise } = poseFor({ kind: 'taking', motion: name, t }, 1, 0, 0);
++  if (closed < 0) return { shift: 0, rise, over: turned };
++  const [me, it, d] = sidesOf(grip);
++  if (t < closed) return { shift: 0, rise: 0, over: false };
++  if (tall(it) > tall(me) * TOO_BIG) return { shift: -YANK * hold * Math.min(1, (t - closed) / 2) * d, rise: 0, over: false };
++  const [then, now] = [pawsAt(grip, name, closed), pawsAt(grip, name, t)];
++  const up = now.up - then.up;
++  const over = turned || (up > CLEAR && up + tall(it) > CEILING);
++  const spot = over ? tall(it) - then.up : then.up; // the height of the held spot above whatever is lowest
++  const walked = stepFor(grip, name, t) - stepFor(grip, name, closed);
++  return { shift: ((now.along - then.along) * d + walked) * hold, rise: rise + Math.max(0, now.up - spot) * hold, over };
 +};
 diff --git a/game/src/ui/motion.ts b/game/src/ui/motion.ts
-index 7fec04b..3214b18 100644
+index 7fec04b..3c3530b 100644
 --- a/game/src/ui/motion.ts
 +++ b/game/src/ui/motion.ts
 @@ -1,5 +1,5 @@
@@ -222,13 +229,12 @@ index 7fec04b..3214b18 100644
  
  // Where an animal is and how it stands in one frame of whatever it is doing.
  type Reach = readonly [x: number, y: number, spin: number];
-@@ -8,18 +8,22 @@ export type Stage = Readonly<Record<'tick' | 'dy' | 'tilt' | 'head' | 'hx' | 'hy
+@@ -8,18 +8,21 @@ export type Stage = Readonly<Record<'tick' | 'dy' | 'tilt' | 'head' | 'hx' | 'hy
    readonly off: number; readonly rise: number; // how far it has lunged, and how high it is off the ground
    readonly turned: boolean; readonly glare: boolean; readonly quake: number;
    readonly fade: number; // 0 solid to 1 gone
 +  readonly over: boolean; // upside down
 +  readonly hold: number; // 0 on its own feet to 1 between the attacker's front paws
-+  readonly lift: number; // 0 on the ground to 1 as high as those paws
  };
  export type Doing =
    | { readonly kind: 'waiting' }
@@ -242,11 +248,11 @@ index 7fec04b..3214b18 100644
  const HURT: Change = { off: -8, tilt: -0.07, head: -0.2, jaw: 0.35 };
  const WEARY: Change = { dy: 3, head: 0.16, hy: 3 };
 -const AMOUNTS: readonly Amount[] = ['off', 'rise', 'dy', 'tilt', 'head', 'hx', 'hy', 'jaw', 'tail', 'turn', 'glare', 'quake', 'fade'];
-+const AMOUNTS: readonly Amount[] = ['off', 'rise', 'dy', 'tilt', 'head', 'hx', 'hy', 'jaw', 'tail', 'turn', 'glare', 'quake', 'fade', 'over', 'hold', 'lift'];
++const AMOUNTS: readonly Amount[] = ['off', 'rise', 'dy', 'tilt', 'head', 'hx', 'hy', 'jaw', 'tail', 'turn', 'glare', 'quake', 'fade', 'over', 'hold', 'shut'];
  const LIMBS: readonly Limb[] = ['paw', 'far', 'rear', 'rearFar'];
  const ease = (t: number): number => t * t * (3 - 2 * t);
  
-@@ -31,8 +35,7 @@ const blend = (from: Change, to: Change, t: number): Change => {
+@@ -31,8 +34,7 @@ const blend = (from: Change, to: Change, t: number): Change => {
    };
  };
  
@@ -256,7 +262,7 @@ index 7fec04b..3214b18 100644
    const next = keys.findIndex(([frame]) => frame > t);
    const [[start, from], [end, to]] = [keys[next - 1] ?? [0, {}], keys[next] ?? [1, {}]];
    return next < 0 ? {} : blend(from, to, ease((t - start) / (end - start)));
-@@ -41,8 +44,9 @@ const keyPose = (name: MotionName, t: number): Change => {
+@@ -41,8 +43,9 @@ const keyPose = (name: MotionName, t: number): Change => {
  const changeFor = (doing: Doing): Change => {
    switch (doing.kind) {
      case 'waiting': case 'fallen': return {};
@@ -268,16 +274,16 @@ index 7fec04b..3214b18 100644
      case 'leaving': return { off: -14 * doing.t, dy: -2 * (doing.t % 2), turn: Number(doing.turned === true) };
      case 'hurt': return HURT;
    }
-@@ -57,6 +61,6 @@ export const poseFor = (doing: Doing, hp: number, tick: number, phase: number):
+@@ -57,6 +60,6 @@ export const poseFor = (doing: Doing, hp: number, tick: number, phase: number):
    return {
      tick, off: sum('off'), rise: sum('rise'), dy: sum('dy'), tilt: sum('tilt'), head: sum('head'), hx: sum('hx'), hy: sum('hy'), jaw: sum('jaw'), tail: sum('tail'),
      paw: reach('paw'), far: reach('far'), rear: reach('rear'), rearFar: reach('rearFar'),
 -    turned: sum('turn') >= 0.5, glare: sum('glare') >= 0.5, quake: sum('quake'), fade: sum('fade'), blink: doing.kind === 'hurt' || (tick + phase) % 47 < 2,
-+    turned: sum('turn') >= 0.5, glare: sum('glare') >= 0.5, quake: sum('quake'), fade: sum('fade'), over: sum('over') >= 0.5, hold: sum('hold'), lift: sum('lift'), blink: doing.kind === 'hurt' || (tick + phase) % 47 < 2,
++    turned: sum('turn') >= 0.5, glare: sum('glare') >= 0.5, quake: sum('quake'), fade: sum('fade'), over: sum('over') >= 0.5, hold: sum('hold'), blink: doing.kind === 'hurt' || sum('shut') >= 0.5 || (tick + phase) % 47 < 2,
    };
  };
 diff --git a/game/src/ui/motions.ts b/game/src/ui/motions.ts
-index 6260eec..5113a35 100644
+index 6260eec..3051d99 100644
 --- a/game/src/ui/motions.ts
 +++ b/game/src/ui/motions.ts
 @@ -5,12 +5,13 @@ import type { MoveId, Part } from '../rules/moves.ts';
@@ -285,7 +291,7 @@ index 6260eec..5113a35 100644
  
  // Every way an animal can move, as key poses at twelve frames a second. The first pose is the tell: what it holds while it threatens, and where the attack starts.
 -export type Amount = 'off' | 'rise' | 'dy' | 'tilt' | 'head' | 'hx' | 'hy' | 'jaw' | 'tail' | 'turn' | 'glare' | 'quake' | 'fade';
-+export type Amount = 'over' | 'hold' | 'lift' | 'off' | 'rise' | 'dy' | 'tilt' | 'head' | 'hx' | 'hy' | 'jaw' | 'tail' | 'turn' | 'glare' | 'quake' | 'fade';
++export type Amount = 'over' | 'hold' | 'shut' | 'off' | 'rise' | 'dy' | 'tilt' | 'head' | 'hx' | 'hy' | 'jaw' | 'tail' | 'turn' | 'glare' | 'quake' | 'fade';
  export type Limb = 'paw' | 'far' | 'rear' | 'rearFar'; // near and far front foot, near and far hind foot
  export type Change = Partial<Record<Amount, number>> & Partial<Record<Limb, readonly number[]>>; // a foot moves x, y and turns
  type Key = readonly [frame: number, pose: Change];
@@ -302,42 +308,98 @@ index 6260eec..5113a35 100644
  const BEATING = { tilt: -0.34, head: -0.1, jaw: 0.4 };
 +const REACHING = { tilt: -0.14, head: 0.06, paw: [30, -30], far: [6, 0], jaw: 0.15 }; // one paw out, still on the other three
 +const OPEN = { tilt: -0.4, head: 0.12, paw: [34, -58], far: [40, -70], jaw: 0.35 };
-+const HUGGED = { off: 92, tilt: -0.16, head: 0.1, paw: [40, -50], far: [44, -62], jaw: 0.2 };
++const GRIPPED = { off: 84, dy: 5, tilt: 0.06, head: 0.14, hy: 3, paw: [36, -16], far: [44, -20], jaw: 0.3 };
 +const HOISTED = { off: 70, tilt: -0.42, head: -0.1, paw: [30, -84], far: [38, -90], jaw: 0.6 };
 +const SLAMMED = { off: 84, dy: 8, tilt: 0.12, head: 0.2, hy: 4, paw: [30, -8], far: [36, -10], jaw: 0.7 };
  const SPRAYING = { turn: 1, off: 34, tilt: 0.16, head: 0.1, tail: 1.1 };
  
  const LOW = { off: 70, dy: 11, tilt: 0.16, head: 0.28, hx: 8, hy: 24, tail: 0.3 };
-@@ -62,6 +68,14 @@ const MOTIONS = {
+@@ -32,6 +38,15 @@ const TOWERING = { tilt: -0.52, head: 0.24, hx: 0, paw: [16, -62], far: [14, -54
+ const TEARING = { off: 62, tilt: -0.06, dy: 4, head: 0.1, jaw: 0.75, glare: 1 };
+ const POUNCED = { off: 82, rise: 12, tilt: 0.12, paw: [22, -22], far: [18, -12], rear: [-8, -5, 0.4], rearFar: [-6, -4, 0.4], jaw: 0.5 };
+ 
++// The wind-ups of the signature moves at full charge, and what they hold on to.
++const FANGED = { tilt: -0.4, head: -0.16, hy: -2, paw: [16, -50], far: [12, -40], jaw: 1, glare: 1 };
++const PINNING = { off: 112, dy: 5, tilt: 0.14, head: 0.42, hy: 12, hx: 6, jaw: 0.35, paw: [24, -6], far: [18, -2] };
++const RAKING = { head: 0.86, hy: 20, hx: 4, dy: 8, tilt: 0.12, paw: [10, -2], glare: 1 };
++const TRUMPETING = { tilt: -0.2, head: -0.42, hy: -6, paw: [12, -32], jaw: 0.5, glare: 1 };
++const GAPING = { tilt: -0.14, head: -0.5, hy: -6, hx: -4, dy: 2, jaw: 1, glare: 1 };
++const CLAMPED = { off: 98, dy: 2, hx: 6, jaw: 0.12 };
++const LOOMING = { tilt: -0.54, head: 0.3, paw: [8, -72], far: [22, -80], jaw: 0.6, glare: 1 };
++
+ const MOTIONS = {
+   // mouths
+   bite: { gesture: 'bite', hit: 7, keys: [[0, { head: 0.24, hy: 15, hx: 8, jaw: 0.24, tilt: 0.05, dy: 2 }], [3, { off: -9, dy: 5, tilt: 0.04, head: 0.28, hy: 17, hx: 4, jaw: 0.6 }], [6, { ...BITING, off: 66, jaw: 0.75 }], [7, { ...BITING, jaw: 0 }], [9, BITING], [13, {}]] },
+@@ -62,6 +77,49 @@ const MOTIONS = {
    hook: { gesture: 'slam', hit: 8, keys: [[0, { head: 0.68, hy: 14, hx: 2, dy: 4, tilt: 0.07, paw: [-7, -7], tail: 0.6 }], [2, { head: 0.74, hy: 15, dy: 5, tilt: 0.08, off: -7, paw: [-15, -2], tail: 0.7 }], [4, { head: 0.78, hy: 16, dy: 5, tilt: 0.08, off: -13, paw: [-4, -8], tail: 0.7 }], [7, { off: 62, head: 0.8, hx: 7, hy: 15, dy: 3, tilt: 0.12 }], [8, { ...TOSSED, off: 70, head: -0.2, hy: 0, tilt: -0.06 }], [9, TOSSED], [12, TOSSED], [17, {}]] },
    // paws the ground, then gallops the whole way with its head down and keeps shoving
    charge: { gesture: 'slam', hit: 12, keys: [[0, { head: 0.42, hy: 12, hx: 4, dy: 3, tilt: 0.05, paw: [8, -14] }], [2, { ...AIMING, off: -6, paw: [-10, -1] }], [4, { ...AIMING, off: -10, paw: [8, -14] }], [6, { ...AIMING, off: -16, paw: [-10, -1] }], [8, { ...AIMING, off: 6, rise: 5, paw: [18, -14], far: [14, -18], rear: [-14, -8, 0.5], rearFar: [-10, -5, 0.4] }], [10, { ...AIMING, off: 38, rise: 1, paw: [-12, -7], far: [-16, -10], rear: [14, -5], rearFar: [18, -8] }], [12, { ...SHOVING, off: 78, rise: 3, paw: [16, -9], far: [12, -14], rear: [-14, -6, 0.5], rearFar: [-10, -4, 0.4], quake: 1 }], [14, { ...SHOVING, off: 90, tilt: -0.02, paw: [-6, 0], rear: [8, 0] }], [16, { ...SHOVING, off: 84, head: 0.3, hy: 4 }], [22, {}]] },
-+  // Grab at full charge: arms wide, a leap, out of the air with it, overhead, upside down, and into the ground.
-+  grabbed: { gesture: 'slam', hit: 16,
-+    keys: [[0, OPEN], [3, { ...OPEN, off: -10, dy: 6, jaw: 0.5 }], [6, { ...OPEN, off: 62, rise: 6, jaw: 0.9 }], [7, HUGGED], [9, HUGGED], [11, { ...HOISTED, off: 60 }], [14, { ...HOISTED, jaw: 0.95, quake: 0.4 }], [16, { ...SLAMMED, quake: 1 }], [19, { ...SLAMMED, quake: 1 }], [24, {}]],
-+    them: [[0, {}], [3, { dy: 6 }], [6, { rise: 22, tilt: -0.12, jaw: 0.4, lift: 1 }], [7, { hold: 1, lift: 1, tilt: 0.1, jaw: 0.6 }], [9, { hold: 1, lift: 1, jaw: 0.6 }], [11, { hold: 1, lift: 1, over: 1, jaw: 0.6 }], [14, { hold: 1, lift: 1, over: 1, jaw: 0.7 }], [16, { hold: 1, over: 1, jaw: 0.8 }], [19, { hold: 0.9, over: 1, jaw: 0.5 }], [20, { hold: 0.6, rise: 12, dy: 6 }], [24, {}]] },
++  // Grab at full charge: arms wide, down around it, a squeeze, up overhead, upside down, and into the ground.
++  grabbed: { gesture: 'slam', hit: 18,
++    keys: [[0, OPEN], [3, { ...OPEN, off: -10, dy: 6, jaw: 0.5 }], [6, { ...GRIPPED, off: 74, tilt: -0.2, paw: [44, -42], far: [50, -50], jaw: 0.9 }], [8, GRIPPED], [10, { ...GRIPPED, dy: 9, jaw: 0.5 }], [13, { ...HOISTED, off: 74 }], [16, { ...HOISTED, jaw: 0.95, quake: 0.4 }], [18, { ...SLAMMED, quake: 1 }], [21, { ...SLAMMED, quake: 1 }], [26, {}]],
++    them: [[0, {}], [7, {}], [8, { hold: 1, jaw: 0.4 }], [10, { hold: 1, jaw: 0.6 }], [13, { hold: 1, jaw: 0.6 }], [14, { hold: 1, over: 1, jaw: 0.6 }], [16, { hold: 1, over: 1, jaw: 0.7 }], [18, { hold: 1, over: 1, jaw: 0.8 }], [21, { hold: 0.9, over: 1, jaw: 0.5 }], [22, { hold: 0.6, rise: 12, dy: 6 }], [26, {}]] },
 +  // Below full charge: a short snatch, a small lift, and it drops it.
-+  grab: { gesture: 'slam', hit: 10,
-+    keys: [[0, REACHING], [2, { ...REACHING, off: -6, dy: 4 }], [4, HUGGED], [6, HUGGED], [8, { ...HUGGED, tilt: -0.3, paw: [36, -72], far: [42, -80], jaw: 0.5 }], [10, { ...SLAMMED, off: 76 }], [12, { ...SLAMMED, off: 76 }], [17, {}]],
-+    them: [[0, {}], [4, { hold: 1, jaw: 0.4 }], [6, { hold: 1, lift: 0.45, jaw: 0.5 }], [8, { hold: 1, lift: 1, tilt: -0.12, jaw: 0.6 }], [10, { hold: 0.9, dy: 8, jaw: 0.7 }], [12, { hold: 0.6, dy: 6 }], [17, {}]] },
++  grab: { gesture: 'slam', hit: 11,
++    keys: [[0, REACHING], [2, { ...REACHING, off: -6, dy: 4 }], [5, GRIPPED], [7, { ...GRIPPED, dy: 7 }], [9, { ...GRIPPED, tilt: -0.14, dy: 0, paw: [40, -40], far: [46, -46], jaw: 0.5 }], [11, { ...SLAMMED, off: 80 }], [13, { ...SLAMMED, off: 80 }], [18, {}]],
++    them: [[0, {}], [4, {}], [5, { hold: 1, jaw: 0.4 }], [7, { hold: 1, jaw: 0.5 }], [9, { hold: 1, jaw: 0.6 }], [11, { hold: 1, dy: 8, jaw: 0.7 }], [13, { hold: 0.6, dy: 6 }], [18, {}]] },
++  // Saber stab: rears with its mouth wide open, comes down with both sabers, leans on them and rips them out.
++  stabbed: { gesture: 'bite', hit: 9,
++    keys: [[0, FANGED], [3, { ...FANGED, off: -10, tilt: -0.46, dy: 4 }], [6, { ...FANGED, off: 66, rise: 12, tilt: -0.2, head: -0.3, paw: [26, -34], far: [22, -26] }], [9, { ...PINNING, quake: 1 }], [11, { ...PINNING, head: 0.54, hy: 15 }], [13, PINNING], [15, { ...PINNING, head: 0.56, hy: 15, quake: 0.4 }], [17, { off: 84, tilt: -0.16, head: -0.5, hy: -5, jaw: 0.9, paw: [8, -14] }], [19, { off: 50, tilt: -0.08, head: -0.3, jaw: 0.6 }], [24, {}]],
++    them: [[0, {}], [8, {}], [9, { dy: 10, tilt: 0.1, head: 0.2, jaw: 0.6 }], [15, { dy: 12, tilt: 0.12, head: 0.3, jaw: 0.7 }], [17, { off: -10, tilt: -0.1, head: -0.3, jaw: 0.7 }], [24, {}]] },
++  stab: { gesture: 'bite', hit: 7,
++    keys: [[0, { head: -0.12, hy: -1, hx: 2, jaw: 0.6, tilt: -0.04, dy: 2 }], [3, { off: -8, dy: 4, tilt: -0.08, head: -0.28, jaw: 0.9 }], [6, { ...BITING, off: 66, head: -0.14, jaw: 0.95 }], [7, { ...BITING, off: 94, head: 0.34, hy: 8, jaw: 0.35 }], [9, { ...BITING, off: 92, head: 0.34, hy: 8, jaw: 0.35 }], [14, {}]],
++    them: [[0, {}], [6, {}], [7, { dy: 4, tilt: 0.05, jaw: 0.4 }], [9, { dy: 4, tilt: 0.05, jaw: 0.4 }], [14, {}]] },
++  // Great antlers: down to the ground, a shake, then up under its chin and across its eyes, once and back.
++  raked: { gesture: 'slam', hit: 11,
++    keys: [[0, RAKING], [2, { ...RAKING, off: -8, head: 0.66 }], [4, { ...RAKING, off: -12, head: 0.98 }], [6, { ...RAKING, off: -14, head: 0.7 }], [9, { ...RAKING, off: 96, paw: [14, -8] }], [11, { off: 116, head: 0.66, hy: 12, tilt: 0.02, dy: 2, quake: 1 }], [13, { ...TOSSED, off: 104, tilt: -0.24, head: -0.2 }], [15, { off: 112, head: 0.7, hy: 13, tilt: 0.05, dy: 4 }], [17, { off: 108, head: 0.1, hy: 0, tilt: -0.08 }], [19, { ...TOSSED, off: 84, head: -0.3, tilt: -0.1 }], [24, {}]],
++    them: [[0, {}], [9, {}], [11, { tilt: -0.08, head: -0.2, jaw: 0.6, shut: 1 }], [13, { off: -6, tilt: -0.24, head: -0.4, paw: [6, -14], far: [10, -10], jaw: 0.7, shut: 1 }], [15, { off: -8, tilt: -0.04, head: 0.2, jaw: 0.5, shut: 1 }], [17, { off: -14, tilt: -0.14, head: -0.35, jaw: 0.6, shut: 1 }], [20, { off: -12, head: 0.35, hy: 6, shut: 1 }], [24, { shut: 1 }]] },
++  rake: { gesture: 'slam', hit: 7,
++    keys: [[0, { head: 0.4, hy: 9, hx: 3, dy: 3, tilt: 0.05 }], [3, { off: -8, head: 0.56, hy: 13, dy: 5, tilt: 0.07 }], [6, { off: 62, head: 0.66, hy: 13, hx: 6, tilt: 0.08 }], [7, { off: 96, head: 0.62, hy: 11, tilt: 0.02 }], [9, { off: 88, head: -0.1, hy: -2, tilt: -0.08 }], [14, {}]],
++    them: [[0, {}], [6, {}], [7, { tilt: -0.08, head: -0.25, jaw: 0.4 }], [9, { off: -5, tilt: -0.08, head: -0.25, jaw: 0.4 }], [14, {}]] },
++  // Tusk charge: trumpets and stamps, gallops in, drives it back, then sweeps its legs away.
++  tusked: { gesture: 'slam', hit: 13,
++    keys: [[0, TRUMPETING], [3, { ...TRUMPETING, off: -8, tilt: -0.28, paw: [14, -44], jaw: 0.8 }], [5, { ...AIMING, off: -14, dy: 7, quake: 1 }], [7, { ...AIMING, off: -16 }], [9, { ...AIMING, off: 12, rise: 5, paw: [18, -14], far: [14, -18], rear: [-14, -8, 0.5], rearFar: [-10, -5, 0.4] }], [11, { ...AIMING, off: 60, rise: 1, paw: [-12, -7], far: [-16, -10], rear: [14, -5], rearFar: [18, -8] }], [13, { ...SHOVING, off: 104, rise: 3, paw: [16, -9], far: [12, -14], rear: [-14, -6, 0.5], rearFar: [-10, -4, 0.4], quake: 1 }], [16, { ...SHOVING, off: 146, paw: [-6, 0], rear: [8, 0] }], [18, { ...SHOVING, off: 156, head: 0.78, hy: 18, dy: 7 }], [20, { off: 146, head: -0.1, hy: 2, tilt: -0.08, quake: 0.6 }], [22, { off: 116, head: -0.2, tilt: -0.06 }], [28, {}]],
++    them: [[0, {}], [12, {}], [13, { off: -8, tilt: -0.08, head: 0.2, jaw: 0.6 }], [16, { off: -26, tilt: -0.1, paw: [10, -4], far: [6, -2], jaw: 0.6 }], [18, { off: -28, tilt: -0.04, jaw: 0.6 }], [20, { off: -26, dy: 20, tilt: 0.1, head: 0.3, paw: [20, 0], far: [16, 0], rear: [-14, 0], rearFar: [-10, 0], jaw: 0.7 }], [23, { off: -20, dy: 20, tilt: 0.08, head: 0.3, paw: [20, 0], far: [16, 0], rear: [-14, 0], rearFar: [-10, 0], jaw: 0.4 }], [28, {}]] },
++  tusks: { gesture: 'slam', hit: 8,
++    keys: [[0, { ...AIMING, head: 0.4, hy: 10 }], [3, { ...AIMING, off: -10 }], [5, { ...AIMING, off: 24, rise: 4, paw: [18, -14], far: [14, -18], rear: [-14, -8, 0.5], rearFar: [-10, -5, 0.4] }], [8, { ...SHOVING, off: 98, paw: [-6, 0], rear: [8, 0] }], [10, { ...SHOVING, off: 110 }], [16, {}]],
++    them: [[0, {}], [7, {}], [8, { off: -6, tilt: -0.05, jaw: 0.4 }], [10, { off: -12, tilt: -0.05, jaw: 0.4 }], [16, {}]] },
++  // Bone crusher: a yawning bite that holds on, shakes it like a rag, and crunches.
++  crushed: { gesture: 'bite', hit: 17,
++    keys: [[0, GAPING], [3, { ...GAPING, off: -10, dy: 5, tilt: -0.18 }], [6, { ...BITING, off: 80, head: -0.2, jaw: 1 }], [7, { ...CLAMPED, head: 0.2, hy: 6 }], [9, { ...CLAMPED, head: -0.3, hy: -6, tilt: -0.1 }], [11, { ...CLAMPED, off: 104, head: 0.42, hy: 10, tilt: 0.1 }], [13, { ...CLAMPED, head: -0.34, hy: -6, tilt: -0.1 }], [15, { ...CLAMPED, off: 96, head: 0, jaw: 0.5 }], [17, { ...CLAMPED, off: 102, head: 0.3, hy: 9, jaw: 0, quake: 1 }], [19, { ...CLAMPED, head: 0.3, hy: 9, jaw: 0 }], [24, {}]],
++    them: [[0, {}], [6, {}], [7, { dy: 4, jaw: 0.5 }], [9, { off: 4, rise: 9, tilt: -0.16, head: -0.2, jaw: 0.6 }], [11, { off: -10, dy: 6, tilt: 0.14, head: 0.3, jaw: 0.6 }], [13, { off: 4, rise: 9, tilt: -0.16, head: -0.2, jaw: 0.7 }], [15, { jaw: 0.4 }], [17, { off: -4, dy: 12, tilt: 0.08, head: 0.3, jaw: 0.9 }], [19, { off: -4, dy: 10, head: 0.3, jaw: 0.6 }], [24, {}]] },
++  crush: { gesture: 'bite', hit: 7,
++    keys: [[0, { head: -0.06, hy: 6, hx: 6, jaw: 0.55, dy: 3 }], [3, { off: -8, dy: 3, tilt: -0.06, head: -0.3, jaw: 0.9 }], [6, { ...BITING, off: 68, head: -0.14, jaw: 0.95 }], [7, { ...CLAMPED, off: 86, head: 0.2, hy: 7, jaw: 0 }], [9, { ...CLAMPED, off: 86, head: -0.06, hy: 0 }], [11, { ...CLAMPED, off: 84, head: 0.24, hy: 7 }], [16, {}]],
++    them: [[0, {}], [6, {}], [7, { dy: 4, jaw: 0.4 }], [9, { rise: 3, tilt: -0.06, jaw: 0.5 }], [11, { dy: 4, tilt: 0.05, jaw: 0.4 }], [16, {}]] },
++  // Giant claws: up to its full height and slowly forward; the first arm sweeps the guard aside, the second comes down.
++  cleaved: { gesture: 'claw', hit: 15,
++    keys: [[0, LOOMING], [4, { ...LOOMING, off: -4, tilt: -0.6, jaw: 0.9 }], [7, { ...LOOMING, off: 22, dy: 3, jaw: 0.8 }], [10, { ...LOOMING, off: 66, tilt: -0.44, paw: [34, -60], far: [18, -82] }], [11, { off: 84, tilt: -0.3, head: 0.24, paw: [38, -26], far: [18, -80], jaw: 0.8, quake: 0.4 }], [13, { off: 88, tilt: -0.32, head: 0.24, paw: [10, -12], far: [26, -82], jaw: 0.9 }], [15, { off: 96, dy: 7, tilt: 0.02, head: 0.2, paw: [14, 0], far: [40, -8], jaw: 0.8, quake: 1 }], [18, { off: 94, dy: 7, tilt: 0.02, head: 0.2, paw: [14, 0], far: [32, -2], jaw: 0.5 }], [24, {}]],
++    them: [[0, {}], [10, {}], [11, { off: -10, tilt: -0.14, head: -0.3, paw: [-4, -12], jaw: 0.4 }], [14, { off: -8, tilt: -0.1, head: -0.2, jaw: 0.4 }], [15, { off: -10, dy: 16, tilt: 0.12, head: 0.35, jaw: 0.8 }], [18, { off: -10, dy: 16, tilt: 0.1, head: 0.3, jaw: 0.5 }], [24, {}]] },
++  cleave: { gesture: 'claw', hit: 8,
++    keys: [[0, { paw: [10, -34], tilt: -0.14, off: -3, head: 0.06 }], [4, { off: -6, tilt: -0.28, head: 0.12, paw: [16, -54], far: [8, -12], jaw: 0.4 }], [6, { off: 50, tilt: -0.2, head: 0.1, paw: [32, -44], far: [10, -12], jaw: 0.5 }], [8, { off: 78, tilt: -0.02, dy: 4, paw: [32, -10], jaw: 0.5 }], [10, { off: 76, dy: 4, paw: [24, 0], jaw: 0.3 }], [15, {}]],
++    them: [[0, {}], [7, {}], [8, { off: -4, dy: 6, tilt: 0.05, head: 0.2, jaw: 0.5 }], [10, { off: -4, dy: 5, jaw: 0.3 }], [15, {}]] },
    beat: { gesture: 'howl', hit: 6, keys: [[0, { tilt: -0.16, paw: [-4, -24], jaw: 0.1 }], [3, { ...BEATING, paw: [-2, -42], far: [12, -30] }], [5, { ...BEATING, paw: [10, -30], far: [2, -44] }], [7, { ...BEATING, paw: [-2, -42], far: [12, -30] }], [9, { ...BEATING, paw: [10, -30], far: [2, -44] }], [11, { ...BEATING, paw: [-2, -42], far: [12, -30] }], [16, {}]] },
    spray: { gesture: 'howl', hit: 6, keys: [[0, { turn: 1, tail: 0.75, tilt: 0.06, paw: [2, -5] }], [3, { turn: 1, off: 8, tail: 0.5, dy: 5 }], [6, SPRAYING], [10, { ...SPRAYING, tail: 1 }], [12, { turn: 1, off: 20 }], [13, { off: 16 }], [16, {}]] },
    // voices and stares
-@@ -99,7 +113,7 @@ const BODIES: Choices = {
+@@ -97,9 +155,10 @@ const BODIES: Choices = {
+   ...all('rump', 'porcupine', 'wombat'),
+ };
  const SPECIALS: Choices = {
-   ...all('charge', 'moose'), ...all('hook', 'bull', 'irishelk', 'boar', 'rhino', 'sable', 'mammoth', 'elephant', 'giraffe'),
-   ...all('chomp', 'smilodon', 'hyena', 'daeodon', 'hippo'), ...all('hamstring', 'wolf'), ...all('spray', 'skunk'), ...all('beat', 'gorilla'), ...all('roar', 'lion'),
+-  ...all('charge', 'moose'), ...all('hook', 'bull', 'irishelk', 'boar', 'rhino', 'sable', 'mammoth', 'elephant', 'giraffe'),
+-  ...all('chomp', 'smilodon', 'hyena', 'daeodon', 'hippo'), ...all('hamstring', 'wolf'), ...all('spray', 'skunk'), ...all('beat', 'gorilla'), ...all('roar', 'lion'),
 -  ...all('butt', 'bighorn', 'armadillo'), ...all('crash', 'bison'), ...all('stomp', 'polarbear'), ...all('rampage', 'grizzly'), ...all('vanish', 'lynx'), ...all('maul', 'megatherium', 'anteater', 'gigantopithecus'),
-+  ...all('butt', 'bighorn', 'armadillo'), ...all('crash', 'bison'), ...all('stomp', 'polarbear'), ...all('rampage', 'grizzly'), ...all('vanish', 'lynx'), ...all('maul', 'megatherium', 'anteater'), ...all('grab', 'gigantopithecus'),
++  ...all('charge', 'moose'), ...all('hook', 'bull', 'boar', 'rhino', 'sable', 'elephant', 'giraffe'),
++  ...all('chomp', 'hyena', 'hippo'), ...all('hamstring', 'wolf'), ...all('spray', 'skunk'), ...all('beat', 'gorilla'), ...all('roar', 'lion'),
++  ...all('butt', 'bighorn', 'armadillo'), ...all('crash', 'bison'), ...all('stomp', 'polarbear'), ...all('rampage', 'grizzly'), ...all('vanish', 'lynx'), ...all('maul', 'anteater'),
++  gigantopithecus: 'grab', smilodon: 'stab', irishelk: 'rake', mammoth: 'tusks', daeodon: 'crush', megatherium: 'cleave', // the extinct animals' signature moves
    ...all('pounce', 'cougar', 'cheetah', 'arcticfox', 'snowleopard'), ...all('rump', 'spidermonkey'),
  };
  const BY_PART: Readonly<Record<Part, MotionName>> = { head: 'bite', legs: 'swipe', body: 'slam', tail: 'rump' };
-@@ -109,6 +123,10 @@ const trick = (id: SpeciesId): MotionName => {
+@@ -109,6 +168,10 @@ const trick = (id: SpeciesId): MotionName => {
    return SPECIALS[id] ?? (special.kind === 'move' ? BY_PART[special.move.part] : 'slam');
  };
  
 +// A boss's signature move shows more at full charge.
-+const AT_FULL: Readonly<Partial<Record<MotionName, MotionName>>> = { grab: 'grabbed' };
++const AT_FULL: Readonly<Partial<Record<MotionName, MotionName>>> = { grab: 'grabbed', stab: 'stabbed', rake: 'raked', tusks: 'tusked', crush: 'crushed', cleave: 'cleaved' };
 +export const atFull = (name: MotionName): MotionName => AT_FULL[name] ?? name;
 +
  // Each part moves the way its own parent moves it.
@@ -452,10 +514,10 @@ index a421d9a..058a32a 100644
        pen.slab([widget.x - 3, widget.y - 2, 17, 15], INK, 4);
 diff --git b/game/test/grip.test.ts b/game/test/grip.test.ts
 new file mode 100644
-index 0000000..0b16df2
+index 0000000..72c26e0
 --- /dev/null
 +++ b/game/test/grip.test.ts
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,74 @@
 +import assert from 'node:assert/strict';
 +import { geneOf, handsOf } from '../src/art/animal.ts';
 +import { born, purebred } from '../src/rules/creature.ts';
@@ -464,7 +526,7 @@ index 0000000..0b16df2
 +import type { Side } from '../src/rules/fight.ts';
 +import { AREA_IDS, STARTERS, area } from '../src/rules/species.ts';
 +import { standFor } from '../src/ui/camera.ts';
-+import { heldBy } from '../src/ui/grip.ts';
++import { closesAt, heldBy, stepFor } from '../src/ui/grip.ts';
 +import type { Grip } from '../src/ui/grip.ts';
 +import { poseFor } from '../src/ui/motion.ts';
 +import { lengthOf, motion } from '../src/ui/motions.ts';
@@ -477,7 +539,7 @@ index 0000000..0b16df2
 +const between = (you: Genome, foe: Genome, by: Side): Grip => ({
 +  by, stand: standFor({ you: fighter(born(you), 'player'), foe: fighter(born(foe), 'boss') }), gene: geneOf(born(by === 'you' ? you : foe)),
 +});
-+const LIFT = 14;
++const LIFT = 16;
 +
 +const PAIRS = APES.flatMap((ape) => SPECIES_IDS.flatMap((id) => [between(purebred(id), ape, 'foe'), between(ape, purebred(id), 'you')].map((grip) => ({ grip, who: `${id} held by an ape on the legs of a ${ape.legs}` }))));
 +check('a full Grab holds every animal upside down in its paws, and puts it back where it stood', () => {
@@ -492,6 +554,33 @@ index 0000000..0b16df2
 +  }
 +});
 +
++// Nobody jumps into the hands: they close around it where it stands, and from then on it goes where they go.
++check('nobody leaves the ground or its place before the paws have closed on it', () => {
++  for (const { grip, who } of PAIRS) for (const name of ['grab', 'grabbed'] as const) for (let t = 0; t <= closesAt(name); t += 1) {
++    const { rise, shift, over } = heldBy(grip, name, t);
++    assert.deepEqual({ rise, shift: Math.abs(shift), over }, { rise: 0, shift: 0, over: false }, `${who}, ${name}, frame ${t}`);
++  }
++});
++
++check('the paws close behind its nose, and it rises exactly as they do', () => {
++  for (const { grip, who } of PAIRS) for (const name of ['grab', 'grabbed'] as const) {
++    const [me, it, d] = grip.by === 'you' ? [grip.stand.you, grip.stand.foe, 1] : [grip.stand.foe, grip.stand.you, -1];
++    const paws = (t: number): { x: number; up: number } => {
++      const pose = poseFor({ kind: 'acting', motion: name, t }, 1, 0, 0);
++      const [along, up] = handsOf(grip.gene, pose);
++      return { x: me.x + (pose.off * grip.stand.lunge + along) * d + stepFor(grip, name, t), up };
++    };
++    const closed = paws(closesAt(name));
++    const inside = (closed.x - (it.x - it.reach.front * d)) * d;
++    assert.ok(inside > 10 && inside <= it.reach.front + it.reach.back, `${who}: the paws close ${inside} behind its nose`);
++    if (it.reach.top > me.reach.top * 1.7) continue;
++    for (let t = closesAt(name); !heldBy(grip, name, t).over && t < motion(name).hit; t += 1) {
++      const { rise, shift } = heldBy(grip, name, t);
++      assert.ok(Math.abs(rise - Math.max(0, paws(t).up - closed.up)) < 0.01 && Math.abs(shift - (paws(t).x - closed.x)) < 0.01, `${who} moves by itself, ${name}, frame ${t}`);
++    }
++  }
++});
++
 +check('it lands on its back when the blow counts', () => {
 +  const { rise, over } = heldBy(between(purebred('wolf'), APE, 'foe'), 'grabbed', motion('grabbed').hit);
 +  assert.deepEqual({ rise, over }, { rise: 0, over: true });
@@ -502,6 +591,47 @@ index 0000000..0b16df2
 +  const { rise, over, shift } = heldBy({ ...grip, stand: { ...stand, foe: { ...stand.foe, growth: 9 } } }, 'grabbed', LIFT);
 +  assert.deepEqual({ rise, over }, { rise: 0, over: false });
 +  assert.ok(shift < 0, 'towards the ape');
++});
+diff --git b/game/test/signature-motions.test.ts b/game/test/signature-motions.test.ts
+new file mode 100644
+index 0000000..9ab8ec3
+--- /dev/null
++++ b/game/test/signature-motions.test.ts
+@@ -0,0 +1,35 @@
++import assert from 'node:assert/strict';
++import { born, purebred } from '../src/rules/creature.ts';
++import { AREA_IDS, STARTERS, area } from '../src/rules/species.ts';
++import type { SpeciesId } from '../src/rules/species.ts';
++import { atFull, lengthOf, motion, motionOf } from '../src/ui/motions.ts';
++import type { MotionName } from '../src/ui/motions.ts';
++import { check } from './arena.ts';
++
++const EVERYONE: readonly SpeciesId[] = [...STARTERS, ...AREA_IDS.flatMap((id) => [...area(id).prey, area(id).boss])];
++const specialOf = (id: SpeciesId): MotionName => motionOf(born(purebred(id)), 'special');
++const BOSSES = AREA_IDS.map((id) => area(id).boss);
++const SIGNATURES = BOSSES.flatMap((id) => [specialOf(id), atFull(specialOf(id))]);
++
++check('every extinct animal has a signature move of its own, and a bigger one at full charge', () => {
++  assert.equal(new Set(SIGNATURES).size, BOSSES.length * 2);
++  for (const id of BOSSES) assert.ok(lengthOf(atFull(specialOf(id))) > lengthOf(specialOf(id)), `the full one of the ${id} takes longer`);
++});
++
++check('nobody else moves like that', () => {
++  for (const id of EVERYONE) for (const move of ['bite', 'leg', 'body', 'call', 'special'] as const) {
++    if (move === 'special' && BOSSES.includes(id)) continue;
++    const name = motionOf(born(purebred(id)), move);
++    assert.ok(!SIGNATURES.includes(name) && atFull(name) === name, `the ${move} of the ${id}`);
++  }
++});
++
++check('the enemy stands still until the move reaches it, and both are done at the same time', () => {
++  for (const name of SIGNATURES) {
++    const { hit, them = [] } = motion(name);
++    const [first, still] = them;
++    assert.deepEqual([first, still?.[1]], [[0, {}], {}], name);
++    assert.ok((still?.[0] ?? 0) >= 4 && (still?.[0] ?? 0) < hit, `${name} waits until just before the blow`);
++    assert.equal(them.at(-1)?.[0], lengthOf(name), name);
++  }
 +});
 diff --git a/prototype5/beast.d.ts b/prototype5/beast.d.ts
 index 225baf2..088180c 100644

@@ -307,11 +307,10 @@ export const ABILITIES = {
  },
  "wombat": {
   "name": "Armored rump",
-  "text": "its tail never breaks; its body slams ignore guard and hit harder",
+  "text": "its tail never breaks; its body slams ignore guard",
   "details": [
    "its tail never breaks",
-   "body attacks ignore guard",
-   "body attacks do 15% more damage"
+   "body attacks ignore guard"
   ]
  },
  "smilodon": {
@@ -412,9 +411,9 @@ export const ABILITIES = {
  },
  "camel": {
   "name": "Hump",
-  "text": "heals while below half health",
+  "text": "once a fight, heals when it falls below half health",
   "details": [
-   "heals 2.5% at the end of every turn below half health"
+   "heals 10% at the end of the turn it falls below half health, once a fight"
   ]
  },
  "elephant": {
@@ -437,16 +436,15 @@ export const ABILITIES = {
   "name": "Ice breaker",
   "text": "ignores defense",
   "details": [
-   "100% of a bite’s damage",
+   "80% of a bite’s damage",
    "ignores 100% of defense"
   ]
  },
  "muskox": {
   "name": "Iron skull",
-  "text": "its head never breaks, and its bites hit harder",
+  "text": "its head never breaks",
   "details": [
-   "its head never breaks",
-   "bites do 15% more damage"
+   "its head never breaks"
   ]
  },
  "wolverine": {
@@ -508,10 +506,9 @@ export const ABILITIES = {
  },
  "buffalo": {
   "name": "Surefooted giant",
-  "text": "its legs never break, and its stomps hit harder",
+  "text": "its legs never break",
   "details": [
-   "its legs never break",
-   "leg attacks do 15% more damage"
+   "its legs never break"
   ]
  },
  "honeybadger": {
@@ -527,7 +524,7 @@ export const ABILITIES = {
   "name": "Lion killer",
   "text": "hits harder when the enemy has more health than it",
   "details": [
-   "30% more damage to an enemy with a higher health number"
+   "20% more damage to an enemy with a higher health number"
   ]
  },
  "zebra": {
@@ -652,7 +649,7 @@ export const CROSSES = {
  "dogwolf": {
   "name": "Dogwolf",
   "details": [
-   "each kill counts twice"
+   "each kill counts twice; its moves can reach level 7, at 21 kills"
   ]
  },
  "stink": {
@@ -676,7 +673,7 @@ export const CROSSES = {
  "phantom": {
   "name": "Phantom stripes",
   "details": [
-   "every dodge gives it 1 focus, and makes its next hit critical"
+   "after a dodge, its next attack cannot miss and is a critical hit"
   ]
  },
  "zen": {

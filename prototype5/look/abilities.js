@@ -14,9 +14,9 @@ export const GROUPS = [
   ['Uses its guard', 'porcupine armadillo'],
 ].map(([name, ids]) => [name, ids.split(' ')]);
 // Not settled by measuring yet. A text here replaces the figure.
-export const LOOSE = { grizzly: '', irishelk: '', bison: '', porcupine: '', anteater: '', hippo: '', buffalo: '', muskox: '', wombat: '', hare: '', sable: '', camel: 'heals when it falls below half health; how much is still open' };
+export const LOOSE = { grizzly: '', irishelk: '', bison: '', porcupine: '', anteater: '', hippo: '', hare: '', dog: '' };
 // Ruled by Nick, but not in the rules yet: { text, figures, status, from }. Take a line out once the rules have it.
-export const AHEAD = {};
+export const AHEAD = { claw: { figures: '90% of a bite’s damage; a chance to cause bleeding (to be measured)' } };
 export const UNNAMED = ['bison', 'sable'];
 // What special crosses do with a status.
 export const CROSSED = { bleed: ['ghost'], stun: ['headbanger'], blind: ['stink'], fear: ['devil'], rage: ['minotaur'] };
