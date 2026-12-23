@@ -193,7 +193,7 @@ check('each mutation says what it is called, where it grows, what it does and wh
 });
 check('healing is green and stands apart from the mutations', () => {
   const chips = chipsIn(pageFor(onMap(), UNDECIDED, STILL).widgets);
-  const heal = chips.find(({ title }) => title === 'heal');
+  const heal = chips.find(({ title }) => title.startsWith('heal'));
   assert.equal(heal?.kin, 'heal');
   for (const shade of [KINS.heal.face, SHUT.heal.face]) {
     const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((from) => Number.parseInt(shade.slice(from, from + 2), 16));

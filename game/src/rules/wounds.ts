@@ -72,7 +72,14 @@ export const crack = (them: Fighter, part: Part, amount: number): void => {
 };
 
 export const brokenParts = (them: Fighter): number => PARTS.filter((part) => them.parts[part] === 0).length;
+// The ones that healing helps. A broken one needs mending.
+export const hurtParts = ({ parts }: Fighter): Part[] => PARTS.filter((part) => parts[part] > 0 && parts[part] < 1);
 export const heal = (me: Fighter, amount: number): void => { if (me.hp > 0) me.hp = Math.min(1, me.hp + amount); };
+// A rest gives back the same share of health and of every hurt part.
+export const recuperate = (me: Fighter, amount: number): void => {
+  heal(me, amount);
+  for (const part of hurtParts(me)) me.parts[part] = Math.min(1, me.parts[part] + amount);
+};
 
 // A camel lives off its hump once it is badly hurt.
 export const drink = (me: Fighter): void => {

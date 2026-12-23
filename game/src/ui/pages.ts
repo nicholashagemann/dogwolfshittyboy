@@ -17,7 +17,7 @@ import { deskPage } from './desk.ts';
 import { crossingOf, homeName, homeOf, originOf, sameGenome, wanted } from './home.ts';
 import type { Crossing } from './home.ts';
 import { howtoCard } from './howto.ts';
-import { gainOf } from './spoils.ts';
+import { gainOf, healing, priceOf } from './spoils.ts';
 import { CROSSING } from './news.ts';
 import { act, anOf, asItIs, cards, chip, FIELD_BOX, FIELDWIDE, picking, resting, SIDE, placeName, whereabouts } from './page.ts';
 import type { At, CardText, Choice, Page, Showing } from './page.ts';
@@ -155,12 +155,11 @@ export const whoPage = ({ names, name, typed }: Asking, { tick }: Pick<Showing, 
 });
 
 // ---------- map ----------
-const HEAL = [254, 24, 62, 24] as const; // beside the health it fills
-const priceOf = (cost: number, { dna }: At<'map'>['run']): string => `${dna < cost ? `${dna} of ` : ''}${cost} DNA`;
-// One for every part that is hurt, broken or not, and how much of it is left.
+const HEAL = [254, 24, 124, 24] as const; // beside the health it fills
+// One for every broken part. A part that is only hurt gets better when you heal.
 const mendChips = ({ run, self }: At<'map'>, open: readonly Action[]): Widget[] =>
-  PARTS.filter((part) => self.parts[part] < 1).map((part, i) => chip([110 + i * 91, 54, 89, 32], {
-    wound: { self, part }, title: `mend: ${spoken(part)}`, note: priceOf(RULES.mend.cost, run), meter: self.parts[part], press: act(open.find((action) => action.do === 'mend' && action.part === part)),
+  PARTS.filter((part) => self.parts[part] === 0).map((part, i) => chip([110 + i * 91, 54, 89, 32], {
+    wound: { self, part }, title: `mend: ${spoken(part)}`, note: priceOf(RULES.mend.cost, run), meter: self.parts[part], hint: `${RULES.mend.cost} DNA makes your broken ${part} whole again`, press: act(open.find((action) => action.do === 'mend' && action.part === part)),
   }));
 const mapPage = (game: Game, scene: At<'map'>, showing: Showing): Page => {
   const { run, self } = scene;
@@ -178,7 +177,7 @@ const mapPage = (game: Game, scene: At<'map'>, showing: Showing): Page => {
       { kind: 'icon', x: 420, y: 26, icon: 'helix' },
       { kind: 'words', x: 448, y: 24, words: String(run.dna) },
       { kind: 'words', x: 330, y: 201, words: showing.caption },
-      chip(HEAL, { kin: 'heal', title: 'heal', note: `${RULES.heal.cost} DNA`, press: act(open.find((action) => action.do === 'heal')) }),
+      chip(HEAL, { kin: 'heal', ...healing(scene), press: act(open.find((action) => action.do === 'heal')) }),
       ...mendChips(scene, open),
       ...(run.offer.length === 0 ? [] : [{ kind: 'words', x: 142, y: 201, words: 'mutations' } as const]),
       ...run.offer.map((id, i) => chip([110 + i * 123, 219, 120, 47], {

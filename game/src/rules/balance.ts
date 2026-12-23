@@ -81,8 +81,8 @@ export const RULES = {
   feast: 3,
   body: 3, // DNA for beating the killer at your last body
   bossDna: 3, // always more than a full heal costs
-  heal: { cost: 1, amount: 0.5 }, // health only
-  mend: { cost: 2 }, // makes one injured part whole
+  heal: { cost: 1, amount: 0.5 }, // of its health, and of every part that is hurt but not broken
+  mend: { cost: 2 }, // makes one broken part whole
   mutate: [6, 12, 19, 27, 36, 45], // most runs end with two to four; all six takes feasting after most fights
   wary: 3, // how much more a boss likes to guard than other enemies: about two guards a fight
   feint: 0.25,

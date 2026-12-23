@@ -16,6 +16,7 @@ import type { Dice } from './rng.ts';
 import { AREA_IDS, STARTERS } from './species.ts';
 import type { AreaId, SpeciesId } from './species.ts';
 import { uniqueFor } from './uniques.ts';
+import { hurtParts, recuperate } from './wounds.ts';
 
 export type Run = { dna: number; readonly beaten: Record<AreaId, number>; readonly trophies: SpeciesId[]; readonly bosses: Genome[]; offer: MutationId[]; readonly eaten: Partial<Record<AreaId, number[]>> }; // bosses: each one beaten, in order; eaten: the fights in an unfinished area you have feasted on
 export type Hunt = { readonly area: AreaId; step: number; readonly foes: readonly Fighter[] }; // three animals, then the boss
@@ -64,12 +65,12 @@ const labOptions = (parents: readonly SpeciesId[], mixing: boolean): Action[] =>
 
 const mapOptions = ({ run, self }: At<'map'>): Action[] => {
   const open = AREA_IDS.filter((id) => run.beaten[id] === roundOf(run));
-  const hurt = run.dna >= RULES.mend.cost ? PARTS.filter((part) => self.parts[part] < 1) : [];
+  const broken = run.dna >= RULES.mend.cost ? PARTS.filter((part) => self.parts[part] === 0) : [];
   return [
     ...open.map((id): Action => ({ do: 'hunt', area: id })),
-    ...(self.hp < 1 && run.dna >= RULES.heal.cost ? [{ do: 'heal' } as const] : []),
+    ...((self.hp < 1 || hurtParts(self).length > 0) && run.dna >= RULES.heal.cost ? [{ do: 'heal' } as const] : []),
     ...(run.dna >= mutationCost(self) ? run.offer : []).map((id): Action => ({ do: 'mutate', id })),
-    ...hurt.map((part): Action => ({ do: 'mend', part })),
+    ...broken.map((part): Action => ({ do: 'mend', part })),
   ];
 };
 
@@ -165,11 +166,6 @@ const win = (game: Game, { run, hunt, fight }: At<'fight'>): Scene => {
   return roundOf(run) === 2 ? { at: 'won', self, parents: parentsAfter(run), bosses: run.bosses } : { at: 'spoils', run, hunt, self, gifts, tricked: false };
 };
 
-const recuperate = (self: Fighter, amount: number): void => {
-  self.hp = Math.min(1, self.hp + amount);
-  for (const part of PARTS) self.parts[part] = Math.min(1, self.parts[part] + amount);
-};
-
 const earn = ({ found }: Game, id: AchievementId): void => { if (!found.includes(id)) found.push(id); };
 
 const mutate = (game: Game, run: Run, self: Fighter, id: MutationId): void => {
@@ -193,7 +189,7 @@ const onMap = (game: Game, scene: At<'map'>, action: Action): Scene => {
   if (action.do === 'hunt') return startHunt(game, scene, action.area);
   if (action.do === 'heal') {
     run.dna -= RULES.heal.cost;
-    self.hp = Math.min(1, self.hp + RULES.heal.amount);
+    recuperate(self, RULES.heal.amount);
     return scene;
   }
   if (action.do === 'mend') {

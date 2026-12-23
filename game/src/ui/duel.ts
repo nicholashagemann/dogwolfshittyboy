@@ -15,7 +15,6 @@ import type { Beast } from './beast.ts';
 import { placeOf } from './placing.ts';
 import { FIELD, pivot, standFor, toScreen, zoomFor } from './camera.ts';
 import type { Stand } from './camera.ts';
-import { brewOf } from './brew.ts';
 import { tagsOf } from './tags.ts';
 import { livesSpots } from './lives.ts';
 import { WORLD } from '../places/plot.ts';
@@ -116,10 +115,6 @@ const controls = (game: Game, fight: Fight, choice: Choice, boxes: ReturnType<ty
   ];
 };
 
-const brewing = (x: number, fighter: Fighter): Widget[] => {
-  const brew = brewOf(fighter, x);
-  return brew === null ? [] : [{ kind: 'brew', ...brew }, { kind: 'spot', box: brew.box, label: '', hint: brew.hint, press: null, on: false }];
-};
 // Pointing at the name or the heart on a plate, or at a label under it, says what it is.
 const signs = (x: number, fighter: Fighter, found: Game['found']): Widget[] => [
   { box: [x + 3, 26, 62, 11], hint: abilityOf(fighter.creature, found) } as const,
@@ -176,7 +171,7 @@ export const fightPage = (game: Game, scene: At<'fight'>, choice: Choice, showin
       { kind: 'plate', x: 118, fighter: you, level: levelIn(run) },
       { kind: 'plate', x: 336, fighter: foe, level: levelIn(run) },
       chip([273, 25, 40, 22], { title: '', icon: 'compare', label: '', hint: 'compare stats', on: choice.compare, press: { kind: 'compare' } }),
-      ...signs(118, you, game.found), ...signs(336, foe, game.found), ...brewing(336, foe),
+      ...signs(118, you, game.found), ...signs(336, foe, game.found),
       ...(choice.compare && idle ? [{ kind: 'chart', x: 292, y: 93, animals: [you, foe] } as const] : []),
       { kind: 'words', x: 292, y: 230, words: caption },
       ...(idle ? controls(game, fight, choice, boxes) : []),

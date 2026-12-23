@@ -17,20 +17,12 @@ import { fresh, names, seat, store, unseat } from '../src/ui/seats.ts';
 import { linesFit, shapeOf, wrapped } from '../src/ui/sheet.ts';
 import { remember } from '../src/ui/store.ts';
 import type { Widget } from '../src/ui/widgets.ts';
-import { at, check, finish, hunting } from './arena.ts';
+import { at, check, finish, hunting, ruled } from './arena.ts';
 
 const STILL = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' };
 const OPEN = { kind: 'desk', to: 'howto' } as const;
 const SHUT = { kind: 'desk', to: 'shut' } as const;
 const wordsOf = (lesson: Lesson): string => sheets().flatMap(({ notes }) => notes).find((note) => note.lesson === lesson)?.words ?? '';
-// The same rules with one of them changed, for as long as `body` takes.
-const ruled = (changed: object, body: () => void): void => {
-  const before = structuredClone(RULES);
-  try {
-    Object.assign(RULES, changed);
-    body();
-  } finally { Object.assign(RULES, before); }
-};
 
 // Each rule set to something the game would never use, and what the sheet has to say then.
 const SAID: readonly (readonly [Lesson, object, string])[] = [
@@ -46,9 +38,9 @@ const SAID: readonly (readonly [Lesson, object, string])[] = [
   ['health', { base: 0 }, '25% less'], ['attack', { base: 0 }, '33% more'], ['defense', { base: 0 }, '25% less'], // 3 and 4 are then all there is
   ['dodge', { aimStep: 0.17 }, '17% off'], ['senses', { aimStep: 0.17 }, 'Each point more adds 17%'], ['senses', { keen: 0.07 }, '7% to your chance of a critical hit'],
   ['senses', { luckMost: 0.71 }, 'up to 71%'], ['senses', { critical: 7 }, '7 times the damage'],
-  ['lick', { lick: 0.71 }, '71 health back'], ['lick', { lick: 0.71 }, 'heals by 71%'], ['feast', { feast: 7 }, 'get 7 DNA'],
+  ['lick', { lick: 0.71 }, '71% of your full health back'], ['lick', { lick: 0.71 }, 'hurt part gets 71% back'], ['feast', { feast: 7 }, 'get 7 DNA'],
   ['stalk', { stalk: 1 }, 'with 4 charge instead of 3'], ['stalk', { stalk: 9 }, 'with 6 charge instead of 3'],
-  ['dna', { heal: { cost: 7, amount: 0.71 } }, '7 DNA heals 71 health'], ['dna', { mend: { cost: 7 } }, '7 DNA heals one hurt part'], ['dna', { mutate: [71, 82] }, 'costs 71 DNA, the second costs 82'], ['dna', { bossDna: 7 }, 'gives you 7 DNA'],
+  ['dna', { heal: { cost: 7, amount: 0.71 } }, '7 DNA gives you 71% of your full health back'], ['dna', { heal: { cost: 7, amount: 0.71 } }, 'hurt part gets 71% back'], ['dna', { mend: { cost: 7 } }, 'mending it costs 7 DNA'], ['dna', { mutate: [71, 82] }, 'costs 71 DNA, the second costs 82'], ['dna', { bossDna: 7 }, 'gives you 7 DNA'],
   ['death', { body: 7 }, 'get 7 DNA'],
 ];
 check('change a rule and how to play says the new number', () => {
@@ -126,13 +118,14 @@ const lickedBy = (id: SpeciesId, hurt: Hurt): void => {
   assert.equal(note.includes('health') ? promised(note) : 0, points(you.hp) - points(hurt.hp), `${id} ${note}`);
   assert.ok(!note.includes('health') || hint.includes(`${points(you.hp)} of 100`), hint);
   const { tail = 1 } = hurt;
-  assert.equal(hint.includes('hurt part'), tail < 1);
-  if (tail < 0.5) assert.equal(Math.round((you.parts.tail - tail) * 100), Number(/by (\d+)%/.exec(hint)?.[1])); // too badly hurt to heal completely
+  assert.equal(hint.includes('your tail heals'), tail > 0 && tail < 1);
+  if (tail === 0) assert.equal(you.parts.tail, 0);
+  else if (tail < 0.5) assert.equal(Math.round((you.parts.tail - tail) * 100), Number(/by (\d+)%/.exec(hint)?.[1])); // too badly hurt to heal completely
 };
 check('lick wounds heals exactly what its card says', () => {
-  for (const id of ['dog', 'pig'] as const) for (const hp of [0.004, 0.42, 0.777, 0.9, 1]) for (const tail of [0.2, 1]) lickedBy(id, { hp, tail });
+  for (const id of ['dog', 'pig'] as const) for (const hp of [0.004, 0.42, 0.777, 0.9, 1]) for (const tail of [0, 0.2, 1]) lickedBy(id, { hp, tail });
   ruled({ lick: 0.11 }, () => { lickedBy('dog', { hp: 0.42, tail: 0.2 }); });
-  assert.deepEqual([1, 0.2].map((tail) => cardIn(wonBy('dog', { hp: 1, tail }), 'lick wounds').note), ['nothing to heal', 'hurt parts +35%']);
+  assert.deepEqual([1, 0.2].map((tail) => cardIn(wonBy('dog', { hp: 1, tail }), 'lick wounds').note), ['nothing to heal', '+35% hurt parts']);
 });
 const fed = (id: SpeciesId): number => {
   const game = wonBy(id, { hp: 1 });

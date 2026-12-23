@@ -37,8 +37,10 @@ const paintOver = (pen: Pen, { title, note, cover, press }: Of<'card'>, [x, row,
   const start = typeof cover === 'string' ? startOf(cover) : 9;
   const edge = edgeOf({ ledge, ink });
   const [from, at] = start === null ? [x + w / 2, { align: 'middle', room: w - 16, edge } as const] : [x + start, { room: w - start - 6, edge }];
-  pen.text(title, from, row - (note === '' ? 0 : 4), ink, at);
-  pen.text(note, from, row + 6, press === null ? ink : GOLD, { ...at, size: 0.85 });
+  const lines = note === '' ? [] : note.split('\n');
+  const up = lines.length * 4;
+  pen.text(title, from, row - up, ink, at);
+  for (const [i, line] of lines.entries()) pen.text(line, from, row - up + 10 + i * 8, press === null ? ink : GOLD, { ...at, size: 0.85 });
 };
 const paintName = (pen: Pen, card: Of<'card'>, [x, y, w, h]: Box, { ink, ledge }: Skin): void => {
   const sign = signOn(card);
@@ -124,10 +126,16 @@ const paintWound = (pen: Pen, { title, note, meter, press, box }: Of<'chip'>, wo
   paintPrice(pen, note, [x + 7, y + 12.6], shut);
   paintMeter(pen, meter, [x + 8, y + h - 5, 34, 2], false);
 };
+// Little crosses at both ends of the heal button, and none behind its words.
+const layHeal = (pen: Pen, [x, y, w, h]: Box, shut: boolean): void => {
+  for (const left of [x, x + w / 2]) layCover(pen, 'heal', [left, y, w / 2, h], shut);
+  const [face] = coloursOf('heal');
+  pen.rect(x + 14, y, w - 28, h, shut ? dull(face) : face);
+};
 // What lies on the face of a plain button, if anything does.
 const underlay = (pen: Pen, { kin, icon, press }: Of<'chip'>): ((box: Box) => void) | undefined => {
   if (icon === 'compare') return ([x, y, , h]) => { pen.dots(pictureOf('compare', Math.round(h / DOT)), x, y); };
-  return kin === 'heal' ? (box) => { layCover(pen, 'heal', box, press === null); } : undefined;
+  return kin === 'heal' ? (box) => { layHeal(pen, box, press === null); } : undefined;
 };
 const plainSkin = ({ press, on, kin }: Of<'chip'>): Skin => {
   if (on) return PICKED;

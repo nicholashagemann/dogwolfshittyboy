@@ -90,3 +90,12 @@ export const setPicksAside = (): void => {
   picked.clear();
   pickedTunes.clear();
 };
+
+// The same rules with one of them changed, for as long as `body` takes.
+export const ruled = (changed: object, body: () => void): void => {
+  const before = structuredClone(RULES);
+  try {
+    Object.assign(RULES, changed);
+    body();
+  } finally { Object.assign(RULES, before); }
+};

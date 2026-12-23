@@ -64,7 +64,7 @@ export type CardText = { readonly icon: Icon; readonly title: string; readonly n
   readonly level?: number; readonly odds?: Odds | null; readonly press: Press | null };
 const PLAIN = { note: '', pips: [0, 0], hint: '', effects: [], kills: [0, 0], move: null, place: null, cover: null, level: 0, odds: null } as const satisfies Partial<CardText>;
 const readOut = ({ title, note, level, effects, kills: [made, all] }: Required<CardText>): string =>
-  [title, level > 0 ? `level ${level}` : '', note, ...effects.map(({ word }) => word), all > 0 ? `${all - made} more to level ${level + 1}` : ''].filter((words) => words !== '').join(', ');
+  [title, level > 0 ? `level ${level}` : '', note.replace('\n', ', '), ...effects.map(({ word }) => word), all > 0 ? `${all - made} more to level ${level + 1}` : ''].filter((words) => words !== '').join(', ');
 export const cards = (list: readonly CardText[]): Widget[] => {
   const pitch = Math.min(46, Math.floor(248 / list.length));
   const wayBack = pitch > 34 ? 'back' : null; // a lower button would cut the signpost in half
