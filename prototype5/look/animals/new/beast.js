@@ -244,8 +244,8 @@ export function draw(g, pose = {}) {
       else out.stamp(poly(blank(), f(cat ? [[x - 2, -2], [x, -2], [x + 1, 1], [x - 1, 1]] : [[x - 1, -2], [x + 1, -2], [x + 2, 1], [x, 1]]), cat ? 5 : 0), 'bone', { line: false, far: cat ? far : 0 });
     });
   };
-  const tail = (own = g) => { // a hybrid's tail keeps its own parent's coat, resized to fit
-    const g = own.tailGene || own, q = g.tailScale || 1, [x, y] = b(hx - hr + 3, hy - 5), w = p.tail, tube = (P, o) => { const Q = q === 1 ? P : P.map(([X, Y, R]) => [x + (X - x) * q, y + (Y - y) * q, R * q]); kit.tailLine ||= Q; return solidTube(Q, o); }; // the first tube is the tail's own line, for hide that grows along it
+  const tail = (own = g) => { // a hybrid's tail keeps its own parent's coat, resized to fit; what reaches the ground lies along it
+    const g = own.tailGene || own, q = g.tailScale || 1, [x, y] = b(hx - hr + 3, hy - 5), w = p.tail, tube = (P, o) => { const Q = P.map(([X, Y, R]) => [x + (X - x) * q, Math.min(y + (Y - y) * q, GY - R * q), R * q]); kit.tailLine ||= Q; return solidTube(Q, o); }; // the first tube is the tail's own line, for hide that grows along it
     if (g.tailShape) { if (g.tailShape.length) out.stamp(tube(g.tailShape.map(([dx, dy, r, sx = 0, sy = 0]) => [x + dx + sx * w, y + dy + sy * w, r]), { hatch: 0, fur: g.tailFur, even: g.tailEven, mark: MARKS[g.tailMark] }), g.tailCoat || g.coat); return; } // any other tail: points, thickness and sway
     if (g.tail === 'cat') { out.stamp(tube([[x + 1, y, 3.6], [x - 14, y + 12 - w * 10, 3], [x - 27, y + 12 - w * 22, 2.8], [x - 33 + w * 6, y - 2 - w * 34, 2.6], [x - 28 + w * 8, y - 13 - w * 36, 2.2]], { hatch: 0, mark: MARKS[g.tailMark] }), g.coat); return; }
     if (g.tail === 'stub') { out.stamp(tube([[x + 3, y - 1, 4], [x - 3, y + 2 - w * 8, 4], [x - 6, y + 6 - w * 12, 2]], { fur: 1.5 }), g.tailCoat || g.coat); return; }

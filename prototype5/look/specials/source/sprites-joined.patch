@@ -1,6 +1,6 @@
 diff -ruN a/prototype5/animals-b.js b/prototype5/animals-b.js
---- a/prototype5/animals-b.js	2026-12-22 20:50:34
-+++ b/prototype5/animals-b.js	2026-12-22 20:50:34
+--- a/prototype5/animals-b.js	2026-12-22 21:10:00
++++ b/prototype5/animals-b.js	2026-12-22 21:10:00
 @@ -43,6 +43,7 @@
    silverHip: (x, y, v, t, n) => t < .2 + (((x * 73) ^ (y * 151)) >> 2 & 7) * .012 && n < .5 ? (v > 2 ? (n < -.5 ? 5 : 4) : v + 1) : Math.min(v, 3),
    black: (x, y, v) => Math.min(v, 3),
@@ -132,8 +132,8 @@ diff -ruN a/prototype5/animals-b.js b/prototype5/animals-b.js
 +  for (const [dx, dy, r, lean = 0] of B.humps) { const [x, y] = b(B.mid[0] + dx, B.mid[1] + dy); out.stamp(tube([[x + 2, y + 13, r * 1.35], [x, y + 3, r * .98], [x + lean * .5, y - 3, r * .78], [x + lean, y - 7, r * .56]], { fur: 1.2 }), coat, { line: false }); }
  }
 diff -ruN a/prototype5/animals.js b/prototype5/animals.js
---- a/prototype5/animals.js	2026-12-22 20:50:34
-+++ b/prototype5/animals.js	2026-12-22 20:50:34
+--- a/prototype5/animals.js	2026-12-22 21:10:00
++++ b/prototype5/animals.js	2026-12-22 21:10:00
 @@ -42,6 +42,14 @@
  };
  const at = (v, a, b) => v >= a && v < b;
@@ -404,8 +404,8 @@ diff -ruN a/prototype5/animals.js b/prototype5/animals.js
    buffalo: { name: 'Cape buffalo', body: 'buffalo', head: 'buffalo', tail: 'cord', coat: 'buffalo', mane: 'buffalo', size: 1.35 },
    bighorn: { name: 'bighorn ram', body: 'bighorn', head: 'bighorn', tail: 'stub', coat: 'bighorn', size: .95 },
 diff -ruN a/prototype5/beast.js b/prototype5/beast.js
---- a/prototype5/beast.js	2026-12-22 20:50:34
-+++ b/prototype5/beast.js	2026-12-22 20:50:34
+--- a/prototype5/beast.js	2026-12-22 21:10:00
++++ b/prototype5/beast.js	2026-12-22 21:10:00
 @@ -48,13 +48,14 @@
    constructor() { this.t = new Int8Array(W * H).fill(-1); this.r = new Uint8Array(W * H); this.ramps = []; this.rim = false; this.leg = false; this.legs = new Uint8Array(W * H); }
    ramp(name) { let i = this.ramps.indexOf(name); if (i < 0) i = this.ramps.push(name) - 1; return i; }
@@ -573,7 +573,7 @@ diff -ruN a/prototype5/beast.js b/prototype5/beast.js
      poly(T, f(cat ? [[-5, 0], [-5, -4], [-4, -7], [3, -8], [8, -6], [11, -3], [11, 0]] : [[-3, 0], [-3, -4], [-2, -6], [3, -6], [7, -5], [10, -2], [10, 0]]), 3);
      poly(T, f(cat ? [[-3, -6], [3, -8], [8, -6], [10, -4], [4, -5]] : [[-1, -5], [3, -6], [7, -5], [9, -3], [3, -4]]), 4);
      const toes = cat ? [3, 7, 11] : [3, 6, 10];
-@@ -243,6 +260,7 @@
+@@ -243,14 +260,15 @@
        }
        return;
      }
@@ -581,11 +581,13 @@ diff -ruN a/prototype5/beast.js b/prototype5/beast.js
      toes.forEach((x, i) => {
        if (striking && !B.blunt) out.stamp(poly(blank(), f(cat ? [[10 - i * 3, -8 + i * 4], [14 - i * 3, -7 + i * 4], [18 - i * 3, -2 + i * 4], [13 - i * 3, -5 + i * 4]] : [[9 - i * 2.5, -5 + i * 3], [13 - i * 2.5, -4 + i * 3], [16 - i * 2.5, 0 + i * 3], [12 - i * 2.5, -2 + i * 3]]), 5), 'bone');
        else out.stamp(poly(blank(), f(cat ? [[x - 2, -2], [x, -2], [x + 1, 1], [x - 1, 1]] : [[x - 1, -2], [x + 1, -2], [x + 2, 1], [x, 1]]), cat ? 5 : 0), 'bone', { line: false, far: cat ? far : 0 });
-@@ -250,7 +268,7 @@
+     });
    };
-   const tail = (own = g) => { // a hybrid's tail keeps its own parent's coat, resized to fit
-     const g = own.tailGene || own, q = g.tailScale || 1, [x, y] = b(hx - hr + 3, hy - 5), w = p.tail, tube = (P, o) => { const Q = q === 1 ? P : P.map(([X, Y, R]) => [x + (X - x) * q, y + (Y - y) * q, R * q]); kit.tailLine ||= Q; return solidTube(Q, o); }; // the first tube is the tail's own line, for hide that grows along it
+-  const tail = (own = g) => { // a hybrid's tail keeps its own parent's coat, resized to fit
+-    const g = own.tailGene || own, q = g.tailScale || 1, [x, y] = b(hx - hr + 3, hy - 5), w = p.tail, tube = (P, o) => { const Q = q === 1 ? P : P.map(([X, Y, R]) => [x + (X - x) * q, y + (Y - y) * q, R * q]); kit.tailLine ||= Q; return solidTube(Q, o); }; // the first tube is the tail's own line, for hide that grows along it
 -    if (g.tailShape) { if (g.tailShape.length) out.stamp(tube(g.tailShape.map(([dx, dy, r, sx = 0, sy = 0]) => [x + dx + sx * w, y + dy + sy * w, r]), { hatch: 0, fur: g.tailFur, mark: MARKS[g.tailMark] }), g.tailCoat || g.coat); return; } // any other tail: points, thickness and sway
++  const tail = (own = g) => { // a hybrid's tail keeps its own parent's coat, resized to fit; what reaches the ground lies along it
++    const g = own.tailGene || own, q = g.tailScale || 1, [x, y] = b(hx - hr + 3, hy - 5), w = p.tail, tube = (P, o) => { const Q = P.map(([X, Y, R]) => [x + (X - x) * q, Math.min(y + (Y - y) * q, GY - R * q), R * q]); kit.tailLine ||= Q; return solidTube(Q, o); }; // the first tube is the tail's own line, for hide that grows along it
 +    if (g.tailShape) { if (g.tailShape.length) out.stamp(tube(g.tailShape.map(([dx, dy, r, sx = 0, sy = 0]) => [x + dx + sx * w, y + dy + sy * w, r]), { hatch: 0, fur: g.tailFur, even: g.tailEven, mark: MARKS[g.tailMark] }), g.tailCoat || g.coat); return; } // any other tail: points, thickness and sway
      if (g.tail === 'cat') { out.stamp(tube([[x + 1, y, 3.6], [x - 14, y + 12 - w * 10, 3], [x - 27, y + 12 - w * 22, 2.8], [x - 33 + w * 6, y - 2 - w * 34, 2.6], [x - 28 + w * 8, y - 13 - w * 36, 2.2]], { hatch: 0, mark: MARKS[g.tailMark] }), g.coat); return; }
      if (g.tail === 'stub') { out.stamp(tube([[x + 3, y - 1, 4], [x - 3, y + 2 - w * 8, 4], [x - 6, y + 6 - w * 12, 2]], { fur: 1.5 }), g.tailCoat || g.coat); return; }
@@ -693,8 +695,8 @@ diff -ruN a/prototype5/beast.js b/prototype5/beast.js
    if (D.wrinkles) dots(D.wrinkles.flatMap(([x, y]) => [h([x, y]), h([x + .6, y + 1]), h([x + 1.2, y + 2])]), 1);
    if (!D.earOver) ear(0, 0);
 diff -ruN a/prototype5/looks.js b/prototype5/looks.js
---- a/prototype5/looks.js	2026-12-22 20:50:34
-+++ b/prototype5/looks.js	2026-12-22 20:50:34
+--- a/prototype5/looks.js	2026-12-22 21:10:00
++++ b/prototype5/looks.js	2026-12-22 21:10:00
 @@ -115,7 +115,7 @@
        paint: ({ back, put, hex, tick }) => loop(5, i => { const t = (tick * .05 + i * .2) % 1, [x, y] = back(.1 + chance(i + Math.floor(tick * .05 + i * .2) * 7) * .85), c = hex('#ffffff'); if (t > .35) return; const s = t > .1 && t < .25 ? 2 : 1; loop(s * 2 + 1, k => { put(x + k - s, y + 5, c); put(x, y + 5 + k - s, c); }); }),
      } }),

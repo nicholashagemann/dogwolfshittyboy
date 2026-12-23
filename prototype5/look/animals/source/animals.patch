@@ -1,6 +1,6 @@
 diff -u necks/new/animals-b.js animals/new/animals-b.js
---- necks/new/animals-b.js	2026-12-22 19:32:40
-+++ animals/new/animals-b.js	2026-12-22 20:48:00
+--- necks/new/animals-b.js	2026-12-22 21:10:00
++++ animals/new/animals-b.js	2026-12-22 21:10:00
 @@ -43,6 +43,7 @@
    silverHip: (x, y, v, t, n) => t < .2 + (((x * 73) ^ (y * 151)) >> 2 & 7) * .012 && n < .5 ? (v > 2 ? (n < -.5 ? 5 : 4) : v + 1) : Math.min(v, 3),
    black: (x, y, v) => Math.min(v, 3),
@@ -126,8 +126,8 @@ diff -u necks/new/animals-b.js animals/new/animals-b.js
 +  for (const [dx, dy, r, lean = 0] of B.humps) { const [x, y] = b(B.mid[0] + dx, B.mid[1] + dy); out.stamp(tube([[x + 2, y + 13, r * 1.35], [x, y + 3, r * .98], [x + lean * .5, y - 3, r * .78], [x + lean, y - 7, r * .56]], { fur: 1.2 }), coat, { line: false }); }
  }
 diff -u necks/new/animals.js animals/new/animals.js
---- necks/new/animals.js	2026-12-22 19:32:40
-+++ animals/new/animals.js	2026-12-22 20:24:52
+--- necks/new/animals.js	2026-12-22 21:10:00
++++ animals/new/animals.js	2026-12-22 21:10:00
 @@ -42,6 +42,14 @@
  };
  const at = (v, a, b) => v >= a && v < b;
@@ -374,8 +374,8 @@ diff -u necks/new/animals.js animals/new/animals.js
    bull: { name: 'longhorn', body: 'bull', head: 'bull', tail: 'cord', coat: 'bull', mane: 'bull', size: 1.25 },
    goat: { name: 'goat', body: 'goat', head: 'goat', tail: 'stub', coat: 'goat', beard: 'goat', size: .9 },
 diff -u necks/new/beast.js animals/new/beast.js
---- necks/new/beast.js	2026-12-22 19:32:40
-+++ animals/new/beast.js	2026-12-22 20:24:52
+--- necks/new/beast.js	2026-12-22 21:10:00
++++ animals/new/beast.js	2026-12-22 21:10:00
 @@ -71,9 +71,9 @@
  
  // A limb, neck, body or tail: a round tube with a changing radius, lit as a solid form.
@@ -469,7 +469,7 @@ diff -u necks/new/beast.js animals/new/beast.js
      poly(T, f(cat ? [[-5, 0], [-5, -4], [-4, -7], [3, -8], [8, -6], [11, -3], [11, 0]] : [[-3, 0], [-3, -4], [-2, -6], [3, -6], [7, -5], [10, -2], [10, 0]]), 3);
      poly(T, f(cat ? [[-3, -6], [3, -8], [8, -6], [10, -4], [4, -5]] : [[-1, -5], [3, -6], [7, -5], [9, -3], [3, -4]]), 4);
      const toes = cat ? [3, 7, 11] : [3, 6, 10];
-@@ -231,6 +238,7 @@
+@@ -231,14 +238,15 @@
        }
        return;
      }
@@ -477,11 +477,13 @@ diff -u necks/new/beast.js animals/new/beast.js
      toes.forEach((x, i) => {
        if (striking && !B.blunt) out.stamp(poly(blank(), f(cat ? [[10 - i * 3, -8 + i * 4], [14 - i * 3, -7 + i * 4], [18 - i * 3, -2 + i * 4], [13 - i * 3, -5 + i * 4]] : [[9 - i * 2.5, -5 + i * 3], [13 - i * 2.5, -4 + i * 3], [16 - i * 2.5, 0 + i * 3], [12 - i * 2.5, -2 + i * 3]]), 5), 'bone');
        else out.stamp(poly(blank(), f(cat ? [[x - 2, -2], [x, -2], [x + 1, 1], [x - 1, 1]] : [[x - 1, -2], [x + 1, -2], [x + 2, 1], [x, 1]]), cat ? 5 : 0), 'bone', { line: false, far: cat ? far : 0 });
-@@ -238,7 +246,7 @@
+     });
    };
-   const tail = (own = g) => { // a hybrid's tail keeps its own parent's coat, resized to fit
-     const g = own.tailGene || own, q = g.tailScale || 1, [x, y] = b(hx - hr + 3, hy - 5), w = p.tail, tube = (P, o) => { const Q = q === 1 ? P : P.map(([X, Y, R]) => [x + (X - x) * q, y + (Y - y) * q, R * q]); kit.tailLine ||= Q; return solidTube(Q, o); }; // the first tube is the tail's own line, for hide that grows along it
+-  const tail = (own = g) => { // a hybrid's tail keeps its own parent's coat, resized to fit
+-    const g = own.tailGene || own, q = g.tailScale || 1, [x, y] = b(hx - hr + 3, hy - 5), w = p.tail, tube = (P, o) => { const Q = q === 1 ? P : P.map(([X, Y, R]) => [x + (X - x) * q, y + (Y - y) * q, R * q]); kit.tailLine ||= Q; return solidTube(Q, o); }; // the first tube is the tail's own line, for hide that grows along it
 -    if (g.tailShape) { if (g.tailShape.length) out.stamp(tube(g.tailShape.map(([dx, dy, r, sx = 0, sy = 0]) => [x + dx + sx * w, y + dy + sy * w, r]), { hatch: 0, fur: g.tailFur, mark: MARKS[g.tailMark] }), g.tailCoat || g.coat); return; } // any other tail: points, thickness and sway
++  const tail = (own = g) => { // a hybrid's tail keeps its own parent's coat, resized to fit; what reaches the ground lies along it
++    const g = own.tailGene || own, q = g.tailScale || 1, [x, y] = b(hx - hr + 3, hy - 5), w = p.tail, tube = (P, o) => { const Q = P.map(([X, Y, R]) => [x + (X - x) * q, Math.min(y + (Y - y) * q, GY - R * q), R * q]); kit.tailLine ||= Q; return solidTube(Q, o); }; // the first tube is the tail's own line, for hide that grows along it
 +    if (g.tailShape) { if (g.tailShape.length) out.stamp(tube(g.tailShape.map(([dx, dy, r, sx = 0, sy = 0]) => [x + dx + sx * w, y + dy + sy * w, r]), { hatch: 0, fur: g.tailFur, even: g.tailEven, mark: MARKS[g.tailMark] }), g.tailCoat || g.coat); return; } // any other tail: points, thickness and sway
      if (g.tail === 'cat') { out.stamp(tube([[x + 1, y, 3.6], [x - 14, y + 12 - w * 10, 3], [x - 27, y + 12 - w * 22, 2.8], [x - 33 + w * 6, y - 2 - w * 34, 2.6], [x - 28 + w * 8, y - 13 - w * 36, 2.2]], { hatch: 0, mark: MARKS[g.tailMark] }), g.coat); return; }
      if (g.tail === 'stub') { out.stamp(tube([[x + 3, y - 1, 4], [x - 3, y + 2 - w * 8, 4], [x - 6, y + 6 - w * 12, 2]], { fur: 1.5 }), g.tailCoat || g.coat); return; }
