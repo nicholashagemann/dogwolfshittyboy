@@ -40,15 +40,15 @@
       },
       {
         "kind": "wild",
-        "percent": 22.9,
+        "percent": 22.7,
         "plusMinus": 0.7,
-        "lives": 12960
+        "lives": 15840
       },
       {
         "kind": "extinct",
-        "percent": 40.7,
-        "plusMinus": 2.1,
-        "lives": 2160,
+        "percent": 41.1,
+        "plusMinus": 1.8,
+        "lives": 2880,
         "aim": [
           35,
           50
@@ -309,18 +309,6 @@
         "lives": 360
       },
       {
-        "id": "giraffe",
-        "percent": 41.9,
-        "plusMinus": 5.1,
-        "lives": 360
-      },
-      {
-        "id": "wolverine",
-        "percent": 41.1,
-        "plusMinus": 5.1,
-        "lives": 360
-      },
-      {
         "id": "smilodon",
         "percent": 40.6,
         "plusMinus": 5.1,
@@ -333,10 +321,22 @@
         "lives": 360
       },
       {
+        "id": "giraffe",
+        "percent": 38.5,
+        "plusMinus": 2.9,
+        "lives": 1080
+      },
+      {
         "id": "buffalo",
         "percent": 38.1,
         "plusMinus": 5.0,
         "lives": 360
+      },
+      {
+        "id": "wolverine",
+        "percent": 37.8,
+        "plusMinus": 2.9,
+        "lives": 1080
       },
       {
         "id": "mammoth",
@@ -346,9 +346,9 @@
       },
       {
         "id": "sable",
-        "percent": 37.0,
-        "plusMinus": 5.0,
-        "lives": 360
+        "percent": 36.0,
+        "plusMinus": 2.9,
+        "lives": 1080
       },
       {
         "id": "bighorn",
@@ -376,9 +376,9 @@
       },
       {
         "id": "porcupine",
-        "percent": 31.4,
-        "plusMinus": 4.8,
-        "lives": 360
+        "percent": 32.1,
+        "plusMinus": 2.8,
+        "lives": 1080
       },
       {
         "id": "muskox",
@@ -403,6 +403,12 @@
         "percent": 27.8,
         "plusMinus": 4.6,
         "lives": 360
+      },
+      {
+        "id": "daeodon",
+        "percent": 26.8,
+        "plusMinus": 2.6,
+        "lives": 1080
       },
       {
         "id": "polarbear",
@@ -431,12 +437,6 @@
       {
         "id": "moose",
         "percent": 24.1,
-        "plusMinus": 4.4,
-        "lives": 360
-      },
-      {
-        "id": "daeodon",
-        "percent": 23.9,
         "plusMinus": 4.4,
         "lives": 360
       },
