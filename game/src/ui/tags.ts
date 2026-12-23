@@ -5,6 +5,7 @@ import { STATUSES } from '../rules/moves.ts';
 import type { Status } from '../rules/moves.ts';
 import { STATS } from '../rules/species.ts';
 import type { Stat } from '../rules/species.ts';
+import { BREW, brewOf } from './brew.ts';
 import type { Letter } from './letters.ts';
 
 // What is wrong with an animal, and how far its numbers have been pushed: little labels under its health, each explained when you point at it.
@@ -46,7 +47,7 @@ const abilityTags = ({ creature, waited, edge, quick, shed, drank, raged, awake,
 export const tagsOf = (fighter: Fighter, x: number): Tag[] => {
   const { status, mods } = fighter;
   return [...abilityTags(fighter), ...STATUSES.filter((each) => status[each] > 0).map((each) => statusTag(each, status[each])), ...STATS.filter((each) => mods[each] !== 0).map((each) => statTag(each, mods[each]))]
-    .map(({ words, mood, hint }, i) => ({ words, mood, hint, box: [x + (i % PER_ROW) * SIZE.across, 50 + Math.floor(i / PER_ROW) * SIZE.down, SIZE.w, SIZE.h] }));
+    .map(({ words, mood, hint }, i) => ({ words, mood, hint, box: [x + (i % PER_ROW) * SIZE.across, 50 + (brewOf(fighter, x) === null ? 0 : BREW) + Math.floor(i / PER_ROW) * SIZE.down, SIZE.w, SIZE.h] }));
 };
 
 // What a move did to anyone's numbers. The turn is recorded just before they change, so it is found by comparing with what came next.

@@ -66,6 +66,13 @@ void test('a tune is started once, and only its loudness changes while it is wan
   const [soft = 0, full = 0] = told[0]?.levels ?? [];
   assert.deepEqual([told[0]?.levels.length, told[0]?.stopped, full > 0, full / soft], [2, false, true, 2]);
 });
+void test('under a great blow a tune draws back, and then is as loud as before', async () => {
+  const { told, speaker, ask } = listen();
+  await ask(first);
+  speaker.dip();
+  const [full = 0, soft = 0, again = 0] = told[0]?.levels ?? [];
+  assert.ok(soft > 0 && soft < full / 2 && again === full);
+});
 void test('the last tune plays until the next one is here', async () => {
   const { told, broken, speaker, ask } = listen();
   await ask(first);

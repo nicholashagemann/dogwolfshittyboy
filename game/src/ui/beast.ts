@@ -31,10 +31,10 @@ const treat = (pixels: Uint8ClampedArray, shade: Shade | null, fade: number): vo
   }
 };
 
-const shadow = (brush: Brush, x: number, half: number): void => {
+const shadow = (brush: Brush, x: number, half: number, nearer: number): void => {
   for (let k = -5; k <= 5; k++) {
     const wide = Math.floor(half * Math.sqrt(1 - (k / 5.6) ** 2));
-    brush.rect(x - wide, WORLD.floor + k, wide * 2, 1, 'rgba(30,18,44,.4)');
+    brush.rect(x - wide, WORLD.floor + nearer + k, wide * 2, 1, 'rgba(30,18,44,.4)');
   }
 };
 
@@ -79,8 +79,10 @@ const stamp = ({ context }: Brush, beast: Beast, at: number, facing: number, { s
   const trim = growth === 1 ? 0 : SEAM;
   const [w, h] = [SHEET.w - trim * 2, SHEET.h - trim * 2];
   context.save();
-  context.translate(at - (SHEET.x + shift) * facing, WORLD.floor - SHEET.y - drop - Math.round(stage.rise));
-  context.scale(facing, 1);
+  const up = SHEET.y + drop;
+  const ground = WORLD.floor - Math.round(stage.rise);
+  context.translate(at - (SHEET.x + shift) * facing, stage.over ? ground + up - Math.round(reachOf(gene).top * growth) : ground - up);
+  context.scale(facing, stage.over ? -1 : 1);
   context.drawImage(sheet, trim, trim, w, h, trim, trim, w, h);
   context.restore();
   return out;
@@ -98,7 +100,7 @@ export const paintBeast = (brush: Brush, beast: Beast, zoom: number): Around => 
   const reach = reachOf(geneOf(creature));
   const { front, back, spots } = reach;
   const { at, facing } = pose(beast, reach);
-  if (stage.fade < 0.9) shadow(brush, at, (front + back) * 0.36 * growth);
+  if (stage.fade < 0.9) shadow(brush, at, (front + back) * 0.36 * growth, Math.max(0, -Math.round(stage.rise)));
   const sheets = sheetsFor(reach, growth, at, facing, zoom);
   const [found] = sheets.map((each) => ({ each, out: stamp(brush, beast, at, facing, each) }));
   const where = (part: 'eye' | 'head' | 'body'): readonly [number, number] => {

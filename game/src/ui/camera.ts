@@ -29,7 +29,8 @@ export const pullBack = (need: number, dots: number): number => {
 // The screen shakes for a few frames after a blow, or for as long as something heavy lands.
 export const jolt = (shake: number, quakes: boolean, tick: number): [number, number] => {
   const left = Math.max(shake, quakes ? 1 + (tick % 6) : 0);
-  return left === 0 ? [0, 0] : [left % 2 === 1 ? 2 : -2, left % 3 === 0 ? -1 : 1];
+  const hard = shake > 5 ? 2 : 1; // a critical hit, or a heavy one at full charge
+  return left === 0 ? [0, 0] : [(left % 2 === 1 ? 2 : -2) * hard, (left % 3 === 0 ? -1 : 1) * hard];
 };
 export const toScreen = ([x, y]: readonly [number, number], zoom: number): readonly [number, number] =>
   [FIELD.middle + (x - WORLD.middle) / zoom, FIELD.floor + (y - WORLD.floor) / zoom];
@@ -60,6 +61,13 @@ export const standFor = ({ you, foe }: Pick<Fight, 'you' | 'foe'>): Stand => {
     you: { reach: mine, growth, x: growth === 1 ? Math.round(nose - mine.front) : pinned(nose, mine, growth) },
     foe: { reach: theirs, growth: 1, x: Math.round(nose + gap + theirs.front) },
   };
+};
+
+// How far someone can step back before its tail leaves the picture.
+export const roomBehind = ({ need, ...both }: Stand, side: Side): number => {
+  const { x, reach, growth } = both[side];
+  const half = (FIELD.w * Math.max(1, need)) / 2;
+  return Math.max(0, half - Math.abs(x - WORLD.middle) - reach.back * growth - 2);
 };
 
 export const zoomFor = ({ need }: Pick<Stand, 'need'>, dots: number): number => pullBack(need, dots);

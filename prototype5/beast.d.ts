@@ -13,4 +13,8 @@ export const H: number;
 export const GX: number;
 export const GY: number;
 export const BEASTS: Readonly<Record<string, Gene>>;
+export function handsOf(gene: Gene, pose?: Pose): readonly [number, number];
+type Point = readonly [ahead: number, up: number];
+export type Points = { readonly size: number; readonly step: number; readonly long: number } & Readonly<Record<'neck' | 'nape' | 'mouth' | 'chin' | 'low' | 'jaws' | 'lip' | 'skull' | 'chest' | 'rump' | 'paw' | 'hip' | 'hind' | 'toes' | 'shoulder' | 'arm', Point>>;
+export function pointsOf(gene: Gene, pose?: Pose): Points;
 export function draw(gene: Gene, pose?: Pose): Uint8ClampedArray<ArrayBuffer>;

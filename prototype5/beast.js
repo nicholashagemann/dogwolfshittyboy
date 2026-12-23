@@ -155,6 +155,30 @@ export const flat = foe => {
   return { dead: 1, dy, hy: -1 - chin - D.at[1] - dy, hx: 5, head: .08, jaw: .3, tail: -.3, tick: 3, paw: [26, 0], far: [16, 0], rear: [-14, 0, 0], rearFar: [-20, 0, 0] };
 };
 const fallen = (g, { shift, drop = 0, flip, out }) => { const px = draw(g, { ...flat(g), shift, drop, flip, out }); px.fill(0, Math.min(H, GY + drop + 1) * W * 4); return px; }; // nothing sinks into the floor
+// Halfway between its front paws in this pose, from the point it stands on. Everything held in them hangs there.
+export const handsOf = (g, { paw = [0, 0], far = [0, 0], tilt = 0 } = {}) => {
+  const B = g.bodyData || BODY[g.body], [wide, low] = B.reach || [1, 1], up = B.paw === 'hoof' || B.paw === 'pad' ? Math.min(1, Math.max(0, -tilt / .3)) : 0, size = (g.size || 1) * FINE;
+  return [((B.foreX ?? 21) - 4 + (paw[0] + far[0]) / 2 * wide) * size, -(paw[1] + far[1]) / 2 * (low + (1 - low) * up) * size];
+};
+// A kicking foot goes no further than the leg is long.
+const kicked = (B, hip, [x, y], a) => {
+  if (a <= 0) return [x, y];
+  const [u, v] = B.hock, dx = x + u * Math.cos(a) - v * Math.sin(a) - hip[0], dy = y + u * Math.sin(a) + v * Math.cos(a) - hip[1], over = 1 - Math.min(1, (B.seg[0] + B.seg[1] - .5) / Math.hypot(dx, dy));
+  return [x - dx * over, y - dy * over];
+};
+// Where everything it strikes with is in this pose, without drawing it: how far ahead of the point it stands on, and how high.
+export const pointsOf = (g, pose = {}) => {
+  const p = { ...REST, ...pose, ...g.look?.pose?.({ ...REST, ...pose }) }, B = { hindX: -35, foreX: 21, hock: [-4, -15], seg: [19, 17, 17, 17], ...(g.bodyData || BODY[g.body]) }, D = g.headData || HEAD[g.head], c = Math.cos(p.tilt), s = Math.sin(p.tilt), size = (g.size || 1) * FINE;
+  const b = (x, y) => [p.dx + x * c - (y + 44) * s, p.dy - 44 + x * s + (y + 44) * c], at = ([x, y]) => [x * size, -y * size];
+  const [wide, low] = B.reach || [1, 1], up = B.paw === 'hoof' || B.paw === 'pad' ? Math.min(1, Math.max(0, -p.tilt / .3)) : 0, step = low + (1 - low) * up, long = (B.seg[0] + B.seg[1]) / 36;
+  const [cx, cy, cr] = B.chest, [hx, hy, hr] = B.hip, neck = b(cx + 4, cy - 5), nape = b(...D.at), a = p.head + p.tilt; nape[0] += p.hx; nape[1] += p.hy;
+  const h = ([x, y]) => [nape[0] + x * Math.cos(a) - y * Math.sin(a), nape[1] + x * Math.sin(a) + y * Math.cos(a)];
+  // The mouth: the tip of the lower jaw, and the spot between the jaws that they close on.
+  const J = D.jaw, open = Math.min(1, Math.max(0, p.jaw) / .3), ja = J.rest * open + p.jaw, j = ([x, y]) => h([J.at[0] + x * Math.cos(ja) - y * Math.sin(ja), J.at[1] - (D.shut ?? 3) * (1 - open) + x * Math.sin(ja) + y * Math.cos(ja)]);
+  const [lip, chin, hinge] = [h(D.lip[0]), j(J.p[2]), h(J.at)], jaws = [0, 1].map(i => (lip[i] + chin[i]) * .35 + hinge[i] * .3);
+  const kick = kicked(B, b(hx - 1, hy + 3), [B.hindX - 4 + p.rear[0] * long, p.rear[1] * long], p.rear[2] || 0), toes = B.foreX + 4 + Math.max(-3, (B.apart ?? 13) - 1);
+  return { size, step, long, toes: at([toes, -2]), shoulder: at(b(cx + 9, cy + 4)), arm: at(b(cx + 2, cy + 7)), chin: at(chin), low: at(g.beard ? j([1, 23]) : chin), jaws: at(jaws), neck: at(neck), nape: at(nape), mouth: at(h(D.trunk ? D.trunk.at(-1) : D.lip[0])), lip: at(h(D.lip[0])), skull: at(h([12, -6])), chest: at(b(cx + cr, cy)), rump: at(b(hx - hr, hy)), paw: at([B.foreX + 5 + p.paw[0] * wide, p.paw[1] * step - 3]), hip: at(b(hx - 1, hy + 3)), hind: at([kick[0], kick[1] - 3]) };
+};
 export function draw(g, pose = {}) {
   if (pose.fallen) return fallen(g, pose);
   L = [pose.flip ? -LX : LX, Math.abs(L[1]) * LY, L[2]];   // keep the sun on the left when the sprite is mirrored
@@ -168,7 +192,7 @@ export function draw(g, pose = {}) {
   const spun = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; // a kicking foot turns its sole to the target
   const limb = joints => { kit.limbs.push(joints); g.look?.limb?.(kit, joints); };
   const hind = (ox, far, [rx, ry, a = 0]) => {
-    const F = [GX + B.hindX + ox + rx, GY + ry], h = b(hx - 1, hy + 3), [ux, uy] = spun(B.hock, a), [vx, vy] = spun([-1, -4], a), hock = [F[0] + ux, F[1] + uy], kn = bend(h, hock, B.seg[0], B.seg[1], -1);
+    const h = b(hx - 1, hy + 3), F = kicked(B, h, [GX + B.hindX + ox + rx, GY + ry], a), [ux, uy] = spun(B.hock, a), [vx, vy] = spun([-1, -4], a), hock = [F[0] + ux, F[1] + uy], kn = bend(h, hock, B.seg[0], B.seg[1], -1);
     const shade = m => far && B.farTop ? (x, y, v, t, n) => Math.min(m ? m(x, y, v, t, n) : v, B.farTop) : m;
     out.stamp(leg([a3(h, 11 * k ** .5), a3(kn, 6.6 * k), a3(hock, 3.3 * k * B.shin), a3([F[0] + vx, F[1] + vy], 2.9 * k * B.shin)], { fur: B.fur * .5, mark: shade(MARKS[g.hindMark || g.legMark]) }, flat && (ry < -6 ? GY : F[1])), g.legCoat || g.coat, { far, edge: B.edge });
     foot(F, far, false, false, a);

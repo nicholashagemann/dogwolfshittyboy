@@ -1,3 +1,5 @@
+import { paintBrew } from './brew.ts';
+import type { Brew } from './brew.ts';
 import { titleOf } from '../rules/creature.ts';
 import type { AreaPlace } from '../places/places.ts';
 import type { Creature } from '../rules/creature.ts';
@@ -66,6 +68,7 @@ export type Widget =
   | { readonly kind: 'sheet' } // how to play, over everything else
   | { readonly kind: 'plate'; readonly x: number; readonly fighter: Fighter; readonly level: number }
   | { readonly kind: 'chart'; readonly x: number; readonly y: number; readonly animals: readonly Rated[] }
+  | ({ readonly kind: 'brew' } & Brew)
   | { readonly kind: 'words'; readonly x: number; readonly y: number; readonly words: string }
   | { readonly kind: 'icon'; readonly x: number; readonly y: number; readonly icon: Icon }
   | { readonly kind: 'field'; readonly box: Box; readonly words: string; readonly blink: boolean };
@@ -132,6 +135,7 @@ const paintStill = (pen: Pen, widget: Exclude<Widget, { kind: 'card' | 'chip' }>
     case 'sheet': { paintSheet(pen); break; }
     case 'field': { paintField(pen, widget); break; }
     case 'plate': { paintPlate(pen, widget); break; }
+    case 'brew': { paintBrew(pen, widget); break; }
     case 'chart': { paintChart(pen, widget); break; }
     case 'icon': {
       pen.slab([widget.x - 3, widget.y - 2, 17, 15], INK, 4);

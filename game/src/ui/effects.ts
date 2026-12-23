@@ -8,42 +8,28 @@ import type { Side } from '../rules/fight.ts';
 import type { Tone } from './letters.ts';
 import type { Status } from '../rules/moves.ts';
 
-type Spot = { readonly x: number; readonly y: number; readonly d: number }; // where, and which way it faces
+type Spot = { readonly x: number; readonly y: number; readonly d: number; readonly size?: number }; // where, and which way it faces
 type Words = { readonly on: Side; readonly words: string; readonly x: number; readonly y: number; readonly life: number }; // on: whose it is
+export type Mark = Exclude<Gesture, 'bite'>; // a bite needs no mark: the mouth is there
 export type Effect =
-  | (Spot & { readonly kind: Gesture | 'spark' | 'dust'; readonly life: number })
+  | (Spot & { readonly kind: Mark | 'spark' | 'dust' | 'whiff'; readonly life: number })
   | { readonly kind: 'mood'; readonly status: Status; readonly x: number; readonly y: number; readonly life: number }
   | (Words & { readonly kind: 'number' })
   | (Words & { readonly kind: 'said'; readonly tone: Tone; readonly span: readonly [from: number, to: number] }); // this one is placed on the screen, not in the world
-export const LIFE: Readonly<Record<Gesture, number>> = { bite: 6, claw: 7, slam: 8, howl: 11, guard: 10 };
-const FANGS = [[-15, 15, 5], [-7, 6, 3], [-1, 6, 3], [5, 6, 3], [13, 15, 5]] as const;
+export const LIFE: Readonly<Record<Mark | 'whiff', number>> = { whiff: 5, claw: 7, slam: 8, howl: 11, guard: 10 };
+type Rects = Pick<Brush, 'rect'>;
 
-// Two rows of curved fangs snap shut, long canines at the ends.
-const bite = (brush: Brush, { x, y }: Spot, life: number): void => {
-  const open = Math.max(0, life - 3) * 6;
-  for (const [u, length, width] of FANGS)
-    for (let q = 0; q < length; q++) {
-      const w = Math.max(1, Math.round(width * (1 - q / length)));
-      const curve = Math.round(((q * q) / length) * 0.25) * (u < 0 ? 1 : -1);
-      for (const side of [-1, 1]) {
-        const [left, top] = [x + u * (side < 0 ? 1 : 0.8) + curve - w / 2, y + side * (13 + open - q)];
-        brush.rect(left - 1, top, w + 2, 1, INK);
-        brush.rect(left, top, w, 1, q < 2 ? '#e8cfae' : '#fffbee');
-      }
-    }
-};
-
-const claw = (brush: Brush, { x, y, d }: Spot, life: number): void => {
+const claw = (brush: Rects, { x, y, d }: Spot, life: number): void => {
   for (let slash = 0; slash < 3; slash++)
     for (let i = 0; i < 34; i++) {
       const t = i / 34;
-      if (t > (7 - life) / 3.2 || t < (3.4 - life) / 4) continue;
+      if (t > (8.6 - life) / 3 || t < (3.4 - life) / 4) continue; // half of it is there the moment it lands
       const w = Math.floor(1 + Math.sin(t * Math.PI) * 3);
       brush.rect(x + (slash * 11 - 20 + t * 24) * d, y - 24 + t * 46, w, 2, w > 2 ? '#fff1ea' : TINTS.leg[2]);
     }
 };
 
-const slam = (brush: Brush, { x, y }: Spot, life: number): void => {
+const slam = (brush: Rects, { x, y }: Spot, life: number): void => {
   for (let ray = 0; ray < 12; ray++) {
     const angle = (ray / 12) * Math.PI * 2 + 0.2;
     const length = ((ray % 2 === 1 ? 7 : 13) * life) / 8;
@@ -54,7 +40,7 @@ const slam = (brush: Brush, { x, y }: Spot, life: number): void => {
   }
 };
 
-const howl = (brush: Brush, { x, y, d }: Spot, life: number): void => {
+const howl = (brush: Rects, { x, y, d }: Spot, life: number): void => {
   for (const delay of [0, 2, 4]) {
     const r = (12 - life - delay) * 11;
     for (let i = 0; i < r * 1.5; i++) {
@@ -65,7 +51,7 @@ const howl = (brush: Brush, { x, y, d }: Spot, life: number): void => {
   }
 };
 
-const guard = (brush: Brush, { x, y, d }: Spot, life: number): void => {
+const guard = (brush: Rects, { x, y, d }: Spot, life: number): void => {
   for (let i = 0; i < 80; i++) {
     const angle = (i / 80 - 0.5) * 2.7;
     brush.rect(x + Math.cos(angle) * 44 * d, y + Math.sin(angle) * 52, 3, 2, (i + life * 5) % 26 < 7 ? '#f0ffff' : TINTS.guard[2]);
@@ -73,7 +59,7 @@ const guard = (brush: Brush, { x, y, d }: Spot, life: number): void => {
   }
 };
 
-const spark = (brush: Brush, { x, y }: Spot, life: number): void => {
+const spark = (brush: Rects, { x, y }: Spot, life: number): void => {
   for (let i = 0; i < 18; i++) {
     const [angle, speed] = [i * 2.4, 2 + ((i * 7) % 5)];
     const age = 9 - life;
@@ -83,7 +69,7 @@ const spark = (brush: Brush, { x, y }: Spot, life: number): void => {
 
 // Kicked up when an animal hits the ground. It waits until the fall is over.
 export const DUST = 9;
-const dust = (brush: Brush, { x, y }: Spot, life: number): void => {
+const dust = (brush: Rects, { x, y }: Spot, life: number): void => {
   if (life > DUST) return;
   const age = DUST - life;
   for (let i = 0; i < 14; i++) {
@@ -93,29 +79,38 @@ const dust = (brush: Brush, { x, y }: Spot, life: number): void => {
   }
 };
 
-const PAINTERS = { bite, claw, slam, howl, guard, spark, dust } as const;
+// Cut air: three thin streaks where the blow should have landed.
+const whiff = (brush: Rects, { x, y, d }: Spot, life: number): void => {
+  for (const [row, long] of [[-13, 20], [0, 30], [12, 22]] as const) brush.rect(x + (d > 0 ? 0 : -1) * long * (life / 5) + (5 - life) * 7 * d, y + row, long * (life / 5), life > 3 ? 2 : 1, row === 0 ? '#ffffff' : '#d9e2ea');
+};
+// The same mark, drawn larger around its own middle.
+const larger = (brush: Rects, { x, y, size = 1 }: Spot): Rects => (size === 1 ? brush : { rect: (left, top, w, h, colour) => { brush.rect(x + (left - x) * size, y + (top - y) * size, Math.ceil(w * size), Math.ceil(h * size), colour); } });
+
+const PAINTERS = { whiff, claw, slam, howl, guard, spark, dust } as const;
 
 export const paintEffect = (brush: Brush, effect: Effect): void => {
   if ('words' in effect) return; // letters belong to the sharp layer on top
   if (effect.kind === 'mood') paintBurst(brush, effect.status, effect.x, effect.y, effect.life);
-  else PAINTERS[effect.kind](brush, effect, effect.life);
+  else PAINTERS[effect.kind](larger(brush, effect), effect, effect.life);
 };
 // Letters: how long there is to read them, and one colour for each kind of news.
 export const SAID = 24; // two seconds
+export const INSIDE = 9; // how far they stay from the edge of the picture
 export const STAND = 26;
 export const TONES: Readonly<Record<Tone, string>> = {
   up: '#a5ecb4', down: '#ff9a8c', status: '#dcb3ff', guard: '#a5e3f0', dodge: '#ffffff', part: '#ffb056', focus: '#ffe98a', charge: '#ff9fd6', over: '#cbc3d8', stand: '#ffd35c',
 };
-const paintSaid = (pen: Pen, { words, tone, x, y, life, span: [from, to] }: Extract<Effect, { kind: 'said' }>): void => {
+type Letterer = Pick<Pen, 'text' | 'width'>;
+const paintSaid = (pen: Letterer, { words, tone, x, y, life, span: [from, to] }: Extract<Effect, { kind: 'said' }>): void => {
   const grown = tone === 'stand' ? 2.3 + Math.max(0, 3 - (STAND - life)) * 0.5 : 1.25; // a Last Stand lands big, and settles
   const room = to - from - 6;
   const half = Math.min(room, pen.width(words, { size: grown })) / 2 + 3;
   pen.text(words, Math.max(from + half, Math.min(to - half, x)), y, TONES[tone], { size: grown, align: 'middle', edge: INK, room });
 };
-export const paintLetters = (pen: Pen, effect: Effect, zoom: number): void => {
+export const paintLetters = (pen: Letterer, effect: Effect, zoom: number): void => {
   if (effect.kind === 'said') paintSaid(pen, effect);
   if (effect.kind !== 'number') return;
   const [x, y] = toScreen([effect.x, effect.y], zoom);
   const half = pen.width(effect.words, { size: 1.8 }) / 2 + 4;
-  pen.text(effect.words, Math.max(FIELD.x + half, Math.min(FIELD.x + FIELD.w - half, x)), y - Math.min(4, 13 - effect.life) * 3, '#fff6d8', { size: 1.8, align: 'middle', edge: INK });
+  pen.text(effect.words, Math.max(FIELD.x + INSIDE + half, Math.min(FIELD.x + FIELD.w - INSIDE - half, x)), y - Math.min(4, 13 - effect.life) * 3, '#fff6d8', { size: 1.8, align: 'middle', edge: INK });
 };

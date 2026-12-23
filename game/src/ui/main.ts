@@ -24,6 +24,7 @@ import type { Choice, Page, Showing } from './page.ts';
 import { mealPage, pageFor, whoPage } from './pages.ts';
 import { Pen } from './pen.ts';
 import { tidy } from './players.ts';
+import { hear } from './heard.ts';
 import { advance, show } from './playback.ts';
 import type { Playback } from './playback.ts';
 import { homeOf } from './home.ts';
@@ -41,7 +42,6 @@ import { isLean, isSeat, paint } from './widgets.ts';
 import type { Deed, Press, SeatDeed } from './widgets.ts';
 import { Speaker } from '../sound/speaker.ts';
 import { tuneOn } from './tunes.ts';
-import { cuesFor } from '../sound/voices.ts';
 import type { VoiceName } from '../sound/voices.ts';
 
 type App = { name: string | null; asking: boolean; typed: string; game: Game; records: Records; saved: Saved; choice: Choice; playback: Playback | null; meal: Meal | null; ending: Ending | null; news: Ticker; effects: Effect[]; shake: number; hint: string; over: Press | null; tick: number; dots: number; scale: number };
@@ -195,13 +195,13 @@ const render = (): void => {
 };
 
 const stepFight = (playing: Playback): void => {
-  const { playback, landed } = advance(playing);
+  const { playback, landed, shake } = advance(playing);
   const { scene } = playing.game;
   app.playback = playback;
   app.effects = appearing(app.effects, { playing, playback, landed, game: app.game, dots: app.dots });
   if (landed !== null) {
-    if (scene.at === 'fight') speaker.play(cuesFor(landed, scene.fight));
-    if (landed.kind === 'move' && landed.damage > 0 && !calm.matches) app.shake = 4;
+    if (scene.at === 'fight') hear(speaker, landed, scene.fight);
+    if (!calm.matches) app.shake = Math.max(app.shake, shake);
   }
   if (playback === null && fearAfter(app.game).length > 0) say('fear');
 };

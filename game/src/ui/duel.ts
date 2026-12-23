@@ -1,4 +1,5 @@
-import { woundsOf } from '../art/animal.ts';
+import { geneOf, woundsOf } from '../art/animal.ts';
+import type { Gene } from '../art/animal.ts';
 import { moveOf, movesOf, perk, statOf, titleOf } from '../rules/creature.ts';
 import { canAim } from '../rules/aim.ts';
 import { isCalm } from '../rules/mind.ts';
@@ -12,14 +13,18 @@ import { PARTS, TELLS } from '../rules/moves.ts';
 import type { MoveId, Part } from '../rules/moves.ts';
 import { abilityOf } from './ability.ts';
 import type { Beast } from './beast.ts';
-import { FIELD, pivot, standFor, toScreen, zoomFor } from './camera.ts';
+import { heldBy, reaching, walkUp } from './grip.ts';
+import type { Grip } from './grip.ts';
+import { FIELD, pivot, roomBehind, standFor, toScreen, zoomFor } from './camera.ts';
 import type { Stand } from './camera.ts';
+import { brewOf } from './brew.ts';
 import { tagsOf } from './tags.ts';
 import { livesSpots } from './lives.ts';
 import { WORLD } from '../places/plot.ts';
 import { poseFor } from './motion.ts';
-import type { Doing } from './motion.ts';
-import { motionOf } from './motions.ts';
+import type { Doing, Stage } from './motion.ts';
+import { carry, hides } from './reach.ts';
+import { motionAt } from './motions.ts';
 import { oddsOf } from '../rules/aim.ts';
 import { effectsFor, hintFor, killsFor, levelShown, oddsIn, powerOf } from './facts.ts';
 import type { Effect } from './facts.ts';
@@ -65,7 +70,7 @@ const moveCard = (allowed: readonly Action[], fight: Fight, choice: Choice, id: 
 };
 
 const mannerOf = ({ foe, intent: { shown } }: Fight): { readonly doing: Doing; readonly words: string } =>
-  (isCalm(foe) ? { doing: { kind: 'waiting' }, words: 'just sitting there' } : { doing: { kind: 'threatening', motion: motionOf(foe.creature, shown) }, words: TELLS[shown] });
+  (isCalm(foe) ? { doing: { kind: 'waiting' }, words: 'just sitting there' } : { doing: { kind: 'threatening', motion: motionAt(foe.creature, shown, foe.charge[shown]) }, words: TELLS[shown] });
 
 // Each part of the enemy can be pressed where it is on the screen. Parts close together get smaller buttons, so none hides another.
 type Point = readonly [number, number];
@@ -113,6 +118,10 @@ const controls = (game: Game, fight: Fight, choice: Choice, boxes: ReturnType<ty
   ];
 };
 
+const brewing = (x: number, fighter: Fighter): Widget[] => {
+  const brew = brewOf(fighter, x);
+  return brew === null ? [] : [{ kind: 'brew', ...brew }, { kind: 'spot', box: brew.box, label: '', hint: brew.hint, press: null, on: false }];
+};
 // Pointing at the name or the heart on a plate, or at a label under it, says what it is.
 const signs = (x: number, fighter: Fighter, found: Game['found']): Widget[] => [
   { box: [x + 3, 26, 62, 11], hint: abilityOf(fighter.creature, found) } as const,
@@ -125,14 +134,35 @@ const STILL: ReadonlySet<Doing['kind']> = new Set(['waiting', 'threatening']);
 const NIGHT = { you: { colour: [70, 20, 26], amount: 0.55 }, foe: { colour: [12, 7, 16], amount: 0.96 } } as const;
 // Fear shows as a tremble of one pixel, only while it stands waiting, so it is never mistaken for a stance.
 const tremble = (fear: number, { doing, calm, tick }: Showing): number => Number(fear > 0 && doing === null && !calm && tick % 4 === 0);
+const other = (side: Side): Side => (side === 'you' ? 'foe' : 'you');
+type Placing = { readonly does: Doing; readonly plain: Stage; readonly gripOf: (by: Side) => Grip; readonly side: Side; readonly target: Gene };
+const placed = ({ does, plain, gripOf, side, target }: Placing): Stage & { readonly shift: number } => {
+  if (does.kind === 'taking') return { ...plain, ...heldBy(gripOf(other(side)), does.motion, does.t) };
+  if (does.kind !== 'acting') return { ...plain, shift: 0 };
+  const { ahead, stage } = carry({ ...gripOf(side), target, ...(does.blow ?? { aim: 'body' }) }, does.motion, does.t, plain);
+  const over = walkUp(gripOf(side), does.motion, does.t);
+  return { ...reaching(stage, over), shift: over.step + ahead * (side === 'you' ? 1 : -1) };
+};
+// Whoever strikes is in front, unless it would hide the other.
+const inOrder = (fight: Fight, stand: Stand, doing: Cast['doing']): readonly Side[] => {
+  const by = doing.you.kind === 'acting' ? 'you' : 'foe';
+  const does = doing[by];
+  const hidden = does.kind === 'acting' && does.blow !== undefined && hides({ stand, by, gene: geneOf(fight[by].creature), target: geneOf(fight[other(by)].creature), ...does.blow }, does.motion);
+  return hidden ? [by, other(by)] : [other(by), by];
+};
+const LOOSE: ReadonlySet<Doing['kind']> = new Set(['taking', 'leaving']);
 const beastsIn = (fight: Fight, { stand, doing, marks, glint, dark = 0 }: Cast, showing: Showing): Beast[] =>
-  (['you', 'foe'] as const).map((side) => {
+  inOrder(fight, stand, doing).map((side) => {
     const { x, growth } = stand[side];
+    const does = doing[side];
+    const gripOf = (by: Side): Grip => ({ stand, by, gene: geneOf(fight[by].creature) });
     const { tick, flash } = showing;
     const { creature, hp, status } = fight[side];
+    const { shift, ...free } = placed({ does, plain: poseFor(does, hp, tick, side === 'you' ? 3 : 8), gripOf, side, target: geneOf(fight[other(side)].creature) });
+    const stage = LOOSE.has(does.kind) ? free : { ...free, off: Math.max(free.off, -roomBehind(stand, side)) }; // nobody steps back out of the picture
     return {
-      x: x + tremble(status.fear, showing), growth, creature, broken: woundsOf(fight[side]), lunge: stand.lunge, flip: side === 'foe', flash: flash === side,
-      stage: { ...poseFor(doing[side], hp, tick, side === 'you' ? 3 : 8), shed: showing.shed?.[side] ?? 1 }, mark: marks[side], glint: glint && side === 'foe',
+      x: x + shift + tremble(status.fear, showing), growth, creature, broken: woundsOf(fight[side]), lunge: stand.lunge, flip: side === 'foe', flash: flash === side,
+      stage: { ...stage, shed: showing.shed?.[side] ?? 1 }, mark: marks[side], glint: glint && side === 'foe',
       down: doing[side].kind === 'fallen', moods: dark === 0 && STILL.has(doing[side].kind) ? shownMoods(status, tick) : [], shade: dark > 0 ? { ...NIGHT[side], amount: NIGHT[side].amount * dark } : null,
     };
   });
@@ -160,7 +190,7 @@ export const fightPage = (game: Game, scene: At<'fight'>, choice: Choice, showin
       { kind: 'plate', x: 118, fighter: you, level: levelIn(run) },
       { kind: 'plate', x: 336, fighter: foe, level: levelIn(run) },
       chip([273, 25, 40, 22], { title: '', icon: 'compare', label: '', hint: 'compare stats', on: choice.compare, press: { kind: 'compare' } }),
-      ...signs(118, you, game.found), ...signs(336, foe, game.found),
+      ...signs(118, you, game.found), ...signs(336, foe, game.found), ...brewing(336, foe),
       ...(choice.compare && idle ? [{ kind: 'chart', x: 292, y: 93, animals: [you, foe] } as const] : []),
       { kind: 'words', x: 292, y: 230, words: caption },
       ...(idle ? controls(game, fight, choice, boxes) : []),

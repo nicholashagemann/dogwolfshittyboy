@@ -36,7 +36,7 @@ const guardLetters = ({ result, after }: Of<'move'>, was: Fight, on: Side): Lett
   const missed = stance === 'covered' && on === 'you' && focus < RULES.focus && perk(creature, 'blood focus') === 0;
   return [{ on, tone: 'guard', words: missed ? 'broke through: no focus' : 'broke through' }];
 };
-const partLetters = (was: Fighter, is: Fighter, on: Side): Letter[] => [
+export const partLetters = (was: Fighter, is: Fighter, on: Side): Letter[] => [
   ...PARTS.filter((part) => was.parts[part] > 0 && is.parts[part] === 0).map((part): Letter => ({ on, tone: 'part', words: `${part} broken` })),
   ...(is.shed && !was.shed ? [{ on, tone: 'part', words: 'shed' } as const] : []),
 ];

@@ -110,6 +110,15 @@ export class Speaker {
     gain.gain.setTargetAtTime(LOUDNESS.music * loud, currentTime, FADE / 4);
   }
 
+  // The music draws back for a moment under a great blow.
+  dip(): void {
+    if (this.context === null || this.playing === null) return;
+    const { currentTime } = this.context;
+    const { gain: { gain }, loud = 1 } = this.playing;
+    gain.setTargetAtTime(LOUDNESS.music * loud * 0.25, currentTime, 0.02);
+    gain.setTargetAtTime(LOUDNESS.music * loud, currentTime + 0.5, 0.3);
+  }
+
   // The last tune plays until the next one is here. A missing or broken file is silence. It is not asked for again until another tune has been.
   private async start(context: AudioContext, tune: Tune): Promise<void> {
     const buffer = await this.read(context, tune.file);

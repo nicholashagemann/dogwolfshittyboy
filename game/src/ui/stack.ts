@@ -1,11 +1,12 @@
-import type { Fight, Side } from '../rules/fight.ts';
+import type { Fight, FightEvent, Side } from '../rules/fight.ts';
 import type { Game } from '../rules/game.ts';
 import { FIELD, standFor, toScreen, zoomFor } from './camera.ts';
-import { SAID, STAND } from './effects.ts';
+import { INSIDE, SAID, STAND } from './effects.ts';
 import type { Effect } from './effects.ts';
-import { endLetters, focusLetters, lettersFor } from './letters.ts';
+import { endLetters, focusLetters, lettersFor, partLetters } from './letters.ts';
 import type { Letter } from './letters.ts';
-import { effectsOf, fightIn, lastEffects, spotOn } from './playback.ts';
+import { besideCall, hangsAt, overhead, partEffects, spotOn } from './blow.ts';
+import { effectsOf, fightIn, lastEffects } from './playback.ts';
 import type { Frame, Playback } from './playback.ts';
 
 // Where letters go: over the head of the animal they belong to, each on a row of its own, clear of the damage numbers and of the other animal's letters.
@@ -47,15 +48,16 @@ const sidesOf = (fight: Fight, zoom: number): Readonly<Record<Side, readonly [nu
   const theirs = foe.x - foe.reach.front;
   const mine = Math.min(theirs - NARROWEST, you.x + you.reach.front * you.growth);
   const [split] = toScreen([(mine + theirs) / 2, 0], zoom);
-  return { you: [FIELD.x + 3, split - 2], foe: [split + 2, FIELD.x + FIELD.w - 3] };
+  return { you: [FIELD.x + INSIDE, split - 2], foe: [split + 2, FIELD.x + FIELD.w - INSIDE] };
 };
-export const stack = (effects: readonly Effect[], letters: readonly Letter[], fight: Fight, zoom: number): Effect[] => {
+type Over = Readonly<Partial<Record<Side, number>>>; // where the letters of someone who is being struck go
+export const stack = (effects: readonly Effect[], letters: readonly Letter[], fight: Fight, zoom: number, over: Over = {}): Effect[] => {
   const sides = sidesOf(fight, zoom);
   const stand = standFor(fight);
   const all = [...effects];
   for (const { on, words, tone } of letters) {
     const spot = spotOn(stand[on], on === 'you' ? 1 : -1, 'head');
-    const [x, head] = toScreen([spot.x, spot.y], zoom);
+    const [x, head] = toScreen([over[on] ?? hangsAt(stand[on], on === 'you' ? 1 : -1), spot.y], zoom);
     const height = tallOf(tone);
     const y = freeRow(head - 34 / zoom - (height - HEIGHT.plain), height, rowsOn(all, on, zoom));
     all.push({ kind: 'said', on, words, tone, x, y, span: sides[on], life: tone === 'stand' ? STAND : SAID });
@@ -63,15 +65,31 @@ export const stack = (effects: readonly Effect[], letters: readonly Letter[], fi
   return all;
 };
 
+// The part a two-part blow hits first gets its own sparks, and its own word if it breaks.
+const partHit = (effects: Effect[], { playing: { events: [event] }, playback }: Moment, was: Fight, zoom: number): Effect[] => {
+  const now = playback === null ? null : fightIn(playback.game);
+  if (now === null || now === was || event?.kind !== 'move') return effects;
+  const on = event.by === 'you' ? 'foe' : 'you';
+  return stack(makeRoom([...effects, ...partEffects(event, now)], zoom), partLetters(was[on], now[on], on), was, zoom);
+};
+
+const overIn = (landed: FightEvent): Over => {
+  if (landed.kind !== 'move' || landed.result === 'stunned' || landed.result === 'broken') return {};
+  const stand = standFor(landed.after);
+  if (landed.result === 'done') return { [landed.by]: besideCall(stand, landed.by) };
+  return { [landed.by === 'you' ? 'foe' : 'you']: overhead(landed, stand) };
+};
+
 // Everything that appears at this step of a turn, on top of what is still there.
-type Moment = Frame & { readonly playing: Playback; readonly game: Game; readonly dots: number }; // game: how it stands once the turn is over
-export const appearing = (effects: readonly Effect[], { playing, landed, playback, game, dots }: Moment): Effect[] => {
+type Moment = Omit<Frame, 'shake'> & { readonly playing: Playback; readonly game: Game; readonly dots: number }; // game: how it stands once the turn is over
+export const appearing = (effects: readonly Effect[], moment: Moment): Effect[] => {
+  const { playing, landed, playback, game, dots } = moment;
   const was = fightIn(playing.game);
   const end = fightIn(game);
   if (was === null) return [...effects];
   const zoom = zoomFor(standFor(was), dots);
   const begun = playing.focused === true && playing.t === 0 ? stack(effects, focusLetters(was), was, zoom) : [...effects];
-  const shown = landed === null ? begun : stack(makeRoom([...begun, ...effectsOf(landed, was)], zoom), lettersFor(landed, was, playing.events[1]?.after ?? end), was, zoom);
+  const shown = landed === null ? partHit(begun, moment, was, zoom) : stack(makeRoom([...begun, ...effectsOf(landed, was)], zoom), lettersFor(landed, was, playing.events[1]?.after ?? end), was, zoom, overIn(landed));
   if (playback !== null) return shown;
   return end === null ? [] : stack([...shown, ...lastEffects(game)], endLetters(game), end, zoom); // the fight is over: nothing of it hangs over the next page
 };

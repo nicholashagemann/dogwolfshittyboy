@@ -17,6 +17,7 @@ import { points } from '../src/ui/points.ts';
 import { aimAfter, UNDECIDED } from '../src/ui/page.ts';
 import type { Showing } from '../src/ui/page.ts';
 import { advance, effectsOf, show } from '../src/ui/playback.ts';
+import { FLINCH } from '../src/ui/reaction.ts';
 import type { Playback } from '../src/ui/playback.ts';
 import { at, check, choose, finish, hunting, landed, onMap, SEEDS, turn } from './arena.ts';
 
@@ -109,7 +110,7 @@ check('specks hang around it only while it stands still', () => {
   const moods = (doing: Showing['doing']): readonly Status[] | undefined => fightPage(game, scene, UNDECIDED, { ...STILL, doing }).beasts[0]?.moods;
   assert.deepEqual(moods(null), ['bleed']);
   assert.deepEqual(moods({ you: { kind: 'acting', motion: 'snap', t: 3 }, foe: { kind: 'waiting' } }), []);
-  assert.deepEqual(moods({ you: { kind: 'hurt' }, foe: { kind: 'waiting' } }), []);
+  assert.deepEqual(moods({ you: { kind: 'hurt', keys: FLINCH, t: 0 }, foe: { kind: 'waiting' } }), []);
 });
 
 const bursts = (move: 'bite' | 'guard', prepare: (fight: Fight) => void): Burst[] => landed({ you: 'wolf', move, foeMove: 'call', prepare }).events.flatMap(burstsFor);

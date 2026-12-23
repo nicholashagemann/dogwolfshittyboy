@@ -38,7 +38,7 @@ export const geneOf = (looks: Looks, broken: readonly Gone[] = []): Gene => {
 export const woundsOf = (fighter: Fighter): Gone[] => [...PARTS.filter((part) => part !== 'body' && fighter.parts[part] === 0), ...(fighter.shed ? ['antlers' as const] : [])];
 
 // How far an animal reaches from the point it stands on, and where its parts are, measured from the picture itself.
-export type Reach = { readonly front: number; readonly back: number; readonly top: number; readonly spots: Readonly<Record<Part, readonly [number, number]>> };
+export type Reach = { readonly front: number; readonly back: number; readonly top: number; readonly spots: Readonly<Record<Part | 'eye', readonly [number, number]>> };
 const REACHES = new WeakMap<Gene, Reach>();
 const spot = ([x, y]: readonly [number, number] = [GX, GY - 40]): readonly [number, number] => [x - GX, GY - y];
 const measure = (gene: Gene): Reach => {
@@ -51,7 +51,7 @@ const measure = (gene: Gene): Reach => {
     right = Math.max(right, i % W);
     top = Math.min(top, Math.floor(i / W));
   }
-  return { front: right - GX, back: GX - left, top: GY - top, spots: { head: spot(out.head), body: spot(out.body), legs: spot(out.legs), tail: spot(out.tail) } };
+  return { front: right - GX, back: GX - left, top: GY - top, spots: { eye: spot(out.eye ?? out.head), head: spot(out.head), body: spot(out.body), legs: spot(out.legs), tail: spot(out.tail) } };
 };
 export const reachOf = (gene: Gene): Reach => {
   const known = REACHES.get(gene) ?? measure(gene);
@@ -61,6 +61,6 @@ export const reachOf = (gene: Gene): Reach => {
 
 export const isDrawn = (id: string): boolean => BEASTS[id] !== undefined;
 export type { Anchors, Gene, Pose } from '../../../prototype5/beast.js';
-export { draw } from '../../../prototype5/beast.js';
+export { draw, handsOf, pointsOf } from '../../../prototype5/beast.js';
 export { feast, FEAST, remains } from '../../../prototype5/feast.js';
 export { lick, LICK } from '../../../prototype5/lick.js';

@@ -16,7 +16,10 @@ check('every candidate says who recorded it, where it is from, and is free to us
   assert.deepEqual(listed.filter((file) => !credits.some((line) => line.startsWith(`| \`${file}\` |`))), []);
   for (const line of credits) assert.match(line, /\| (?:CC0(?: 1\.0)?|CC BY [2-4]\.\d|public domain(?: \(US government work\))?) \| https:\/\/\S+ \|$/);
 });
-check('every animal has voices to choose from', () => {
+check('every animal has voices and cries to choose from', () => {
   const animals = [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey.concat(area(id).boss))];
-  for (const id of animals) assert.ok(listed.filter((file) => file.startsWith(`voice-${id}-`)).length >= 2, id);
+  for (const id of animals) {
+    assert.ok(listed.filter((file) => file.startsWith(`voice-${id}-`)).length >= 2, id);
+    assert.ok(listed.includes(`cry-${id}-1.mp3`), id);
+  }
 });
