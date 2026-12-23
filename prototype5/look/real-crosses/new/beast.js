@@ -161,7 +161,7 @@ export const flat = foe => {
   const B = foe.bodyData || BODY[foe.body], D = foe.headData || HEAD[foe.head], dy = 1 - Math.max(...[B.hip, B.mid, B.chest].map(v => v[1] + v[2])), chin = Math.max(...D.shape.map(v => v[1]), ...(D.trunk && D.tusks ? D.tusks.flat().map(v => v[1] + v[2]) : [])); // big tusks prop the head up
   return { dead: 1, dy, hy: -1 - chin - D.at[1] - dy, hx: 5, head: .08, jaw: .3, tail: -.3, tick: 3, paw: [26, 0], far: [16, 0], rear: [-14, 0, 0], rearFar: [-20, 0, 0] };
 };
-const fallen = (g, { shift, drop = 0, flip, out }) => { const px = draw(g, { ...flat(g), shift, drop, flip, out }); px.fill(0, Math.min(H, GY + drop + 1) * W * 4); return px; }; // nothing sinks into the floor
+const fallen = (g, { shift, drop = 0, flip, out }) => { const px = draw(g, { ...flat(g), lying: true, shift, drop, flip, out }); px.fill(0, Math.min(H, GY + drop + 1) * W * 4); return px; }; // nothing sinks into the floor
 // Halfway between its front paws in this pose, from the point it stands on. Everything held in them hangs there.
 export const handsOf = (g, { paw = [0, 0], far = [0, 0], tilt = 0 } = {}) => {
   const B = g.bodyData || BODY[g.body], [wide, low] = B.reach || [1, 1], up = B.paw === 'hoof' || B.paw === 'pad' ? Math.min(1, Math.max(0, -tilt / .3)) : 0, size = (g.size || 1) * FINE;
@@ -176,7 +176,7 @@ const kicked = (B, hip, [x, y], a) => {
   return [x - dx * over, y - dy * over];
 };
 // The trunk hangs from the brow and swings up as the mouth opens. p.trunk aims it, whatever the head does: 0 lets it hang, then from straight down (.01) forward and up (3.1) and over its back.
-const trunkOf = (D, p) => {
+export const trunkOf = (D, p) => {
   const u = Math.min(1, p.jaw * 1.6), P = D.trunk.map(([x, y, q], i) => [x + i * i * 1.6 * u, y - i * i * 3.2 * u, q]);
   if (!p.trunk) return P;
   const much = Math.min(1, p.trunk / .6), out = [P[0]];

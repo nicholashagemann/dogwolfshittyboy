@@ -1,5 +1,5 @@
 // The normal mutations, drawn over any animal. Everything hangs from the animal's own joints, back, head and jaw, so it fits every body and follows every pose.
-import { BODY, FINE, GX, GY, H, HEAD, OX, OY, RAMP, W } from './beast.js';
+import { BODY, FINE, GX, GY, H, HEAD, OX, OY, RAMP, trunkOf, W } from './beast.js';
 import { unique } from './unique.js';
 
 Object.assign(RAMP, {
@@ -117,7 +117,7 @@ export const span = D => { const y = D.shape.map(v => v[1]); return clamp((Math.
 const crown = D => Math.min(...D.shape.map(v => v[1]));
 export const earRoot = D => { const P = [...(D.earShape?.[0] || [[-10, -7], [2, -10]])].sort((a, b) => Math.hypot(...a) - Math.hypot(...b)); return [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2]; };
 const snout = D => { const far = Math.max(...D.shape.map(v => v[0])), P = D.shape.filter(v => v[0] > far - 3); return [far - 1, P.reduce((a, v) => a + v[1], 0) / P.length - 2.5]; };
-const muzzle = D => D.trunk ? D.trunk.at(-1) : D.flat ? snout(D) : D.nose.length ? [D.nose.reduce((a, v) => a + v[0], 0) / D.nose.length, D.nose.reduce((a, v) => a + v[1], 0) / D.nose.length] : D.lip[0];
+const muzzle = (D, p) => D.trunk ? trunkOf(D, p).at(-1) : D.flat ? snout(D) : D.nose.length ? [D.nose.reduce((a, v) => a + v[0], 0) / D.nose.length, D.nose.reduce((a, v) => a + v[1], 0) / D.nose.length] : D.lip[0];
 export const tailRoot = ({ b, B }) => b(B.hip[0] - B.hip[2] + 4, B.hip[1] - 4);
 
 // The lowest a tail may pass over the animal at x: above its back, neck, ears and any spikes. Past the nose it may drop.
@@ -190,7 +190,7 @@ export const MUTANTS = {
     nape: k => { // smaller and smaller up the neck
       if (k.B.quills) return;
       const { h, D, B, zx, zy, out } = k, size = clamp(B.mid[2] / 13, .85, 1.3), a = ridge(k, .97), e = h([Math.min(...D.shape.map(v => v[0])) + 2, crown(D) * .55]), long = Math.hypot(e[0] - a[0], e[1] - a[1]), n = clamp(Math.round(long / 6), 2, 8), scale = zy(1) - zy(0);
-      loop(n, i => { const u = (i + .6) / n, x = a[0] + (e[0] - a[0]) * u, X = Math.round(zx(x)); let Y = Math.round(zy(a[1] + (e[1] - a[1]) * u)); const from = Y; while (Y < from + 14 && out.t[Y * W + X] < 0) Y++; while (Y > from - 22 && out.t[(Y - 1) * W + X] >= 0) Y--; thorn(k, x, GY + (Y - GY - OY) / scale + 1.5, (12.5 - 8 * u + (i % 2 ? -1.5 : 0)) * size, (6 - 2.5 * u) * size, (2.1 - 1 * u) * size); });
+      loop(n, i => { const u = (i + .6) / n, x = a[0] + (e[0] - a[0]) * u, X = Math.round(zx(x)); let Y = Math.round(zy(a[1] + (e[1] - a[1]) * u)); const from = Y; while (Y < from + 30 && out.t[Y * W + X] < 0) Y++; if (out.t[Y * W + X] < 0) return; /* nothing here to grow out of */ while (Y > from - 22 && out.t[(Y - 1) * W + X] >= 0) Y--; thorn(k, x, GY + (Y - GY - OY) / scale + 1.5, (12.5 - 8 * u + (i % 2 ? -1.5 : 0)) * size, (6 - 2.5 * u) * size, (2.1 - 1 * u) * size); });
     },
   },
   plates: { // the hide hardens into hexagons over the whole body, fading out down the legs and up the neck; every other mutation is drawn on top
@@ -262,8 +262,8 @@ export const MUTANTS = {
     paint: ({ h, D, put, zx, zy, hex, tick }) => { const [x, y] = h([D.lip[0][0] + 2, D.lipY - 1]), X = zx(x), Y = zy(y); loop(3, i => { const t = (tick * .035 + i / 3) % 1, r = 5 + t * 30, c = hex(t < .4 ? '#ffffff' : t < .75 ? '#a8e8ff' : '#5aa8e0'); for (let a = -.75; a <= .75; a += 1 / r) if (X + r < W - 2 && (t < .6 || Math.floor(a * r) % 3)) put(X + Math.cos(a) * r, Y + Math.sin(a) * r, c); }); },
   },
   hound: { // the nose does the work; it keeps its own ears
-    head: ({ out, tube, h, a3, D, poly, blank }) => { const [x, y] = muzzle(D), s = Math.max(.85, span(D)); out.stamp(tube([a3(h([x - 2.4 * s, y]), 4.4 * s), a3(h([x + 1.6 * s, y + .4]), 4.8 * s)], { hatch: 0, add: -1 }), 'wet'); out.stamp(poly(blank(), [[x - 1, y - 3 * s], [x + 2, y - 3 * s], [x + 2, y - 1.6 * s], [x - 1, y - 1.6 * s]].map(h), 5), 'wet', { line: false }); },
-    paint: ({ h, D, put, zx, zy, hex, tick }) => { const [x, y] = h(muzzle(D)), X = zx(x) + 5, Y = zy(y) + 1; loop(3, i => { const c = hex(['#fff3c0', '#e8b8f0', '#b8f0c0'][i]); loop(26, q => { const u = 4 + q * 1.3, a = (q + tick * 2 + i * 9) % 26; if (a > 15) return; const wob = Math.sin(u * .26 + tick * .25 + i * 2) * (1 + u * .1) + (i - 1) * u * .34; put(X + u, Y + wob, c); put(X + u, Y + wob + 1, c); }); }); },
+    head: ({ out, tube, h, a3, D, p, poly, blank }) => { const [x, y] = muzzle(D, p), s = Math.max(.85, span(D)); out.stamp(tube([a3(h([x - 2.4 * s, y]), 4.4 * s), a3(h([x + 1.6 * s, y + .4]), 4.8 * s)], { hatch: 0, add: -1 }), 'wet'); out.stamp(poly(blank(), [[x - 1, y - 3 * s], [x + 2, y - 3 * s], [x + 2, y - 1.6 * s], [x - 1, y - 1.6 * s]].map(h), 5), 'wet', { line: false }); },
+    paint: ({ h, D, p, put, zx, zy, hex, tick }) => { const [x, y] = h(muzzle(D, p)), X = zx(x) + 5, Y = zy(y) + 1; loop(3, i => { const c = hex(['#fff3c0', '#e8b8f0', '#b8f0c0'][i]); loop(26, q => { const u = 4 + q * 1.3, a = (q + tick * 2 + i * 9) % 26; if (a > 15) return; const wob = Math.sin(u * .26 + tick * .25 + i * 2) * (1 + u * .1) + (i - 1) * u * .34; put(X + u, Y + wob, c); put(X + u, Y + wob + 1, c); }); }); },
   },
   // Reflexes
   skin: { belly: k => { // a soft, creased belly that hangs a little low

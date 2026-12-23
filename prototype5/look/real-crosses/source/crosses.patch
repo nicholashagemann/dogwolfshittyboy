@@ -1,6 +1,73 @@
+diff -ruN -x look -x fine -x .* a/game/test/loose.test.ts b/game/test/loose.test.ts
+--- a/game/test/loose.test.ts	1969-12-31 17:00:00
++++ b/game/test/loose.test.ts	2026-12-22 21:56:57
+@@ -0,0 +1,45 @@
++import assert from 'node:assert/strict';
++import { draw, geneOf, SHEET } from '../src/art/animal.ts';
++import type { Gone, Pose } from '../src/art/animal.ts';
++import { purebred } from '../src/rules/creature.ts';
++import type { MutationId } from '../src/rules/moves.ts';
++import { area, AREA_IDS, STARTERS } from '../src/rules/species.ts';
++import type { SpeciesId } from '../src/rules/species.ts';
++import { check } from './arena.ts';
++
++const EVERYONE: readonly SpeciesId[] = [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey.concat(area(id).boss))];
++// Whatever grows on an animal, or is left of it, hangs on to it in every pose.
++const { w, h, y: ground } = SHEET;
++const REAR: Pose = { tick: 4, tilt: -0.54, head: 0.3, paw: [8, -72], far: [22, -80], jaw: 0.6 };
++const BITE: Pose = { tick: 4, dy: 1, tilt: 0.08, head: 0.05, hx: 6, jaw: 0.75 };
++const pieceFrom = (pixels: Uint8ClampedArray, seen: Uint8Array, start: number): { readonly size: number; readonly low: number } => {
++  const queue = [start];
++  let [size, low] = [0, 0];
++  seen[start] = 1;
++  for (let at = queue.pop(); at !== undefined; at = queue.pop()) {
++    size += 1;
++    low = Math.max(low, Math.floor(at / w));
++    for (const step of [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1]) {
++      const next = at + step;
++      if (next < 0 || next >= w * h || seen[next] === 1 || pixels[next * 4 + 3] === 0) continue;
++      seen[next] = 1;
++      queue.push(next);
++    }
++  }
++  return { size, low };
++};
++// The biggest piece that floats free in the air. What lies on the ground may be loose.
++const afloat = (pixels: Uint8ClampedArray): number => {
++  const seen = new Uint8Array(w * h);
++  const pieces = Array.from({ length: w * h }, (_, i) => i).flatMap((i) => (seen[i] === 1 || pixels[i * 4 + 3] === 0 ? [] : [pieceFrom(pixels, seen, i)]));
++  const [, ...rest] = pieces.toSorted((a, b) => b.size - a.size);
++  return Math.max(0, ...rest.filter(({ low }) => low < ground - 3).map(({ size }) => size));
++};
++const loose = (id: SpeciesId, mutations: MutationId[], broken: Gone[], pose: Pose): number => afloat(draw(geneOf({ genome: purebred(id), secret: null, mutations }, broken), pose));
++
++check('a torn leg leaves its stump on the body when the animal rears', () => {
++  for (const id of EVERYONE) assert.ok(loose(id, [], ['legs'], REAR) < 20, id);
++});
++check('spines and a hound’s nose stay on, whatever the neck or trunk does', () => {
++  for (const id of EVERYONE) for (const mutation of ['spines', 'hound'] as const) assert.ok(loose(id, [mutation], [], mutation === 'hound' ? REAR : BITE) < 30, `${id}, ${mutation}`);
++});
 diff -ruN -x look -x fine -x .* a/prototype5/beast.js b/prototype5/beast.js
 --- a/prototype5/beast.js	2026-12-22 21:19:42
-+++ b/prototype5/beast.js	2026-12-22 21:38:09
++++ b/prototype5/beast.js	2026-12-22 21:52:52
+@@ -161,7 +161,7 @@
+   const B = foe.bodyData || BODY[foe.body], D = foe.headData || HEAD[foe.head], dy = 1 - Math.max(...[B.hip, B.mid, B.chest].map(v => v[1] + v[2])), chin = Math.max(...D.shape.map(v => v[1]), ...(D.trunk && D.tusks ? D.tusks.flat().map(v => v[1] + v[2]) : [])); // big tusks prop the head up
+   return { dead: 1, dy, hy: -1 - chin - D.at[1] - dy, hx: 5, head: .08, jaw: .3, tail: -.3, tick: 3, paw: [26, 0], far: [16, 0], rear: [-14, 0, 0], rearFar: [-20, 0, 0] };
+ };
+-const fallen = (g, { shift, drop = 0, flip, out }) => { const px = draw(g, { ...flat(g), shift, drop, flip, out }); px.fill(0, Math.min(H, GY + drop + 1) * W * 4); return px; }; // nothing sinks into the floor
++const fallen = (g, { shift, drop = 0, flip, out }) => { const px = draw(g, { ...flat(g), lying: true, shift, drop, flip, out }); px.fill(0, Math.min(H, GY + drop + 1) * W * 4); return px; }; // nothing sinks into the floor
+ // Halfway between its front paws in this pose, from the point it stands on. Everything held in them hangs there.
+ export const handsOf = (g, { paw = [0, 0], far = [0, 0], tilt = 0 } = {}) => {
+   const B = g.bodyData || BODY[g.body], [wide, low] = B.reach || [1, 1], up = B.paw === 'hoof' || B.paw === 'pad' ? Math.min(1, Math.max(0, -tilt / .3)) : 0, size = (g.size || 1) * FINE;
+@@ -176,7 +176,7 @@
+   return [x - dx * over, y - dy * over];
+ };
+ // The trunk hangs from the brow and swings up as the mouth opens. p.trunk aims it, whatever the head does: 0 lets it hang, then from straight down (.01) forward and up (3.1) and over its back.
+-const trunkOf = (D, p) => {
++export const trunkOf = (D, p) => {
+   const u = Math.min(1, p.jaw * 1.6), P = D.trunk.map(([x, y, q], i) => [x + i * i * 1.6 * u, y - i * i * 3.2 * u, q]);
+   if (!p.trunk) return P;
+   const much = Math.min(1, p.trunk / .6), out = [P[0]];
 @@ -234,11 +234,16 @@
    // How a leg folds: on the ground it stays as long as it needs to be, down to `least` of its standing length, and only then bends. In the air it swings nearly straight.
    const family = FAMILY[B.paw], fold = B.fold ?? 1;
@@ -64,6 +131,45 @@ diff -ruN -x look -x fine -x .* a/prototype5/beast.js b/prototype5/beast.js
    const from = 1 / (spine.length - 1), along = t => (t - from) / (1 - from); // what lies before the chest is body, and already drawn
    const throat = tube(spine, { from, inside: torso, fur: (g.mane && !g.neck) || (D.flow && !B.fur) ? 0 : B.neckFur || Math.min(2.2, B.fur || 2.2), belly: 2, mark: nape && ((x, y, v, t, n) => nape(x, y, v, along(t), n)) });
    if (p.turn > 0) filled(throat, i => { const x = i % W, dx = (x - zx(end[0])) / Z, dy = ((i - x) / W - zy(end[1])) / Z; if (dx * hc + dy * hs > 0 && (p.turn < .9 || dy * hc - dx * hs < most * .6) && dx * dx + dy * dy < (most + 7) ** 2) throat[i] = -1; }); // it stops inside the skull
+diff -ruN -x look -x fine -x .* a/prototype5/gore.js b/prototype5/gore.js
+--- a/prototype5/gore.js	2026-12-22 21:16:14
++++ b/prototype5/gore.js	2026-12-22 21:52:52
+@@ -1,5 +1,5 @@
+ // What a broken jaw, leg or tail looks like: silly first, gory second. Works on any animal, mutated or not.
+-import { GX, GY, H, OY, W, RAMP } from './beast.js';
++import { GX, GY, H, OY, W, RAMP, trunkOf } from './beast.js';
+ import { clamp, shank, span, up, wave, wear } from './mutations.js';
+ 
+ RAMP.tongue = ['#260a24', '#54204a', '#7f3568', '#a65084', '#c478a0', '#e2a6c0']; // a bruised plum
+@@ -30,7 +30,7 @@
+       const tip = J.teeth[0][0] - 2, root = j([tip - 5, -1]), lip = j([tip + 1, 0]);
+       out.stamp(tube([a3(root, 1.8 * s), a3(lip, 2.4 * s), [lip[0] + 1.6 + sway * .3, Math.min(GY - 5, lip[1] + 4 * s), 3.1 * s], [lip[0] + 1.4 + sway * .6, Math.min(GY - 4, lip[1] + 6.5 * s), 3.3 * s]], { hatch: 0, add: 1 }), 'tongue'); // short and flat, widest at the round end
+       out.stamp(tube([[lip[0] + .4, lip[1] + .5, .5], [lip[0] + 1.6 + sway * .5, Math.min(GY - 5, lip[1] + 6 * s), .5]], { hatch: 0, mark: () => 1 }), 'tongue', { line: false }); // the crease down the middle
+-      if (D.trunk || D.tusks) for (const P of [D.trunk, ...(D.tusks || [])].filter(Boolean)) { const [x, y, r] = P.at(-1), i = P === D.trunk ? (P.length - 1) ** 2 * Math.min(1, k.p.jaw * 1.6) : 0, q = h([x + i * 1.6, y - i * 3.2]); // a trunk swings up with the jaw
++      if (D.trunk || D.tusks) for (const P of [D.trunk, ...(D.tusks || [])].filter(Boolean)) { const [x, y, r] = (P === D.trunk ? trunkOf(D, k.p) : P).at(-1), q = h([x, y]); // a trunk swings up with the jaw
+         out.stamp(tube([[q[0] - r * .3, q[1], r * .95], [q[0] + r * .3, q[1] + .6, r * .9]], { hatch: 0 }), 'gut'); wound(k, [q[0], q[1] + r]); }
+       if (!D.trunk) tooth(h, D.fangs?.[0]?.[0] - 3 || D.lip[0][0] - 4, D.lipY, 4.6 * s, 3);
+       if (!D.flat && !D.trunk) out.stamp(poly(blank(), [[tip - 9, .5], [tip - 7, -3.4], [tip - 5.4, .5]].map(j), 4), 'bone', { line: false });
+@@ -43,14 +43,18 @@
+     sever: (k, leg, lift) => {
+       const { out, tube, limbs, B, zx, zy, tick, memo } = k, old = [out.t.slice(), out.r.slice()], hairs = k.hairs?.length, gut = out.ramp('gut'), r = shank(B);
+       const keep = (cut, [dx, dy], side) => { const X = zx(cut[0]), Y = zy(cut[1]), got = []; for (let i = 0; i < W * Math.min(H, GY + OY); i++) { if (out.t[i] === old[0][i] && out.r[i] === old[1][i]) continue; const u = i % W - X, v = (i / W | 0) - Y, d = (u * dx + v * dy) * side - jag(u * dy - v * dx); if (d >= 0) got.push([i, d < 2.4 ? 2 + (i % 3 > 0) : out.t[i], d < 2.4 ? gut : out.r[i]]); } return got; };
++      const near = (x, y, [ax, ay], [bx, by]) => { const [x0, y0, x1, y1] = [zx(ax), zy(ay), zx(bx), zy(by)], q = clamp(((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2 || 1), 0, 1); return Math.hypot(x - x0 - (x1 - x0) * q, y - y0 - (y1 - y0) * q); };
+       const size = ({ foot, low, bend }) => Math.hypot(foot[0] - low[0], foot[1] - low[1]) + Math.hypot(low[0] - bend[0], low[1] - bend[1]);
+       leg([0, 0, 0]); const stood = limbs.pop(), n = size(stood), at = clamp(n * .42, 8.5, 15), cutA = up(stood, at), foot = keep(cutA, [0, 1], 1); if (k.hairs) k.hairs.length = hairs || 0;
+       out.t.set(old[0]); out.r.set(old[1]);
+-      leg([lift[0] + wave(tick, .5) * 1.6, lift[1] - 1, lift[2] || 0]); const raised = limbs.at(-1), cutB = up(raised, Math.max(at + 8, n * .86)), a = up(raised, Math.max(at + 2, n * .6)), m = Math.hypot(a[0] - cutB[0], a[1] - cutB[1]) || 1, dir = [(a[0] - cutB[0]) / m, (a[1] - cutB[1]) / m], stump = keep(cutB, dir, -1);
++      leg([lift[0] + wave(tick, .5) * 1.6, lift[1] - 1, lift[2] || 0]); const raised = limbs.at(-1), { top, bend, low } = raised, folded = lift[1] < -6, mid = u => [0, 1].map(i => bend[i] + (top[i] - bend[i]) * u); // a raised leg folds, so it is cut across the upper arm
++      const cutB = folded ? mid(.3) : up(raised, Math.max(at + 8, n * .86)), a = folded ? bend : up(raised, Math.max(at + 2, n * .6)), m = Math.hypot(a[0] - cutB[0], a[1] - cutB[1]) || 1, dir = [(a[0] - cutB[0]) / m, (a[1] - cutB[1]) / m], stump = keep(cutB, dir, -1).filter(([i]) => !folded || (([x, y]) => near(x, y, top, bend) <= near(x, y, bend, low))([i % W, i / W | 0]));
+       out.t.set(old[0]); out.r.set(old[1]);
+       const away = Math.round(9 * (zx(1) - zx(0))); cutA[0] -= 9; // it stands a little apart, so the gap shows
++      if (!k.p.lying) { // a dead one lies on top of it
+       out.rim = true; out.stamp(tube([[cutA[0], cutA[1] + 2, clamp(r * .4, 1.1, 2.2)], [cutA[0] + .4, cutA[1] - 3, clamp(r * .4, 1.1, 2.2)]], { hatch: 0, add: 1 }), 'bone'); out.rim = false;
+       for (const [i, t, q] of foot) { out.t[i - away] = t; out.r[i - away] = q; }
++      }
+       bone(k, [cutB[0] - dir[0] * 2, cutB[1] - dir[1] * 2], dir, clamp(r * .36, 1.2, 2.2), clamp(r * 1.7, 6, 10));
+       for (const [i, t, q] of stump) { out.t[i] = t; out.r[i] = q; }
+       wound(k, [cutB[0] - 2, cutB[1]]); memo.lost = cutA;
 diff -ruN -x look -x fine -x .* a/prototype5/hybrid.js b/prototype5/hybrid.js
 --- a/prototype5/hybrid.js	2026-12-22 21:16:14
 +++ b/prototype5/hybrid.js	2026-12-22 21:37:44
@@ -120,3 +226,61 @@ diff -ruN -x look -x fine -x .* a/prototype5/hybrid.js b/prototype5/hybrid.js
 +  if (mixed && tail !== body) g.tailFade = fades(g.tailGene.tailShape ? g.tailGene.tailCoat : g.tailGene.coat);
    return g;
  }
+diff -ruN -x look -x fine -x .* a/prototype5/mutations.js b/prototype5/mutations.js
+--- a/prototype5/mutations.js	2026-12-22 21:16:14
++++ b/prototype5/mutations.js	2026-12-22 21:50:49
+@@ -1,5 +1,5 @@
+ // The normal mutations, drawn over any animal. Everything hangs from the animal's own joints, back, head and jaw, so it fits every body and follows every pose.
+-import { BODY, FINE, GX, GY, H, HEAD, OX, OY, RAMP, W } from './beast.js';
++import { BODY, FINE, GX, GY, H, HEAD, OX, OY, RAMP, trunkOf, W } from './beast.js';
+ import { unique } from './unique.js';
+ 
+ Object.assign(RAMP, {
+@@ -117,7 +117,7 @@
+ const crown = D => Math.min(...D.shape.map(v => v[1]));
+ export const earRoot = D => { const P = [...(D.earShape?.[0] || [[-10, -7], [2, -10]])].sort((a, b) => Math.hypot(...a) - Math.hypot(...b)); return [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2]; };
+ const snout = D => { const far = Math.max(...D.shape.map(v => v[0])), P = D.shape.filter(v => v[0] > far - 3); return [far - 1, P.reduce((a, v) => a + v[1], 0) / P.length - 2.5]; };
+-const muzzle = D => D.trunk ? D.trunk.at(-1) : D.flat ? snout(D) : D.nose.length ? [D.nose.reduce((a, v) => a + v[0], 0) / D.nose.length, D.nose.reduce((a, v) => a + v[1], 0) / D.nose.length] : D.lip[0];
++const muzzle = (D, p) => D.trunk ? trunkOf(D, p).at(-1) : D.flat ? snout(D) : D.nose.length ? [D.nose.reduce((a, v) => a + v[0], 0) / D.nose.length, D.nose.reduce((a, v) => a + v[1], 0) / D.nose.length] : D.lip[0];
+ export const tailRoot = ({ b, B }) => b(B.hip[0] - B.hip[2] + 4, B.hip[1] - 4);
+ 
+ // The lowest a tail may pass over the animal at x: above its back, neck, ears and any spikes. Past the nose it may drop.
+@@ -190,7 +190,7 @@
+     nape: k => { // smaller and smaller up the neck
+       if (k.B.quills) return;
+       const { h, D, B, zx, zy, out } = k, size = clamp(B.mid[2] / 13, .85, 1.3), a = ridge(k, .97), e = h([Math.min(...D.shape.map(v => v[0])) + 2, crown(D) * .55]), long = Math.hypot(e[0] - a[0], e[1] - a[1]), n = clamp(Math.round(long / 6), 2, 8), scale = zy(1) - zy(0);
+-      loop(n, i => { const u = (i + .6) / n, x = a[0] + (e[0] - a[0]) * u, X = Math.round(zx(x)); let Y = Math.round(zy(a[1] + (e[1] - a[1]) * u)); const from = Y; while (Y < from + 14 && out.t[Y * W + X] < 0) Y++; while (Y > from - 22 && out.t[(Y - 1) * W + X] >= 0) Y--; thorn(k, x, GY + (Y - GY - OY) / scale + 1.5, (12.5 - 8 * u + (i % 2 ? -1.5 : 0)) * size, (6 - 2.5 * u) * size, (2.1 - 1 * u) * size); });
++      loop(n, i => { const u = (i + .6) / n, x = a[0] + (e[0] - a[0]) * u, X = Math.round(zx(x)); let Y = Math.round(zy(a[1] + (e[1] - a[1]) * u)); const from = Y; while (Y < from + 30 && out.t[Y * W + X] < 0) Y++; if (out.t[Y * W + X] < 0) return; /* nothing here to grow out of */ while (Y > from - 22 && out.t[(Y - 1) * W + X] >= 0) Y--; thorn(k, x, GY + (Y - GY - OY) / scale + 1.5, (12.5 - 8 * u + (i % 2 ? -1.5 : 0)) * size, (6 - 2.5 * u) * size, (2.1 - 1 * u) * size); });
+     },
+   },
+   plates: { // the hide hardens into hexagons over the whole body, fading out down the legs and up the neck; every other mutation is drawn on top
+@@ -262,8 +262,8 @@
+     paint: ({ h, D, put, zx, zy, hex, tick }) => { const [x, y] = h([D.lip[0][0] + 2, D.lipY - 1]), X = zx(x), Y = zy(y); loop(3, i => { const t = (tick * .035 + i / 3) % 1, r = 5 + t * 30, c = hex(t < .4 ? '#ffffff' : t < .75 ? '#a8e8ff' : '#5aa8e0'); for (let a = -.75; a <= .75; a += 1 / r) if (X + r < W - 2 && (t < .6 || Math.floor(a * r) % 3)) put(X + Math.cos(a) * r, Y + Math.sin(a) * r, c); }); },
+   },
+   hound: { // the nose does the work; it keeps its own ears
+-    head: ({ out, tube, h, a3, D, poly, blank }) => { const [x, y] = muzzle(D), s = Math.max(.85, span(D)); out.stamp(tube([a3(h([x - 2.4 * s, y]), 4.4 * s), a3(h([x + 1.6 * s, y + .4]), 4.8 * s)], { hatch: 0, add: -1 }), 'wet'); out.stamp(poly(blank(), [[x - 1, y - 3 * s], [x + 2, y - 3 * s], [x + 2, y - 1.6 * s], [x - 1, y - 1.6 * s]].map(h), 5), 'wet', { line: false }); },
+-    paint: ({ h, D, put, zx, zy, hex, tick }) => { const [x, y] = h(muzzle(D)), X = zx(x) + 5, Y = zy(y) + 1; loop(3, i => { const c = hex(['#fff3c0', '#e8b8f0', '#b8f0c0'][i]); loop(26, q => { const u = 4 + q * 1.3, a = (q + tick * 2 + i * 9) % 26; if (a > 15) return; const wob = Math.sin(u * .26 + tick * .25 + i * 2) * (1 + u * .1) + (i - 1) * u * .34; put(X + u, Y + wob, c); put(X + u, Y + wob + 1, c); }); }); },
++    head: ({ out, tube, h, a3, D, p, poly, blank }) => { const [x, y] = muzzle(D, p), s = Math.max(.85, span(D)); out.stamp(tube([a3(h([x - 2.4 * s, y]), 4.4 * s), a3(h([x + 1.6 * s, y + .4]), 4.8 * s)], { hatch: 0, add: -1 }), 'wet'); out.stamp(poly(blank(), [[x - 1, y - 3 * s], [x + 2, y - 3 * s], [x + 2, y - 1.6 * s], [x - 1, y - 1.6 * s]].map(h), 5), 'wet', { line: false }); },
++    paint: ({ h, D, p, put, zx, zy, hex, tick }) => { const [x, y] = h(muzzle(D, p)), X = zx(x) + 5, Y = zy(y) + 1; loop(3, i => { const c = hex(['#fff3c0', '#e8b8f0', '#b8f0c0'][i]); loop(26, q => { const u = 4 + q * 1.3, a = (q + tick * 2 + i * 9) % 26; if (a > 15) return; const wob = Math.sin(u * .26 + tick * .25 + i * 2) * (1 + u * .1) + (i - 1) * u * .34; put(X + u, Y + wob, c); put(X + u, Y + wob + 1, c); }); }); },
+   },
+   // Reflexes
+   skin: { belly: k => { // a soft, creased belly that hangs a little low
+diff -ruN -x look -x fine -x .* a/prototype5/unique-b.js b/prototype5/unique-b.js
+--- a/prototype5/unique-b.js	2026-12-22 21:16:14
++++ b/prototype5/unique-b.js	2026-12-22 21:50:49
+@@ -1,5 +1,5 @@
+ // The second half of the unique mutations. Living tissue only: even the chainsaw is made of tusk.
+-import { GX, GY, OY, RAMP } from './beast.js';
++import { GX, GY, OY, RAMP, trunkOf } from './beast.js';
+ import { chance, clamp, coil, loop, span, sting, tailRoot, wave } from './mutations.js';
+ 
+ Object.assign(RAMP, {
+@@ -76,7 +76,7 @@
+   { id: 'vac', mutation: 'hound', part: 'head', animals: ['elephant'], name: 'Shop Vac', look: { // the trunk hoovers the scent straight off the floor
+     ear: undefined,
+     data: D => ({ ...D, trunk: [[13, 8, 7.8], [22, 16, 7.4], [27, 31, 7], [25, 47, 6.6], [30, 61, 6.4]] }),
+-    head: ({ out, poly, blank, h, D, p, g, memo }) => { const u = Math.min(1, p.jaw * 1.6), [x, y] = D.trunk.at(-1), e = h([x + 25.6 * u, y - 51.2 * u]), low = Math.min(e[1], GY - 13 / 1); memo.vac = u > .2 ? null : [e[0], low + 11]; const c = Math.cos(1.5 * u), s = -Math.sin(1.5 * u), f = P => P.map(([a, b]) => [e[0] + a * c - b * s, low + a * s + b * c]); out.stamp(poly(poly(poly(blank(), f([[-6, -3], [6, -3], [8, 2], [17, 8], [17, 12], [-14, 12], [-14, 8], [-8, 2]]), 2), f([[-6, -3], [6, -3], [8, 2], [16, 7], [-13, 7], [-8, 2]]), 3), f([[-13, 10], [16, 10], [16, 12], [-13, 12]]), 0), g.headCoat || g.coat); out.stamp(poly(blank(), f([[-4, -1], [1, -1], [-1, 4], [-8, 6]]), 5), g.headCoat || g.coat, { line: false }); }, // the nozzle
++    head: ({ out, poly, blank, h, D, p, g, memo }) => { const u = Math.min(1, p.jaw * 1.6 + (p.trunk || 0) / 1.6), e = h(trunkOf(D, p).at(-1)), low = Math.min(e[1], GY - 13 / 1); memo.vac = u > .2 ? null : [e[0], low + 11]; const c = Math.cos(1.5 * u), s = -Math.sin(1.5 * u), f = P => P.map(([a, b]) => [e[0] + a * c - b * s, low + a * s + b * c]); out.stamp(poly(poly(poly(blank(), f([[-6, -3], [6, -3], [8, 2], [17, 8], [17, 12], [-14, 12], [-14, 8], [-8, 2]]), 2), f([[-6, -3], [6, -3], [8, 2], [16, 7], [-13, 7], [-8, 2]]), 3), f([[-13, 10], [16, 10], [16, 12], [-13, 12]]), 0), g.headCoat || g.coat); out.stamp(poly(blank(), f([[-4, -1], [1, -1], [-1, 4], [-8, 6]]), 5), g.headCoat || g.coat, { line: false }); }, // the nozzle
+     paint: ({ memo, put, zx, zy, hex, tick }) => { if (!memo.vac) return; const [x, y] = memo.vac, X = zx(x), Y = Math.min(GY + OY - 2, zy(y)); loop(22, i => { const t = (tick * .05 + chance(i)) % 1, side = i % 4 ? 1 : -1, far = 62 * (1 - t) ** 1.5, u = X + side * (20 + far) * (1 - t * .3), v = Y - Math.abs(Math.sin(t * 6 + i)) * 9 * (1 - t) - (i % 3), c = hex(['#fff3c0', '#e8b8f0', '#b8f0c0', '#8a6a48'][i % 4]); loop(2 + (i % 3) + Math.round(t * 5), q => put(u + side * q, v, c)); }); },
+   } },
+   { id: 'bed', mutation: 'trigger', part: 'body', animals: ['muskox'], name: 'Bed Head', look: { // every hair it owns, straight out

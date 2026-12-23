@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wounds and mutations: the worst cases</title>
+<style>
+body{margin:0;background:#7a9480;color:#17201a;font:17px/1.4 ui-rounded,system-ui,sans-serif;padding:20px}
+main{max-width:1240px}h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:0 0 4px}p{margin:0 0 6px;max-width:75ch}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:26px 30px;margin-top:22px}
+section{border-top:2px solid #17201a;padding-top:10px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}figure{margin:0}figcaption{font-size:15px}
+canvas{width:100%;image-rendering:pixelated;display:block}
+</style></head><body><main><h1>Wounds and mutations: the worst cases</h1><p id="intro"></p><div id="list"></div></main>
+<script type="module">
+const load = async d => ({ ...(await import(`${d}/beast.js`)), ...(await import(`${d}/hybrid.js`)), ...(await import(`${d}/gore.js`)), ...(await import(`${d}/mutations.js`)) }), SETS = await Promise.all([load('../..'), load('../real-crosses/new')]), [{ W, H }] = SETS;
+const T = { tick: 4 }, P = { standing: T, biting: { ...T, dy: 1, tilt: .08, head: .05, hx: 6, jaw: .75 }, rearing: { ...T, tilt: -.54, head: .3, paw: [8, -72], far: [22, -80], jaw: .6 }, kicking: { ...T, tilt: .28, hy: 6, tail: .75, rear: [-42, -40, 1.45], rearFar: [-37, -34, 1.35] }, dead: { ...T, fallen: true } };
+const CASES = [ // what, who, mutation or wound, pose, what was wrong and is fixed
+  ['Moose, leg torn off', 'moose', '!legs', 'rearing', 'The new sprites lost the stump: a bone hung in the air. Fixed.'],
+  ['Wolf on giraffe legs, leg torn off', 'wolf wolf giraffe giraffe', '!legs', 'rearing', 'The same. Fixed.'],
+  ['Moose on zebra legs, leg torn off', 'moose moose zebra zebra', '!legs', 'dead', 'The torn foot stood up through the belly. Now it lies underneath.'],
+  ['Mammoth, hound nose', 'mammoth', 'hound', 'rearing', 'The nose stayed behind when the trunk went up. Fixed.'],
+  ['Elephant, hound nose', 'elephant', 'hound', 'rearing', 'Checked with the same fix.'],
+  ['Camel, spines', 'camel', 'spines', 'biting', 'One spine floated in the dip of the new neck. Fixed.'],
+  ['Giraffe head on a hippo, hair trigger', 'giraffe hippo hippo giraffe', 'trigger', 'rearing', 'The hairs leave a gap where the neck bends. Left as it is.'],
+  ['Bison body with hare legs, leg torn off', 'hare bison hare bison', '!legs', 'rearing', 'The long hair hides the stump. Left as it is.'],
+  ['Pig head on a giraffe, everything lost', 'pig giraffe giraffe pig', '!head legs tail', 'standing', 'Nothing wrong.'],
+  ['Lion on giraffe legs, dread', 'lion lion giraffe giraffe', 'dread', 'rearing', 'Nothing wrong.'],
+  ['Armadillo and horse, everything lost', 'armadillo horse armadillo horse', '!head legs tail', 'rearing', 'Nothing wrong.'],
+  ['Tiger, tail torn off', 'tiger', '!tail', 'kicking', 'The tail lies a few pixels above the ground, as it does today. Left as it is.'],
+];
+const make = (tag, text = '', more = {}) => Object.assign(document.createElement(tag), { textContent: text }, more);
+document.getElementById('intro').textContent = 'Every animal and 58 crosses were drawn with every mutation and wound in six poses. These were the worst.';
+for (const [name, who, what, pose, line] of CASES) {
+  const [head, body, legs, tail] = who.split(' '), drawn = SETS.map(E => { const g = body ? E.hybrid({ head, body, legs, tail }, E.MIXED) : E.BEASTS[head]; return E.draw(what[0] === '!' ? E.maim(g, what.slice(1).split(' ')) : E.mutate(g, [what]), P[pose]); });
+  let [l, r, t, b] = [W, 0, H, 0]; for (const p of drawn) for (let i = 3; i < p.length; i += 4) if (p[i]) { const x = (i >> 2) % W, y = (i >> 2) / W | 0; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); }
+  const el = make('section'), pair = make('div', '', { className: 'pair' });
+  drawn.forEach((px, i) => { const c = make('canvas', '', { width: r - l + 7, height: b - t + 7 }), f = make('figure'); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px), W, H), 3 - l, 3 - t); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${name}, ${pose}, ${i ? 'new' : 'in the game'}`); f.append(c, make('figcaption', i ? 'New' : 'In the game')); pair.append(f); });
+  el.append(make('h2', `${name}, ${pose}`), make('p', line), pair); document.getElementById('list').append(el);
+}
+document.body.dataset.ready = 1;
+</script></body></html>

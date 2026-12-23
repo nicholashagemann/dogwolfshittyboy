@@ -1,6 +1,6 @@
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/src/sound/voices.ts b/game/src/sound/voices.ts
---- a/game/src/sound/voices.ts	2026-12-22 21:20:09
-+++ b/game/src/sound/voices.ts	2026-12-22 21:19:42
+--- a/game/src/sound/voices.ts	2026-12-22 21:32:55
++++ b/game/src/sound/voices.ts	2026-12-22 21:57:29
 @@ -30,7 +30,7 @@
  };
  const MADE_BY: Readonly<Record<MotionName, VoiceName | 'own'>> = {
@@ -12,7 +12,7 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
  };
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/src/ui/beast.ts b/game/src/ui/beast.ts
 --- a/game/src/ui/beast.ts	2026-12-22 21:06:11
-+++ b/game/src/ui/beast.ts	2026-12-22 21:25:45
++++ b/game/src/ui/beast.ts	2026-12-22 21:57:29
 @@ -6,6 +6,7 @@
  import { makeCanvas } from './brush.ts';
  import type { Brush } from './brush.ts';
@@ -58,8 +58,8 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
      const [x, y] = found?.out[part] ?? [SHEET.x, SHEET.y - 40];
      const { shift, drop } = found?.each ?? { shift: 0, drop: 0 };
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/src/ui/blow.ts b/game/src/ui/blow.ts
---- a/game/src/ui/blow.ts	2026-12-22 21:20:56
-+++ b/game/src/ui/blow.ts	2026-12-22 21:35:42
+--- a/game/src/ui/blow.ts	2026-12-22 21:32:55
++++ b/game/src/ui/blow.ts	2026-12-22 21:58:59
 @@ -7,6 +7,7 @@
  import type { Stand, Standing } from './camera.ts';
  import { DUST, LIFE } from './effects.ts';
@@ -89,8 +89,12 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
    sink: sinkOf(event, name), past: pastOf(event, name), gathered: gathered(timingOf(event, name), name, t),
  });
  
-@@ -75,6 +77,8 @@
+@@ -73,16 +75,20 @@
+ const ABOVE = 58; // from the middle of its body to clear of its back
+ const SITTING = 38; // and of whoever sits on it
  const seatedAt = ({ reach, growth }: Standing): number => (reach.spots.body[1] + ABOVE) * growth + SITTING;
++// Its own head is up there, or the picture ends: no room for words over whoever sits on its back.
++const isCrowded = (them: Standing): boolean => them.reach.spots.head[1] * them.growth > seatedAt(them) || (overBack(them) && seatedAt(them) > BACKROOM);
  // How much higher the words go for whoever sits there.
  export const raised = (event: Moved): number => (isOnTop(motionIn(event)) ? SITTING : 0);
 +// How high whoever strikes flies on after the blow: a fox bursts out of the snow, past the number.
@@ -98,16 +102,17 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
  export const overhead = (event: Moved, stand: Stand): number => {
    const [name, on, d] = [motionIn(event), other(event.by), FACING[event.by]];
    const [me, them] = [stand[event.by], stand[on]];
-@@ -82,7 +86,7 @@
+   const back = event.result === 'dodged' ? steppedBack(event, name, geneOf(event.after[on].creature), roomBehind(stand, on)) : 0;
    const rider = isOnTop(name) ? riderAt(lungeOf(event, stand), name) : null; // words keep off the face of whoever sits on its back
-   if (rider !== null) return me.x + d * (them.reach.spots.head[1] * them.growth > seatedAt(them) ? rider.nose + ASIDE : rider.back);
+-  if (rider !== null) return me.x + d * (them.reach.spots.head[1] * them.growth > seatedAt(them) ? rider.nose + ASIDE : rider.back);
++  if (rider !== null) return me.x + d * (isCrowded(them) ? rider.nose + ASIDE : rider.back);
    const head = (hangsAt(them, -d) - me.x) * d + back;
 -  const edge = me.reach.top * me.growth > them.reach.top * them.growth * 0.8 ? edgeAt(lungeOf(event, stand), name) : null;
 +  const edge = me.reach.top * me.growth + leapt(name) > them.reach.top * them.growth * 0.8 ? edgeAt(lungeOf(event, stand), name) : null;
    return me.x + d * Math.max(head, Math.min((edge ?? 0) + ASIDE, (them.x - me.x) * d + them.reach.back * them.growth));
  };
  // Whoever is thrown up does not fly through its number, and whoever sits on its back does not hide behind it.
-@@ -92,7 +96,8 @@
+@@ -92,7 +98,8 @@
    const { reach, growth } = stand[on];
    return { kind: 'number', on, x: overhead(event, stand), y: WORLD.floor - (overBack(stand[on]) ? Math.min(BACKROOM, seatedAt(stand[on]) - (isOnTop(name) ? 0 : SITTING)) : Math.min(ROOM, reach.top * growth + 8 + thrown(name))), life: 13, words: String(pointsLost(was.hp, event.damage)) };
  };
@@ -117,7 +122,7 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
    const { gesture } = motion(motionIn(event));
    const size = markSize(event);
    const spark: Effect = { ...spot, kind: 'spark', life: 9, size };
-@@ -100,6 +105,13 @@
+@@ -100,6 +107,13 @@
    const deeper = gesture === 'claw' ? 10 : 0; // scratches are on the one who is hurt, not on the paw
    return [{ ...spot, x: spot.x + deeper * spot.d, kind: gesture, life: LIFE[gesture], size }, spark];
  };
@@ -131,7 +136,7 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
  export const blowEffects = (event: FightEvent, before: Fight): Effect[] => {
    if (event.kind !== 'move' || event.result === 'stunned' || event.result === 'broken') return [];
    const { gesture: kind } = motion(motionIn(event));
-@@ -107,12 +119,12 @@
+@@ -107,12 +121,12 @@
    const [me, them, d] = [stand[event.by], stand[other(event.by)], FACING[event.by]];
    const [chest, head] = [spotOn(me, d, 'body'), spotOn(me, d, 'head')];
    if (kind === 'guard') return [{ kind, x: chest.x + 26 * d, y: chest.y, d, life: LIFE[kind] }];
@@ -148,7 +153,7 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
  };
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/src/ui/burrow.ts b/game/src/ui/burrow.ts
 --- a/game/src/ui/burrow.ts	1969-12-31 17:00:00
-+++ b/game/src/ui/burrow.ts	2026-12-22 21:28:30
++++ b/game/src/ui/burrow.ts	2026-12-22 21:57:29
 @@ -0,0 +1,47 @@
 +import { WORLD } from '../places/plot.ts';
 +import type { Brush } from './brush.ts';
@@ -198,8 +203,8 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
 +  }
 +};
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/src/ui/duel.ts b/game/src/ui/duel.ts
---- a/game/src/ui/duel.ts	2026-12-22 21:20:09
-+++ b/game/src/ui/duel.ts	2026-12-22 21:16:58
+--- a/game/src/ui/duel.ts	2026-12-22 21:32:55
++++ b/game/src/ui/duel.ts	2026-12-22 21:57:29
 @@ -1,5 +1,4 @@
  import { geneOf, woundsOf } from '../art/animal.ts';
 -import type { Gene } from '../art/animal.ts';
@@ -270,8 +275,8 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
        down: doing[side].kind === 'fallen', moods: dark === 0 && STILL.has(doing[side].kind) ? shownMoods(status, tick) : [], shade: dark > 0 ? { ...NIGHT[side], amount: NIGHT[side].amount * dark } : null,
      };
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/src/ui/effects.ts b/game/src/ui/effects.ts
---- a/game/src/ui/effects.ts	2026-12-22 21:19:59
-+++ b/game/src/ui/effects.ts	2026-12-22 21:19:42
+--- a/game/src/ui/effects.ts	2026-12-22 21:32:55
++++ b/game/src/ui/effects.ts	2026-12-22 21:57:29
 @@ -12,11 +12,11 @@
  type Words = { readonly on: Side; readonly words: string; readonly x: number; readonly y: number; readonly life: number }; // on: whose it is
  export type Mark = Exclude<Gesture, 'bite'>; // a bite needs no mark: the mouth is there
@@ -315,8 +320,8 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
  // Letters: how long there is to read them, and one colour for each kind of news.
  export const SAID = 24; // two seconds
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/src/ui/grip.ts b/game/src/ui/grip.ts
---- a/game/src/ui/grip.ts	2026-12-22 21:20:48
-+++ b/game/src/ui/grip.ts	2026-12-22 21:25:07
+--- a/game/src/ui/grip.ts	2026-12-22 21:32:55
++++ b/game/src/ui/grip.ts	2026-12-22 21:57:29
 @@ -1,4 +1,4 @@
 -import { handsOf } from '../art/animal.ts';
 +import { handsOf, pointsOf } from '../art/animal.ts';
@@ -331,7 +336,7 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
  const sidesOf = ({ stand, by }: Grip): readonly [me: Standing, it: Standing, d: number] => (by === 'you' ? [stand.you, stand.foe, 1] : [stand.foe, stand.you, -1]);
  
  // The frame in which the paws close, or -1 if this motion holds nobody.
-@@ -44,7 +45,7 @@
+@@ -49,7 +50,7 @@
  const pawsAt = ({ stand, gene, ...grip }: Grip, name: MotionName, t: number): Paws => {
    const [me] = sidesOf({ stand, gene, ...grip });
    const pose = poseFor({ kind: 'acting', motion: name, t }, 1, 0, 0);
@@ -340,7 +345,7 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
    return { along: pose.off * (pose.off > 0 ? stand.lunge : 1) + (pose.turned ? pivot(me.reach, me.growth) : 0) + along * me.growth, up: up * me.growth, off: pose.off };
  };
  
-@@ -82,7 +83,7 @@
+@@ -87,7 +88,7 @@
    const [me, it, d] = sidesOf(grip);
    if (closed < 0) return { shift: 0, rise: rise * liftOf(me, it), over: turned };
    if (t < closed) return { shift: 0, rise: 0, over: false };
@@ -351,7 +356,7 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
    const over = turned || (up > CLEAR && up + tall(it) > CEILING);
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/src/ui/motion.ts b/game/src/ui/motion.ts
 --- a/game/src/ui/motion.ts	2026-12-22 21:06:11
-+++ b/game/src/ui/motion.ts	2026-12-22 21:19:42
++++ b/game/src/ui/motion.ts	2026-12-22 21:57:29
 @@ -10,11 +10,15 @@
    readonly turned: boolean; readonly glare: boolean; readonly quake: number;
    readonly fade: number; // 0 solid to 1 gone
@@ -387,8 +392,8 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
    };
  };
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/src/ui/motions.ts b/game/src/ui/motions.ts
---- a/game/src/ui/motions.ts	2026-12-22 21:20:09
-+++ b/game/src/ui/motions.ts	2026-12-22 21:19:42
+--- a/game/src/ui/motions.ts	2026-12-22 21:32:55
++++ b/game/src/ui/motions.ts	2026-12-22 21:57:29
 @@ -7,13 +7,13 @@
  import { SPECIAL_MOTIONS } from './specials.ts';
  
@@ -433,7 +438,7 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
  export const runsOn = (name: MotionName): boolean => name === 'trample' || name === 'drive';
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/src/ui/placing.ts b/game/src/ui/placing.ts
 --- a/game/src/ui/placing.ts	1969-12-31 17:00:00
-+++ b/game/src/ui/placing.ts	2026-12-22 21:26:48
++++ b/game/src/ui/placing.ts	2026-12-22 21:57:29
 @@ -0,0 +1,50 @@
 +import { geneOf, pointsOf, reachOf } from '../art/animal.ts';
 +import type { Gene } from '../art/animal.ts';
@@ -486,8 +491,8 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
 +  return { x: x + shift, stage: turning(gene, growth, { ...kept, rise: kept.rise - deep }, kept.off * (kept.off > 0 ? stand.lunge : 1) + shift * facing(side)) };
 +};
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/src/ui/reach.ts b/game/src/ui/reach.ts
---- a/game/src/ui/reach.ts	2026-12-22 21:20:54
-+++ b/game/src/ui/reach.ts	2026-12-22 21:35:15
+--- a/game/src/ui/reach.ts	2026-12-22 21:32:55
++++ b/game/src/ui/reach.ts	2026-12-22 21:57:29
 @@ -10,14 +10,14 @@
  import type { MotionName } from './motions.ts';
  
@@ -550,8 +555,8 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
  export const carry = (blow: Lunge, name: MotionName, t: number, stage: Stage): Carried => {
    const to = aimed(blow, name);
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/src/ui/reaction.ts b/game/src/ui/reaction.ts
---- a/game/src/ui/reaction.ts	2026-12-22 21:19:59
-+++ b/game/src/ui/reaction.ts	2026-12-22 21:19:42
+--- a/game/src/ui/reaction.ts	2026-12-22 21:32:55
++++ b/game/src/ui/reaction.ts	2026-12-22 21:57:29
 @@ -27,7 +27,7 @@
    press: { at: { dy: 9, tilt: 0.04, head: 0.3, paw: [7, 0], rear: [-6, 0] }, after: { off: -3 } },
    lift: { at: { tilt: -0.1, head: -0.15 }, after: { off: -9, rise: 12, tilt: -0.08 } },
@@ -571,8 +576,8 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
    const [meets, hit] = [contact(name) + wind, motion(name).hit + wind];
    if (event.result === 'dodged') {
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/src/ui/specials.ts b/game/src/ui/specials.ts
---- a/game/src/ui/specials.ts	2026-12-22 21:19:59
-+++ b/game/src/ui/specials.ts	2026-12-22 21:30:25
+--- a/game/src/ui/specials.ts	2026-12-22 21:32:55
++++ b/game/src/ui/specials.ts	2026-12-22 21:57:29
 @@ -16,6 +16,43 @@
  const FALLING: Change = { off: 92, tilt: 0.75, head: 0.2, paw: [12, 8], far: [16, 6], rear: [-14, -8, 0.7], rearFar: [-10, -5, 0.7], tail: -0.9 };
  const AIMED: Change = { head: 0.42, hy: 9, hx: 3, dy: 3, tilt: 0.04 }; // the horn points at them
@@ -675,8 +680,8 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
 +    them: [[0, {}], [5, {}], [6, { hold: 1, jaw: 0.4 }], [8, { hold: 1, dy: 6, jaw: 0.5 }], [10, { hold: 1, tilt: -0.12, ...DANGLING }], [11, { hold: 1, rise: 40, tilt: -0.2, ...DANGLING }], [12, { hold: 0.4, rise: 200, tilt: -0.3, ...DANGLING }], [13, { rise: UP, ...DANGLING }], [19, { rise: UP, over: 1, ...DANGLING }], [21, { rise: 110, over: 1, ...DANGLING }], [22, { over: 1, jaw: 1, shut: 1 }], [23, { over: 1, jaw: 1, shut: 1 }], [24, { rise: 13, over: 1, jaw: 0.8, shut: 1 }], [26, { over: 1, jaw: 0.6, shut: 1 }], [28, { over: 1, jaw: 0.6, shut: 1 }], [29, { rise: 8, dy: 8, jaw: 0.4 }], [33, {}]] },
  } as const satisfies Record<string, Motion>;
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/game/test/specials.test.ts b/game/test/specials.test.ts
---- a/game/test/specials.test.ts	2026-12-22 21:20:00
-+++ b/game/test/specials.test.ts	2026-12-22 21:35:29
+--- a/game/test/specials.test.ts	2026-12-22 21:32:55
++++ b/game/test/specials.test.ts	2026-12-22 21:59:35
 @@ -1,18 +1,19 @@
  import assert from 'node:assert/strict';
 -import { geneOf, pointsOf } from '../src/art/animal.ts';
@@ -708,7 +713,27 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
    }));
  };
  check('on the way there and back no head goes into the ground', () => {
-@@ -96,5 +97,75 @@
+@@ -89,6 +90,19 @@
+   }
+ });
+ 
++check('a number does not lie on a snow leopard that sits on somebody tall', () => {
++  for (const them of ['giraffe', 'mammoth', 'elephant'] as const) {
++    const event = blowOf('snowleopard', them, 'hit');
++    const { x, stage } = placeOf(sceneOf(event, motion(motionIn(event)).hit), 'you');
++    const stand = standFor(event.after);
++    const { lip, rump } = pointsOf(geneOf(event.after.you.creature), stage);
++    const [tail, nose] = [rump[0], lip[0]].map((ahead) => x + stage.off * stand.lunge + ahead * stand.you.growth);
++    assert.ok(tail !== undefined && nose !== undefined);
++    const number = overhead(event, stand);
++    assert.ok(number < tail - 10 || number > nose + 10, `${them}: ${Math.round(number)}, between ${Math.round(tail)} and ${Math.round(nose)}`);
++  }
++});
++
+ check('only the bison leaves the picture in front and comes back in from behind, from one frame to the next', () => {
+   for (const id of EVERYONE) assert.equal(fromBehind(specialOf(id)), id === 'bison', id);
+   for (const name of ['trample', 'trampled'] as const) {
+@@ -96,5 +110,75 @@
      const out = keys.findIndex(([, off]) => off > 400);
      const [gone, back] = [keys[out], keys[out + 1]];
      assert.ok(gone !== undefined && back !== undefined && back[1] < -250 && back[0] === gone[0] + 1, name);
@@ -785,8 +810,8 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
    }
  });
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/prototype5/animals-b.js b/prototype5/animals-b.js
---- a/prototype5/animals-b.js	2026-12-22 21:19:53
-+++ b/prototype5/animals-b.js	2026-12-22 21:29:33
+--- a/prototype5/animals-b.js	2026-12-22 21:57:27
++++ b/prototype5/animals-b.js	2026-12-22 21:57:29
 @@ -247,6 +247,19 @@
    for (let i = 0; i < T.length; i++) if (!T[i]) T[i] = -1; // below the rim there is no shell
    out.stamp(T, coat, { edge: 0 });
@@ -808,8 +833,8 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
    for (const [dx, dy, r] of B.humps) { const [x, y] = b(B.mid[0] + dx, B.mid[1] + dy); out.stamp(tube([[x + 1, y + 14, r * 1.4], [x, y + 3, r], [x - 1, y - 4, r * .8]], { fur: 1.4 }), coat, { line: false }); }
  }
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/prototype5/beast.d.ts b/prototype5/beast.d.ts
---- a/prototype5/beast.d.ts	2026-12-22 21:19:53
-+++ b/prototype5/beast.d.ts	2026-12-22 21:29:33
+--- a/prototype5/beast.d.ts	2026-12-22 21:57:27
++++ b/prototype5/beast.d.ts	2026-12-22 21:57:29
 @@ -5,7 +5,7 @@
  export type Pose = {
    readonly tick?: number; readonly dy?: number; readonly tilt?: number; readonly head?: number; readonly hx?: number; readonly hy?: number; readonly jaw?: number; readonly tail?: number;
@@ -820,8 +845,8 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
  };
  export const W: number;
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/prototype5/beast.js b/prototype5/beast.js
---- a/prototype5/beast.js	2026-12-22 21:19:53
-+++ b/prototype5/beast.js	2026-12-22 21:29:33
+--- a/prototype5/beast.js	2026-12-22 21:57:27
++++ b/prototype5/beast.js	2026-12-22 21:57:29
 @@ -1,7 +1,7 @@
  // Beasts are drawn from jointed parts straight onto the pixel grid, once per pose.
  // Nothing is ever rotated or scaled as an image, so every frame is clean pixel art.
@@ -979,8 +1004,8 @@ diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -
  const EXTRA = { rim: Array(6).fill('#0d0910'), venom: ['#12302c', '#1c5a43', '#2f9150', '#6ccb4f', '#bdf06a', '#f3ffc0'], chitin: ['#1d1426', '#3d2440', '#6a3a55', '#985a66', '#c98a7c', '#efc6a4'], glow: ['#10284a', '#1b5c8c', '#2aa3c4', '#5fe0e0', '#b4fff0', '#ffffff'], mouth: ['#2a0d1e', '#4d1530', '#8d2741', '#cf5462', '#ee8d86', '#ffc4b0'], bone: ['#3a3048', '#6b6072', '#a89ca0', '#d8cec2', '#f2ecdc', '#fffbee'] };
  EXTRA.hoof = ['#120e18', '#241c28', '#3a2f38', '#584a4e', '#7a6a68', '#a08f86']; EXTRA.horn = ['#231a20', '#4a3a38', '#7a6450', '#a68c68', '#cdb68a', '#ecdcb4']; EXTRA.antler = ['#2c1f22', '#5a4338', '#8a6a4c', '#b89468', '#dcc08e', '#f4e4ba'];
 diff -ruN -x node_modules -x out-demo -x demo -x specials.html -x vite.demo.ts -x look -x fine -x dist -x .* a/prototype5/mutations.js b/prototype5/mutations.js
---- a/prototype5/mutations.js	2026-12-22 21:19:53
-+++ b/prototype5/mutations.js	2026-12-22 21:29:33
+--- a/prototype5/mutations.js	2026-12-22 21:57:27
++++ b/prototype5/mutations.js	2026-12-22 21:57:29
 @@ -267,6 +267,7 @@
    },
    // Reflexes
