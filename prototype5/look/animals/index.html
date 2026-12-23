@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The animals against the real ones</title>
+<style>
+body{margin:0;background:#7a9480;color:#17201a;font:17px/1.4 ui-rounded,system-ui,sans-serif;padding:20px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:22px;margin:0 0 4px}p{margin:0 0 6px;max-width:75ch}a{color:inherit}
+button,textarea{font:inherit;color:#17201a;background:#f1ead6;border:2px solid #17201a;border-radius:8px}
+button{padding:8px 16px;min-height:44px;cursor:pointer}button[aria-pressed=true]{background:#17201a;color:#f1ead6}
+textarea{display:block;width:min(100%,60ch);min-height:48px;box-sizing:border-box;padding:8px 10px;margin:4px 0 0}
+:is(button,textarea,a):focus-visible{outline:3px solid #fff;outline-offset:2px}
+section{border-top:2px solid #17201a;margin-top:34px;padding-top:12px}
+.rows{display:grid;gap:10px;margin:10px 0 12px}
+.row{display:grid;grid-template-columns:90px repeat(5,minmax(0,1fr));gap:6px;align-items:end}.row b{align-self:center}
+canvas{width:100%;image-rendering:pixelated;display:block}
+#said{position:sticky;bottom:0;background:#7a9480;padding:6px 0;margin:0}#said:empty{display:none}
+@media(max-width:700px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row b{grid-column:1/-1}}
+</style></head><body>
+<h1>The animals against the real ones</h1>
+<p id="intro"></p><main></main><p id="said" role="status"></p>
+<script type="module">
+import { ROUND, ANIMALS } from './list.js';
+const load = async d => import(`${d}/beast.js`), [now, next] = await Promise.all([load('../..'), load('./new')]), { W, H } = now;
+const POSES = [{ tick: 4 }, null, { tick: 4, dy: 1, tilt: .08, head: .05, hx: 6, jaw: .75 }, { tick: 4, tilt: -.42, head: .15, paw: [14, -56], far: [12, -46], jaw: .45 }, { tick: 4, tilt: .28, head: .05, hy: 6, tail: .75, rear: [-42, -40, 1.45], rearFar: [-37, -34, 1.35] }], WHAT = ['standing', 'shadow', 'biting', 'rearing', 'kicking'];
+const main = document.querySelector('main'), make = (tag, text = '', more = {}) => Object.assign(document.createElement(tag), { textContent: text }, more);
+document.getElementById('intro').textContent = `Round ${ROUND}: ${ANIMALS.length} animals. Above: in the game. Below: new.`;
+const box = P => { let [l, r, t, b] = [W, 0, H, 0]; for (const p of P) for (let i = 3; i < p.length; i += 4) if (p[i]) { const x = (i >> 2) % W, y = (i >> 2) / W | 0; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); } return [l - 3, t - 3, r - l + 7, b - t + 7]; };
+const paint = (px, [l, t, w, h], dark, label) => { const c = make('canvas', '', { width: w, height: h }), copy = new Uint8ClampedArray(px); if (dark) for (let i = 0; i < copy.length; i += 4) if (copy[i + 3]) copy.set([24, 18, 34, 255], i); c.getContext('2d').putImageData(new ImageData(copy, W, H), -l, -t); c.setAttribute('role', 'img'); c.setAttribute('aria-label', label); return c; };
+const KEY = `dogwolf-animals-${ROUND}`, kept = (() => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } })(), said = document.getElementById('said'); let soon;
+const names = Object.fromEntries(ANIMALS.map(([id]) => [id, now.BEASTS[id].name]));
+const hand = async () => { const lines = ANIMALS.filter(([id]) => kept[id]?.pick || kept[id]?.note).map(([id]) => `${names[id]}: ${kept[id].pick || '-'}${kept[id].note ? ` (${kept[id].note})` : ''}`); if (!lines.length || (navigator.webdriver && !location.search.includes('hand'))) return; try { said.textContent = (await fetch('/answers', { method: 'POST', body: `Animals, round ${ROUND}\n${lines.join('\n')}` })).ok ? 'Saved.' : 'Not saved. Tell the game manager instead.'; } catch { said.textContent = 'Not saved. Tell the game manager instead.'; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* it is still handed in */ } clearTimeout(soon); soon = setTimeout(hand, 1500); };
+for (const [id, page, real, changed] of ANIMALS) {
+  const el = make('section', '', { id }), rows = make('div', '', { className: 'rows' }), mine = kept[id] ??= {}, sets = [now, next].map(E => POSES.map(p => E.draw(E.BEASTS[id], p ?? POSES[0]))), boxes = POSES.map((_, i) => box(sets.map(s => s[i])));
+  sets.forEach((s, n) => { const row = make('div', '', { className: 'row' }); row.append(make('b', n ? 'New' : 'In the game'), ...s.map((p, i) => paint(p, boxes[i], POSES[i] === null, `${names[id]}, ${n ? 'new' : 'in the game'}, ${WHAT[i]}`))); rows.append(row); });
+  const line = make('p', `The real one: ${real} `); line.append(make('a', 'Photos', { href: `https://en.wikipedia.org/wiki/${page}`, target: '_blank', rel: 'noopener' }));
+  const picks = make('p'), buttons = ['Good', 'Not yet'].map(t => make('button', t)), show = () => buttons.forEach(b => b.setAttribute('aria-pressed', b.textContent === mine.pick));
+  buttons.forEach(b => { b.onclick = () => { mine.pick = mine.pick === b.textContent ? '' : b.textContent; show(); save(); }; picks.append(b, ' '); }); show();
+  const note = make('textarea', '', { value: mine.note ?? '' }), label = make('label', 'What still looks wrong?'); note.oninput = () => { mine.note = note.value; save(); }; label.append(note);
+  el.append(make('h2', names[id][0].toUpperCase() + names[id].slice(1)), line, make('p', `Changed: ${changed}`), rows, picks, label); main.append(el); await new Promise(r => setTimeout(r));
+}
+document.body.dataset.ready = 1;
+</script></body></html>

@@ -1,0 +1,176 @@
+diff -u necks/new/animals-b.js animals/new/animals-b.js
+--- necks/new/animals-b.js	2026-12-22 19:32:40
++++ animals/new/animals-b.js	2026-12-22 20:07:45
+@@ -43,6 +43,7 @@
+   silverHip: (x, y, v, t, n) => t < .2 + (((x * 73) ^ (y * 151)) >> 2 & 7) * .012 && n < .5 ? (v > 2 ? (n < -.5 ? 5 : 4) : v + 1) : Math.min(v, 3),
+   black: (x, y, v) => Math.min(v, 3),
+ 
++  sleeve: (x, y, v, t) => t < .1 ? v : at(t, .7, .84) ? 1 : Math.min(5, v + 2), // pale arms with a black band above the wrist
+   strands: (x, y, v) => { const k = hair(x, y, 2, 11); return k < .24 ? Math.max(1, v - 1) : k > .9 ? Math.min(4, v + 1) : v; },
+   shell: (x, y, v, t, n) => at(t, .3, .72) && at(((t - .3) * 16) % 1, 0, .26) ? 1 : n > .3 ? Math.max(1, v - 1) : (t < .3 || t > .72) && x % 4 === 0 && y % 3 === 0 ? Math.max(1, v - 1) : v,
+   shellTail: (x, y, v, t) => at((t * 8) % 1, 0, .28) ? 1 : v,
+@@ -57,7 +58,7 @@
+   wombat: { hip: [-23, -27, 16.5], mid: [-4, -28, 17.5], chest: [15, -27, 16], leg: 1.2, belly: 2, fur: 3, paw: 'bear', reach: [1.3, .5], hindX: -26, foreX: 17, hock: [-2, -8], seg: [10, 9, 9, 8], edge: 0 },
+   gorilla: { hip: [-25, -41, 16], mid: [-4, -54, 20], chest: [18, -64, 24], leg: 1.4, belly: 2, fur: 1.8, paw: 'ape', hindX: -29, foreX: 25, hock: [-1, -11], seg: [15, 14, 27, 27], apart: 24, edge: 0, reach: [1.1, 1.1] },
+   gigantopithecus: { hip: [-26, -43, 18.5], mid: [-3, -55, 23], chest: [21, -65, 25], leg: 1.6, belly: 2, fur: 3.6, paw: 'ape', hindX: -30, foreX: 30, hock: [-1, -12], seg: [16, 15, 27, 27], apart: 18, edge: 0 },
+-  anteater: { hip: [-27, -39, 14], mid: [-4, -42, 14], chest: [19, -42, 14], leg: 1.2, belly: 2, fur: 2.2, paw: 'bear', hindX: -31, foreX: 21, hock: [-3, -12], seg: [16, 14, 15, 15] },
++  anteater: { hip: [-27, -41, 14], mid: [-4, -44, 14], chest: [19, -44, 14], flank: [[5, [[1.5, 0.14], [0.79, -0.21], [-0.21, -0.5], [-1.21, -0.76], [-2.0, -0.86], [-1.36, -0.57], [-0.64, -0.14], [-0.29, 0.43], [-0.21, 1.14], [1.07, 1.14]]], [1, [[1.64, 0.36], [0.79, 0.03], [-0.14, -0.29], [-1.14, -0.64], [-1.64, -0.79], [-1.07, -0.47], [-0.43, 0.0], [-0.07, 0.57], [0.0, 1.29], [1.21, 1.29]]]], leg: 1.05, belly: 2, fur: 2.2, paw: 'bear', hindX: -31, foreX: 21, hock: [-3, -12], seg: [16, 14, 15, 15] },
+   armadillo: { hip: [-19, -21, 11.5], mid: [-2, -23, 12.5], chest: [15, -19, 10.5], leg: .85, belly: 2, fur: 0, paw: 'bear', reach: [1.35, .36], hindX: -19, foreX: 15, hock: [-2, -7], seg: [9, 8, 7, 7], edge: 0, shell: 5 },
+   spidermonkey: { hip: [-19, -51, 9.5], mid: [-4, -54, 9], chest: [14, -57, 11.5], leg: .8, belly: .6, fur: 1, paw: 'hand', hindX: -27, foreX: 21, hock: [-1, -11], seg: [21, 21, 23, 23], apart: 15 },
+   giraffe: { hip: [-25, -90, 15], mid: [-4, -95, 16], chest: [19, -101, 18], leg: 1.12, belly: 2, fur: 0, paw: 'hoof', hindX: -31, foreX: 21, hock: [-6, -36], seg: [31, 28, 44, 44], shin: .88, apart: 15 },
+@@ -183,7 +184,7 @@
+   wombat: { name: 'wombat', body: 'wombat', head: 'wombat', tailShape: [], mark: 'strands', neckMark: 'strands', coat: 'wombat', size: .98 },
+   gorilla: { name: 'gorilla', body: 'gorilla', head: 'gorilla', tailShape: [], coat: 'gorilla', face: 'gorillaFace', mark: 'silver', neckMark: 'black', legMark: 'black', hindMark: 'silverHip', size: 1.22 },
+   gigantopithecus: { name: 'Gigantopithecus', body: 'gigantopithecus', head: 'gigantopithecus', tailShape: [], coat: 'giganto', pawCoat: 'gigantoFace', beard: 'giganto', mark: 'strands', neckMark: 'strands', legMark: 'strands', size: 1.62 },
+-  anteater: { name: 'anteater', body: 'anteater', head: 'anteater', tailShape: [[3, 2, 6], [-12, 1, 11, 0, -6], [-30, 7, 15, 0, -14], [-46, 16, 13, 2, -24], [-57, 27, 3, 4, -34]], tailFur: 6, tailMark: 'strands', mark: 'strands', neckMark: 'strands', coat: 'anteater' },
++  anteater: { name: 'anteater', body: 'anteater', head: 'anteater', tailShape: [[3, 2, 6], [-12, 1, 11, 0, -6], [-30, 7, 15, 0, -14], [-46, 16, 13, 2, -24], [-57, 27, 3, 4, -34]], tailFur: 6, tailMark: 'strands', mark: 'strands', neckMark: 'strands', legMark: 'sleeve', hindMark: 'strands', coat: 'anteater' },
+   armadillo: { name: 'armadillo', body: 'armadillo', head: 'armadillo', tailShape: [[3, 4, 5], [-9, 10, 3.6, 0, -6], [-20, 16, 2.4, 0, -14], [-30, 18, 1, 3, -20]], tailMark: 'shellTail', coat: 'armadillo', size: 1.1 },
+   spidermonkey: { name: 'spider monkey', body: 'spidermonkey', head: 'spidermonkey', tailShape: [[3, 0, 3.6], [-13, 2, 3.2, 0, -4], [-27, -10, 3, 0, -6], [-32, -30, 2.8, 4, -4], [-22, -46, 2.6, 6], [-9, -44, 2.4, 6], [-7, -33, 2.2, 6], [-15, -30, 1.8, 6]], coat: 'spider', face: 'spiderFace', legMark: 'black', size: .98 },
+   giraffe: { name: 'giraffe', body: 'giraffe', head: 'giraffe', tail: 'cord', coat: 'giraffe', mane: 'gorilla', mark: 'giraffe', neckMark: 'giraffe', legMark: 'giraffeLeg', size: 1.2 },
+diff -u necks/new/animals.js animals/new/animals.js
+--- necks/new/animals.js	2026-12-22 19:32:40
++++ animals/new/animals.js	2026-12-22 20:07:45
+@@ -75,15 +75,16 @@
+   mantle: (x, y, v, t, n) => n < -.12 + ((x * 3) % 5) * .02 ? (n < -.55 ? 5 : 4) : Math.min(v, 2),
+   sash: (x, y, v, t, n) => at(n, .02 + ((x * 3) % 5) * .03, .36 + ((x * 5) % 7) * .03) && t > .04 ? 4 : Math.min(v, 3),
+   folds: (x, y, v, t, n) => at(t, .2 + n * .05, .225 + n * .05) || at(t, .72 - n * .06, .745 - n * .06) ? 1 : v,
+-  patch: (x, y, v, t, n) => ((t - .24 + n * .16) / .3) ** 2 + ((n + .7) / .8) ** 2 < 1 + ((x * 3 + y * 5) % 7) * .04 ? Math.max(1, v - 1) - (v > 3 ? 1 : 0) : v,
++  patch: (x, y, v, t, n) => n < -.18 + ((x * 3 + y * 5) % 7) * .03 - Math.max(0, t - .4) * 1.3 ? Math.max(1, v - 1) - (v > 3 ? 1 : 0) : v,
+   mantled: (x, y, v, t, n) => n < -.42 + ((x * 5) % 7) * .03 - Math.max(0, t - .4) * 1.5 ? Math.min(5, v + 1) : (x * 5 + (y >> 2) * 7) % 11 < 4 ? Math.max(1, v - 1) : v, // a pale saddle of short wool
+   tabby: (x, y, v, t, n) => n < .45 && at(((x + y * .3 + Math.sin(y * .5) * 1.2) / 7) % 1, 0, .34) ? 1 : v,
+ };
+ export const BODIES = {
+   tiger: { hip: [-32, -43, 13], mid: [-5, -42, 12.5], chest: [21, -45, 16], leg: 1.22, belly: .5, fur: 0, paw: 'cat' },
++  grizzly: { hip: [-29, -45, 17], mid: [-7, -46, 17.2], chest: [17, -52.5, 20.8], leg: 1.62, belly: 2, fur: 2, paw: 'bear', hindX: -33, foreX: 19, hock: [-4, -11], shin: 1.15, seg: [19, 18, 19, 18] }, // a hump of muscle over the shoulders
+   bear: { hip: [-29, -42, 18], mid: [-4, -45, 18], chest: [19, -49, 19.5], leg: 1.75, belly: 2, fur: 2, paw: 'bear', hindX: -36, foreX: 21, shin: 1.15 },
+   elk: { hip: [-27, -62, 12.5], mid: [-4, -61, 11.5], chest: [19, -63, 14], leg: .95, belly: .6, fur: .6, paw: 'hoof', hindX: -33, foreX: 20, hock: [-5, -24], seg: [25, 22, 25, 27], shin: .85 },
+-  boar: { hip: [-25, -34, 13], mid: [-4, -37, 15.5], chest: [17, -39, 17], leg: .86, belly: 2, fur: 2.4, paw: 'hoof', hindX: -29, foreX: 19, hock: [-3, -12], seg: [15, 13, 14, 13] },
++  boar: { hip: [-25, -37, 12.5], mid: [-5, -41, 15.5], chest: [15, -44, 19], leg: .84, belly: 2, fur: 2.4, paw: 'hoof', hindX: -29, foreX: 19, hock: [-3, -12], seg: [15, 13, 14, 13] },
+   bison: { hip: [-32, -46, 13.5], mid: [-8, -51, 19], chest: [14, -57, 25], leg: 1.05, belly: 2, fur: 1.4, paw: 'hoof', hindX: -36, foreX: 17, hock: [-4, -16], seg: [20, 18, 20, 20] },
+   skunk: { hip: [-23, -26, 10.5], mid: [-5, -27, 9.5], chest: [13, -25, 9], leg: .72, belly: 2, fur: 2.6, paw: 'dog', hindX: -26, foreX: 15, hock: [-3, -9], seg: [12, 11, 9, 9], edge: 0, farTone: 2, reach: [1.25, .6] },
+   hyena: { hip: [-26, -37, 11], mid: [-5, -44, 12.5], chest: [19, -50, 16], leg: 1.05, belly: .62, fur: 1.4, paw: 'dog', hindX: -31, foreX: 21, seg: [17, 15, 20, 19] },
+@@ -91,8 +92,8 @@
+   capybara: { hip: [-22, -32, 20.5], mid: [-4, -34, 21.5], chest: [14, -34, 20], leg: .95, belly: 2, fur: 1.2, paw: 'dog', blunt: 1, reach: [1.2, .6], hindX: -24, foreX: 16, hock: [-2, -7], seg: [11, 10, 10, 9], edge: 0 },
+   irishelk: { hip: [-29, -65, 13.5], mid: [-5, -66, 13.5], chest: [18, -69, 17.5], leg: 1, belly: .62, fur: .8, paw: 'hoof', hindX: -35, foreX: 20, hock: [-5, -25], seg: [27, 23, 28, 28], shin: .85 },
+   moose: { hip: [-28, -68, 14], mid: [-5, -71, 16], chest: [17, -75, 20.5], leg: 1.02, belly: 2, fur: 1.4, paw: 'hoof', hindX: -31, foreX: 20, hock: [-2, -28], seg: [22, 20, 30, 30], shin: .9 },
+-  cougar: { hip: [-33, -45, 12.5], mid: [-5, -42, 11.5], chest: [20, -44, 14.5], leg: 1.1, belly: .5, fur: 0, paw: 'cat' },
+-  cheetah: { hip: [-31, -52, 10.5], mid: [-6, -49, 9.5], chest: [19, -52, 14], leg: .88, belly: .45, fur: 0, paw: 'cat', hock: [-5, -18], seg: [22, 19, 23, 22] },
++  cougar: { hip: [-33, -48, 12.5], mid: [-5, -45, 12], chest: [20, -47, 14.5], leg: 1.02, belly: .5, fur: 0, paw: 'cat' },
++  cheetah: { hip: [-31, -55, 10.5], mid: [-6, -54, 9.5], chest: [18, -55, 14.5], leg: .8, belly: .45, fur: 0, paw: 'cat', hock: [-5, -18], seg: [22, 19, 23, 22] },
+   snow: { hip: [-31, -42, 13], mid: [-5, -41, 13], chest: [20, -43, 15], leg: 1.25, belly: .5, fur: 1.4, paw: 'cat', hock: [-4, -14], seg: [18, 16, 16, 16] },
+   lynx: { hip: [-25, -46, 13], mid: [-4, -43, 12], chest: [17, -43, 14], leg: 1.2, belly: .5, fur: 1.6, paw: 'cat', hindX: -29, foreX: 18 },
+   polar: { hip: [-31, -44, 19], mid: [-4, -45, 18.5], chest: [20, -46, 18], leg: 1.8, belly: 2, fur: 1.8, paw: 'bear', hindX: -38, foreX: 22, shin: 1.15 },
+@@ -100,9 +101,9 @@
+   ratel: { hip: [-27, -27, 12], mid: [-5, -28, 12.5], chest: [17, -27, 12.5], leg: 1.15, belly: 2, fur: 1.4, paw: 'bear', reach: [1.35, .5], hindX: -29, foreX: 17, hock: [-3, -10], seg: [12, 10, 9, 9], shin: 1 },
+   arctic: { hip: [-24, -34, 9.5], mid: [-5, -35, 8.5], chest: [15, -36, 10.5], leg: .74, belly: .55, fur: 1.8, paw: 'dog', hindX: -29, foreX: 17, hock: [-4, -12], seg: [15, 13, 13, 13] },
+   rhino: { hip: [-29, -49, 20], mid: [-4, -50, 22.5], chest: [21, -52, 21.5], leg: 1.75, belly: 2, fur: 0, paw: 'pad', hindX: -32, foreX: 23, hock: [0, -15], seg: [18, 16, 20, 20], shin: 1.2, apart: 17, farTop: 2, edge: 0 },
+-  dog: { hip: [-24, -42, 11], mid: [-4, -41, 10.5], chest: [16, -43, 13.5], leg: .92, belly: .5, fur: 2.2, paw: 'dog', claws: 1, apart: 16, edge: 0, hindX: -29, foreX: 18, hock: [-4, -13], seg: [17, 15, 15, 15] },
+-  housecat: { hip: [-24, -37, 11.5], mid: [-4, -36, 10], chest: [16, -37, 12], leg: .92, belly: .5, fur: 1, paw: 'cat', claws: 1, hindX: -28, foreX: 17, hock: [-4, -13], seg: [16, 14, 14, 14] },
+-  horse: { hip: [-30, -66, 15.5], mid: [-5, -64, 14], chest: [19, -66, 16.5], leg: 1.02, belly: 2, fur: 0, paw: 'hoof', hindX: -35, foreX: 21, hock: [-5, -25], seg: [27, 23, 27, 28], shin: .9 },
++  dog: { hip: [-24, -45, 10.5], mid: [-4, -44, 10.5], chest: [16, -46, 13.5], leg: .82, belly: .5, fur: 2.2, paw: 'dog', claws: 1, apart: 16, edge: 0, hindX: -29, foreX: 18, hock: [-4, -13], seg: [17, 15, 15, 15] },
++  housecat: { hip: [-24, -39, 10.5], mid: [-4, -38, 10.5], chest: [16, -39, 11.5], leg: .82, belly: .5, fur: 1, paw: 'cat', claws: 1, hindX: -28, foreX: 17, hock: [-4, -13], seg: [16, 14, 14, 14] },
++  horse: { hip: [-30, -65, 16.5], mid: [-6, -62, 17], chest: [18, -65, 18.5], leg: .98, belly: 2, fur: 0, paw: 'hoof', hindX: -35, foreX: 21, hock: [-5, -25], seg: [27, 23, 27, 28], shin: .82 },
+   bull: { hip: [-31, -50, 16], mid: [-7, -50, 19], chest: [17, -53, 21.5], leg: 1.15, belly: 2, fur: 0, paw: 'hoof', reach: [1.6, .55], hindX: -35, foreX: 19, hock: [-4, -17], seg: [21, 19, 20, 20] },
+   goat: { hip: [-24, -45, 11.5], mid: [-4, -44, 13], chest: [16, -46, 14], leg: .84, belly: 2, fur: 2, paw: 'hoof', reach: [1.45, .7], hindX: -28, foreX: 17, hock: [-4, -17], seg: [17, 16, 17, 17] },
+   pig: { hip: [-25, -34, 16], mid: [-4, -34, 17.5], chest: [17, -34, 16.5], leg: .95, belly: 2, fur: 0, paw: 'hoof', reach: [1.4, .4], hindX: -29, foreX: 18, hock: [-3, -11], seg: [14, 12, 12, 11] },
+@@ -269,11 +270,11 @@
+     headMark: [[1, [[11.5, -1], [14, -2.5], [14, 1], [12, 3]]]], nose: [[18, -6], [21.5, -4.5], [23, -2], [20.5, -1.5], [18.5, -3.5]],
+     lip: [[21, 3], [17, 4], [12, 3.5], [9, 5]], fangs: [[19, 6, 3], [15, 2, 2], [12, 2, 2], [10, 2, 2]], lipY: 4,
+     jaw: { at: [3, 8], rest: .08, tone: 5, p: [[-3, 0], [7, 0], [15, -1], [17, 1], [15, 4], [9, 5.5], [-1, 6]], teeth: [[15, 5, 3]] } },
+-  cheetah: { ...scaled({ ...plainCat, headMark: [[0, [[12, -3], [14, -3], [15, 1], [13, 5], [11, 5], [13, 1]]], [1, [[-6, -8], [-4, -9], [-4, -7]]], [1, [[-1, -11], [1, -12], [1, -10]]], [1, [[-8, -2], [-6, -3], [-6, -1]]]] }, .74), at: [43, -76], neck: [11, 8.5], iris: ['#e39a3a', '#94591c'],
++  cheetah: { ...scaled({ ...snout(plainCat, .7), headMark: [[0, [[12, -3], [14, -3], [15, 1], [13, 5], [11, 5], [13, 1]]], [1, [[-6, -8], [-4, -9], [-4, -7]]], [1, [[-1, -11], [1, -12], [1, -10]]], [1, [[-8, -2], [-6, -3], [-6, -1]]]] }, .78), gum: 8, at: [40, -80], neck: [11, 8.5], iris: ['#e39a3a', '#94591c'],
+     earShape: [[[-7, -6], [-9, -11], [-6, -14], [-2, -13], [0, -9]], [[-6, -8], [-7, -11], [-5, -12], [-2, -9]]], earGap: 5 },
+   snow: { ...scaled({ ...plainCat, headMark: [[1, [[-6, -9], [-4, -10], [-3, -7], [-5, -6]]], [1, [[0, -13], [2, -13], [2, -10], [0, -10]]], [1, [[-9, -2], [-6, -3], [-5, 0], [-8, 1]]], [1, [[-7, 5], [-4, 4], [-3, 7], [-6, 8]]], [1, [[4, -11], [6, -11], [5, -9]]]] }, .92), at: [44, -59], iris: ['#bfe0d8', '#6b9c96'],
+     earShape: [[[-9, -8], [-10, -13], [-6, -16], [-1, -15], [1, -10]], [[-7, -9], [-7, -12], [-4, -13], [-2, -10]]] },
+-  lynx: { ...scaled({ ...plainCat, headMark: [[5, [[-14, 3], [-17, 15], [-10, 13], [-9, 22], [-3, 15], [2, 19], [6, 8], [0, 4]]], [1, [[-13, 6], [-16, 13], [-12, 11]]], [1, [[-7, 9], [-8, 19], [-4, 13]]], [1, [[-1, 9], [1, 17], [3, 11]]], [1, [[-9, -5], [-2, -3], [-2, -2], [-9, -3]]]] }, .86), at: [41, -60], iris: ['#e6d06a', '#a08534'], earGap: 8,
++  lynx: { ...scaled({ ...snout(plainCat, .72), headMark: [[5, [[-14, 3], [-17, 15], [-10, 13], [-9, 22], [-3, 15], [2, 19], [6, 8], [0, 4]]], [1, [[-13, 6], [-16, 13], [-12, 11]]], [1, [[-7, 9], [-8, 19], [-4, 13]]], [1, [[-1, 9], [1, 17], [3, 11]]], [1, [[-9, -5], [-2, -3], [-2, -2], [-9, -3]]]] }, .86), gum: 9, at: [41, -60], iris: ['#e6d06a', '#a08534'], earGap: 8,
+     earShape: [[[-9, -7], [-11, -18], [-9, -20], [-5, -17], [1, -9]], [[-7, -9], [-8, -16], [-5, -14], [-2, -9]]], earPlanes: [[0, [[-11, -17], [-11.5, -24], [-9.6, -23], [-8, -18]]]] },
+   polar: { neck: [17, 12.5], at: [47, -56], earGap: 7, eye: [8, -5], eyeMap: 'bead', iris: ['#4a3a34', '#2a2026'], toothEdge: 1, shut: .8,
+     earShape: [[[-9, -8], [-10, -13], [-7, -16], [-3, -15], [-1, -10]], [[-7, -9], [-8, -12], [-6, -13], [-3, -10]]],
+@@ -312,7 +313,12 @@
+     planes: [[4, [[-10, -9], [-3, -13], [4, -13], [9, -9], [11, -6], [2, -8]]], [2, [[-12, 1], [-6, 2], [-3, 8], [-4, 12], [-7, 16], [-10, 11], [-15, 11]]], [5, [[9, -2], [14, -4], [19.5, -3], [21.5, 2], [19, 5], [14, 5], [9, 6], [7, 11], [3, 10], [1, 14], [-2, 9], [3, 3]]]], headMark: [[5, [[8, -10], [11, -8], [11, -7], [7, -8]]]],
+     nose: [[17, -6], [21, -6], [22.4, -4], [21.4, -1.6], [18, -3]], lip: [[20.5, 4], [18, 5], [13, 4], [9, 5], [7, 4]], fangs: [[19, 5, 3], [15, 2, 2], [12, 2, 2]], lipY: 5,
+     jaw: { at: [3, 7], rest: .1, tone: 4, p: [[-3, 0], [8, 0], [15, -1], [17, 1], [15, 4], [12, 3], [10, 7], [6, 5], [-1, 5]], teeth: [[14, 4, 2]] } },
+-  housecat: { ...scaled({ ...plainCat, headMark: [[1, [[-4, -13], [-2, -14], [-1, -9], [-3, -9]]], [1, [[1, -14], [3, -13], [3, -9], [1, -9]]], [1, [[-9, 0], [0, 1], [0, 2.5], [-9, 2]]]] },  .84), neck: [10.5, 9], at: [36, -53], eyeMap: 'kitty', iris: ['#b4cc62', '#7d9a3e'], earGap: 8, toothSize: .5, tucked: 1, shut: 4,
++  housecat: { ...plainCat, neck: [10.5, 9], at: [36, -56], eye: [6, -4], eyeMap: 'kitty', iris: ['#b4cc62', '#7d9a3e'], earGap: 7, toothSize: .5, gum: 6, tucked: 1, shut: 4, whiskers: [[10, 1], [12, 0], [11, 2]], // a round skull and a very short face
++    shape: [[-11, -2], [-9, -9], [-3, -12.5], [4, -12], [8.5, -9], [11, -5.5], [14.5, -4], [16, -1.5], [15, 2], [11.5, 4], [7.5, 5], [5, 8], [-1, 11], [-6, 10], [-11, 6]],
++    planes: [[4, [[-9, -9], [-3, -12.5], [4, -12], [8.5, -9], [10, -7], [2, -8.5]]], [2, [[-11, 2], [-4, 4], [2, 6], [5, 8], [-1, 11], [-6, 10], [-11, 6]]], [5, [[8, -1], [11, -3], [15, -2.5], [15, 2], [11.5, 4], [7.5, 5], [5, 8], [1, 9.5], [2, 5], [6, 3]]]],
++    headMark: [[1, [[-4, -12.5], [-2, -12.8], [-1, -8.5], [-3, -8.5]]], [1, [[1, -12.6], [3, -12.4], [3.4, -8.5], [1.4, -8.5]]], [1, [[-9, -.5], [0, .5], [0, 2], [-9, 1.5]]], [1, [[-9, 4], [-2, 4.6], [-2, 6], [-8, 5.6]]]],
++    nose: [[13, -4.6], [15.6, -4], [16.2, -2.2], [14, -1.8]], lip: [[15, 2], [11.5, 3.4], [8, 3.4], [5, 5.6]], fangs: [[13, 3, 2]], lipY: 3,
++    jaw: { at: [2, 6], rest: .06, tone: 5, p: [[-2, 0], [6, -.5], [10.5, -1.4], [11.5, .4], [9.5, 2.6], [4, 4], [-1, 4]], teeth: [[10, 3, 2]] },
+     earShape: [[[-9, -6], [-10, -18], [-8, -20], [1, -10]], [[-7, -8], [-8, -16], [-2, -10]]] },
+   horse: { neck: [16, 10], flow: 1, slim: .92, at: [43, -94], earGap: 5, eye: [6, -4], eyeMap: 'gentle', iris: ['#8a5a36', '#6b4026'], flat: [26, 22],
+     earShape: [[[-7, -9], [-9, -18], [-6, -22], [-2, -17], [-1, -11]], [[-6, -11], [-7, -17], [-5, -18], [-3, -12]]],
+@@ -361,8 +367,8 @@
+   tusks: [[[12, 10, 4], [19, 26, 4], [32, 34, 3.6], [47, 30, 2.9], [55, 17, 2.1], [53, 5, .9]]] };
+ export const ANIMALS = {
+   tiger: { name: 'tiger', body: 'tiger', head: 'tiger', tail: 'cat', coat: 'tiger', mark: 'tiger', neckMark: 'tiger', legMark: 'tigerThigh', hindMark: 'tigerThigh', tailMark: 'bands', size: 1.12 },
+-  grizzly: { name: 'grizzly', body: 'bear', head: 'bear', tail: 'stub', coat: 'bear', size: 1.4 },
+-  hyena: { name: 'hyena', body: 'hyena', head: 'hyena', tail: 'brush', coat: 'hyena', crest: 'hyenaMane', mark: 'spots', size: .95 },
++  grizzly: { name: 'grizzly', body: 'grizzly', head: 'bear', tail: 'stub', coat: 'bear', size: 1.4 },
++  hyena: { name: 'hyena', body: 'hyena', head: 'hyena', tailShape: [[4, 2, 3.4], [-3, 10, 3.6, 0, -5], [-7, 20, 4, 0, -12], [-8, 30, 1.4, 0, -18]], tailFur: 1.8, tailMark: 'tip', coat: 'hyena', crest: 'hyenaMane', mark: 'spots', neckMark: 'spots', legMark: 'spots', size: .95 },
+   elk: { name: 'elk', body: 'elk', head: 'elk', tail: 'stub', coat: 'elk', tailCoat: 'elk', neck: 'elkNeck', face: 'elkNeck', legCoat: 'elkNeck', mane: 'elkNeck', size: .88 },
+   boar: { name: 'boar', body: 'boar', head: 'boar', tail: 'cord', coat: 'boar', mane: 'hyenaDark', ridge: 9, crest: 'hyenaDark', crestTop: [-2, -15], crestUp: 4 },
+   bison: { name: 'bison', body: 'bison', head: 'bison', tail: 'cord', coat: 'bison', mane: 'shag', neck: 'shag', neckMark: 'shaggy', face: 'shag', beard: 'shag', shag: [[[[2, -64, 16], [16, -58, 22], [22, -40, 17], [20, -26, 9]], 'shag', 4]], size: 1.38 },
+diff -u necks/new/beast.js animals/new/beast.js
+--- necks/new/beast.js	2026-12-22 19:32:40
++++ animals/new/beast.js	2026-12-22 20:07:45
+@@ -89,7 +89,7 @@
+     }
+   });
+   for (let y = y0; y <= y1; y++) for (let x = x0, i = y * W + x0; x <= x1; x++, i++) { // then shade it once
+-    if (D[i] < 0 || OWNER[i] < (o.from || 0) * S.length || (o.inside && o.inside[i] > D[i])) continue; // `inside`: where another part is nearer, that part shows
++    if (D[i] < 0 || OWNER[i] < (o.from || 0) * S.length || (o.inside && o.inside[i] > (o.near ? (Math.sqrt(D[i]) + o.near * Z) ** 2 : D[i]))) continue; // `inside`: where another part is nearer, that part shows
+     const k = OWNER[i], R = radius[k], dx = x + .5 - S[k][0], dy = y + .5 - S[k][1], z = Math.sqrt(Math.max(0, R * R - dx * dx - dy * dy));
+     let l = (dx / R) * L[0] + (dy / R) * L[1] + (z / R) * L[2];
+     if (o.hatch !== 0) l += (((wx(x) * 2 + wy(y) * 3) % 7) / 7 - .5) * (o.hatch || .07);
+@@ -179,17 +179,19 @@
+   const own = PAWS_B[B.paw], flat = B.paw === 'pad' || B.paw === 'bear' || own, leg = (P, o, floor) => floor ? above(tube(P, o), floor) : tube(P, o);
+   const spun = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; // a kicking foot turns its sole to the target
+   const limb = joints => { kit.limbs.push(joints); g.look?.limb?.(kit, joints); };
++  let hide = null; // how near the body is: a near leg grows out of it, and has an outline only where it stands clear
++  const grown = near => i => (hide && hide[i] > (near * Z * .6) ** 2 ? 1 : 0); // no outline where it is still part of the body
+   const hind = (ox, far, [rx, ry, a = 0]) => {
+     const F = [GX + B.hindX + ox + rx, GY + ry], h = b(hx - 1, hy + 3), [ux, uy] = spun(B.hock, a), [vx, vy] = spun([-1, -4], a), hock = [F[0] + ux, F[1] + uy], kn = bend(h, hock, B.seg[0], B.seg[1], -1);
+     const shade = m => far && B.farTop ? (x, y, v, t, n) => Math.min(m ? m(x, y, v, t, n) : v, B.farTop) : m;
+-    out.stamp(leg([a3(h, 11 * k ** .5), a3(kn, 6.6 * k), a3(hock, 3.3 * k * B.shin), a3([F[0] + vx, F[1] + vy], 2.9 * k * B.shin)], { fur: B.fur * .5, mark: shade(MARKS[g.hindMark || g.legMark]) }, flat && (ry < -6 ? GY : F[1])), g.legCoat || g.coat, { far, edge: B.edge });
++    out.stamp(leg([a3(h, 11 * k ** .5), a3(kn, 6.6 * k), a3(hock, 3.3 * k * B.shin), a3([F[0] + vx, F[1] + vy], 2.9 * k * B.shin)], { fur: B.fur * .5, inside: far ? null : hide, near: hr * .5, mark: shade(MARKS[g.hindMark || g.legMark]) }, flat && (ry < -6 ? GY : F[1])), g.legCoat || g.coat, { far, edge: B.edge, join: far ? null : grown(hr * .5) });
+     foot(F, far, false, false, a);
+     limb({ top: h, bend: kn, low: hock, foot: F, far, spin: a });
+   };
+   const fore = (ox, far, lift) => {
+-    const k = B.leg * (own?.arm || 1), F = [GX + B.foreX + ox + lift[0], GY + lift[1]], sh = b(cx + 2, cy + 7), wr = [F[0] - 1, F[1] - 8], el = bend(sh, wr, B.seg[2], B.seg[3], 1);
++    const k = B.leg * (own?.arm || 1), F = [GX + B.foreX + ox + lift[0], GY + lift[1]], sh = b(cx + 2, cy + 7), wr = [F[0] - 1, F[1] - 8], stand = own?.arm ? 1 : Math.min(1, Math.hypot(cx + 6 - B.foreX - ox, cy + 15) * 1.03 / (B.seg[2] + B.seg[3])), el = bend(sh, wr, B.seg[2] * stand, B.seg[3] * stand, 1); // straight under the shoulder when it stands
+     const shade = m => far && B.farTop ? (x, y, v, t, n) => Math.min(m ? m(x, y, v, t, n) : v, B.farTop) : m;
+-    out.stamp(leg([a3(sh, 8.5 * k ** .5), a3(el, 5 * k), a3(wr, 3.3 * k * B.shin), a3([F[0], F[1] - 4], 3 * k * B.shin)], { fur: B.fur * .3, mark: shade(MARKS[g.legMark]) }, flat && (lift[1] < -6 ? GY : F[1])), g.legCoat || g.coat, { far, edge: B.edge });
++    out.stamp(leg([a3(sh, 8.5 * k ** .5), a3(el, 5 * k), a3(wr, 3.3 * k * B.shin), a3([F[0], F[1] - 4], 3 * k * B.shin)], { fur: B.fur * .3, inside: far ? null : hide, near: cr * .55, mark: shade(MARKS[g.legMark]) }, flat && (lift[1] < -6 ? GY : F[1])), g.legCoat || g.coat, { far, edge: B.edge, join: far ? null : grown(cr * .55) });
+     foot(F, far, lift[1] < -6, true);
+     limb({ top: sh, bend: el, low: wr, foot: F, far, front: true });
+   };
+@@ -271,7 +273,8 @@
+   const saddle = g.saddle ? (x, y, v, t, n) => n < -.35 + ((x * 3 + y) % 5) * .05 ? Math.max(1, v - 1) : v : null; // a darker back
+   const trunk = tube([a3(b(hx, hy), hr), a3(b(mx, my), mr), a3(b(cx, cy), cr)], { belly: B.belly, fur: B.fur, mark: MARKS[g.mark] || saddle });
+   out.stamp(trunk, g.coat);
+-  const torso = D.flow && g.neckMark !== 'shaggy' ? DEPTH.map((z, i) => (trunk[i] < 0 ? -1 : z)) : null; // how near the body is, so a smooth neck can grow out of it
++  hide = DEPTH.map((z, i) => (trunk[i] < 0 ? -1 : z));
++  const torso = D.flow && g.neckMark !== 'shaggy' ? hide : null; // how near the body is, so a smooth neck can grow out of it
+   const shag = () => { for (const [P, coat, fur] of g.shag || []) out.stamp(tube(P.map(([x, y, r]) => a3(b(x, y), r)), { fur, mark: MARKS.shaggy }), coat, { line: false }); };
+   shag();
+   // neck and head
+@@ -295,6 +298,7 @@
+   if (p.turn > 0) filled(throat, i => { const x = i % W, dx = (x - zx(end[0])) / Z, dy = ((i - x) / W - zy(end[1])) / Z; if (dx * hc + dy * hs > 0 && (p.turn < .9 || dy * hc - dx * hs < most * .6) && dx * dx + dy * dy < (most + 7) ** 2) throat[i] = -1; }); // it stops inside the skull
+   out.stamp(throat, g.neck || g.coat, { line: false });
+   if (g.neckFade) out.fade(throat, g.neckFade, [start, end].map(([x, y]) => [zx(x), zy(y)]), 0); // a borrowed neck starts in the body's colour
++  for (const [tone, P] of B.flank || []) { const T = poly(blank(), P.map(([x, y]) => b(B.chest[0] + x * B.chest[2], B.chest[1] + y * B.chest[2])), tone); filled(T, i => { if (trunk[i] < 0 && throat[i] < 0) T[i] = -1; }); out.stamp(T, g.coat, { line: false }); } // a big marking across the shoulder, measured from the chest
+   if (g.ridge) for (let i = 0; i < 9; i++) { const [x, y] = back(.42 + i * .068); out.stamp(poly(blank(), [[x - 3, y + 4], [x - 6, y - g.ridge], [x + 3, y + 3]], 1 + i % 2), g.ridgeCoat || g.mane || g.coat, { line: false }); }
+   if (M.includes('plates')) for (let i = 0; i < 6; i++) { const [x, y, R] = back(.05 + i * .17); out.stamp(tube([[x - 3, y + R * .75, 4], [x - 1, y + R * .3, 6.5], [x + 2, y + 1, 5.5]], { hatch: 0 }), 'chitin'); }
+   if (M.includes('venom')) for (const V of [[[-24, -47], [-14, -41], [-8, -45], [4, -39], [14, -44]], [[-12, -41], [-6, -34], [3, -33]]]) { const T = blank(); spline(V.map(v => [...b(...v), 1])).forEach(q => { const i = (zy(q[1]) | 0) * W + (zx(q[0]) | 0); T[i] = 3 + glow; }); out.stamp(T, 'venom', { line: false }); }
+@@ -347,7 +351,7 @@
+   const tooth = (to, x, y, len0, w0) => { const T = blank(), size = D.toothSize || 1, len = len0 * size, w = w0 * size * (D.toothWide || 1); for (let q = 0, n = Math.abs(len) * 2 * FINE; q <= n; q++) { const u = q / n, half = w / 2 * FINE * (1 - u) ** .8, [cx, cy] = to([x - 1.5 * u * u, y + len * u]); for (let a = -half; a <= half; a += .5) { const X = Math.round(zx(cx) + a), Y = Math.round(zy(cy)); if (X >= 0 && Y >= 0 && X < W && Y < H) T[Y * W + X] = 5; } } out.rim = true; out.stamp(T, 'bone', { line: false }); out.rim = false; };
+   out.stamp(poly(blank(), [h([5, 2]), h([D.fangs[0][0] + 2, D.lipY - 3]), j([J.teeth[0][0] + 2, 2]), j([0, 3])], 0), 'mouth', { line: false });
+   if (D.tongue) { if (p.jaw > .2) out.stamp(tube(D.tongue.map(([x, y, r]) => a3(j([x, y - p.jaw * x * .5]), r)), { hatch: 0, add: 1 }), 'mouth', { line: false }); } // a long tongue
+-  else if (p.jaw > .2 && !D.trunk) out.stamp(poly(blank(), [j([3, -3]), j([10, -4]), j([15, -2]), j([15, 1]), j([3, 1])], 3), 'mouth', { line: false });
++  else if (p.jaw > .2 && !D.trunk) { const n = Math.min(1, J.teeth[0][0] / 15); out.stamp(poly(blank(), [j([3 * n, -3 * n]), j([10 * n, -4 * n]), j([15 * n, -2 * n]), j([15 * n, 1]), j([3 * n, 1])], 3), 'mouth', { line: false }); } // no longer than its jaw
+   out.stamp(poly(blank(), J.p.map(j), J.tone), g.face || g.coat);
+   if (g.beard) out.stamp(tube([a3(j([4, 4]), 5), a3(j([3, 14]), 4.5), a3(j([1, 23]), 1)], { fur: 2 }), g.beard);
+   if (open > .3 && !D.flat && !D.bare && !D.underLip) [[J.teeth[0][0], 5.5, 3], [J.teeth[0][0] - 5, 2.6, 1.4], [J.teeth[0][0] - 9, 2.6, 1.4]].filter(([x]) => x > (D.gum ?? -99)).forEach(([x, len, w]) => tooth(j, x, 0, -len, w));
