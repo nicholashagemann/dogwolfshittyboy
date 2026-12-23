@@ -6,7 +6,8 @@ import { block, pill, said, table, text } from './html.ts';
 import type { Block } from './html.ts';
 import { EVERYONE, farmRates, KINDS, nameOf, statsTable, verdict, winRates } from './measured.ts';
 import type { Dated, Rate, Results } from './results.ts';
-import { animals, crossRate, crosses, mutations, roundTwo, statuses } from './rules.ts';
+import { animals, crossRange, crossRate, crosses, mutations, rangeOf, roundTwo, statuses } from './rules.ts';
+import { isOutside, rangeVerdict } from './trial.ts';
 import * as notes from './notes.ts';
 import { secret, SECRET_IDS } from '../src/rules/secrets.ts';
 import { capital, dayOf, round } from './words.ts';
@@ -31,16 +32,19 @@ const wrongs = (results: Results, blocks: readonly Block[], { unsaved, isOld }: 
   const { caps, winRates: rates, waiting } = results;
   const measured: readonly (readonly [string, Dated | undefined])[] = [['wins', rates], ['starters', results.starters], ['animals', results.animals], ['crosses', results.lines ?? results.specials], ['mutations', results.mutations], ['stats', results.stats]];
   const old = measured.filter(([, each]) => each?.commit !== undefined && isOld(each.commit)).map(([id]) => link(id, blocks.find((each) => each.id === id)?.title ?? id));
-  const high = (id: string, name: string, rate: Rate | undefined): string[] =>
-    (rate?.percent === undefined || rate.percent === null || rate.percent <= caps.soft ? [] : [`${link(id, name)} ${round(rate.percent)}% ${pill(`Over ${rate.percent > caps.hard ? caps.hard : caps.soft}%`, rate.percent > caps.hard ? 'bad' : 'warn')}`]);
+  // Over a limit, or outside the range for its kind by more than the ± can explain.
+  const astray = (id: string, name: string, rate: Rate | undefined, range: readonly number[] | undefined): string[] => {
+    const found = rate === undefined ? null : rangeVerdict(rate, range, caps);
+    return rate === undefined || found === null || !isOutside(found) ? [] : [`${link(id, name)} ${round(rate.percent ?? 0)}% ${pill(...found)}`];
+  };
   return [
     ...waiting.map(({ question }) => `${link('waiting', question)} ${pill('Your answer', 'warn')}`),
     ...rates.rows.flatMap((row) => {
       const [words, tone] = verdict(row, row.aim, caps);
       return tone === 'good' || tone === 'quiet' ? [] : [`${link('wins', KINDS[row.kind] ?? row.kind)} ${row.percent === null ? '' : `${round(row.percent)}%`} ${pill(words, tone)}`];
     }),
-    ...SECRET_IDS.flatMap((id) => high(`cross-${id}`, capital(secret(id).name), crossRate(results, id))),
-    ...EVERYONE.flatMap((id) => high(`animal-${id}`, nameOf(id), results.animals?.rows.find((row) => row.id === id))),
+    ...SECRET_IDS.flatMap((id) => astray(`cross-${id}`, capital(secret(id).name), crossRate(results, id), crossRange(results))),
+    ...EVERYONE.flatMap((id) => astray(`animal-${id}`, nameOf(id), results.animals?.rows.find((row) => row.id === id), rangeOf(id, results))),
     ...(old.length === 0 ? [] : [`Measured on older rules: ${old.join(', ')}`]),
     ...(unsaved ? ['Shows rules that are not saved yet'] : []),
   ];

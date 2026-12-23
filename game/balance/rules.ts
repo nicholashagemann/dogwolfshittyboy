@@ -29,7 +29,7 @@ const homeOf = (id: SpeciesId): string | null => { const home = AREA_IDS.find((e
 const SORTS = 'Press a heading to sort, again to turn it round, and a third time to put it back.';
 
 const rangesIn = ({ ranges, trial }: Results): Results['ranges'] => trial?.ranges ?? ranges;
-const rangeOf = (id: SpeciesId, results: Results): readonly number[] | undefined => rangesIn(results)?.[{ Farm: 'starters', Extinct: 'extinct' }[kindOf(id)] ?? 'wild'];
+export const rangeOf = (id: SpeciesId, results: Results): readonly number[] | undefined => rangesIn(results)?.[{ Farm: 'starters', Extinct: 'extinct' }[kindOf(id)] ?? 'wild'];
 const triedOf = (id: SpeciesId, { trial }: Results): Tried | undefined => trial?.animals.find((row) => row.id === id);
 const markedFor = (results: Results): string => (rangesIn(results) === undefined ? '' : ' A mark shows what is outside the range for its kind by more than the ±.');
 const animalRow = (id: SpeciesId, results: Results): Row => {
@@ -109,7 +109,7 @@ const proposed = ({ lines }: Results, id: SecretId): Line | null => {
   return wanted === undefined || inGame(linesInGame(id), wanted) ? null : wanted;
 };
 const spread = (lines: readonly Line[], of: (line: Line) => number): Cell => { const values = lines.map(of); return { html: between(values), by: Math.max(...values) }; };
-const crossRange = (results: Results): readonly number[] | undefined => (results.lines === undefined ? undefined : rangesIn(results)?.['specials']);
+export const crossRange = (results: Results): readonly number[] | undefined => (results.lines === undefined ? undefined : rangesIn(results)?.['specials']);
 const crossRow = (id: SecretId, results: Results): Row => {
   const { name, ability, pair, perks } = secret(id);
   const [rate, now, coming] = [crossRate(results, id), linesInGame(id), proposed(results, id)];

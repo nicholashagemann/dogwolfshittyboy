@@ -118,7 +118,7 @@ const rate = (percent: number | null) => ({ percent, plusMinus: percent === null
 const LINE = { health: 6, attack: 5, defense: 4, speed: 3, dodge: 1.5, senses: 1 };
 // The page as it is once every animal and every special cross has been measured, with these numbers for the first two of each.
 const full = ([one, two]: readonly [number | null, number | null]): string => pageOf({
-  ...results, animals: { ...BLANK, rows: EVERYONE.map((id, i) => ({ id, ...rate(i < 2 ? [one, two][i] ?? null : 50) })) },
+  ...results, ranges: undefined, animals: { ...BLANK, rows: EVERYONE.map((id, i) => ({ id, ...rate(i < 2 ? [one, two][i] ?? null : 50) })) },
   specials: undefined, lines: { date: BLANK.date, note: '', rows: SECRET_IDS.map((id, i) => ({ id, stats: LINE, ...rate(i < 2 ? [one, two][i] ?? null : 50) })) },
 }, NOW);
 const partOf = (html: string, id: string): string => plain(html.split('<details class="block"').find((each) => each.startsWith(` id="${id}"`)) ?? '');
@@ -194,6 +194,14 @@ check('whatever is off stands at the top, with a link to its place', () => {
   has(plain(html), 'over 90%', 'over 95%');
   const asking = look(pageOf({ ...results, waiting: [{ question: 'Keep it?', since: '2026-12-22' }] }, NOW));
   has(plain(asking), 'keep it?');
+});
+check('an animal or a cross outside the range for its kind stands at the top too, unless the ± explains it', () => {
+  const [boss, near] = AREA_IDS.map((id) => area(id).boss);
+  assert.ok(boss !== undefined && near !== undefined);
+  const animals = { ...BLANK, rows: EVERYONE.map((id) => Object.assign(rate({ [boss]: 24, [near]: 33 }[id] ?? 38), { id })) };
+  const html = look(pageOf({ ...results, animals, trial: undefined, ranges: { extinct: [35, 50] } }, NOW));
+  has(plain(html), `|${species(boss).name}|24%|Under 35%|`);
+  assert.ok(html.includes(`href="#animal-${boss}"`) && !html.includes(`#animal-${near}"`));
 });
 check('a table measured on older rules says so, on its closed heading and at the top', () => {
   assert.ok(!page.includes('Out of date'));
