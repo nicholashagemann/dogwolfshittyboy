@@ -32,8 +32,9 @@ export const getAway = (me: Fighter): 'life' | 'ruse' => {
   return 'life';
 };
 
-// Beating a boss brings the last stand back, and when the areas mutate it can play dead once more. A lost life is lost for good.
-export const rally = (me: Fighter, mutating: boolean): void => {
+// When the areas mutate, and only then, last stands come back and it can play dead once more. A lost life is lost for good.
+export const rally = (me: Fighter): void => {
+  if (pureCat(me.creature)) return;
   me.last = standsOf(me.creature, 'player');
-  if (mutating && !pureCat(me.creature)) me.ruse = rusesOf(me.creature, 'player');
+  me.ruse = rusesOf(me.creature, 'player');
 };

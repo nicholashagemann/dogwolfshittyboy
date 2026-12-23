@@ -162,7 +162,7 @@ const win = (game: Game, { run, hunt, fight }: At<'fight'>): Scene => {
   run.bosses.push(fight.foe.creature.genome);
   delete run.eaten[hunt.area];
   run.dna += RULES.bossDna;
-  rally(self, areasBeaten(run) === AREA_IDS.length);
+  if (areasBeaten(run) === AREA_IDS.length) rally(self);
   return roundOf(run) === 2 ? { at: 'won', self, parents: parentsAfter(run), bosses: run.bosses } : { at: 'spoils', run, hunt, self, gifts, tricked: false };
 };
 

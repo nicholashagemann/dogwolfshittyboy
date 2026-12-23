@@ -109,16 +109,22 @@ check('fleeing costs one blow and the area starts over', () => {
   assert.equal(at(choose(away, ({ do: verb }) => verb === 'hunt'), 'fight').hunt.step, 0);
   assert.equal(fleeAs('horse').events.length, 0);
 });
-check('Last Stand saves you once, and only a boss gives it back', () => {
+// A whole area without a Last Stand, after so many others: what the boss leaves you with.
+const standsAfter = (others: number, id: SpeciesId = 'dog'): number => {
+  let game = hunting(1, id);
+  const { run, hunt, fight } = at(game, 'fight');
+  for (const [i, other] of AREA_IDS.filter((each) => each !== hunt.area).entries()) run.beaten[other] = Math.floor((others + 4 - i) / 5);
+  run.beaten[hunt.area] = Number(others > 5);
+  fight.you.last = 0;
+  for (let i = 0; i < 3; i++) game = choose(finish(game), ({ do: verb }) => verb === 'lick');
+  return at(finish(game), 'spoils').self.last;
+};
+check('Last Stand saves you once, and comes back only when the areas mutate', () => {
   const saved = at(mauled(1), 'map').self;
   assert.deepEqual([saved.hp, saved.last], [0.01, 0]);
   assert.equal(mauled(0).scene.at, 'lab');
-  const spent = hunting();
-  at(spent, 'fight').fight.you.last = 0;
-  let game = finish(spent);
-  assert.equal(at(game, 'spoils').self.last, 0);
-  for (let i = 0; i < 3; i++) game = finish(choose(game, ({ do: verb }) => verb === 'lick'));
-  assert.equal(at(game, 'spoils').self.last, 1);
+  assert.deepEqual([0, 4, 5].map((others) => standsAfter(others)), [0, 0, 1]);
+  assert.deepEqual([6, 9].map((others) => standsAfter(others)), [0, 0]); // and no more once they have
 });
 check('beasts you beat become parents after you die', () => {
   const game = choose(finish(hunting(4)), ({ do: verb }) => verb === 'lick');
