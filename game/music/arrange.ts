@@ -12,7 +12,7 @@ const MANNERS: Readonly<Record<Version, Manner>> = {
   'wild boss': { dark: false, boss: true, speed: 1.22 }, 'mutated boss': { dark: true, boss: true, speed: 1.15 },
 };
 const RANGE: Readonly<Record<string, readonly [number, number]>> = { flute: [60, 96], violins: [55, 86], clarinet: [50, 90], trumpet: [54, 84], horn: [48, 77], cellos: [36, 77], harp: [28, 101] };
-const within = (instrument: string, key: number): number => {
+export const within = (instrument: string, key: number): number => {
   const [low, high] = RANGE[instrument] ?? [0, 127];
   if (key < low) return within(instrument, key + 12);
   return key > high ? within(instrument, key - 12) : key;

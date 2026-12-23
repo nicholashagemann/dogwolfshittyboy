@@ -20,6 +20,7 @@ summary{cursor:pointer;font-size:18px;margin-bottom:8px}
   <p><button class="made" disabled>Dashed pink</button> made with Stable Audio. <button class="real" disabled>Green</button> a real recording or instrument, free to use.</p>
   <p>In each row: <b>Play all</b>, then <b>This one</b> when you hear the one you like (or press any sound yourself first). If none is right, press <b>None of these</b> and I will look for others. Your choices are kept and collect at the bottom: copy them to Claude when you are done. Nothing changes in the game until then.</p>
 </section>
+<section><h2>New tunes for home: farm, den, lab, glacier</h2><p>As loud as they would play at home, half as loud as a fight. Each is about a minute; press another one whenever you have heard enough. The first in each row is what plays there now.</p><table id="homes"></table></section>
 <section><h2>New candidates for the two you did not like</h2><table id="new"></table></section>
 <section><h2>Animals, as they are now</h2><table id="animals"></table></section>
 <section><h2>Moves, as they are now</h2><p id="size">Attacker: </p><table id="moves"></table></section>
@@ -35,6 +36,9 @@ import { AREA_IDS } from '/src/rules/species.ts';
 import { born, purebred } from '/src/rules/creature.ts';
 import { RECIPES } from '/music/recipes.ts';
 import { SPARES } from '/music/spares.ts';
+import { fileOf, HOME_IDS, HOMES } from '/music/homes.ts';
+import { tuneOn } from '/src/ui/tunes.ts';
+import { newGame } from '/src/rules/game.ts';
 // The credits say what came from Stable Audio, so this page cannot disagree with them.
 const [, made] = (await (await fetch('/music/CREDITS.md')).text()).split(/^## (?:Made with Stable Audio|Standing by)/m);
 const isMade = (voice) => RECIPES[voice].layers.some(({ file }) => made.includes(`\`${file}\``));
@@ -104,10 +108,27 @@ const decide = (name, row, options) => {
   rows.push({ name, row, options: [...options, none], first: all });
   if (![...options, none].some(({ words }) => words === chosen.get(name))) chosen.delete(name); // what you chose from before is no longer here
 };
-const file = (path, pitch = 1) => { if (other.loop) quiet(); other.src = path; other.volume = 0.45; other.playbackRate = pitch; other.play().catch(() => {}); }; // another press may cut it off
+const file = (path, pitch = 1, volume = 0.45) => { if (other.loop) quiet(); other.src = path; other.volume = volume; other.playbackRate = pitch; other.play().catch(() => {}); }; // another press may cut it off
 let size = 'wolf';
 for (const id of ['cat', 'wolf', 'lion', 'mammoth']) $('size').insertAdjacentHTML('beforeend', `<label><input type="radio" name="size" value="${id}"${id === size ? ' checked' : ''}> ${capital(id)}</label>`);
 $('size').addEventListener('change', ({ target }) => { size = target.value; });
+
+// The homes first: what plays there now, then the new ones.
+$('homes').innerHTML = '<thead><tr><th></th><th></th><th scope="col">Now</th><th scope="col">New</th></tr></thead><tbody></tbody>';
+const PLACES = { farm: 'farm', den: 'den', lab: 'laboratory', glacier: 'glacier 1' };
+for (const id of HOME_IDS) {
+  const name = `${capital(id)} tune`;
+  const row = $('homes').tBodies[0].insertRow();
+  const option = (words, label, written, path) => {
+    const play = () => { file(path, 1, 0.175); };
+    return { it: button(words, 'real', `${name}, ${label}`, play), words: written, play };
+  };
+  const now = option(name, 'as in the game', 'as it is now', `/${tuneOn({ scene: newGame(1).scene, home: PLACES[id], ending: null, asking: false }).file}`);
+  const fresh = HOMES[id].map(({ mood }, i) => option(`${i + 1}: ${mood}`, `new ${i + 1}, ${mood}`, `new ${i + 1} (${mood})`, `/music/others/${fileOf(id, i)}`));
+  row.insertCell().append(now.it);
+  row.insertCell().append(...fresh.map(({ it }) => it));
+  decide(name, row, [now, ...fresh]);
+}
 
 for (const id of ['new', 'animals', 'moves', 'outcomes', 'settled']) $(id).innerHTML = '<thead><tr><th></th><th></th><th scope="col">In the game</th><th scope="col">Recordings</th><th scope="col">Other takes</th></tr></thead><tbody></tbody>';
 const placeOf = (voice, i) => {
