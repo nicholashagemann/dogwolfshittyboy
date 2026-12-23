@@ -19,13 +19,20 @@ export const purebred = (id: SpeciesId): Genome => ({ head: id, body: id, legs: 
 
 const SPLITS: readonly (readonly Part[])[] = PARTS.flatMap((a, i) => PARTS.slice(i + 1).map((b) => [a, b]));
 
-// Two parts from each parent, then one gives its senses and the other its special: twelve builds a pair. Nine lives are for a pure cat only, so a cat never gives its special.
-export const builds = (a: SpeciesId, b: SpeciesId): Genome[] =>
+// An ability that is a move needs the part it is made with: no giant claws on a zebra's legs. A trait can come from either parent.
+export const canUse = (genome: Pick<Genome, Part>, id: SpeciesId): boolean => {
+  const { special } = species(id);
+  return special.kind === 'trait' || genome[special.move.part] === id;
+};
+// Two parts from each parent, then one gives its senses and the other its ability: twelve ways a pair. Nine lives are for a pure cat only, so a cat never gives its ability.
+export const ways = (a: SpeciesId, b: SpeciesId): Genome[] =>
   SPLITS.flatMap((mine) => {
     const from = (part: Part): SpeciesId => (mine.includes(part) ? a : b);
     const body = { head: from('head'), body: from('body'), legs: from('legs'), tail: from('tail') };
     return [{ ...body, senses: a, special: b === 'cat' ? a : b }, { ...body, senses: b, special: a === 'cat' ? b : a }];
   });
+// The ways that are allowed. A special cross can have them all, as it has an ability of its own.
+export const builds = (a: SpeciesId, b: SpeciesId): Genome[] => ways(a, b).filter((genome) => secretBetween(a, b) !== null || canUse(genome, genome.special));
 
 export const nameOf = (genome: Genome): string => {
   const [head, body] = [species(genome.head).name, species(genome.body).name];

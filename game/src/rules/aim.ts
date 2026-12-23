@@ -12,7 +12,7 @@ import { clamp, other } from './wounds.ts';
 // Hiding again straight away works half as well each time.
 const fresh = (me: Fighter): number => RULES.tired ** Math.max(0, me.stale - 1);
 
-// Stripes and hiding places are no use against echolocation.
+// Stripes are no use against echolocation.
 const finds = (me: Fighter): boolean => perk(me.creature, 'finds') > 0;
 
 const baffled = (me: Fighter, them: Fighter): boolean => perk(them.creature, 'baffling') > 0 && !finds(me);
@@ -34,7 +34,7 @@ const luckOf = (me: Fighter, them: Fighter, id: MoveId): number => {
   if (baffled(me, them)) return 0;
   if (me.edge) return 1;
   if (me.status.blind > 0) return 0;
-  return Math.min(RULES.luckMost, RULES.luck + RULES.insight * perk(me.creature, 'lucky') + Math.max(0, aimOf(me, them, id) - 1));
+  return Math.min(RULES.luckMost, RULES.luck + RULES.keen * stat(me, 'senses') + RULES.insight * perk(me.creature, 'lucky') + Math.max(0, aimOf(me, them, id) - 1));
 };
 
 // The chance a blow lands on an animal in the open.
@@ -46,7 +46,7 @@ export const chanceOf = (me: Fighter, them: Fighter, id: MoveId, move: FullMove)
   return clamp(aimOf(me, them, id) + extra, 0, 1) * (me.status.blind > 0 ? 0.5 : 1) * (1 - RULES.slip * perk(them.creature, `slip ${id}`));
 };
 export const hits = (dice: Dice, me: Fighter, them: Fighter, id: MoveId, move: FullMove): boolean => {
-  if (them.stance === 'hidden' && !finds(me) && roll(dice) < fresh(them)) return false;
+  if (them.stance === 'hidden' && roll(dice) < fresh(them)) return false;
   return roll(dice) < chanceOf(me, them, id, move);
 };
 export const isCritical = (dice: Dice, me: Fighter, them: Fighter, id: MoveId): boolean => roll(dice) < luckOf(me, them, id);

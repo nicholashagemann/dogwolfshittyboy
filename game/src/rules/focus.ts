@@ -2,6 +2,7 @@ import { RULES } from './balance.ts';
 import { perk } from './creature.ts';
 import type { Fighter } from './fight.ts';
 import type { MoveId } from './moves.ts';
+import { heal } from './wounds.ts';
 
 // A minotaur pays in blood instead of focus, as often as it dares.
 const bleeds = (me: Fighter): boolean => perk(me.creature, 'blood focus') > 0;
@@ -13,6 +14,7 @@ export const concentrate = (me: Fighter, move: MoveId): void => {
     me.hp -= RULES.blood;
     me.status.rage = RULES.lastsFor.rage;
   } else me.focus -= 1;
+  heal(me, RULES.praise * perk(me.creature, 'good boy'));
   const added = move === 'guard' ? RULES.focusGuard : RULES.focusCharge + perk(me.creature, 'good boy');
   me.charge[move] = bleeds(me) ? RULES.full : Math.min(RULES.full, me.charge[move] + added);
 };

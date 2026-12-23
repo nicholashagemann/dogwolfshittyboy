@@ -25,6 +25,7 @@ const KNOBS: readonly { readonly short: string; readonly when: (move: FullMove) 
   { short: 'breaks guard', when: ({ breach }) => breach > 0, words: () => 'ignores guard' },
   { short: 'ignores dodge', when: ({ sure }) => sure > 0, words: () => 'ignores dodge' },
   { short: 'hurts legs', when: ({ splash }) => splash !== undefined, words: ({ splash = '' }) => `also hurts the ${splash}` },
+  { short: 'precise', when: ({ rakes }) => rakes > 0, words: () => 'aimed blows lose less' },
   { short: 'pierces', when: ({ raw }) => raw > 0, words: ({ raw }) => (raw < 1 ? 'cuts through defense' : 'ignores defense') },
   { short: 'breaks parts', when: ({ maim }) => maim > 0, words: () => 'breaks parts' },
   { short: 'tears wounds', when: ({ opening }) => opening > 0, words: () => 'worse on a hurt part' },
@@ -32,7 +33,6 @@ const KNOBS: readonly { readonly short: string; readonly when: (move: FullMove) 
   { short: 'finishes', when: ({ easy }) => easy > 0, words: () => 'harder on an enemy below half health' },
   { short: 'best healthy', when: ({ healthy }) => healthy > 0, words: () => 'stronger while healthy' },
   { short: 'heals you', when: ({ feeds }) => feeds > 0, words: () => 'heals you by a small part of the damage' },
-  { short: 'holds', when: ({ grip }) => grip > 0, words: () => 'the enemy cannot dodge next turn' },
   { short: 'drains', when: ({ drain }) => drain > 0, words: ({ drain }) => `its moves lose ${drain} charge` },
 ];
 

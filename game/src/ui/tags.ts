@@ -28,15 +28,16 @@ const lasting = (status: Status, left: number): string => {
 const statusTag = (each: Status, left: number): Label => ({ words: each, mood: each, hint: `${each}: ${STATUS_HINTS[each]}${lasting(each, left)}` });
 const statTag = (stat: Stat, by: number): Label => ({ words: `${stat} ${signed(by)}`, mood: by > 0 ? 'up' : 'down', hint: `${stat} ${signed(by)} for the rest of this fight` });
 // What an ability is doing right now, and what it can do only once a fight and has done.
-const abilityTags = ({ creature, held, waited, edge, shed, drank, awake, ringing }: Fighter): Label[] => {
+const abilityTags = ({ creature, waited, edge, quick, shed, drank, raged, awake, ringing }: Fighter): Label[] => {
   const eager = Math.round(RULES.patience * perk(creature, 'patient') * waited * 100);
   const tags: readonly (readonly [boolean, Label])[] = [
-    [held > 0, { words: 'held', mood: 'down', hint: 'held: cannot dodge' }],
     [eager > 0, { words: `waited +${eager}%`, mood: 'up', hint: `the next attack hits ${eager}% harder` }],
     [edge, { words: 'on edge', mood: 'up', hint: 'the next attack cannot miss and is critical' }],
+    [quick, { words: 'twice next', mood: 'up', hint: 'it dodged: it moves twice next turn' }],
     [ringing === 'now', { words: 'stuns next', mood: 'up', hint: 'the next hit stuns' }],
     [ringing === 'spent', { words: 'stun used', mood: 'used', hint: 'the stunning blow is used, once per fight' }],
     [awake, { words: 'woken up', mood: 'used', hint: 'it has woken up, once per fight' }],
+    [raged, { words: 'rage used', mood: 'used', hint: 'its glands have had their rage, once per fight' }],
     [shed, { words: 'shed', mood: 'used', hint: 'the antlers broke in place of a part, once per fight' }],
     [drank, { words: 'hump used', mood: 'used', hint: 'it has had its drink, once per fight' }],
   ];

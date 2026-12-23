@@ -54,7 +54,7 @@ export const hitRules = (): Block => ({ id: 'hits', title: 'Chance to hit', gist
   sub('Critical hits'),
   facts([
     ['Damage', `${RULES.critical} times as much`],
-    ['Chance', `${share(RULES.luck)} for everyone, plus whatever senses have left over above 100%`],
+    ['Chance', `${share(RULES.luck)} for everyone, plus ${share(RULES.keen)} for each point of senses, plus whatever senses have left over above 100%`],
     ['Most', share(RULES.luckMost)],
   ]),
   sub('Every gap between senses and dodge'),

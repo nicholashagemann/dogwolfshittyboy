@@ -7,7 +7,7 @@ type Secret = { readonly name: string; readonly line: string; readonly ability: 
 const SECRETS = {
   dogwolf: { name: 'dogwolf', line: '344434', ability: 'new tricks', text: 'kills count twice, and its moves reach level 7', pair: ['dog', 'wolf'], perks: { 'quick study': 1 } },
   stink: { name: 'stink bomb', line: '436234', ability: 'eye-watering', text: 'touching it blinds', pair: ['skunk', 'porcupine'], perks: { stinks: 1 } },
-  blur: { name: 'blur', line: '231664', ability: 'double time', text: 'every third turn it moves twice', pair: ['hare', 'cheetah'], perks: { blur: 1 } },
+  blur: { name: 'blur', line: '231664', ability: 'double time', text: 'it moves twice every third turn, and after a dodge', pair: ['hare', 'cheetah'], perks: { blur: 1 } },
   undying: { name: 'undying', line: '344324', ability: 'not today', text: 'two last stands', pair: ['opossum', 'wolverine'], perks: { undying: 1 } },
   phantom: { name: 'phantom stripes', line: '342463', ability: 'missed me', text: 'after a dodge, its next attack cannot miss and is critical', pair: ['zebra', 'tiger'], perks: { phantom: 1 } },
   zen: { name: 'zen', line: '534325', ability: 'happy place', text: 'guarding a real hit heals it', pair: ['capybara', 'camel'], perks: { zen: 1 } },
@@ -27,7 +27,7 @@ const SECRETS = {
   ninetails: { name: 'nine tails', line: '342445', ability: 'yoink', text: 'every clean hit steals a charge', pair: ['arcticfox', 'spidermonkey'], perks: { 'nine tails': 1 } },
   unbreakable: { name: 'unbreakable', line: '436225', ability: 'built to last', text: 'its parts cannot break, and its hide is thicker', pair: ['honeybadger', 'wombat'], perks: { 'firm head': 1, 'firm legs': 1, 'firm tail': 1, 'thick hide': 1 } },
   hogzilla: { name: 'hogzilla', line: '543224', ability: 'growing boy', text: 'grows with every feast, adding health, then attack, in turn', pair: ['pig', 'polarbear'], perks: { hogzilla: 1 } },
-  awakening: { name: 'rude awakening', line: '544313', ability: 'poked the bear', text: 'once a fight, at half health, every move charges fully, and its next hit lands harder and cannot miss', pair: ['grizzly', 'buffalo'], perks: { 'rude awakening': 1 } },
+  awakening: { name: 'rude awakening', line: '544313', ability: 'poked the bear', text: 'at half health it wakes up: full charge, and one hard, sure hit', pair: ['grizzly', 'buffalo'], perks: { 'rude awakening': 1 } },
   stampede: { name: 'stampede', line: '444323', ability: 'another one', text: 'each attack in a row hits harder', pair: ['bison', 'boar'], perks: { stampede: 1 } },
 } satisfies Record<string, Secret>;
 export type SecretId = keyof typeof SECRETS;

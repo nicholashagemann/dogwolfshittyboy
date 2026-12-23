@@ -14,7 +14,8 @@ import { abilityOf, bornWith } from './ability.ts';
 import { fightPage } from './duel.ts';
 import type { Beast } from './beast.ts';
 import { deskPage } from './desk.ts';
-import { homeName, homeOf, originOf, sameGenome, wanted } from './home.ts';
+import { crossingOf, homeName, homeOf, originOf, sameGenome, wanted } from './home.ts';
+import type { Crossing } from './home.ts';
 import { howtoCard } from './howto.ts';
 import { CROSSING } from './news.ts';
 import { act, anOf, asItIs, cards, chip, FIELD_BOX, FIELDWIDE, picking, resting, SIDE, placeName, whereabouts } from './page.ts';
@@ -59,16 +60,27 @@ const onShow = (creature: Creature, picked: Genome, showing: Showing): Pick<Page
 const tried = (choice: Choice, { over }: Showing, mixing: boolean): Choice =>
   (over?.kind === 'parent' && !choice.parents.includes(over.id) ? picking(choice, over.id, mixing) : choice);
 
+// Why the other animal's ability is not there to pick: an ability that is a move needs the part it is made with.
+const missing = (id: SpeciesId): string => {
+  const { name, special } = species(id);
+  return special.kind === 'move' ? `needs ${name} ${special.move.part}` : '';
+};
+const sensesCard = ({ senses, special }: Genome, swapped: Crossing['swapped'], turnTo: (index: number) => Press | null): CardText => ({
+  icon: 'eye', title: 'senses', ...(typeof swapped === 'number'
+    ? { press: turnTo(swapped), hint: `senses ${species(senses).name} - ability ${species(special).name}` }
+    : { press: null, hint: missing(swapped.lacks) }),
+});
 const labCards = (game: Game, choice: Choice, genome: Genome): CardText[] => {
   const pure = choice.parents[0] === choice.parents[1];
   const ready = options(game).find((action) => action.do === 'born' && sameGenome(action.genome, genome));
+  const { split, next, swapped } = crossingOf(choice);
   const turnTo = (index: number): Press | null => (pure ? null : { kind: 'build', index });
   return [
     { icon: 'paw', cover: 'begin', title: 'begin', press: act(ready), hint: pure && choice.parents[0] === 'cat' ? 'nine lives' : 'one life' },
     game.mixing
-      ? { icon: 'helix', cover: 'union', title: CROSSING, press: turnTo((choice.build + 2) % 12), pips: [pure ? 0 : (choice.build >> 1) + 1, 6], hint: 'which two parts from each' }
+      ? { icon: 'helix', cover: 'union', title: CROSSING, press: turnTo(next), pips: pure ? [0, 6] : split, hint: 'which two parts from each' }
       : { icon: 'lock', cover: 'union', title: CROSSING, press: null, hint: 'beat a mutant boss first' },
-    ...(game.mixing && born(genome).secret === null ? [{ icon: 'eye', title: 'senses', press: turnTo(choice.build % 2 === 0 ? choice.build + 1 : choice.build - 1), hint: `senses ${species(genome.senses).name} - ability ${species(genome.special).name}` } as const] : []),
+    ...(game.mixing && born(genome).secret === null ? [sensesCard(genome, swapped, turnTo)] : []),
     { icon: 'trophy', cover: 'brags', title: 'brags', note: String(game.found.length), hint: `${game.found.length} of ${ACHIEVEMENT_IDS.length} achievements`, press: { kind: 'brag', page: 1 } },
     { icon: 'bone', cover: 'record', title: 'record', hint: 'your best run, and what kills you', press: { kind: 'desk', to: 'record' } },
     { ...howtoCard, cover: 'howto' },

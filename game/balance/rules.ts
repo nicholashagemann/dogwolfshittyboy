@@ -164,7 +164,7 @@ export const roundTwo = (): Block => ({
   id: 'round-two', title: 'Round two', gist: `crosses with ${RULES.mutants[0]} to ${RULES.mutants[5]} mutations, the last boss has ${LAST}`, parts: [
     facts([
       ['Each area', 'its six animals pair off into three crosses, then the boss'],
-      ['A boss', `the body of the area’s extinct animal, crossed with one of the area’s animals; ${RULES.crossed.points} to ${RULES.cap} points, speed ${RULES.crossed.speed} or more, never a special cross, new every run`],
+      ['A boss', `the body of the area’s extinct animal, crossed with one of the area’s animals; ${RULES.crossed.points} to ${RULES.cap} points, speed ${RULES.crossed.speed} or more, or as slow as the extinct animal, never a special cross, new every run`],
       ['The very last boss', 'a special cross, a different one for each area'],
       ['Attack and toughness', `animals hit at ${share(RULES.fierce.prey)} and take ${share(RULES.tough.prey)} of what you can; bosses ${share(RULES.fierce.boss)}, mutant bosses ${share(RULES.fierce.mutant)} and the last one ${share(RULES.fierce.last)}, and ${share(RULES.tough.boss)}`],
       ['Tricks', `a boss shows a false stance ${share(RULES.feint)} of the time`],

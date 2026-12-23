@@ -12,7 +12,7 @@ import { area, AREA_IDS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { flagsOf } from '../src/ui/attack.ts';
 import { fightPage } from '../src/ui/duel.ts';
-import { effectsFor, killsFor } from '../src/ui/facts.ts';
+import { effectsFor, hintFor, killsFor } from '../src/ui/facts.ts';
 import { lettersFor } from '../src/ui/letters.ts';
 import { wanted } from '../src/ui/home.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
@@ -65,14 +65,21 @@ const labels = (creature: Creature, prepare: (you: Fighter) => void): string[] =
 check('what an ability is doing, or has used up, stands under the health', () => {
   const plain = born(purebred('dog'));
   assert.deepEqual(labels(plain, () => {}), []);
-  assert.deepEqual(labels(plain, (you) => { you.held = 1; }), ['held']);
   assert.deepEqual(labels(plain, (you) => { you.waited = 2; }), []); // everyone waits, but only a cougar gains by it
   assert.deepEqual(labels(born(purebred('cougar')), (you) => { you.waited = 2; }), [`waited +${Math.round(RULES.patience * 200)}%`]);
   assert.deepEqual(labels(born(purebred('moose')), (you) => { you.shed = true; }), ['shed']);
   assert.deepEqual(labels(born(purebred('camel')), (you) => { you.drank = true; }), ['hump used']);
+  assert.deepEqual(labels(plain, (you) => { you.raged = true; }), ['rage used']);
   assert.deepEqual(labels(special('phantom'), (you) => { you.edge = true; }), ['on edge']);
+  assert.deepEqual(labels(special('blur'), (you) => { you.quick = true; }), ['twice next']);
   assert.deepEqual((['not yet', 'now', 'spent'] as const).map((ringing) => labels(special('headbanger'), (you) => { you.ringing = ringing; })), [[], ['stuns next'], ['stun used']]);
   assert.deepEqual(labels(special('awakening'), (you) => { you.awake = true; }), ['woken up']);
+});
+
+check('claws say that an aimed blow loses less', () => {
+  const duel = { you: fighter(born(purebred('cat')), 'player'), foe: fighter(born(purebred('wolf')), 'prey') };
+  assert.ok(effectsFor(duel, 'leg').some(({ word, needs }) => word === 'precise' && needs === 0));
+  assert.match(hintFor(duel, 'leg'), /^aimed blows lose less/);
 });
 
 check('every signature move marks something at full charge', () => {
@@ -102,11 +109,10 @@ const told = (setup: Setup): string[] => {
     return lettersFor(event, before, events[i + 1]?.after ?? fight).map(({ words }) => words);
   });
 };
-check('a fight says when the antlers break and when something is held', () => {
-  const legs = (foe: SpeciesId): string[] => told({ you: 'wolf', foe, move: 'bite', aim: 'legs', prepare: ({ foe: it }) => { it.parts.legs = 0.01; } });
+const legs = (foe: SpeciesId): string[] => told({ you: 'wolf', foe, move: 'bite', aim: 'legs', prepare: ({ foe: it }) => { it.parts.legs = 0.01; } });
+check('a fight says when the antlers break', () => {
   assert.ok(legs('moose').includes('shed') && !legs('moose').includes('legs broken'));
   assert.ok(legs('bison').includes('legs broken') && !legs('bison').includes('shed'));
-  assert.ok(told({ you: 'spidermonkey', move: 'special', prepare: ({ you }) => { you.charge.special = 5; } }).includes('held'));
 });
 
 check('a dogwolf has a seventh level to go for, and nobody else', () => {

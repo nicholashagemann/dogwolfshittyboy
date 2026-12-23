@@ -20,11 +20,25 @@ check('48 different stat lines: starters are weakest and the extinct are stronge
   assert.deepEqual(sixes.toSorted(), ['mammoth health', 'smilodon attack']);
 });
 check('splicing takes two parts from each, and senses and special from different parents', () => {
-  const made = builds('dog', 'bull');
+  const made = builds('dog', 'moose');
   assert.equal(new Set(made.map((genome) => JSON.stringify(genome))).size, 12);
   for (const { head, body, legs, tail, senses, special } of made) {
     assert.equal([head, body, legs, tail].filter((id) => id === 'dog').length, 2);
     assert.notEqual(senses, special);
+  }
+});
+check('an ability that is a move needs its own parent’s part; a trait and a special cross do not', () => {
+  const ordinary = EVERYONE.flatMap((a, i) => EVERYONE.slice(i + 1).flatMap((b) => builds(a, b))).filter((genome) => born(genome).secret === null);
+  for (const genome of ordinary) {
+    const { special } = species(genome.special);
+    if (special.kind === 'move') assert.equal(genome[special.move.part], genome.special, JSON.stringify(genome));
+  }
+  assert.ok(builds('megatherium', 'zebra').some(({ special, legs }) => special === 'zebra' && legs === 'megatherium'));
+  assert.equal(builds('zebra', 'tiger').length, 12);
+});
+check('every pair can still have the ability of either parent, the cat’s apart', () => {
+  for (const [i, a] of EVERYONE.entries()) for (const b of EVERYONE.slice(i + 1)) {
+    assert.deepEqual(new Set(builds(a, b).map(({ special }) => special)), new Set([a, b].filter((id) => id !== 'cat')), `${a} ${b}`);
   }
 });
 check('resizing a part costs it what the change of size would', () => {

@@ -23,7 +23,7 @@ check('the focus button shows a dot for each one left, out of what an area gives
 });
 check('it says focus has to last the area, except for the dog', () => {
   assert.match(dots(hunting(1, 'cat'))?.hint ?? '', /has to last the whole area/);
-  assert.match(dots(hunting(1, 'dog'))?.hint ?? '', /full again after every fight/);
+  assert.match(dots(hunting(1, 'dog'))?.hint ?? '', /full again every fight/);
 });
 check('entering an area says how much focus it gives', () => {
   const inside = hunting(1, 'cat');

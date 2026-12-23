@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { RULES } from '../src/rules/balance.ts';
 import { born, moveOf, purebred } from '../src/rules/creature.ts';
 import { fighter, takeTurn } from '../src/rules/fight.ts';
-import { might, stat } from '../src/rules/force.ts';
+import { might } from '../src/rules/force.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { at, check, finish, hunting, SEEDS, turn } from './arena.ts';
 
@@ -36,20 +36,6 @@ const earned = (move: 'guard' | 'special') => {
 };
 check('rolled up, an armadillo earns nothing by blocking, only the charge of every turn; a guard earns more', () => {
   assert.deepEqual([earned('special'), earned('guard')], [[0, 2], [1, 2 + RULES.counter]]);
-});
-
-const grab = (seed: number) => turn({ you: 'spidermonkey', foe: 'hare', move: 'special' }, seed);
-check('a tail grab leaves the enemy no dodge for the rest of this turn and all of the next', () => {
-  const seed = SEEDS.find((each) => grab(each).yours?.result === 'hit') ?? 0;
-  const { fight } = grab(seed);
-  const dodge = [stat(fight.foe, 'dodge')];
-  for (let i = 0; i < 2; i++) {
-    Object.assign(fight.foe, { hp: 1 });
-    takeTurn({ seed }, fight, { move: 'guard', aim: 'body', focus: false });
-    dodge.push(stat(fight.foe, 'dodge'));
-  }
-  assert.equal(dodge[0], 0);
-  assert.ok((dodge[1] ?? 0) > 3 && dodge[2] === dodge[1], String(dodge));
 });
 
 // How much harder an animal bites after waiting this many turns, at the same charge.

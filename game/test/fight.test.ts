@@ -91,9 +91,9 @@ check('the forecast is exactly the damage a clean hit does: aim, focus, ambush, 
   }
   assert.equal(forecast(begin({ seed: 1 }, fighter(born(purebred('dog')), 'player'), fighter(born(purebred('moose')), 'prey')), { move: 'guard', aim: 'body', focus: false }), 0);
 });
-check('raw: a cliff pounce does not care about defense', () => {
-  close(power('snowleopard', 'special', armored), power('snowleopard', 'special'));
-  assert.ok(power('snowleopard', 'bite', armored) < power('snowleopard', 'bite'));
+check('raw: an ice breaker does not care about defense', () => {
+  close(power('polarbear', 'special', armored), power('polarbear', 'special'));
+  assert.ok(power('polarbear', 'bite', armored) < power('polarbear', 'bite'));
 });
 check('aiming at a part costs damage to health', () => { close(headShare.yours.damage / landed({ you: 'dog', move: 'bite' }).yours.damage, RULES.aimed); });
 check('maim and splash: more harm to the part, or to a second one', () => {

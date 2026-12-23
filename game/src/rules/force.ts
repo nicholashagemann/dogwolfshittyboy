@@ -8,7 +8,7 @@ import { other } from './wounds.ts';
 
 // How hard a blow lands: the numbers behind every attack, and behind what its card promises.
 const injury = (me: Fighter, part: Part | 'senses'): number => RULES.broken + (1 - RULES.broken) * Math.max(me.parts[part], RULES.regrow * perk(me.creature, 'unstoppable'));
-export const stat = (me: Fighter, name: Stat): number => (name === 'dodge' && me.held > 0 ? 0 : Math.max(0, (statOf(me.creature, name) + me.mods[name]) * injury(me, SOURCE[name])));
+export const stat = (me: Fighter, name: Stat): number => Math.max(0, (statOf(me.creature, name) + me.mods[name]) * injury(me, SOURCE[name]));
 
 // Bosses hit harder as the game goes on: purebreds first, then the crossed ones, and the very last one hardest.
 const fury = ({ rank, creature }: Fighter): keyof typeof RULES.fierce => {
@@ -26,8 +26,7 @@ export const might = (me: Fighter, id: MoveId, move: FullMove): number => {
   const steps = RULES.sore.below.filter((share) => me.hp < share).length;
   const sore = 1 + perk(me.creature, 'sore') * (RULES.sore.step * steps);
   const eager = 1 + RULES.patience * perk(me.creature, 'patient') * me.waited;
-  const grit = 1 + RULES.grit * perk(me.creature, 'grit') * (1 - me.hp);
-  const mood = (1 + proud) * stilts * eager * sore * grit * (1 + move.healthy * me.hp);
+  const mood = (1 + proud) * stilts * eager * sore * (1 + move.healthy * me.hp);
   const skill = (1 + RULES.level * (levelOf(me.creature, id) - 1)) * injury(me, move.part) * (me.status.rage > 0 ? RULES.rage : 1);
   return (RULES.hit * RULES.fierce[fury(me)] * move.power * ready * mood * skill * (RULES.base + stat(me, 'attack')));
 };
@@ -58,7 +57,8 @@ export const weight = (fight: Fight, blow: Blow, through = 1): { force: number; 
   const { by, plan: { move: id, aim }, move } = blow;
   const me = fight[by];
   const force = strength(me, fight[other(by)], id, move) * moment(fight, blow) * through;
-  return { force, damage: aim === 'body' ? force : force * (RULES.aimed + (1 - RULES.aimed) * perk(me.creature, 'true aim')) };
+  const kept = Math.max(RULES.aimed, move.rakes);
+  return { force, damage: aim === 'body' ? force : force * (kept + (1 - kept) * perk(me.creature, 'true aim')) };
 };
 
 // The share of the enemy's health a plan takes if it lands on an open enemy, focus and all.

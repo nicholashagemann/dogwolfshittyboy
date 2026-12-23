@@ -93,8 +93,9 @@ const focusAdds = (you: Fighter, id: MoveId): number => {
 const focusLeft = (you: Fighter): Pick<Parameters<typeof chip>[1], 'left' | 'label' | 'hint'> => {
   const { creature, focus } = you;
   if (perk(creature, 'blood focus') > 0) return { label: 'focus', hint: `attacks only: costs ${points(RULES.blood)} health, fills the charge and enrages you` };
-  const lasts = perk(creature, 'good boy') > 0 ? 'full again after every fight' : 'has to last the whole area';
-  return { left: [focus, RULES.focus], label: `focus, ${focus} of ${RULES.focus} left`, hint: `${focusAdds(you, 'bite')} more charge, ${focusAdds(you, 'guard')} on guard; a full charge hits more often - ${lasts}` };
+  const praised = RULES.praise * perk(creature, 'good boy');
+  const lasts = perk(creature, 'good boy') > 0 ? 'full again every fight' : 'has to last the whole area';
+  return { left: [focus, RULES.focus], label: `focus, ${focus} of ${RULES.focus} left`, hint: `${focusAdds(you, 'bite')} more charge, ${focusAdds(you, 'guard')} on guard;${praised > 0 ? ` heals ${points(praised)};` : ''} a full charge hits more often - ${lasts}` };
 };
 
 // Nothing it has can be aimed: it is blinded, or stripes dazzle it. Then only the body is there to pick.

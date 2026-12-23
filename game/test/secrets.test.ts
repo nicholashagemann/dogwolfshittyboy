@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { RULES } from '../src/rules/balance.ts';
-import { born, builds, levelOf, moveOf, perk, purebred, statOf, trained } from '../src/rules/creature.ts';
+import { born, builds, canUse, levelOf, moveOf, perk, purebred, statOf, trained } from '../src/rules/creature.ts';
 import type { Creature } from '../src/rules/creature.ts';
 import type { Fighter } from '../src/rules/fight.ts';
 import { begin, fighter, takeTurn } from '../src/rules/fight.ts';
@@ -10,7 +10,7 @@ import type { SecretId } from '../src/rules/secrets.ts';
 import { newGame } from '../src/rules/game.ts';
 import { bossesOf, lastBossOf } from '../src/rules/pack.ts';
 import { breakable } from '../src/rules/wounds.ts';
-import { area, AREA_IDS, STATS } from '../src/rules/species.ts';
+import { area, AREA_IDS, STATS, species } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { LADDERS } from '../src/rules/moves.ts';
 import type { MoveId } from '../src/rules/moves.ts';
@@ -32,7 +32,7 @@ const taught = (id: SecretId | null) => {
   return at(finish(game), 'spoils').self.creature.xp.bite;
 };
 const nose = (move: MoveId, you: SpeciesId = 'dog') => landed({ you, move, prepare: (fight) => { give(fight.foe, 'stink'); } }).fight.you.status.blind > 0;
-const blows = (now: number) => strikes(turn({ you: 'dog', move: 'bite', secret: 'blur', prepare: (fight) => { fight.turn = now; } }).events).filter(({ by }) => by === 'you').length;
+const blows = (now: number, quick = false) => strikes(turn({ you: 'dog', move: 'bite', secret: 'blur', prepare: (fight) => { fight.turn = now; fight.you.quick = quick; } }).events).filter(({ by }) => by === 'you').length;
 const eat = (legs: number) => both('bone', { you: 'dog', move: 'bite', aim: 'legs', prepare: (fight) => { fight.you.hp = 0.5; fight.foe.parts.legs = legs; } }, ({ fight }) => fight.you.hp);
 const rush = (id: SecretId | null) => {
   const { fight } = turn({ you: 'dog', move: 'guard' });
@@ -69,8 +69,12 @@ check('stink bomb: whatever touches it is blinded, a call or a spray is not', ()
   assert.deepEqual([nose('bite'), nose('leg'), nose('body'), nose('special', 'grizzly')], [true, true, true, true]);
   assert.deepEqual([nose('call'), nose('special', 'skunk'), nose('special', 'lion')], [false, false, false]);
 });
-check('blur: two blows on the third turn only', () => {
-  assert.deepEqual([0, 1, 2, 3, 4, 5].map(blows), [1, 1, 2, 1, 1, 2]);
+check('blur: two blows on every third turn, and on the one after a dodge', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((now) => blows(now)), [1, 1, 2, 1, 1, 2]);
+  assert.deepEqual([blows(0, true), blows(2, true)], [2, 2]);
+  assert.deepEqual([afterDodge('blur')?.fight.you.quick, afterDodge('zen')?.fight.you.quick], [true, false]);
+  const { fight } = turn({ you: 'dog', move: 'bite', secret: 'blur', prepare: ({ you }) => { you.quick = true; } });
+  assert.equal(fight.you.quick, false);
 });
 check('undying: two Last Stands for a player, one for prey', () => {
   const beast = { ...born(purebred('dog')), secret: 'undying' as const };
@@ -213,12 +217,12 @@ check('every area has a choice of good round-two bosses with the body of its ext
   for (const id of AREA_IDS) {
     const { boss, prey } = area(id);
     const all = bossesOf(id);
-    assert.ok(all.length >= 3 && all.flat().length >= 6, `${id} ${all.length} ${all.flat().length}`);
+    assert.ok(all.length >= 3 && all.flat().length >= 5, `${id} ${all.length} ${all.flat().length}`);
     for (const some of all) assert.equal(new Set(some.flatMap((genome) => Object.values(genome)).filter((each) => each !== boss && prey.includes(each))).size, 1);
     for (const beast of all.flat().map((genome) => born(genome))) {
       const points = STATS.reduce((sum, stat) => sum + statOf(beast, stat), 0);
-      assert.deepEqual([beast.genome.body, beast.genome.special, beast.secret], [boss, boss, null]);
-      assert.ok(points >= 17 && points <= RULES.cap + 0.001 && statOf(beast, 'speed') >= 2, `${id} ${points} ${statOf(beast, 'speed')}`);
+      assert.deepEqual([beast.genome.body, beast.genome.special, beast.secret, canUse(beast.genome, boss)], [boss, boss, null, true]);
+      assert.ok(points >= 16 && points <= RULES.cap + 0.001 && statOf(beast, 'speed') >= Math.min(1.5, species(boss).stats.speed), `${id} ${points} ${statOf(beast, 'speed')}`);
     }
   }
   assert.deepEqual(AREA_IDS.map((id) => born(lastBossOf(id)).secret), ['evergreen', 'ghost', 'minotaur', 'bone', 'fortress', 'reaper']);

@@ -40,7 +40,7 @@ check('every animal is on the balance page, with the stats it has in the game', 
   }
 });
 const numbersOf = (perks: Perks): string[] => {
-  const known = [[perks.thorns, RULES.thorns, '% health'], [perks.grit, RULES.grit, '%'], [perks.lucky, RULES.insight, ' points'], ...[perks['slip bite'], perks['slip leg'], perks['slip body']].map((slip) => [slip, RULES.slip, '%'] as const)] as const;
+  const known = [[perks.thorns, RULES.thorns, '% health'], [perks.lucky, RULES.insight, ' points'], ...[perks['slip bite'], perks['slip leg'], perks['slip body']].map((slip) => [slip, RULES.slip, '%'] as const)] as const;
   return known.flatMap(([n, each, unit]) => (n === undefined ? [] : [`${tidy(n * each * 100)}${unit}`]));
 };
 check('every mutation is on it, with its numbers', () => {

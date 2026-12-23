@@ -28,10 +28,11 @@ export type Fighter = {
   shed: boolean; // its antlers broke in place of a part
   spent: boolean; // it has used the move that works once per fight
   drank: boolean; // a camel has used its hump
-  held: number; // turns it still cannot dodge
+  raged: boolean; // its glands have had their once a fight
   ruse: number; // how often it can still play dead and get away
   last: number; // Last Stands still to come
   edge: boolean; // its next attack cannot miss, and is a critical hit
+  quick: boolean; // it dodged, so it moves twice next turn
   sneak: number; // how much harder the next blow lands, and it cannot miss; 1 is an ordinary blow
   ringing: 'not yet' | 'now' | 'spent'; // a headbanger's first guarded hit of the fight: the next blow stuns
   awake: boolean; // a rude awakening has had its once a fight
@@ -61,7 +62,7 @@ export const freshCharge = (): Record<MoveId, number> => ({ bite: RULES.start, l
 
 
 export const fighter = (creature: Creature, rank: Rank): Fighter => ({
-  creature, rank, hp: 1, stale: 0, spent: false, shed: false, drank: false, held: 0, waited: 0, stance: 'open', last: standsOf(creature, rank), ruse: rusesOf(creature, rank), sneak: 1, edge: false, ringing: 'not yet', awake: false, streak: 0, wall: 0, charge: freshCharge(),
+  creature, rank, hp: 1, stale: 0, spent: false, shed: false, drank: false, raged: false, waited: 0, stance: 'open', last: standsOf(creature, rank), ruse: rusesOf(creature, rank), sneak: 1, edge: false, quick: false, ringing: 'not yet', awake: false, streak: 0, wall: 0, charge: freshCharge(),
   parts: { head: 1, body: 1, legs: 1, tail: 1, senses: 1 },
   status: { bleed: 0, poison: 0, stun: 0, blind: 0, fear: 0, rage: 0 },
   mods: { health: 0, attack: 0, defense: 0, speed: 0, dodge: 0, senses: 0 },
@@ -83,7 +84,7 @@ const land = (table: Table, blow: Blow): Struck => {
   if (move.splash !== undefined) crack(them, move.splash, force);
   heal(me, move.feeds * damage);
   heal(me, RULES.boneMeal * perk(me.creature, 'bone eater') * (brokenParts(them) - whole));
-  if (!guarded) addCharge(them, perk(me.creature, 'gentle') > 0 && me.charge[id] < RULES.full ? 0 : -move.drain);
+  if (!guarded) addCharge(them, -move.drain);
   if (guarded) held(them);
   if (by === 'you') table.fight.blow = id;
   return { result: guarded ? 'guarded' : 'hit', damage, critical, saved };
@@ -97,6 +98,13 @@ const takeStance = (me: Fighter, { plan, move }: Blow): void => {
 };
 
 const stopped = (result: Result): Struck => ({ result, damage: 0, critical: false, saved: false });
+// What some animals make of a dodge.
+const slipped = (me: Fighter): void => {
+  addCharge(me, RULES.zigzag * perk(me.creature, 'zigzag'));
+  me.edge ||= perk(me.creature, 'phantom') > 0;
+  me.quick ||= perk(me.creature, 'blur') > 0;
+};
+
 const attempt = (table: Table, blow: Blow, whole: Fighter['parts']): Struck => {
   const { by, move } = blow;
   const me = table.fight[by];
@@ -110,10 +118,7 @@ const attempt = (table: Table, blow: Blow, whole: Fighter['parts']): Struck => {
   }
   const them = table.fight[other(by)];
   const struck = hits(table.dice, me, them, blow.plan.move, move) ? land(table, blow) : stopped('dodged');
-  if (struck.result === 'dodged') {
-    addCharge(them, RULES.zigzag * perk(them.creature, 'zigzag'));
-    them.edge ||= perk(them.creature, 'phantom') > 0;
-  }
+  if (struck.result === 'dodged') slipped(them);
   me.sneak = 1;
   me.edge = false;
   me.streak += 1;
@@ -131,10 +136,10 @@ const perform = (table: Table, by: Side, plan: Plan, whole: Fighter['parts']): v
   table.events.push({ kind: 'move', by, id: plan.move, move, aim: plan.aim, result, damage, critical, full, ...snap(table) });
   if (saved) stand(table, other(by));
   if (result === 'guarded' && move.far === 0) harm(table, by, 'thorns', RULES.quills * perk(table.fight[other(by)].creature, 'quills'));
-  if (result === 'hit' || result === 'done') follow(table, by, plan.move, move);
+  if (result === 'hit' || result === 'done') follow(table, by, plan, move);
 };
 
-// Secrets that wait for a clean hit.
+// What waits for a clean hit: a loaded blow, a thief.
 const strike = (table: Table, by: Side): void => {
   const [me, them] = [table.fight[by], table.fight[other(by)]];
   if (me.ringing === 'now') {
@@ -147,25 +152,32 @@ const strike = (table: Table, by: Side): void => {
   addCharge(me, stolen);
 };
 
-// Some hides hurt whoever bites or claws them, and a stink bomb is not to be touched at all.
-const touch = (table: Table, by: Side, id: MoveId, move: FullMove): void => {
+// Some hides hurt whoever strikes the body, and a stink bomb is not to be touched at all.
+const touch = (table: Table, by: Side, aim: Part, { power, far }: FullMove): void => {
   const { creature } = table.fight[other(by)];
-  if (id === 'bite' || id === 'leg') harm(table, by, 'thorns', RULES.thorns * perk(creature, 'thorns'));
-  if (move.power > 0 && move.far === 0 && perk(creature, 'stinks') > 0) afflict(table, by, 'blind');
+  if (power === 0 || far > 0) return;
+  if (aim === 'body') harm(table, by, 'thorns', RULES.thorns * perk(creature, 'thorns'));
+  if (perk(creature, 'stinks') > 0) afflict(table, by, 'blind');
+};
+
+// Every status a move is charged enough for. A swift one comes too late if the enemy went first.
+const infect = (table: Table, by: Side, id: MoveId, { swift, inflict }: FullMove): void => {
+  const { creature, charge } = table.fight[by];
+  const late = swift > 0 && table.fight.first !== by ? inflict : null;
+  for (const status of inflicts(creature, id)) if (status !== late && charge[id] >= ripeOf(creature, id, status)) afflict(table, other(by), status);
 };
 
 // What comes after a clean hit or a call: weaker stats, thorns and statuses.
-const follow = (table: Table, by: Side, id: MoveId, move: FullMove): void => {
+const follow = (table: Table, by: Side, { move: id, aim }: Plan, move: FullMove): void => {
   const [me, them] = [table.fight[by], table.fight[other(by)]];
   const loud = id === 'call' ? 1 + perk(me.creature, 'loudmouth') : 1;
   shift(them, move.sap, loud);
-  if (move.grip > 0) them.held = RULES.grip;
   shift(me, move.lift, loud);
   if (move.power > 0) strike(table, by);
-  touch(table, by, id, move);
+  touch(table, by, aim, move);
   if (id === 'bite' && perk(me.creature, 'ghost saber') > 0) afflict(table, other(by), 'bleed');
   if (move.self !== undefined) afflict(table, by, move.self);
-  for (const status of inflicts(me.creature, id)) if (me.charge[id] >= ripeOf(me.creature, id, status)) afflict(table, other(by), status);
+  infect(table, by, id, move);
 };
 
 // Every move gains a charge but the one just used, which starts over. A stunned animal used nothing, so it keeps the charge it had ready.
@@ -177,6 +189,14 @@ const recharge = ({ events }: Table, me: Fighter, side: Side, used: MoveId): voi
   else me.charge[used] = used === 'guard' && perk(me.creature, 'tireless') > 0 ? Math.max(1, me.charge.guard - RULES.fortress) : 1;
 };
 
+// Adrenal glands: once it is badly hurt it flies into a rage, from the next turn on.
+const flare = (table: Table, side: Side): void => {
+  const me = table.fight[side];
+  if (me.raged || me.hp <= 0 || me.hp >= 0.5 || perk(me.creature, 'glands') === 0) return;
+  me.raged = true;
+  afflict(table, side, 'rage');
+};
+
 const rest = (table: Table, side: Side, used: MoveId): void => {
   const me = table.fight[side];
   harm(table, side, 'bleed', Number(me.status.bleed > 0) * RULES.bleed * (1 + RULES.deep * perk(table.fight[other(side)].creature, 'ghost saber')));
@@ -184,13 +204,13 @@ const rest = (table: Table, side: Side, used: MoveId): void => {
   recharge(table, me, side, used);
   drink(me);
   me.stance = 'open';
-  me.held = Math.max(0, me.held - 1);
   me.waited = Math.min(RULES.patient, me.waited + 1);
   if (table.fight.turn % 3 === 2 && perk(me.creature, 'evergreen') > 0) {
     for (const part of PARTS) me.parts[part] = Math.max(me.parts[part], RULES.regrow);
     heal(me, RULES.sap);
   }
   for (const status of STATUSES) if (status !== 'stun' && status !== 'poison') me.status[status] = Math.max(0, me.status[status] - 1);
+  flare(table, side);
 };
 
 export const begin = (dice: Dice, you: Fighter, foe: Fighter): Fight => {
@@ -207,7 +227,9 @@ export const takeTurn = (dice: Dice, fight: Fight, plan: Plan): FightEvent[] => 
   const plans = { you: plan, foe: intent };
   const first = goesFirst(fight, plan.move, intent.move);
   fight.first = first;
-  const again = (['you', 'foe'] as const).filter((side) => fight.turn % 3 === 2 && perk(fight[side].creature, 'blur') > 0);
+  const again = (['you', 'foe'] as const).filter((side) => perk(fight[side].creature, 'blur') > 0 && (fight.turn % 3 === 2 || fight[side].quick));
+  you.quick = false;
+  foe.quick = false;
   for (const by of [first, other(first), ...again]) if (!over(fight) && !(by === 'foe' && isCalm(foe))) perform(table, by, plans[by], whole[by]);
   for (const side of ['you', 'foe'] as const) if (!over(fight)) rest(table, side, plans[side].move);
   fight.intent = scheme(dice, foe, you);

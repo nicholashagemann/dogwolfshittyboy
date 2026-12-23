@@ -69,28 +69,27 @@ const odds = (id: MutationId, foe: SpeciesId) => {
   return oddsOf(fight, 'you', { move: 'bite', aim: 'body', focus: false }) ?? { hit: 0, critical: 0 };
 };
 const hiding = (worn: MutationId[]) => SEEDS.filter((seed) => turn({ you: 'dog', foe: 'lynx', move: 'bite', foeMove: 'special', prepare: (fight) => { fight.you.creature.mutations.push(...worn); fight.foe.stance = 'hidden'; fight.foe.stale = 1; } }, seed).yours?.result === 'dodged').length;
-check('echolocation finds an animal that hides, and one that darts about', () => {
-  assert.ok(hiding(['echo']) < hiding([]) - 20);
-  close(odds('echo', 'hare').hit - odds('third', 'hare').hit, RULES.elusive); // both have the same senses
+check('echolocation is not fooled by one that darts about, but does not find one that hides', () => {
+  assert.ok(Math.abs(hiding(['echo']) - hiding([])) < 10);
+  close(odds('echo', 'hare').hit - odds('echo', 'lynx').hit, RULES.aimStep * (species('lynx').stats.dodge - species('hare').stats.dodge)); // it takes only the dodge into account
 });
 const bleeding = ({ foe }: Fight) => { foe.mods.dodge = 8; foe.status.bleed = 3; };
 check('a bloodhound rarely misses the bleeding', () => {
   assert.ok(missedBy(['hound'], 'bison', bleeding) < SEEDS.length * 0.15);
   assert.ok(missedBy(['hound'], 'bison', ({ foe }) => { foe.mods.dodge = 8; }) > SEEDS.length * 0.25);
 });
-check('a stinger drains only at full charge, and a call can scare early', () => {
-  const [plain, stung] = [bites([], 'bison', () => {}, 'body'), bites(['stinger'], 'bison', () => {}, 'body')].map((all) => all.find(({ missed }) => !missed)?.fight.foe.charge.bite ?? 0);
-  assert.ok(plain !== undefined && stung !== undefined && stung === plain + 1);
-  const [weak, full] = [bites(['stinger'], 'bison', () => {}, 'body'), bites(['stinger'], 'bison', ({ you }) => { you.charge.body = RULES.full; }, 'body')].map((all) => all.find(({ missed }) => !missed)?.fight.foe.charge.bite ?? 0);
-  assert.ok(weak !== undefined && weak - 1 === full);
+check('a stinger poisons at full charge only and drains like any body attack, and a call can scare early', () => {
+  const [plain, weak, full] = ([[[], 1], [['stinger'], RULES.full - 1], [['stinger'], RULES.full]] as const).map(([worn, charge]) => bites([...worn], 'bison', ({ you }) => { you.charge.body = charge; }, 'body').find(({ missed }) => !missed)?.fight.foe);
+  assert.ok(plain !== undefined && weak !== undefined && full !== undefined);
+  assert.deepEqual([weak.charge.bite, weak.status.poison > 0, full.status.poison > 0], [plain.charge.bite, false, true]);
   const dread = born(purebred('wolf'), 0, ['dread', 'saw']);
   assert.ok(ripeOf(dread, 'call', 'fear') < RULES.ripe.fear && ripeOf(dread, 'bite', 'bleed') < RULES.ripe.bleed);
   assert.equal(ripeOf(born(purebred('smilodon')), 'special', 'bleed'), RULES.full);
 });
-check('at most one blow in four is critical, however slow the enemy', () => {
-  const { fight } = turn({ you: 'lynx', foe: 'mammoth', move: 'guard' });
-  assert.equal(oddsOf(fight, 'you', { move: 'body', aim: 'body', focus: false })?.critical, 0.25);
+check('critical hits stop at a limit, however slow the enemy', () => {
+  const { fight } = turn({ you: 'lynx', foe: 'mammoth', move: 'guard', prepare: ({ you }) => { you.mods.senses = 3; } });
+  assert.equal(oddsOf(fight, 'you', { move: 'body', aim: 'body', focus: false })?.critical, RULES.luckMost);
 });
 check('a third eye is luckier than its senses alone', () => {
-  close(odds('third', 'bison').critical - odds('echo', 'bison').critical, RULES.insight);
+  close(odds('third', 'lynx').critical - odds('echo', 'lynx').critical, RULES.insight - RULES.keen / 2); // half a point of senses less
 });

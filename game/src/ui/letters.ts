@@ -40,11 +40,6 @@ const partLetters = (was: Fighter, is: Fighter, on: Side): Letter[] => [
   ...PARTS.filter((part) => was.parts[part] > 0 && is.parts[part] === 0).map((part): Letter => ({ on, tone: 'part', words: `${part} broken` })),
   ...(is.shed && !was.shed ? [{ on, tone: 'part', words: 'shed' } as const] : []),
 ];
-// What a blow sets off on the one it hits.
-const suffered = ({ result, move, after }: Of<'move'>, was: Fight, on: Side): Letter[] => [
-  ...partLetters(was[on], after[on], on),
-  ...(result === 'hit' && move.grip > 0 ? [{ on, tone: 'status', words: 'held' } as const] : []),
-];
 const moveLetters = (event: Of<'move'>, was: Fight): Letter[] => {
   const { by, result, after } = event;
   const them = other(by);
@@ -57,7 +52,7 @@ const moveLetters = (event: Of<'move'>, was: Fight): Letter[] => {
       const lost = result === 'hit' ? chargeLost(was, after, them) : 0;
       return [
         ...guardLetters(event, was, them),
-        ...suffered(event, was, them),
+        ...partLetters(was[them], after[them], them),
         ...(lost > 0 ? [{ on: them, tone: 'charge', words: `-${lost} Charge` } as const] : []),
       ];
     }

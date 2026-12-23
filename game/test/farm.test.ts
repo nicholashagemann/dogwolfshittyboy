@@ -16,6 +16,15 @@ check('a good boy focuses harder: one focus gives it a full move', () => {
   assert.deepEqual([focused('dog'), focused('goat')], [RULES.full, RULES.full - 1]);
 });
 
+const healed = (id: SpeciesId, hp: number): number => {
+  const me = Object.assign(fighter(born(purebred(id)), 'player'), { hp });
+  concentrate(me, 'bite');
+  return Math.round((me.hp - hp) * 1000) / 1000;
+};
+check('each focus heals a good boy 2%, never past full health, and no other animal', () => {
+  assert.deepEqual([healed('dog', 0.5), healed('dog', 0.99), healed('goat', 0.5)], [0.02, 0.01, 0]);
+});
+
 check('licking wounds does not bring a last stand back', () => {
   const game = finish(hunting(1, 'dog'));
   at(game, 'spoils').self.last = 0;

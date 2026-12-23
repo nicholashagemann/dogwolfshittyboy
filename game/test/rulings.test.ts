@@ -7,8 +7,8 @@ import { begin, fighter } from '../src/rules/fight.ts';
 import type { Fight } from '../src/rules/fight.ts';
 import { strength, weight } from '../src/rules/force.ts';
 import { fightPlans } from '../src/rules/game.ts';
-import { PARTS } from '../src/rules/moves.ts';
-import type { MoveId } from '../src/rules/moves.ts';
+import { BASICS, PARTS } from '../src/rules/moves.ts';
+import type { MoveId, MutationId, Status } from '../src/rules/moves.ts';
 import { lastBossOf } from '../src/rules/pack.ts';
 import { AREA_IDS, species } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
@@ -23,6 +23,9 @@ const targets = (id: SpeciesId) => new Set(SEEDS.map((seed) => begin({ seed }, f
 const claws = (charge: number) => landed({ you: 'megatherium', move: 'special', foeMove: 'guard', prepare: ({ you, foe }) => { you.charge.special = charge; foe.charge.guard = RULES.full; } }).yours.result;
 const jaws = (foeMove: MoveId, charge = 3) => landed({ you: 'hippo', move: 'special', foeMove, prepare: ({ you, foe }) => { you.hp = 0.5; you.charge.special = charge; foe.charge.guard = RULES.full; } });
 const maul = (charge: number): boolean => landed({ you: 'grizzly', move: 'special', prepare: ({ you }) => { you.charge.special = charge; } }).fight.foe.status.bleed > 0;
+// Whether its special, at this charge, gives the enemy a status.
+const leaves = (you: SpeciesId, status: Status, charge: number, foe: SpeciesId = 'bison'): boolean =>
+  landed({ you, foe, move: 'special', prepare: (fight) => { fight.you.charge.special = charge; } }).events.some((event) => event.kind === 'status' && event.on === 'foe' && event.status === status);
 const share = (creature: Creature): number => {
   const [boss, player] = (['boss', 'player'] as const).map((rank) => fighter(creature, rank));
   const target = fighter(born(purebred('dog')), 'player');
@@ -66,9 +69,19 @@ check('river jaws heal by a share of the damage, and nothing through a guard', (
 check('a maul makes the enemy bleed from the usual charge', () => {
   assert.deepEqual([maul(RULES.ripe.bleed - 1), maul(RULES.ripe.bleed)], [false, true]);
 });
-check('a neck swing can be dodged, and slows', () => {
+check('a neck swing can be dodged, slows, and stuns at full charge only', () => {
   const move = moveOf(born(purebred('giraffe')), 'special');
-  assert.deepEqual([move?.sure, move?.sap], [0, { speed: -2 }]);
+  assert.deepEqual([move?.sure, move?.sap], [0, { speed: -1 }]);
+  assert.deepEqual([leaves('giraffe', 'stun', RULES.full - 1), leaves('giraffe', 'stun', RULES.full)], [false, true]);
+});
+check('a cliff pounce stuns at full charge, but only when it goes first, and defense counts', () => {
+  assert.deepEqual([leaves('snowleopard', 'stun', RULES.full - 1), leaves('snowleopard', 'stun', RULES.full), leaves('snowleopard', 'stun', RULES.full, 'cheetah')], [false, true, false]);
+  assert.equal(moveOf(born(purebred('snowleopard')), 'special')?.raw, 0);
+});
+check('a peekaboo is a punch that blinds, and takes the legs of a spider monkey', () => {
+  const move = moveOf(born(purebred('spidermonkey')), 'special');
+  assert.deepEqual([move?.power, move?.part], [BASICS.punch.power, BASICS.punch.part]);
+  assert.deepEqual([leaves('spidermonkey', 'blind', 3), leaves('spidermonkey', 'blind', 4)], [false, true]);
 });
 
 // ---------- the hare ----------
@@ -97,6 +110,38 @@ check('a sable antelope hits harder when the enemy has the higher health number,
 check('a wombat slams from its first level, straight through a guard', () => {
   const slams = born(purebred('wombat'));
   assert.deepEqual([moveOf(slams, 'body')?.name, moveOf(slams, 'body')?.breach, moveOf(born(purebred('buffalo')), 'body')?.name], ['body slam', 1, 'shove']);
+});
+
+// ---------- claws ----------
+// Damage to health and to the part, for the same leg attack aimed at the head and at the body.
+const swipe = (id: SpeciesId, aim: 'head' | 'body') => {
+  const fight = begin({ seed: 1 }, fighter(born(purebred(id)), 'player'), fighter(born(purebred('capybara')), 'player'));
+  const move = moveOf(fight.you.creature, 'leg');
+  assert.ok(move);
+  return weight(fight, { by: 'you', plan: { move: 'leg', aim, focus: false }, move });
+};
+check('an aimed claw takes more health than any other aimed attack, hurts the part no faster, and does no more to a hurt part', () => {
+  const kept = (id: SpeciesId): number => Math.round((swipe(id, 'head').damage / swipe(id, 'body').damage) * 100) / 100;
+  assert.deepEqual([kept('wolf'), kept('zebra')], [BASICS.claw.rakes, RULES.aimed]);
+  assert.ok(BASICS.claw.rakes > RULES.aimed && BASICS.claw.rakes < 1);
+  assert.equal(swipe('wolf', 'head').force, swipe('wolf', 'body').force);
+  assert.equal(moveOf(born(purebred('wolf')), 'leg')?.opening, 0);
+});
+
+// ---------- spines ----------
+const pricks = (move: MoveId, aim: 'head' | 'body'): boolean =>
+  landed({ you: 'bison', foe: 'dog', move, aim, prepare: ({ foe }) => { foe.creature.mutations.push('spines'); } }).events.some((event) => event.kind === 'harm' && event.from === 'thorns');
+check('spines hurt whoever strikes the body, with any attack, and nobody who aims elsewhere', () => {
+  assert.deepEqual([pricks('bite', 'body'), pricks('body', 'body'), pricks('bite', 'head')], [true, true, false]);
+});
+
+// ---------- adrenal glands ----------
+const flares = (hp: number, raged = false, mutations: readonly MutationId[] = ['adrenal']) => {
+  const { you } = landed({ you: 'wolf', foe: 'bison', move: 'call', foeMove: 'call', prepare: (fight) => { fight.you.creature.mutations.push(...mutations); fight.you.hp = hp; fight.you.raged = raged; } }).fight;
+  return you.status.rage;
+};
+check('adrenal glands enrage it once a fight, for the full three turns, and only below half health', () => {
+  assert.deepEqual([flares(0.4), flares(0.4, true), flares(0.6), flares(0.4, false, [])], [3, 0, 0, 0]);
 });
 
 // ---------- the camel ----------

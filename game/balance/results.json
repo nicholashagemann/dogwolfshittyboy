@@ -25,7 +25,7 @@
   "winRates": {
     "date": "2026-12-22",
     "commit": "c7df5a6",
-    "note": "Measured in the test version shortly before these rules went into the game. A full new run on the rules as they are now is under way. Share of whole games won by a scripted player that reads the enemy's stance. Crosses: ten good ordinary ones. Specials: all 24, with any of the twelve ways to build them. The caps are Nick's; the ranges are the game manager's reading of what Nick asked for.",
+    "note": "From before the second batch of changes. A full new run on these rules is under way. Share of whole games won by a scripted player that reads the enemy's stance. Crosses: ten good ordinary ones. Specials: all 24, with any of the twelve ways to build them. The caps are Nick's; the ranges are the game manager's reading of what Nick asked for.",
     "rows": [
       {
         "kind": "starters",
@@ -126,49 +126,49 @@
   "stats": {
     "date": "2026-12-22",
     "commit": "3783af2",
-    "note": "Extra wins out of 100 fights from one more point; in a duel, the average of what it wins you and what it costs you when the enemy has it. Boss: an extinct animal.",
-    "fights": 1600,
+    "note": "Measured in the test version with the new critical hits. Extra wins out of 100 fights from one more point; in a duel, the average of what it wins you and what it costs you when the enemy has it. Boss: an extinct animal.",
+    "fights": 1200,
     "plusMinus": {
-      "duel": 2.1,
-      "boss": 2.9
+      "duel": 2.6,
+      "boss": 3.5
     },
     "rows": [
       {
         "stat": "health",
-        "duel": 9.5,
-        "boss": 9.4
+        "duel": 9.8,
+        "boss": 7.4
       },
       {
         "stat": "attack",
-        "duel": 9.4,
-        "boss": 8.2
+        "duel": 9.7,
+        "boss": 9.2
       },
       {
         "stat": "defense",
-        "duel": 10.2,
-        "boss": 9.8
+        "duel": 10.9,
+        "boss": 9.3
       },
       {
         "stat": "speed",
-        "duel": 7.2,
-        "boss": 4.9
+        "duel": 8.8,
+        "boss": 4.4
       },
       {
         "stat": "dodge",
-        "duel": 7.8,
-        "boss": 6.2
+        "duel": 7.6,
+        "boss": 5.3
       },
       {
         "stat": "senses",
-        "duel": 5.5,
-        "boss": 3.8
+        "duel": 8.8,
+        "boss": 7.0
       }
     ]
   },
   "mutations": {
     "date": "2026-12-22",
     "commit": "3783af2",
-    "note": "Played by the same scripted player. Extra wins out of 100 fights from having the mutation. Boss: an extinct animal. One rare case differed: a blinded animal using a special that ignores dodge at full charge.",
+    "note": "A full new run on these rules is under way. Spines, spring tendons, stinger, echolocation and adrenal glands are measured with their latest rules (2,000 fights each); the others are from before. Played by the same scripted player. Extra wins out of 100 fights from having the mutation. Boss: an extinct animal.",
     "fights": 1600,
     "plusMinus": {
       "duel": 3.1,
@@ -182,11 +182,10 @@
         "view": "strong in both; keep, watch"
       },
       {
-        "id": "trigger",
-        "duel": 16.4,
-        "boss": 12.1,
-        "view": "fine",
-        "change": "halves the chance that its kind of attack hits (50% for all three)"
+        "id": "venom",
+        "duel": 17.4,
+        "boss": 8.0,
+        "view": "fine"
       },
       {
         "id": "ragdoll",
@@ -196,11 +195,29 @@
         "change": "halves the chance that its kind of attack hits (50% for all three)"
       },
       {
-        "id": "adrenal",
-        "duel": 15.1,
-        "boss": 12.3,
-        "view": "fine in strength",
-        "change": "one fixed bonus below half health"
+        "id": "trigger",
+        "duel": 16.4,
+        "boss": 12.1,
+        "view": "fine",
+        "change": "halves the chance that its kind of attack hits (50% for all three)"
+      },
+      {
+        "id": "saw",
+        "duel": 16.2,
+        "boss": 9.1,
+        "view": "fine"
+      },
+      {
+        "id": "tendons",
+        "duel": 16.1,
+        "boss": 11.4,
+        "view": "changed 22 December; fine"
+      },
+      {
+        "id": "spines",
+        "duel": 15.8,
+        "boss": 8.4,
+        "view": "changed 22 December; fine"
       },
       {
         "id": "club",
@@ -215,29 +232,17 @@
         "view": "fine"
       },
       {
-        "id": "third",
-        "duel": 9.9,
-        "boss": 15.8,
-        "view": "best against bosses, low in duels; keep"
-      },
-      {
-        "id": "venom",
-        "duel": 17.4,
-        "boss": 8.0,
-        "view": "fine"
-      },
-      {
-        "id": "saw",
-        "duel": 16.2,
-        "boss": 9.1,
-        "view": "fine"
-      },
-      {
         "id": "skin",
         "duel": 14.3,
         "boss": 8.9,
         "view": "fine",
         "change": "halves the chance that its kind of attack hits (50% for all three)"
+      },
+      {
+        "id": "hound",
+        "duel": 13.9,
+        "boss": 7.4,
+        "view": "fine, a little low against bosses"
       },
       {
         "id": "glow",
@@ -247,64 +252,48 @@
         "change": "renamed Lantern skin"
       },
       {
-        "id": "stinger",
-        "duel": 14.8,
-        "boss": 7.2,
-        "view": "fine in strength",
-        "change": "drains charge again, with a condition on its poison"
-      },
-      {
-        "id": "tendons",
-        "duel": 13.9,
-        "boss": 7.4,
-        "view": "a little low against bosses",
-        "change": "+0.5 dodge as well as +2 speed"
-      },
-      {
-        "id": "hound",
-        "duel": 13.9,
-        "boss": 7.4,
-        "view": "fine, a little low against bosses"
-      },
-      {
         "id": "whip",
         "duel": 12.8,
         "boss": 8.0,
         "view": "fine; 10% a point took away its lead"
       },
       {
+        "id": "echo",
+        "duel": 12.8,
+        "boss": 9.3,
+        "view": "changed 22 December; fine"
+      },
+      {
+        "id": "adrenal",
+        "duel": 12.7,
+        "boss": 13.7,
+        "view": "changed 22 December; fine"
+      },
+      {
+        "id": "stinger",
+        "duel": 12.6,
+        "boss": 7.8,
+        "view": "changed 22 December; fine"
+      },
+      {
+        "id": "third",
+        "duel": 9.9,
+        "boss": 15.8,
+        "view": "best against bosses, low in duels; keep"
+      },
+      {
         "id": "dread",
         "duel": 6.2,
         "boss": 12.1,
         "view": "weakest in duels, good against bosses; keep"
-      },
-      {
-        "id": "spines",
-        "duel": 13.1,
-        "boss": 5.2,
-        "view": "low against bosses",
-        "change": "may hurt only attacks aimed at the body"
-      },
-      {
-        "id": "echo",
-        "duel": 9.6,
-        "boss": 3.6,
-        "view": "weakest against bosses",
-        "change": "+1.5 senses, and no more finding the hidden"
       }
     ]
   },
   "animals": {
     "date": "2026-12-22",
     "commit": "c7df5a6",
-    "note": "Measured in the test version shortly before these rules went into the game. A full new run on the rules as they are now is under way. Whole games won by each animal on its own, uncrossed, taking mutations as they are offered. Farm animals and the hare: 1,000 games each. The others: 360 each. These still have their earlier numbers: Cape buffalo, musk ox, wombat, sable antelope, polar bear, sabertooth and Irish elk. The camel was not measured with its new ability.",
+    "note": "A full new run on these rules is under way. Whole games won by each animal on its own, uncrossed, taking mutations as they are offered. Measured in the test version with the latest rules: dog, cat, Cape buffalo, giraffe, snow leopard and spider monkey. All others are from before the second batch; musk ox, wombat, sable antelope, polar bear, sabertooth, Irish elk and camel are from before their latest changes.",
     "rows": [
-      {
-        "id": "buffalo",
-        "percent": 51.9,
-        "plusMinus": 5.2,
-        "lives": 360
-      },
       {
         "id": "megatherium",
         "percent": 51.9,
@@ -372,10 +361,22 @@
         "lives": 360
       },
       {
+        "id": "buffalo",
+        "percent": 37.9,
+        "plusMinus": 3.5,
+        "lives": 720
+      },
+      {
         "id": "daeodon",
         "percent": 35.0,
         "plusMinus": 4.9,
         "lives": 360
+      },
+      {
+        "id": "giraffe",
+        "percent": 33.8,
+        "plusMinus": 4.2,
+        "lives": 480
       },
       {
         "id": "bison",
@@ -462,12 +463,6 @@
         "lives": 360
       },
       {
-        "id": "giraffe",
-        "percent": 17.5,
-        "plusMinus": 3.9,
-        "lives": 360
-      },
-      {
         "id": "opossum",
         "percent": 15.3,
         "plusMinus": 3.7,
@@ -478,6 +473,12 @@
         "percent": 13.1,
         "plusMinus": 3.5,
         "lives": 360
+      },
+      {
+        "id": "snowleopard",
+        "percent": 12.7,
+        "plusMinus": 3.0,
+        "lives": 480
       },
       {
         "id": "lion",
@@ -501,12 +502,6 @@
         "id": "zebra",
         "percent": 8.6,
         "plusMinus": 2.9,
-        "lives": 360
-      },
-      {
-        "id": "snowleopard",
-        "percent": 6.9,
-        "plusMinus": 2.6,
         "lives": 360
       },
       {
@@ -546,6 +541,24 @@
         "lives": 360
       },
       {
+        "id": "cat",
+        "percent": 3.4,
+        "plusMinus": 1.3,
+        "lives": 800
+      },
+      {
+        "id": "dog",
+        "percent": 3.1,
+        "plusMinus": 0.9,
+        "lives": 1500
+      },
+      {
+        "id": "spidermonkey",
+        "percent": 2.8,
+        "plusMinus": 1.2,
+        "lives": 720
+      },
+      {
         "id": "horse",
         "percent": 2.6,
         "plusMinus": 1.0,
@@ -558,28 +571,10 @@
         "lives": 360
       },
       {
-        "id": "cat",
-        "percent": 2.3,
-        "plusMinus": 0.9,
-        "lives": 1000
-      },
-      {
         "id": "goat",
         "percent": 1.5,
         "plusMinus": 0.8,
         "lives": 1000
-      },
-      {
-        "id": "dog",
-        "percent": 1.1,
-        "plusMinus": 0.6,
-        "lives": 1000
-      },
-      {
-        "id": "spidermonkey",
-        "percent": 0.6,
-        "plusMinus": 0.8,
-        "lives": 360
       },
       {
         "id": "camel",
@@ -591,7 +586,7 @@
   },
   "lines": {
     "date": "2026-12-22",
-    "note": "Measured in the test version shortly before these rules went into the game. A full new run on the rules as they are now is under way. 480 games each, with any of the twelve ways to build that cross. The win rates of Stink Bomb, Ghost Saber, Zen, Phantom Stripes and Dogwolf are from before their latest changes. Blur's ability is being reworked.",
+    "note": "A full new run on these rules is under way. 480 games each, or 960 for Stink Bomb, Zen, Ghost Saber, Dogwolf, Blur and Phantom Stripes, with any of the twelve ways to build that cross. Blur and Dead Eye are measured with their latest rules, before the new critical hits.",
     "rows": [
       {
         "id": "dogwolf",
@@ -603,10 +598,9 @@
           "dodge": 3,
           "senses": 4
         },
-        "percent": 50.4,
-        "plusMinus": 4.5,
-        "lives": 480,
-        "provisional": true
+        "percent": 58.4,
+        "plusMinus": 3.1,
+        "lives": 960
       },
       {
         "id": "stink",
@@ -618,10 +612,9 @@
           "dodge": 3,
           "senses": 4
         },
-        "percent": 48.3,
-        "plusMinus": 4.5,
-        "lives": 480,
-        "provisional": true
+        "percent": 75.6,
+        "plusMinus": 2.7,
+        "lives": 960
       },
       {
         "id": "blur",
@@ -633,10 +626,9 @@
           "dodge": 6,
           "senses": 4
         },
-        "percent": 50.2,
-        "plusMinus": 4.5,
-        "lives": 480,
-        "provisional": true
+        "percent": 57.7,
+        "plusMinus": 3.1,
+        "lives": 960
       },
       {
         "id": "undying",
@@ -662,10 +654,9 @@
           "dodge": 6,
           "senses": 3
         },
-        "percent": 47.9,
-        "plusMinus": 4.5,
-        "lives": 480,
-        "provisional": true
+        "percent": 54.1,
+        "plusMinus": 3.2,
+        "lives": 960
       },
       {
         "id": "zen",
@@ -677,10 +668,9 @@
           "dodge": 2,
           "senses": 5
         },
-        "percent": 47.5,
-        "plusMinus": 4.5,
-        "lives": 480,
-        "provisional": true
+        "percent": 68.4,
+        "plusMinus": 2.9,
+        "lives": 960
       },
       {
         "id": "fortress",
@@ -706,10 +696,9 @@
           "dodge": 4,
           "senses": 4
         },
-        "percent": 50.8,
-        "plusMinus": 4.5,
-        "lives": 480,
-        "provisional": true
+        "percent": 66.8,
+        "plusMinus": 3.0,
+        "lives": 960
       },
       {
         "id": "bone",
@@ -735,8 +724,8 @@
           "dodge": 3,
           "senses": 6
         },
-        "percent": 57.9,
-        "plusMinus": 4.4,
+        "percent": 53.5,
+        "plusMinus": 4.5,
         "lives": 480
       },
       {
@@ -940,43 +929,15 @@
   },
   "testing": [
     {
-      "what": "Senses: more critical hits, with a cap above 25%",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Adrenal glands: one fixed bonus below half health",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Stinger: drain back to normal, with a condition on its poison",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Spines: hurting only attacks aimed at the body",
-      "since": "2026-12-22"
-    },
-    {
       "what": "A small chance of a status below the charge it needs",
       "since": "2026-12-22"
     },
     {
-      "what": "Spring tendons: +0.5 dodge as well as +2 speed",
+      "what": "Everything again on the rules as they are now: all animals, special crosses, starters with and without mutations, mutations and stats",
       "since": "2026-12-22"
     },
     {
-      "what": "Echolocation: +1.5 senses",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "The dog's ability, made stronger",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Blur: a new ability that rewards its dodging and speed, still to be chosen",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Giraffe, snow leopard and spider monkey: abilities may still change",
+      "what": "The strongest thing a player can build: nothing may win more than 90%",
       "since": "2026-12-22"
     }
   ],

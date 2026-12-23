@@ -11,6 +11,8 @@ import { TONES } from '../src/ui/effects.ts';
 import type { Effect } from '../src/ui/effects.ts';
 import { endLetters, focusLetters, lettersFor } from '../src/ui/letters.ts';
 import type { Letter } from '../src/ui/letters.ts';
+import { UNDECIDED } from '../src/ui/page.ts';
+import { pageFor } from '../src/ui/pages.ts';
 import { advance } from '../src/ui/playback.ts';
 import type { Playback } from '../src/ui/playback.ts';
 import { appearing, rowsOf, stack } from '../src/ui/stack.ts';
@@ -223,4 +225,18 @@ check('many letters at once each get a row, also over a giant', () => {
 });
 check('every kind of news has a colour of its own', () => {
   assert.equal(new Set(Object.values(TONES)).size, Object.keys(TONES).length);
+});
+const chipOf = (id: SpeciesId): string => {
+  const game = hunting(1, id);
+  const widget = pageFor(game, UNDECIDED, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' }).widgets.find((each) => each.kind === 'chip' && each.title === 'focus');
+  return widget?.kind === 'chip' ? widget.hint : '';
+};
+check('a dog that focuses is told what it gives back, by the button and over its head', () => {
+  assert.ok(chipOf('dog').includes('; heals 2;'));
+  assert.ok(!chipOf('goat').includes('heals'));
+  const game = { ...hunting(1, 'dog'), seed: 3 };
+  Object.assign(at(game, 'fight').fight.you, { hp: 0.5 });
+  Object.assign(at(game, 'fight').fight.foe.status, { stun: 1 });
+  const told = (focus: boolean): boolean => play(game, act(game, { do: 'turn', plan: { move: 'guard', aim: 'body', focus } }), focus).some((step) => wordsIn(step).includes('+2 Health'));
+  assert.deepEqual([told(true), told(false)], [true, false]);
 });
