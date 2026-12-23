@@ -1,0 +1,478 @@
+--- /dev/null
++++ b/game/src/places/lab.ts
+@@ -0,0 +1,119 @@
++import { bayer, hash } from './plot.ts';
++import type { Plot } from './plot.ts';
++
++// The laboratory from inside: two big pods, and the plate where what comes out of them stands. Everything is measured in steps of the stage; the world lies a little further.
++export type PodSide = 0 | 1; // left, right
++export const PODS = { x: [66, 414], half: 58, top: 30, foot: 134, base: 19 } as const; // x: their middles
++export const PLATE = { x: 240, lamp: 33, floor: 136, half: 78 } as const;
++const AWAY = { x: 28, y: 143 } as const; // from the stage to the world
++const GROUND = 128; // where the wall ends
++const SAG = 10; // how far a hose hangs down
++
++type Spot = readonly [x: number, y: number];
++// A hose runs from the lid of each pod to the lamp over the plate. t: how far along, from 0 to 1.
++export const hoseAt = (side: PodSide, t: number): Spot => {
++  const way = side === 0 ? 1 : -1;
++  const [from, to] = [PODS.x[side] + 30 * way, PLATE.x - 14 * way];
++  return [from + (to - from) * t, PODS.top - 3 + (PLATE.lamp - PODS.top + 3) * t + Math.sin(t * Math.PI) * SAG];
++};
++
++const box = (plot: Plot, [x, y]: Spot, [w, h]: Spot, colour: string): void => { plot.rect(x + AWAY.x, y + AWAY.y, w, h, colour); };
++const wallAt = (x: number, y: number): string => {
++  const light = 0.55 - Math.max(0, y) / 420 + (bayer(x, y) - 0.5) * 0.12;
++  if (light > 0.42) return '#34465a';
++  return light > 0.3 ? '#2c3c4d' : '#263443';
++};
++const TILE = { w: 34, h: 22 } as const;
++const wall = (plot: Plot): void => {
++  const foot = GROUND + AWAY.y;
++  for (let y = plot.top; y < foot; y++) for (let x = plot.left; x < plot.right; x++) plot.dot(x, y, wallAt(x, y - AWAY.y));
++  const first = Math.floor(plot.top / TILE.h);
++  for (let row = first; row * TILE.h + 3 < foot; row++) {
++    const y = row * TILE.h + 3;
++    plot.rect(plot.left, y, plot.w, 1, '#1a232e');
++    for (let column = Math.floor(plot.left / TILE.w) - 1; column * TILE.w < plot.right; column++) {
++      const x = column * TILE.w + (Math.abs(row) % 2) * (TILE.w / 2);
++      const high = Math.min(TILE.h, foot - y);
++      plot.rect(x, y, 1, high, '#1a232e');
++      plot.rect(x + 1, y + 1, TILE.w - 1, 1, '#46596a');
++      if (hash(column, row) < 0.05) plot.rect(x + 1, y + 1, TILE.w - 1, high - 1, '#18212b'); // some have come off
++    }
++  }
++};
++const floorAt = (x: number, y: number, near: number): string => {
++  const light = 0.3 + near * 0.35 + (bayer(x, y) - 0.5) * 0.3;
++  if (light > 0.5) return '#53616c';
++  return light > 0.3 ? '#475460' : '#3a4651';
++};
++const floor = (plot: Plot): void => {
++  const [from, deep, middle] = [GROUND + AWAY.y, 142, PLATE.x + AWAY.x];
++  for (let y = from; y < plot.bottom; y++) for (let x = plot.left; x < plot.right; x++) plot.dot(x, y, floorAt(x, y, Math.min(1, (y - from) / deep)));
++  plot.rect(plot.left, from, plot.w, 1, '#1a232e');
++  for (let k = 1; from + k * k * 5 < plot.bottom; k++) plot.rect(plot.left, from + k * k * 5, plot.w, 1, '#2f3a45');
++  const down = plot.bottom - from;
++  const far = Math.ceil(plot.w / 26 / 2) + 6;
++  for (let k = -far; k <= far; k++) plot.line([middle + k * 26, from], [middle + k * (26 + (38 * down) / deep), plot.bottom], [1, 1], '#2f3a45');
++};
++
++const shelf = (plot: Plot, [x, y]: Spot): void => {
++  box(plot, [x, y], [58, 4], '#8b98a6');
++  box(plot, [x, y + 4], [58, 2], '#4a5563');
++  for (const [dx, tall, colour] of [[4, 15, '#b8e04c'], [15, 10, '#e2483a'], [25, 18, '#6fd0c8'], [44, 12, '#c58cf0']] as const) {
++    box(plot, [x + dx, y - tall], [7, tall], '#c9dbe0');
++    box(plot, [x + dx + 1, y - tall * 0.6], [5, tall * 0.6], colour);
++  }
++};
++const beam = (plot: Plot): void => {
++  const { x, lamp, floor: foot, half } = PLATE;
++  for (let y = lamp + 8; y < foot + 5; y++) {
++    const wide = 18 + ((y - lamp) * (half - 18)) / (foot - lamp);
++    for (let at = Math.floor(x - wide); at < x + wide; at++) if (bayer(at, y) < 0.3) box(plot, [at, y], [1, 1], y < GROUND ? '#5b7285' : '#8496a0');
++  }
++};
++const plate = (plot: Plot): void => {
++  const { x, floor: foot, half } = PLATE;
++  for (let i = -half; i <= half; i++) {
++    const up = Math.sqrt(1 - (i / half) ** 2) * 9;
++    box(plot, [x + i, foot + up], [1, 7], '#27313c');
++    box(plot, [x + i, foot - up], [1, up * 2], Math.abs(i) > half - 6 || up < 2 ? '#8d9dab' : '#66788a');
++  }
++};
++const lamp = (plot: Plot, lit: boolean): void => {
++  const { x, lamp: y } = PLATE;
++  box(plot, [x - 20, y - 8], [40, 10], '#3f4c5a');
++  box(plot, [x - 20, y - 8], [40, 2], '#8d9dab');
++  box(plot, [x - 14, y + 2], [28, 5], '#27313c');
++  box(plot, [x - 11, y + 5], [22, 2], lit ? '#fff3b8' : '#46535f');
++};
++const hose = (plot: Plot, side: PodSide, lit: boolean): void => {
++  for (const [thick, up, colour] of [[6, 0, '#1b232d'], [2, 1, lit ? '#6b7d8d' : '#45535f']] as const) {
++    for (let i = 0; i < 60; i++) {
++      const [[x, y], [nextX, nextY]] = [hoseAt(side, i / 60), hoseAt(side, (i + 1) / 60)];
++      plot.line([x + AWAY.x, y - up + AWAY.y], [nextX + AWAY.x, nextY - up + AWAY.y], [thick, thick], colour);
++    }
++  }
++};
++const metal = (plot: Plot, [x, y]: Spot, [w, h]: Spot): void => {
++  box(plot, [x, y], [w, h], '#3f4c5a');
++  box(plot, [x, y], [w, 2], '#8d9dab');
++  box(plot, [x, y + h - 2], [w, 2], '#27313c');
++  for (let i = x + 5; i < x + w - 3; i += 14) box(plot, [i, y + (h >> 1)], [2, 2], '#75869a');
++};
++const podFrame = (plot: Plot, x: number): void => {
++  const { half, top, foot, base } = PODS;
++  box(plot, [x - half - 1, top], [half * 2 + 3, foot - top], '#1b232d');
++  metal(plot, [x - half - 5, top - 10], [half * 2 + 11, 11]);
++  metal(plot, [x - half - 7, foot], [half * 2 + 15, base]);
++};
++
++// lit: whether there is power for the second pod, and so for a cross. What is in the pods is drawn over this, see ui/pods.ts.
++export const podRoom = (lit: boolean) => (plot: Plot): void => {
++  wall(plot);
++  floor(plot);
++  shelf(plot, [150, 62]);
++  if (lit) beam(plot);
++  plate(plot);
++  for (const side of [0, 1] as const) hose(plot, side, lit);
++  lamp(plot, lit);
++  for (const x of PODS.x) podFrame(plot, x);
++};
+--- /dev/null
++++ b/game/src/ui/pods.ts
+@@ -0,0 +1,155 @@
++import { draw, geneOf, reachOf, SHEET } from '../art/animal.ts';
++import type { Reach } from '../art/animal.ts';
++import { bayer, hash, Plot } from '../places/plot.ts';
++import { PODS } from '../places/lab.ts';
++import type { PodSide } from '../places/lab.ts';
++import { born, purebred } from '../rules/creature.ts';
++import type { Creature } from '../rules/creature.ts';
++import { PARTS } from '../rules/moves.ts';
++import type { Part } from '../rules/moves.ts';
++import type { SpeciesId } from '../rules/species.ts';
++import { GOLD, INK, makeCanvas } from './brush.ts';
++import { DOT, pictureOf } from './dots.ts';
++import type { Pen } from './pen.ts';
++import type { Box, Touch } from './pill.ts';
++
++// What is in the two pods of the laboratory: the liquid, the animal in it, and a mark on each of its parts, gold if the cross takes that part from here.
++const LIQUIDS = [
++  { edge: '#9cf5b8', full: '#2f8a62', deep: '#1f6a4e', veil: 'rgba(80,220,150,.20)', bubble: '#a8ffc8' },
++  { edge: '#8cf0e8', full: '#2a7f93', deep: '#1c5f74', veil: 'rgba(90,200,235,.20)', bubble: '#b4f6ff' },
++] as const;
++const EMPTY = { edge: '#3b4a56', full: '#1c2731', deep: '#161f28' } as const;
++export const glowOf = (side: PodSide): string => LIQUIDS[side].bubble;
++const { half, top: TOP, foot: FOOT } = PODS;
++const WIDE = half * 2 + 1;
++const HIGH = FOOT - TOP;
++
++const canvasOf = (plot: Plot): HTMLCanvasElement => {
++  const canvas = makeCanvas(plot.w, plot.h);
++  canvas.getContext('2d')?.putImageData(new ImageData(plot.pixels, plot.w, plot.h), 0, 0);
++  return canvas;
++};
++const crack = (plot: Plot): void => {
++  for (const [from, to] of [[[12, 1], [24, 22]], [[24, 22], [15, 38]], [[24, 22], [38, 30]]] as const) plot.line([half + from[0], from[1]], [half + to[0], to[1]], [1, 1], '#7b8d9a');
++};
++type Filling = PodSide | 'empty' | 'broken';
++const fill = (filling: Filling): HTMLCanvasElement => {
++  const plot = new Plot({ left: 0, right: WIDE, top: 0, bottom: HIGH });
++  const { edge, full, deep } = filling === 'empty' || filling === 'broken' ? EMPTY : LIQUIDS[filling];
++  for (let y = 0; y < HIGH; y++) {
++    for (let x = 0; x < WIDE; x++) {
++      const [out, grain] = [Math.abs(x - half), bayer(x, y)];
++      const near = (out / half) ** 7;
++      if (out > half - 2 || (near > 0.3 && near > grain)) plot.dot(x, y, edge);
++      else plot.dot(x, y, (y / HIGH) * 1.5 - 0.6 > grain ? deep : full);
++    }
++  }
++  if (filling === 'broken') crack(plot);
++  return canvasOf(plot);
++};
++const FILLED = new Map<Filling, HTMLCanvasElement>();
++const fillingOf = (filling: Filling): HTMLCanvasElement => {
++  const made = FILLED.get(filling) ?? fill(filling);
++  FILLED.set(filling, made);
++  return made;
++};
++
++const STILLS = new Map<string, HTMLCanvasElement>();
++export const stillOf = (creature: Creature, tick: number): HTMLCanvasElement => {
++  const shut = tick % 36 === 0 ? 3 : 10; // it blinks now and then
++  const { head, body, legs, tail } = creature.genome;
++  const key = [head, body, legs, tail, creature.secret, shut].join(' ');
++  const known = STILLS.get(key);
++  if (known !== undefined) return known;
++  if (STILLS.size > 60) STILLS.clear();
++  const canvas = makeCanvas(SHEET.w, SHEET.h);
++  canvas.getContext('2d')?.putImageData(new ImageData(new Uint8ClampedArray(draw(geneOf(creature), { tick: shut })), SHEET.w, SHEET.h), 0, 0);
++  STILLS.set(key, canvas);
++  return canvas;
++};
++const REACHES = new Map<SpeciesId, Reach>();
++const reachFor = (id: SpeciesId): Reach => {
++  const known = REACHES.get(id) ?? reachOf(geneOf(born(purebred(id))));
++  REACHES.set(id, known);
++  return known;
++};
++export const fitIn = ({ front, back, top }: Reach, [w, h]: readonly [number, number]): number => Math.min(1, w / (front + back), h / top);
++// Whole screen pixels for each of its pixels, or some come out wider than others.
++export const crisp = ({ context }: Pen, scale: number): number => {
++  const dots = context.getTransform().a;
++  return Math.max(1, Math.floor(scale * dots + 0.001)) / dots;
++};
++// Both animals at one size, so you see which is bigger.
++export const scaleOf = (ids: readonly SpeciesId[]): number => Math.min(1, ...ids.map((id) => fitIn(reachFor(id), [WIDE + 5, HIGH - 10])));
++
++export type Pod = {
++  readonly box: Box; readonly side: PodSide; readonly id: SpeciesId | null; readonly sure: boolean; // box: the glass; sure: false while it is only pointed at in the list
++  readonly mix: Readonly<Record<Part, PodSide>> | null; // which parent each part comes from; null while there is nothing to choose
++  readonly open: boolean; readonly power: boolean; readonly drained: number; readonly tick: number; readonly scale: number; // open: another animal is being chosen; drained: 0 full to 1 gone
++};
++const FLOAT = 6; // how far its feet are above the bottom
++const shiftOf = ({ side, scale }: Pod, { front, back }: Reach): number => Math.round(((back - front) / 2) * scale) * (side === 0 ? 1 : -1);
++type Mark = { readonly part: Part; readonly box: Box };
++const marksOf = (pod: Pod): Mark[] => {
++  if (pod.id === null || pod.mix === null || pod.drained > 0) return [];
++  const [reach, middle] = [reachFor(pod.id), PODS.x[pod.side]];
++  return PARTS.map((part) => {
++    const [ahead, up] = reach.spots[part];
++    const x = middle + shiftOf(pod, reach) + ahead * pod.scale * (pod.side === 0 ? 1 : -1);
++    const y = FOOT - FLOAT - up * pod.scale;
++    return { part, box: [Math.max(middle - half + 8, Math.min(middle + half - 8, x)) - 8, Math.max(TOP + 8, Math.min(FOOT - 9, y)) - 8, 16, 16] };
++  });
++};
++const paintMark = (pen: Pen, { part, box: [x, y] }: Mark, on: boolean): void => {
++  const [ground, sign] = on ? [GOLD, '#2b1d3f'] : ['#4a5563', '#e8eef2'];
++  pen.slab([x + 1.5, y + 1.5, 13, 13], INK, 6.5);
++  pen.slab([x + 2.5, y + 2.5, 11, 11], ground, 5.5);
++  const image = pictureOf(`aim ${part}`, undefined, (colour) => (colour === '#010101' ? sign : ground), `mark ${ground}`);
++  const [w, h] = [image.width * DOT * 0.85, image.height * DOT * 0.85];
++  pen.picture(image, [x + 8 - w / 2, y + 8 - h / 2, w, h]);
++};
++
++const paintAnimal = (pen: Pen, pod: Pod, id: SpeciesId): void => {
++  const { context } = pen;
++  const bob = Math.round(Math.sin(pod.tick / 9 + (pod.side === 0 ? 0 : 2)) * 1.5);
++  context.save();
++  context.globalAlpha = (1 - pod.drained) * (pod.sure ? 1 : 0.55);
++  context.translate(PODS.x[pod.side] + shiftOf(pod, reachFor(id)), FOOT - FLOAT + bob);
++  if (pod.side === 1) context.scale(-1, 1); // they face each other
++  pen.picture(stillOf(born(purebred(id)), pod.tick), [-SHEET.x * pod.scale, -SHEET.y * pod.scale, SHEET.w * pod.scale, SHEET.h * pod.scale]);
++  context.restore();
++};
++const paintLiquid = (pen: Pen, { box: [left, , w], side, drained, tick }: Pod): void => {
++  const low = TOP + HIGH * drained;
++  pen.rect(left, low, w, FOOT - low, LIQUIDS[side].veil);
++  for (let i = 0; i < 9; i++) {
++    const y = FOOT - ((tick * (0.7 + hash(i, 3) * 0.7) + hash(i) * 100) % HIGH);
++    const x = left + 8 + hash(i, 7) * (w - 16) + Math.sin(tick / 6 + i) * 1.5;
++    const size = i % 3 === 0 ? 2 : 1;
++    if (y > low) pen.rect(Math.round(x), Math.round(y), size, size, LIQUIDS[side].bubble);
++  }
++};
++const paintPlus = (pen: Pen, x: number): void => {
++  const y = (TOP + FOOT) / 2;
++  pen.rect(x - 9, y - 2, 19, 4, '#7b8d9a');
++  pen.rect(x - 1.5, y - 9.5, 4, 19, '#7b8d9a');
++};
++const fillingFor = ({ side, id, power }: Pod): Filling => {
++  if (!power && id === null) return 'broken';
++  return id === null ? 'empty' : side;
++};
++export const paintPod = (pen: Pen, asked: Pod, touch: Touch): void => {
++  const pod = { ...asked, scale: crisp(pen, asked.scale) };
++  const [x, y, w, h] = pod.box;
++  const full = pod.id !== null;
++  pen.inside([x, y, w, h], 0, () => {
++    pen.picture(fillingOf(fillingFor(pod)), [x, y, w, h]);
++    if (pod.id !== null && pod.drained < 1) paintAnimal(pen, pod, pod.id);
++    if (full) paintLiquid(pen, pod);
++    pen.rect(x + 6, y + 5, 3, h - 14, full ? 'rgba(230,255,240,.55)' : 'rgba(200,220,230,.18)'); // light on the glass
++    pen.rect(x + 11, y + 5, 1, h - 30, 'rgba(230,255,240,.3)');
++  });
++  if (pod.power && pod.id === null) paintPlus(pen, PODS.x[pod.side]);
++  if (pod.open || touch !== 'none') pen.ring([x - 1, y - 1, w + 2, h + 2], pod.open ? GOLD : '#ffffff', 2, 2);
++  for (const mark of marksOf(pod)) paintMark(pen, mark, pod.mix?.[mark.part] === pod.side);
++};
+--- /dev/null
++++ b/game/src/ui/making.ts
+@@ -0,0 +1,75 @@
++import { geneOf, reachOf, SHEET } from '../art/animal.ts';
++import { hoseAt, PLATE } from '../places/lab.ts';
++import type { Creature } from '../rules/creature.ts';
++import { CREAM, GOLD, INK } from './brush.ts';
++import type { Pen } from './pen.ts';
++import { crisp, fitIn, glowOf, stillOf } from './pods.ts';
++
++// The making of a cross: both pods run dry, light goes along the hoses, a flash, and there it stands.
++const MADE = 16; // frames until it is done
++const [DRY, FLASH, STANDS] = [10, 9, 12]; // when the pods are empty, when it flashes, and from when the animal is there
++const BRIGHT = [0.35, 0.8, 1, 0.9, 0.55, 0.25];
++export const drainedAt = (brew: number | null): number => (brew === null ? 0 : Math.min(1, brew / DRY));
++
++const paintLight = (pen: Pen, frame: number): void => {
++  for (const side of [0, 1] as const) {
++    for (let i = 0; i < 7; i++) {
++      const t = frame / DRY - i * 0.09;
++      if (t <= 0 || t >= 1) continue;
++      const [x, y] = hoseAt(side, t);
++      pen.slab([x - 1, y, 5, 5], glowOf(side), 2.5);
++    }
++  }
++};
++const paintFlash = (pen: Pen, frame: number): void => {
++  const bright = BRIGHT[frame - FLASH];
++  if (bright === undefined) return;
++  const { x, lamp, floor, half } = PLATE;
++  pen.context.save();
++  pen.context.globalAlpha = bright;
++  pen.slab([x - half, lamp + 6, half * 2, floor - lamp], '#fffbe0', 40);
++  pen.context.restore();
++};
++const SHADOWS = new Map<HTMLCanvasElement, HTMLCanvasElement>();
++// Only its shape: what it is stays a secret until it has been made once.
++const shadowOf = (still: HTMLCanvasElement): HTMLCanvasElement => {
++  const known = SHADOWS.get(still);
++  if (known !== undefined) return known;
++  if (SHADOWS.size > 20) SHADOWS.clear();
++  const canvas = document.createElement('canvas');
++  [canvas.width, canvas.height] = [still.width, still.height];
++  const context = canvas.getContext('2d');
++  if (context !== null) {
++    context.drawImage(still, 0, 0);
++    Object.assign(context, { globalCompositeOperation: 'source-in', fillStyle: '#0c0816' });
++    context.fillRect(0, 0, canvas.width, canvas.height);
++  }
++  SHADOWS.set(still, canvas);
++  return canvas;
++};
++
++// What the cross is called and how many points it has, or in red why it cannot be made.
++const paintWords = (pen: Pen, words: string, trouble: boolean): void => {
++  const w = pen.width(words) + 16;
++  pen.slab([PLATE.x - w / 2, PLATE.lamp - 16, w, 13], INK, 5);
++  pen.text(words, PLATE.x, PLATE.lamp - 13.4, trouble ? '#ff9a8c' : CREAM, { align: 'middle' });
++};
++const paintStanding = (pen: Pen, creature: Creature, hidden: boolean, tick: number): void => {
++  const { x, lamp, floor, half } = PLATE;
++  const reach = reachOf(geneOf(creature));
++  const size = crisp(pen, fitIn(reach, [half * 2 + 40, floor - lamp - 22]));
++  const left = x + Math.round(((reach.back - reach.front) / 2) * size) - SHEET.x * size;
++  const still = stillOf(creature, tick);
++  pen.picture(hidden ? shadowOf(still) : still, [left, floor - 1 - SHEET.y * size, SHEET.w * size, SHEET.h * size]);
++  if (hidden) pen.text('?', x, floor - reach.top * size - 12, GOLD, { align: 'middle', size: 1.4 });
++};
++// creature: null while nothing can stand there. unseen: a special cross that was never made. brew: how far the making is, or null before it.
++export type PodCross = { readonly creature: Creature | null; readonly unseen: boolean; readonly brew: number | null; readonly words: string; readonly trouble: boolean; readonly tick: number };
++export const paintPodCross = (pen: Pen, { creature, unseen, brew, words, trouble, tick }: PodCross): void => {
++  if (creature !== null && (brew === null || brew >= STANDS)) paintStanding(pen, creature, unseen && (brew ?? 0) < MADE, tick);
++  if (brew !== null) {
++    paintLight(pen, brew);
++    paintFlash(pen, brew);
++  }
++  if (words !== '') paintWords(pen, words, trouble);
++};
+--- /dev/null
++++ b/game/src/ui/crossrow.ts
+@@ -0,0 +1,81 @@
++import type { PodSide } from '../places/lab.ts';
++import type { Part } from '../rules/moves.ts';
++import { species } from '../rules/species.ts';
++import type { SpeciesId, Stat } from '../rules/species.ts';
++import { CREAM, INK } from './brush.ts';
++import { DOT, pictureOf } from './dots.ts';
++import { originOf } from './home.ts';
++import { homeSkin, homeStrip } from './homes.ts';
++import type { Pen } from './pen.ts';
++import { edgeOf, paintPill, PICKED, skin } from './pill.ts';
++import type { Box, Skin, Touch } from './pill.ts';
++
++// The choices under the pods: each part from either parent with the numbers it carries, and one of two abilities. Gold is picked.
++const [DARK, BROWN, RED] = ['#2b1d3f', '#8f5710', '#b3202c'];
++const SMALL = 0.85;
++const STONE: Skin = { face: '#3a414e', ledge: '#252a34', ink: '#b4bcc9', rim: 0.26 };
++const GIFT = skin('#25845a', '#134a33');
++const FREE = skin('#54418a', '#33265c');
++
++// The name in the foot of a pod, over the scenery of its home: press it to choose another animal.
++export type Sign = { readonly box: Box; readonly id: SpeciesId | null; readonly power: boolean; readonly on: boolean; readonly title: string };
++const signSkin = ({ id, power, on }: Sign): Skin => {
++  if (on) return PICKED;
++  if (id !== null) return homeSkin(originOf(id));
++  return power ? FREE : STONE;
++};
++export const paintSign = (pen: Pen, sign: Sign, touch: Touch): void => {
++  const [look, { id, on }] = [signSkin(sign), sign];
++  const [x, y, w, h] = paintPill(pen, sign.box, look, touch, ([left, top, , high]) => {
++    if (id === null || on) return;
++    const strip = homeStrip(originOf(id));
++    for (const at of [left, left + strip.width * DOT - 1]) pen.dots(strip, at, top + high - strip.height * DOT);
++  });
++  pen.text(sign.title, x + w / 2, y + h / 2 - 3.6, look.ink, { align: 'middle', room: w - 12, edge: edgeOf(look) });
++};
++
++export type Share = { readonly box: Box; readonly part: Part; readonly side: PodSide; readonly id: SpeciesId; readonly stats: readonly (readonly [Stat, number])[] | null; readonly on: boolean }; // stats: null for a special cross, whose numbers are its own whatever it takes
++export const paintPart = (pen: Pen, { box, id, stats, on }: Share, touch: Touch): void => {
++  const look = on ? PICKED : homeSkin(originOf(id));
++  const [x, y, w, h] = paintPill(pen, box, look, touch);
++  const row = y + h / 2 - 3.6;
++  if (stats === null) pen.text(species(id).name, x + w / 2, row, look.ink, { align: 'middle', room: w - 12, edge: edgeOf(look) });
++  else for (const [i, [stat, value]] of stats.entries()) pen.text(`${stat} ${value}`, x + 14 + i * 88, row, look.ink, { edge: edgeOf(look) });
++};
++
++const paintCream = (pen: Pen, [x, y, w, h]: Box): void => {
++  pen.slab([x, y, w, h], INK, 5);
++  pen.slab([x + 1, y + 1, w - 2, h - 2], CREAM, 4);
++};
++type Value = { readonly stat: Stat; readonly value: number; readonly lost: number }; // lost: what the most points a cross may have took off
++export type Sum = { readonly box: Box; readonly part: Part; readonly now: readonly Value[] | null }; // now: what the cross itself has; null: nobody knows yet
++export const paintSum = (pen: Pen, { box, part, now }: Sum): void => {
++  const [x, y, w, h] = box;
++  paintCream(pen, box);
++  const row = y + h / 2 - 3.6;
++  pen.dots(pictureOf(`aim ${part}`, undefined, (colour) => (colour === '#010101' ? DARK : CREAM), 'label'), x + 5, row);
++  pen.text(part, x + 18, row, DARK);
++  if (now === null) pen.text('?', x + w - 8, row, BROWN, { align: 'right' });
++  else for (const [i, { value, lost }] of now.entries()) pen.text(String(value), x + w - 8 - (now.length - 1 - i) * 12, row, lost > 0 ? RED : BROWN, { align: 'right' });
++};
++
++export type Gift = { readonly box: Box; readonly side: PodSide | null; readonly name: string; readonly text: string; readonly on: boolean; readonly lacks: boolean }; // side: null for a special cross, whose one ability is its own; lacks: it cannot be picked, and the text says why
++const giftLook = ({ side, on, lacks }: Gift): { readonly look: Skin; readonly line: string } => {
++  if (lacks) return { look: STONE, line: '#ffb0a0' };
++  if (side === null) return { look: GIFT, line: '#ffe9a8' };
++  return on ? { look: PICKED, line: DARK } : { look: GIFT, line: '#d8f5e0' };
++};
++export const paintGift = (pen: Pen, gift: Gift, touch: Touch): void => {
++  const { look, line } = giftLook(gift);
++  const [x, y, w] = paintPill(pen, gift.box, look, gift.lacks ? 'none' : touch);
++  const [at, align] = gift.side === null ? [x + w / 2, 'middle' as const] : [x + 12, 'left' as const];
++  pen.text(gift.name, at, y + 3.4, look.ink, { align, room: w - 20, edge: edgeOf(look) });
++  pen.text(gift.text, at, y + 13.4, line, { align, size: SMALL, room: w - 20, edge: edgeOf(look) });
++};
++// Between the two.
++export const paintGiftLabel = (pen: Pen, box: Box, choose: boolean): void => {
++  const [x, y, w, h] = box;
++  paintCream(pen, box);
++  pen.text('ability', x + w / 2, y + h / 2 - (choose ? 7.6 : 3.6), DARK, { align: 'middle' });
++  if (choose) pen.text('pick one', x + w / 2, y + h / 2 + 1.6, BROWN, { align: 'middle', size: SMALL });
++};
+--- a/game/src/places/places.ts
++++ b/game/src/places/places.ts
+@@ -2,6 +2,7 @@
+ import { den, laboratory } from './home.ts';
+ import { glacier } from './ice.ts';
+ import { ancientWoods, bloodSavanna, brokenPeaks, drownedDelta, feverJungle, howlingTundra } from './mutated.ts';
++import { podRoom } from './lab.ts';
+ import { Plot } from './plot.ts';
+ import type { Bounds, Random } from './plot.ts';
+ import { delta, farm, jungle, mountains, savanna, tundra, woods } from './wild.ts';
+@@ -9,7 +10,7 @@
+ // Every place in the game, and what drifts through its air.
+ export type AreaPlace = `${'wild' | 'mutated'} ${AreaId}`;
+ type Glacier = `glacier ${1 | 2 | 3}`;
+-export type PlaceId = 'farm' | 'den' | 'laboratory' | Glacier | AreaPlace;
++export type PlaceId = 'farm' | 'den' | 'laboratory' | 'pods' | 'pods without power' | Glacier | AreaPlace;
+ export type Air = { readonly colours: readonly string[]; readonly count: number; readonly fall: number; readonly drift: number; readonly size: number };
+ type Place = { readonly paint: (plot: Plot, random: Random) => void; readonly air: Air | null };
+ 
+@@ -19,6 +20,7 @@
+   farm: { paint: farm, air: null },
+   den: { paint: den, air: air(10, -0.1, 0.2, 1, '#f6d89a', '#c89a68') },
+   laboratory: { paint: laboratory, air: null },
++  pods: { paint: podRoom(true), air: null }, 'pods without power': { paint: podRoom(false), air: null }, // where a cross is made
+   'glacier 1': { paint: glacier(['megatherium', 'gigantopithecus', 'daeodon']), air: THAW },
+   'glacier 2': { paint: glacier(['mammoth', 'gigantopithecus', 'smilodon']), air: THAW },
+   'glacier 3': { paint: glacier(['irishelk', 'megatherium', 'smilodon']), air: THAW },
+@@ -36,7 +38,7 @@
+   'mutated delta': { paint: drownedDelta, air: air(90, 9, -2, 1, '#93b0a4', '#6a8a84') },
+ };
+ export const PLACE_IDS: readonly PlaceId[] = [
+-  'farm', 'den', 'laboratory', 'glacier 1', 'glacier 2', 'glacier 3', 'wild woods', 'wild mountains', 'wild jungle', 'wild savanna', 'wild tundra', 'wild delta',
++  'farm', 'den', 'laboratory', 'pods', 'pods without power', 'glacier 1', 'glacier 2', 'glacier 3', 'wild woods', 'wild mountains', 'wild jungle', 'wild savanna', 'wild tundra', 'wild delta',
+   'mutated woods', 'mutated mountains', 'mutated jungle', 'mutated savanna', 'mutated tundra', 'mutated delta',
+ ];
+ // Where an extinct animal wakes up. The others are still in the ice, and it is never one of them.

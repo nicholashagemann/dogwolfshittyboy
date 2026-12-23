@@ -11,6 +11,7 @@ import { hybrid, MIXED } from '../prototype5/hybrid.js';
 import { keep, kept } from './kept.js';
 import { ask } from './notes.js';
 import { antlers } from './antlers.js';
+import { burp } from './burp.js';
 import { how } from './stage.ts';
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
@@ -25,12 +26,12 @@ const namesOf = ([id, ...kinds]) => `${title(species(id).name)}: ${kinds.map(kin
 const inside = stance => ({ ...stance, off: Math.max(-40, Math.min(120, stance.off)), rise: Math.min(60, stance.rise ?? 0) });
 const extent = (px, into, up) => { const dots = new Uint32Array(px.buffer, px.byteOffset, E.W * E.H); for (let i = 0; i < dots.length; i++) if (dots[i]) { const x = i % E.W - E.GX, y = (i - i % E.W) / E.W - E.GY - up; if (x < into[0]) into[0] = x; if (y < into[1]) into[1] = y; if (x > into[2]) into[2] = x; if (y > into[3]) into[3] = y; } };
 
-const PAGES = { starts: 'How attacks start', antlers: 'Great antlers' };
+const PAGES = { antlers: 'Great antlers', burp: 'The burp', starts: 'How attacks start' };
 export const moves = (main, asked) => {
   const key = asked in PAGES ? asked : kept.judge in PAGES ? kept.judge : 'antlers'; if (asked in PAGES) keep({ judge: asked });
   const tabs = el('div', { className: 'fixtabs', role: 'navigation' }, Object.entries(PAGES).map(([id, textContent]) => { const a = el('a', { href: `#moves-${id}`, textContent }); if (id === key) a.setAttribute('aria-current', 'page'); return a; })); tabs.setAttribute('aria-label', 'Moves to judge');
   main.className = 'wide';
-  if (key === 'antlers') antlers(main, tabs); else starts(main, tabs);
+  if (key === 'antlers') antlers(main, tabs); else if (key === 'burp') burp(main, tabs); else starts(main, tabs);
 };
 
 const starts = (main, tabs) => {
