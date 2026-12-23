@@ -5,14 +5,14 @@ Easy to learn, hard to master, 1-on-1, pixel art with charm, real music. **LESS 
 **The aim** (Nick): "this game should be challenging and fun. easy to learn but hard to beat - but possible to beat if you play well. it should also be possible to win with a farm animal, but not very likely." "A strong player should be able to win more often than not once they've unlocked mutations and they know what they're doing."
 **Every stat counts** (Nick): "remember, like pokemon, every stat counts." "accuracy and dodging are very important... a dodge or a miss are game changing events." No base accuracy is 100%. Speed only decides who goes first.
 **PvP comes later** (Nick), for animals that have beaten the game. New rules should work without an enemy that shows its next move.
-Marked (P) = proposed by Claude, not yet confirmed by Nick. **Marked (M) = decided by the game manager on Nick's instruction ("you will decide", 22 December 2026), in the game, awaiting Nick's approval:** rebalance steps 2 and 3, commits 1791fac and a1a7a6b. Everything else is Nick's decision.
+Marked (P) = proposed by Claude, not yet confirmed by Nick. (M) = decided by the game manager on Nick's instruction ("you will decide", 22 December 2026). Everything else is Nick's decision. This file describes the game as of commit e37f1ab; what is decided but not in yet is under "Coming next".
 
 ## The flow (Nick)
 "starter -> stronger animal (probably extinct) -> crossed animal -> win." Stronger crosses mean a better chance of winning: 90% is the soft cap, 95% the hard cap.
 
 ## The run
 1. Take one animal and go as far as you can. Goal: beat all six areas twice with it.
-2. **Round 1:** normal animals, extinct boss. **Round 2:** the same areas, but every animal is a mutated hybrid (Nick), and the boss is mutated too. (P) The area's six animals are shuffled into three pairs, so its three fights show all six, each a cross of two with two parts from each. **The boss is random** (Nick): good, not slow, never overpowered, and new each run. (M) The body of the area's extinct animal crossed with an animal of the same area, 17 to 20 points, speed at least 2, never a special cross. The six areas' animals and bosses carry 1, 1, 2, 2, 3, 3 mutations, and the last boss 4 (Nick). (P) A special pair keeps its name, coat and ability; only stink bomb and dead eye can turn up, and meeting one earns no achievement. Names and coats follow the rules for your own hybrids. If this makes round two harder, give them fewer mutations. The very last boss is the special cross of its kind, with its ability (Nick): mammoth fortress, Irish elk evergreen, sabertooth ghost saber, giant ape minotaur, hell pig bone eater, giant sloth reaper.
+2. **Round 1:** normal animals, extinct boss. **Round 2:** the same areas, but every animal is a mutated hybrid (Nick), and the boss is mutated too. (P) The area's six animals are shuffled into three pairs, so its three fights show all six, each a cross of two with two parts from each. **The boss is random** (Nick): good, not slow, never overpowered, and new each run. (M) The body of the area's extinct animal crossed with an animal of the same area, 17 to 20 points, speed at least 2, never a special cross. The six areas' animals and bosses carry 1, 1, 2, 2, 3, 3 mutations, and the last boss 4 (Nick). (P) A special pair keeps its name, coat and ability; meeting one earns no achievement. Names and coats follow the rules for your own hybrids. If this makes round two harder, give them fewer mutations. **Every round-two boss keeps the extinct animal's signature move** (Nick). The very last boss is the special cross of its kind, with its own ability and that move: mammoth fortress, Irish elk evergreen, sabertooth ghost saber, giant ape minotaur, hell pig bone eater, giant sloth reaper.
 3. Start in any area. Beating one raises the level of the others, and yours: area level = areas beaten + 1, up to 6.
 4. Each area: 3 random fights from its six animals, then the boss.
 5. When the animal dies, all areas reset. Your next animal is any one you beat, extinct ones included, or a cross of two once Unholy Union is open.
@@ -24,17 +24,17 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. **Marked (M) = decid
 
 ## Building an animal
 - **Two parts from each parent**, any split of head, legs, tail, body. One parent then gives senses, the other the special.
-  That is 6 splits x 2 = 12 builds per pair.
+  That is 6 splits x 2 = 12 builds per pair (fewer soon, see "Coming next").
 - **Each part owns a stat**, which makes the hexagon readable: head = attack, body = health and defense, legs = speed,
   tail = dodge plus a little speed, senses = accuracy and critical hits. Breaking a part lowers its stat.
 - **Size:** average of body and legs, body weighted more. Head and tail scale to match.
 - **A hybrid is one overall colour,** with slight shifts in tone for the parts of each parent, and no hard change at the neck. (P) The body sets the colour, mixed 30% with the other parent; borrowed parts go most of the way to it. Stripes and spots stay, but fade at the neck. Special hybrids keep their own colours.
 - **Weak animals have strong abilities, strong animals plain ones.** Extinct animals have the best stats and simple abilities.
   A weak animal can be an easy fight, as long as it is worth splicing. The hare is both. No animal is obviously bad.
-- **Special mutations:** 24 exact pairs are born with one, so every animal has a partner (`game/src/rules/secrets.ts`). The lab shows "???" until one is made. Each should be clearly good, (M) and the best build should win about 80% of whole lives at most. Lowered: Minotaur pays 12% of its health for a full charge (was 4%), Evergreen's parts grow back only halfway, Juggernaut is weakened half as much by broken parts, Devil Horns scares for one turn, Big Ego hits 40% harder (was 60%), Phantom Stripes is easier to hit. Raised: Dogwolf's moves start at level 4, touching Stink Bomb at all blinds, Zen heals 5% (was 3%). Zebra and Arctic hare are a little easier to hit.
+- **Special crosses:** 24 exact pairs, so every animal has a partner (`game/src/rules/secrets.ts`). The lab shows "???" until one is made. **Each has fixed stats and one ability of its own, in place of its parents'** (Nick), and each should be clearly good. All 24, with stats and texts: `ANIMALS.md` and the creature book.
 - **Achievements:** 45: one for each special mutation, one for each of the 18 unique mutations, and three silly ones (befriending a capybara, breaking an elephant's jaw, an opossum that got away). Listed in `ANIMALS.md`, shown from the lab.
 - **Unique mutations:** for each mutation, one animal wears it in its own over-the-top way. Looks only. All 18 are drawn; listed in `ANIMALS.md`. The boar keeps its chainsaws and is called **Tusksaw Massacre**. (P) Its achievement: "this little piggy went brrr".
-- **Stat points** (Nick): extinct 19, wild animals about 18, starters 16. (M) Three starters got better abilities, because they almost never won: the dog's focus adds 3 charge, the cat has **nine lives**, the horse hits 20% harder when it goes first. Points and abilities must suit the animal, so some wild animals are simply weaker than others. No ordinary cross goes above 20; 22 is the hard cap, only for glass cannons like the Blur, and unique crosses should be strong. (P) A cross over its cap loses points by size: a big body mostly speed and dodge, a small one mostly health, attack and defense; never senses. (M) A special cross below 20 grows to 20, most where it is weakest, and never past a 5 that way. A mutation that raises a stat gives +2, apart from odd ones like the third eye; those that slow you cost 0.5 speed. Not every extinct animal needs a 6; health 6 belongs to the mammoth alone. The hexagon ends at 5, and a 6 pokes out of it. Born with a 6: Fortress defense, Blur speed and dodge, Phantom Stripes dodge, Dead Eye senses.
+- **Stat points** (Nick): extinct 19, wild animals about 18, starters 16. (M) Three starters got better abilities, because they almost never won: the dog refills its focus every fight and it adds 3 charge, the cat has **nine lives**, the horse hits 20% harder when it goes first. Points and abilities must suit the animal, so some wild animals are simply weaker than others. No ordinary cross goes above 20; 22 is the hard cap, only for glass cannons like the Blur, and unique crosses should be strong. (P) A cross over its cap loses points by size: a big body mostly speed and dodge, a small one mostly health, attack and defense; never senses. Special crosses have fixed stats, 20 to 22 in all. A mutation that raises a stat gives +2, apart from odd ones like the third eye; those that slow you cost 0.5 speed. Not every extinct animal needs a 6; health 6 belongs to the mammoth alone. The hexagon ends at 5, and a 6 pokes out of it. Born with a 6: sabertooth attack, mammoth health; Fortress health and defense, Bone Eater attack, Stink Bomb and Unbreakable defense, Blur speed and dodge, Phantom Stripes dodge, Dead Eye senses.
 - **Cat, nine lives** (Nick): only for a pure cat, and for the whole run. When it would die, it loses a life and goes home with full health and every part healed; that area starts over. Lost lives never come back, and the ninth death is the real one. It has no Last Stand at all: not at the start, not with a new life, not from a boss. A cross with a cat has the normal Last Stand and always gets the other animal's ability. Nine small cat faces on its plate show the lives, where other animals have the heart.
 - **Opossum, play dead** (Nick: "you get to flee after dying"): a blow that would kill it, after any Last Stand, sends it home instead. Home with a quarter of its health; that area starts over; against bosses too (accepted by Nick). (M) Once, and once more when the areas mutate; before, it came back after every area beaten, and the strongest crosses in the game all used it. An enemy opossum has no Last Stand; you win, but there is nothing to feast on: Feast looks as usual, and only once pressed turns grey with "It got away" (Nick). The first time earns the achievement "tricked ya!", with the line "it was only resting" (Nick). Undying stays two last stands.
 - **Win-rate cap** (Nick): 90% soft, 95% hard, for a splice at half health against the wild.
@@ -52,17 +52,17 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. **Marked (M) = decid
 - **Buying a mutation:** pick one of three. Buying brings a new batch of three, and each one costs more than the last.
   Head, body, legs, tail, senses and reflexes can each mutate once, so six at most. Mutations show on the sprite. A normal run ends with two to four; all six takes feasting after most fights.
 - **Enemies keep pace with you:** one attack at the area's level, the rest about half as high. In round two they carry 1, 2, 2, 3, 3, 4 mutations by area, and bosses one more.
-- Eighteen mutations, three each, all approved by Nick in idea; listed in `ANIMALS.md`. None may be overpowered. (M) The weak ones were lifted and Stinger was held back: saw teeth, dread throat and flash organs take hold sooner; loose skin, hair trigger, ragdoll and flash organs add a little dodge; plates and whip tail cost a little speed; third eye adds critical hits, echolocation finds the hidden, bloodhound's bleeding prey cannot dodge; Stinger's body attack drains charge only when full.
+- Eighteen mutations, three each, all approved by Nick in idea; listed in `ANIMALS.md`. None may be overpowered. (M) The weak ones were lifted and Stinger was held back: saw teeth, dread throat and lantern skin (once called flash organs) take hold sooner; loose skin, hair trigger, ragdoll and lantern skin add a little dodge; plates and whip tail cost a little speed; third eye adds critical hits, echolocation finds the hidden, bloodhound's bleeding prey cannot dodge; Stinger's body attack drains charge only when full.
 - **Difficulty:** the aim at the top is the newest word. Earlier, Nick called a strong player winning about one later life in three "definitely not too easy".
 
 ## The fight
-- **Hit or miss** (Nick wants misses to matter; the numbers are (M)). When senses equal dodge, a bite or special hits 80% of the time, a leg attack 85%, a body attack 90%. Each point of senses above the enemy's dodge adds 10%, each point below takes 10% off. Never above 95% or below 30%, then halved if blind. Calls always land. "Never misses" is now **"ignores dodge"** and hits 95%. A full charge adds 20 points and may reach 100% (Nick).
-- **Critical hits** (M): double damage. 5% for everyone, plus whatever senses have left over above 95%, plus 6% for a third eye, and never above 25%. None while blind, and none through a full block.
+- **Hit or miss** (Nick wants misses to matter; the numbers are (M)). When senses equal dodge, a bite or special hits 80% of the time, a leg attack 85%, a body attack 90%. Each point of senses above the enemy's dodge adds 10%, each point below takes 10% off, from 0% to 100%, then halved if blind. Calls always land. A blow that **"ignores dodge"** always hits. A full charge adds 20 points (Nick).
+- **Critical hits** (M): double damage. 5% for everyone, plus whatever senses have left over above 100%, plus 6% for a third eye, and never above 25%. None while blind, and none through a full block.
 - (M) One stat point counts for slightly less than before, now that senses and dodge decide more.
 - Both sides act every turn. The enemy's stance shows its move. You choose. **Speed decides who goes first.**
   Guard always goes first, or slow animals could never use it.
 - **Guard charges like a move:** it starts each fight at the same charge as the attacks, gains 1 each turn it is not used (up to 6), and goes back to 1 when used. Focus adds 1 to it, not 2 (Nick). It stops any attack charged no higher than itself. A higher one breaks through at **half damage**, and its effects land. Only a full block gives back focus and charge. Calls (howl, growl, glare, roar) pass through. This replaces the tired guard. A venom bite that is blocked does not poison.
-  (P) Fortress: its guard falls to 5 instead of 1, and it still goes last (3 made it no better than an ordinary animal; fallback 4 if its fights, about 16 turns, feel slow). Reaper: full charge smashes even a full guard. Zen: heals only on a full block. Headbanger: its first full block loads the stun. Roll up needs 3 charge and blocks like a guard of its own charge. Wombat slams still ignore guard. The capybara is unaffected.
+  Fortress: guarding uses up only 2 of its charge. Reaper and the giant sloth: full charge goes through guards. Zen: heals only on a full block. Headbanger: its first full block loads the stun. Roll up blocks like a guard of its own charge, but earns nothing for it. Wombat slams still ignore guard. The capybara is unaffected.
 - Break a part before it is used and that one attack is cancelled, so going first matters. It does not stun (Nick: "chopping off a body part shouldn't stun").
 - **Six moves at most, Guard included:** bite, leg attack, body attack, status, special (some animals), Guard.
 - **Charge 1-6** for both sides: unused moves build, used ones reset. More charge = more damage.
@@ -70,12 +70,13 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. **Marked (M) = decid
 - **Aiming** at head, legs or tail always does less damage to health than hitting the body. The aim stays on the last attack's target, and goes back to the body when that part breaks.
   Head: weakens bite and status. Legs: weakens the leg attack and speed. Tail: removes dodge and lowers speed.
 - **Bosses can feint**, but there is always a tell: a glint **in the eye**, not on the head.
+- **Signature moves** (Nick): each extinct animal has one, with something extra only at full charge. Irish elk's great antlers blind, sabertooth's saber stab bleeds, the giant ape's grab ignores dodge, the hell pig's bone crusher breaks parts twice as fast, the mammoth's tusk charge also hurts the legs, the giant sloth's giant claws go through guards. A boss may use its move at any charge, bluff with it and feint into it. The marks under a boss's health show the charge of that move.
+- **Bosses hit at 85% strength in round one, 90% in round two, the very last one at 100%** (`fierce` in `balance.ts`).
 - **Injuries show** and make that part's stance easier to read. Scars come later than 1.0.
 - **Last Stand:** only your animal (once, restored by beating a boss; a pure cat has none) and bosses.
 - **Fleeing** costs a parting hit. You keep the animal, and that area starts over. If the hit uses up Last Stand, it is gone until the next boss.
 
-**Status effects come mostly from mutations.** One natural source each: skunk blind, bighorn ram stun, lion fear,
-bull rage, sabertooth bleed. Poison comes only from mutations. The status move changes stats instead: howl raises your attack, growl lowers
+**Status effects come mostly from mutations.** Few animals cause one by nature; who does, and from which charge, is in `ANIMALS.md`. Poison comes only from mutations. The status move changes stats instead: howl raises your attack, growl lowers
 theirs, glare lowers dodge, roar lowers defense. Full charge means the move hits more often, for you and the enemy alike.
 
 **Enemy aim:** ordinary animals mostly hit the body. **Bosses and mutants have a basic strategy:** legs if you are faster,
@@ -97,8 +98,27 @@ Money, shop and items are gone. DNA is the only currency.
 | Claw | scratch | swipe | slash | gash | rend | shred |
 | Stomp | stomp | crush | trample | flatten | quake | earthshaker |
 | Kick | kick | buck | hoof smash | rib breaker | jawbreaker | stampede kick |
+| Punch | jab | punch | hook | uppercut | haymaker | knockout |
 | Bite | nip | bite | snap | clamp | crunch | death grip |
 | Body | shove | bump | tackle | slam | body check | bulldoze |
+
+**Level 7, only for the dogwolf** (Nick): ribbons, big bad bite, wrecking ball. Its kills count twice.
+
+## Coming next: decided by Nick, not in the game yet
+Balance's second landing:
+- **An ability comes from one parent only, and a move also needs that parent's matching body part**: giant claws need the giant sloth's legs. Enemies too. In the lab the others are grey: "needs giant sloth legs". A pair then has 6 to 12 builds, not always 12.
+- Round-two bosses have at least 16 points and 1.5 speed.
+- **New names:** kick 6 lights out (was stampede kick), bite 6 gnash (was death grip), body 5 wallop (was body check).
+- Fear lasts 3 turns. Adrenal glands: flies into a rage at half health, once a fight.
+- Giraffe, neck swing: slows, full charge stuns. Snow leopard, cliff pounce: full charge stuns, if it goes first. Spider monkey, peekaboo: a punch that blinds. The sable antelope's ability is called Underdog, the bison's move In its prime.
+- Claws: no bleeding after all; balance is measuring what they get instead.
+
+Drawings:
+- **Signature moves**, all six redrawn, approved: `prototype5/look/signature/`. They go in after that landing.
+- **Necks**, second round: `prototype5/look/necks/`. Waiting for Nick's yes.
+- Then all 48 animals against photos of the real ones, then how crosses are put together, so that a cross looks like one real animal (Nick).
+
+Later: two kinds of bite, "sharp teeth do more damage flat teeth have more of chance to hit" (Nick).
 
 ## Areas: six animals each, equal strength at the same level, except the boss
 **The roster is locked.**
@@ -128,7 +148,7 @@ Stats and specials: `ANIMALS.md`.
 - **On an attack button** (Nick): name and level; its power, which is not reduced for the enemy, the player works that out; every effect it has, with numbers ("-2 Attack"); a skull above the charge for each kill the next level takes, empty until you get that kill (these replace the red X's). Its icon has the level in the corner. It must be clear what status it causes, and at what charge. (P) At the top level the skulls go and the number turns gold.
 - **Aim by clicking the part on the animal itself.** Any new layout must keep this.
 - **The 13 backdrops are approved.** Two more (Nick): the farm becomes a den once a boss is beaten, and Unholy Union has a laboratory.
-- **Open: pixel size.** Nick asked to see animals halfway between today's pixels and test two's. Both are in the creature book, tab Pixel size. Changing it is one number in the engine (`FINE` in `prototype5/beast.js`), plus eyes, some effects and the feast by hand, and the engine must first get faster: a mammoth takes about 84 ms today and 175 ms at the new size, and a frame has 83.
+- **Open: pixel size.** Nick asked to see animals halfway between today's pixels and test two's. Finer sprites are being made in `prototype5/fine/`, and the player will choose low or higher pixels in Settings, low first (Nick: for later; notes in `prototype5/look/ART-PASS.md`). Changing it is one number in the engine (`FINE` in `prototype5/beast.js`), plus eyes, some effects and the feast by hand, and the engine must first get faster: a mammoth takes about 84 ms today and 175 ms at the new size, and a frame has 83.
   Tests two (pixels too small, too realistic) and three (too chunky) were rejected. `prototype4/` is test one with only faces,
   feet, claws and effects changed. Change little at a time and compare side by side.
 - Charm over realism; old-school Pokemon as the guide for principles. Teeth, claws, eyes and feet readable at rest.

@@ -178,7 +178,7 @@ Kept in `game/src/rules/achievements.ts`: one for each special mutation, one for
 | whip it good | double dutch: a whip on a spider monkey tail |
 | can you hear me now? | satellite dish: echolocation on an Arctic hare head |
 | tanks a lot | full metal armadillo: plates on an armadillo body |
-| my humps | high beams: flash organs on a camel body |
+| my humps | high beams: lantern skin on a camel body |
 | don't tase me, bro | bull lightning: shock pads with a longhorn head |
 | needs ironing | turtleneck: loose skin with a giraffe head |
 | I licked it, it's mine | kiss of death: venom on an anteater head |
