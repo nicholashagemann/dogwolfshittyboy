@@ -915,6 +915,10 @@
   },
   "testing": [
     {
+      "what": "Whole games won with these changes together: farm animals 3.3%, wild animals 23.1%, extinct animals 46.2%, ten good crosses 61.5%, special crosses 61.3%. Not counted yet: the changes to senses, the dog, the sabertooth and most mutations",
+      "since": "2026-12-22"
+    },
+    {
       "what": "Senses: more critical hits, with a cap above 25%",
       "since": "2026-12-22"
     },
@@ -947,10 +951,6 @@
       "since": "2026-12-22"
     },
     {
-      "what": "Special crosses: one fixed line of stats each, whatever parts they are made of",
-      "since": "2026-12-22"
-    },
-    {
       "what": "Hit chance from 0 to 100%, without the lowest and highest limits",
       "since": "2026-12-22"
     },
@@ -960,10 +960,6 @@
     },
     {
       "what": "The sabertooth with 19 points instead of 20",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Fortress: 0 speed instead of always going last, and its guard loses only 2 charge",
       "since": "2026-12-22"
     },
     {
@@ -1003,31 +999,7 @@
       "since": "2026-12-22"
     },
     {
-      "what": "Extinct animals: weaker signature moves with something extra at full charge; bosses use them only at full charge",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Last bosses: the extinct parent's signature move besides their own ability",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Bison: Stampede does up to 30% more damage, not 60%",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Porcupine: whoever hits its guard gets hurt",
-      "since": "2026-12-22"
-    },
-    {
       "what": "Anteater: heals 10% after every fight",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Armadillo: no charge or focus while rolled up",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Spider monkey: Tail grab stops the enemy dodging, this turn and the next",
       "since": "2026-12-22"
     },
     {
@@ -1036,10 +1008,6 @@
     },
     {
       "what": "Camel: heals when it is below half health",
-      "since": "2026-12-22"
-    },
-    {
-      "what": "Hell pig: 5 attack and 2 senses",
       "since": "2026-12-22"
     },
     {
@@ -1055,11 +1023,83 @@
       "since": "2026-12-22"
     },
     {
-      "what": "Wolverine: more damage in steps, below 75%, 50% and 25% health",
+      "what": "Bosses: the first ones hit at 85% of a player's strength, mutant bosses at 90%, the last boss at 100%",
       "since": "2026-12-22"
     },
     {
-      "what": "Bosses: hitting at 85% of a player's strength instead of 80%",
+      "what": "Bosses: may use their signature move from 3 charge, bluff with it, and show it to draw out a guard",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Extinct animals: weaker signature moves, with something extra at full charge",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Last bosses: the extinct parent's signature move besides their own ability",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Hell pig: 5 attack and 2 senses; its move breaks parts twice as fast at full charge",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Mammoth: Tusk charge always hits the body, and the legs too at full charge",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Giant sloth: a full charge goes through guards",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Bison: Stampede does up to 30% more damage, not 60%",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Porcupine: an attack its guard stops costs the attacker 10% health",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Armadillo: blocking while rolled up earns it nothing",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Spider monkey: Tail grab stops the enemy dodging, this turn and the next (may still change)",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Wolverine: 10%, 20% and 30% more damage below 75%, 50% and 25% health",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Grizzly: Maul makes the enemy bleed, with 100% of a bite's damage",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Moose: once a fight, its antlers break instead of another part",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Zebra: enemies cannot land a critical hit on it",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Cape buffalo, musk ox and wombat: the attack of the part that never breaks does 15% more damage",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Hippo: River jaws heals it by 20% of the damage",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Sable antelope: 30% more damage to an enemy with more health than it",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Arctic hare: every dodge fully charges its moves",
+      "since": "2026-12-22"
+    },
+    {
+      "what": "Special crosses: one fixed line of stats each, and Fortress has 0 speed",
       "since": "2026-12-22"
     }
   ],
