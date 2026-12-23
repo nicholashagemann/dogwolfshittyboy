@@ -4,6 +4,7 @@ import type { Game } from '../src/rules/game.ts';
 import { isOutdated, load, NOTHING, read, restart, write } from '../src/ui/save.ts';
 import type { Saved } from '../src/ui/save.ts';
 import { NO_RECORDS } from '../src/ui/records.ts';
+import type { Records } from '../src/ui/records.ts';
 import { purebred } from '../src/rules/creature.ts';
 import { MUTATION_IDS } from '../src/rules/moves.ts';
 import { SECRET_IDS } from '../src/rules/secrets.ts';
@@ -59,6 +60,11 @@ check('your last body lies where it fell when the rules change, through one chan
     assert.deepEqual(back(otherRules(write(kept, once))).grave, grave); // and the next change
     assert.deepEqual([once.mixing, once.found, at(once, 'lab').parents], [true, ['stink', 'chair'], [...STARTERS, 'wolf', 'boar']]);
   }
+});
+check('the records, the achievements and the body all come through a change of rules together', () => {
+  const records: Records = { lives: 7, fights: 41, wins: 1, best: { areas: 5, genome: { ...purebred('dog'), legs: 'boar' }, mutations: MUTATION_IDS.slice(2, 4) }, killers: [{ id: 'wolf', times: 3 }, { id: 'hare', times: 1 }] };
+  const kept = read(otherRules(write(played(NOTHING, 20).saved, { ...earned, grave: BODY }, records)));
+  assert.deepEqual(kept, { seed: 9, before: { ...EARNED, records, grave: BODY }, picks: [] });
 });
 check('a body that was kept is met once, and not after it was avenged', () => {
   const kept: Saved = { seed: 9, before: { ...NOTHING, grave: { ...BODY, area: 'woods', step: 0 } }, picks: [] };
