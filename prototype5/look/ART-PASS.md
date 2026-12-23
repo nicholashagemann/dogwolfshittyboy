@@ -15,7 +15,7 @@ Nick, 22 Dec: "art pass: a way back to the first version, player can pick low or
 - Size: today's set is about 95 KB packed, 27 of it the shared proportions. Higher starts at about 70 KB more and will grow with the shading; only players who pick it load it.
 - Speed, one drawing in a browser, Low then Higher: wolf 7.6 and 2.9 ms, elephant 14.8 and 8.6, elephant with hexagon hide 24.5 and 28.4. A game frame has 83 ms.
 - Giants, as the game's own camera shows them against a giraffe (four sheets, outside the browser, other programs running, so rough): hogzilla at 3.4x takes 247 ms in Low and 118 in Higher; with hexagon hide 231 and 239; at 6x with hexagon hide 312 and 323. Too slow in both.
-- The faster engine also draws Low (`FINE = 1`): of 957 drawings only the smoke of ghost saber, juggernaut, reaper and stink bomb, a broken leg and one single dot differ. The same giants: 31 ms, 78 and 158. Not in the game; needs Nick's yes. In Higher, a giant can then fall back to these bigger dots when it would be too slow.
+- The faster engine also draws Low (`FINE = 1`): of 16,053 drawings 12 differ: 8 of a very big hogzilla (stray lines today's engine leaves around it, up to 181 dots) and 4 by one single dot. Shown on `one-engine/`. The same giants: 31 ms, 78 and 158. Not in the game; needs Nick's yes. In Higher, a giant can then fall back to these bigger dots when it would be too slow.
 - Work: every later change to an animal's look is made twice, unless one engine draws both (below).
 
 ## Where it is (22 Dec, late)
@@ -33,7 +33,7 @@ Stages 1 and 2 are done on the new sprites and crosses, waiting for Nick: `fine-
   | hogzilla at 3.4x, giraffe | 55, 48 | 43, 36 | 84, 96 |
 
   Low drawn by the one engine: mammoth and giant sloth 16, 13 and 25 ms. So a giant that is too slow in Higher can drop to the bigger dots.
-- One engine for both (`FINE = 1` or `2`): recommended. Of 640 drawings in Low, 614 are identical; the rest is the smoke of some special crosses on an elephant (up to 825 dots) and a few dots elsewhere. Needs Nick's yes.
+- One engine for both (`FINE = 1` or `2`): recommended. Of 16,053 drawings in Low, 12 differ (above). Smoke stays where it is today unless Nick says to raise it. Needs Nick's yes.
 - Shed antlers draw in Higher too (`fine/shed.js`). Still missing, in the game: portraits, eating and the other screens (builder). Rolling into a ball, the swelling mane and the remains do draw, but nobody has looked at them closely yet.
 
 ## Stages, each only in Higher. Nick's yes after 1, 2 and 3.

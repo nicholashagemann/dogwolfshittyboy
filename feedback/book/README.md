@@ -8,3 +8,7 @@ To build, in a fresh folder outside the repo:
 3. Copy this folder to `book/`, with `rubik-*.woff2` and `OFL.txt` from `prototype5/look/font/`, and run `../game/node_modules/.bin/vite build` there.
 
 Until stomp is gone from the rules, the copy also gives bull, bison, muskox, buffalo and daeodon the `chop` motion in `LEGS` (`game/src/ui/motions.ts`); elephant, mammoth, hippo and rhino keep the `stomp` motion as a heavy kick. The page calls both "Kick".
+
+`finer.js` needs `prototype5/look/fine-pixels/low/{animals*.js,fine/}` copied to `finer/`; `engine.js` needs `prototype5/look/one-engine/one/` copied to `one/`.
+
+Verdicts and notes are saved in the page's own storage, `verdicts/<id>`: `{ round, about, pick, note, at }`. The artifact declares `db` with rules that let only its owner read or write `verdicts` and `feedback` (the old book's notes). Keep those rules when the declaration changes.

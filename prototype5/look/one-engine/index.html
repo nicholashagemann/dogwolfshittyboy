@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>One drawing engine</title>
+<style>
+body{margin:0;background:#7a9480;color:#17201a;font:17px/1.4 ui-rounded,system-ui,sans-serif;padding:20px}
+main{max-width:1240px}h1{font-size:26px;margin:0 0 6px}h2{font-size:22px;margin:0 0 4px}p{margin:0 0 6px;max-width:75ch}
+button,textarea{font:inherit;color:#17201a;background:#f1ead6;border:2px solid #17201a;border-radius:8px;min-height:44px}
+button{padding:8px 16px;min-width:76px;cursor:pointer}button[aria-pressed=true]{background:#17201a;color:#f1ead6}
+textarea{display:block;width:min(100%,60ch);min-height:48px;box-sizing:border-box;padding:8px 10px;margin:4px 0 0}
+:is(button,textarea):focus-visible{outline:3px solid #fff;outline-offset:2px}
+section{border-top:2px solid #17201a;margin-top:30px;padding-top:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:end;margin:10px 0 12px}figure{margin:0;min-width:0}canvas{display:block;max-width:100%;image-rendering:pixelated}
+table{border-collapse:collapse;margin:8px 0 10px}th,td{text-align:left;padding:4px 18px 4px 0;border-bottom:1px solid #17201a}td+td,th+th{text-align:right;font-variant-numeric:tabular-nums}
+#said{position:sticky;bottom:0;background:#7a9480;padding:6px 0;margin:0}#said:empty{display:none}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>One drawing engine</h1>
+<p>One engine would draw both pixel sizes, in place of two. Low looks the same and draws about three times faster.</p>
+<div id="list"></div><p id="said" role="status"></p></main>
+<script type="module">
+const load = async d => ({ ...await import(`${d}/beast.js`), ...await import(`${d}/hybrid.js`), ...await import(`${d}/looks.js`) });
+await import('../fine-pixels/low/gore.js'); await import('./one/fine/gore.js');
+const OLD = await load('../fine-pixels/low'), ONE = await load('./one/fine');
+const make = (tag, text = '', more = {}) => Object.assign(document.createElement(tag), { textContent: text }, more), said = document.getElementById('said'), list = document.getElementById('list');
+const KEY = 'dogwolf-one-engine', kept = (() => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } })(); let soon;
+const hand = async () => { const lines = Object.entries(kept).filter(([, v]) => v.pick || v.note).map(([k, v]) => `${k}: ${v.pick || '-'}${v.note ? ` (${v.note})` : ''}`); if (!lines.length || (navigator.webdriver && !location.search.includes('hand'))) return; try { said.textContent = (await fetch('/answers', { method: 'POST', body: `One drawing engine\n${lines.join('\n')}` })).ok ? 'Saved.' : 'Not saved. Tell the game manager instead.'; } catch { said.textContent = 'Not saved. Tell the game manager instead.'; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* it is still handed in */ } clearTimeout(soon); soon = setTimeout(hand, 1500); };
+const ask = (el, name) => {
+  const mine = kept[name] ??= {}, picks = make('p'), buttons = ['Yes', 'No'].map(t => make('button', t)), show = () => buttons.forEach(b => b.setAttribute('aria-pressed', b.textContent === mine.pick));
+  buttons.forEach(b => { b.onclick = () => { mine.pick = mine.pick === b.textContent ? '' : b.textContent; show(); save(); }; picks.append(b, ' '); }); show();
+  const note = make('textarea', '', { value: mine.note ?? '' }), label = make('label', 'Note'); note.oninput = () => { mine.note = note.value.trim(); save(); }; label.append(note); el.append(picks, label);
+};
+const section = (name, ...lines) => { const el = make('section'); el.append(make('h2', name), ...lines.map(l => make('p', l))); list.append(el); return el; };
+// An animal too big for one drawing is put together from several, as the game does it.
+const whole = (E, gene, pose, [x, y, w, h]) => { const c = make('canvas', '', { width: w, height: h }), g = c.getContext('2d'), part = make('canvas', '', { width: E.W, height: E.H }), q = part.getContext('2d');
+  for (let row = 0; row * E.GY < h; row++) for (let shift = -Math.ceil((x + w) / E.W) * E.W; shift < E.W - x; shift += E.W) { q.putImageData(new ImageData(new Uint8ClampedArray(E.draw(gene, { ...pose, shift, drop: row * E.GY })), E.W, E.H), 0, 0); if (row) g.drawImage(part, 0, 0, E.W, E.GY, -E.GX - shift - x, h - (row + 1) * E.GY - y, E.W, E.GY); else g.drawImage(part, -E.GX - shift - x, h - E.GY - y); } return c; };
+const live = [], pair = (el, name, shots) => { const p = make('div', '', { className: 'pair' }); el.append(p); for (const [title, c, size] of shots) { const f = make('figure'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${name}, ${title.toLowerCase()}`); f.append(make('figcaption', title), c); p.append(f); live.push([c, size ?? 4]); } };
+
+const first = section('Switch to the one engine?', 'With the engine the game has now, a giant with mutations is already too slow in Firefox, even in Low. A picture has 83 thousandths of a second to appear.'), table = make('table');
+table.innerHTML = '<tr><th scope="col">Two giants in Firefox, thousandths of a second</th><th scope="col">Now</th><th scope="col">One engine</th></tr><tr><td>Mammoth and giant sloth</td><td>82</td><td>23</td></tr><tr><td>The same two with spines and plates</td><td>111 to 117</td><td>37 to 42</td></tr>';
+first.append(table, make('p', 'I compared 16,053 pictures in Low. 12 of them differ, and only in the ways below.')); ask(first, 'Switch to the one engine');
+
+const hog = (E, size) => { const h = E.dress(E.BEASTS.boar, 'hogzilla'); return { ...h, size: (h.size || 1) * size }; }, room = [-330, 0, 700, 330];
+const second = section('Hogzilla, very big', 'Eight of the twelve. Today’s engine leaves stray lines around it; the one engine does not.'); pair(second, 'Hogzilla', [['Now', whole(OLD, hog(OLD, 3.4), { tick: 4 }, room), 1], ['One engine', whole(ONE, hog(ONE, 3.4), { tick: 4 }, room), 1]]);
+
+const mix = E => E.hybrid({ head: 'grizzly', body: 'grizzly', legs: 'cheetah', tail: 'cheetah' }, E.MIXED), crop = (E, x, y, w, h) => { const c = make('canvas', '', { width: w, height: h }); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(E.draw(mix(E), { tick: 4 })), E.W, E.H), -x, -y); return c; };
+const third = section('One dot', 'The other four differ by a single dot each. This is a grizzly with cheetah legs, eight times as big; the dot is in the middle.'); pair(third, 'Grizzly with cheetah legs', [['Now', crop(OLD, 164, 199, 61, 41), 8], ['One engine', crop(ONE, 164, 199, 61, 41), 8]]);
+
+const fourth = section('Raise the smoke?', 'A separate choice. On animals bigger than a wolf, smoke and gas rise from too low down. The one engine can put them on the animal’s back.');
+const smoky = (name, id, look) => { const E = ONE, shots = [false, true].map(up => { const c = make('canvas', '', { width: 280, height: 190 }), g = c.getContext('2d'), gene = E.dress(E.BEASTS[id], look); return [up ? 'Raised' : 'Now', c, 2, t => { globalThis.raised = up; const px = E.draw(gene, { tick: t }); globalThis.raised = false; g.clearRect(0, 0, 280, 190); g.putImageData(new ImageData(new Uint8ClampedArray(px), E.W, E.H), 130 - E.GX, 180 - E.GY); }]; }); pair(fourth, name, shots); return shots.map(s => s[3]); };
+const paints = [...smoky('Ghost smoke on an elephant', 'elephant', 'ghost'), ...smoky('Stink on a moose', 'moose', 'stink')]; ask(fourth, 'Raise the smoke');
+let t = 0; const paint = () => { for (const p of paints) p(t); }; paint();
+const fit = () => { const r = devicePixelRatio || 1; for (const [c, most] of live) c.style.width = `${Math.max(1, Math.min(most * r, Math.floor(c.parentElement.clientWidth * r / c.width))) * c.width / r}px`; }; fit(); addEventListener('resize', fit); // whole screen dots for every dot
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !location.search.includes('still')) setInterval(() => { if (document.hidden) return; t += 1; paint(); }, 1000 / 12);
+document.body.dataset.ready = 1;
+</script></body></html>

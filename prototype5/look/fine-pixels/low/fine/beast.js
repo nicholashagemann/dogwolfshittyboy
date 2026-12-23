@@ -123,6 +123,20 @@ const evenly = (order, X, Y, R, even, y, m) => {
   for (let k = 0; k < X.length; k++) { const dy = y + .5 - Y[k]; ROOM[k] = R[k] > Math.abs(dy) ? even[k] * even[k] - dy * dy : -1e9; } // only balls that reach this row
   return nearest(order, X, ROOM, -1e8);
 };
+// The dog in big dots, exactly as it always was: where two balls lie equally near, the winner is a matter of rounding, so here every dot asks every ball.
+const TIE = new Float32Array(W), OWNER = new Int32Array(W);
+const asked = (X, Y, R, even, y) => {
+  if (deepTo >= deepFrom) DEEP.fill(-1, deepFrom, deepTo + 1); deepFrom = W; deepTo = -1;
+  for (let k = 0; k < X.length; k++) {
+    const dy = y + .5 - Y[k], RR = R[k] * R[k], room = RR - dy * dy; if (room < 0) continue; const half = Math.sqrt(room);
+    for (let x = Math.max(0, Math.ceil(X[k] - half - .5)), end = Math.min(W - 1, X[k] + half - .5); x <= end; x++) {
+      const dx = x + .5 - X[k], zz = room - dx * dx, e = zz - RR + even[k] ** 2; if (DEEP[x] < 0 || e > TIE[x]) { TIE[x] = e; OWNER[x] = k; } DEEP[x] = Math.max(DEEP[x], zz);
+      deepFrom = Math.min(deepFrom, x); deepTo = Math.max(deepTo, x);
+    }
+  }
+  let m = 0; for (let x = deepFrom; x <= deepTo; x++) if (DEEP[x] >= 0 && (!m || NEAR[m - 1] !== OWNER[x])) { NEAR[m] = OWNER[x]; FROM[m] = x + .5; m++; }
+  return m;
+};
 const part = v => (((v % FINE) + FINE) % FINE) / FINE; // how far into its step a dot is
 // Which way the hair lies on every ball of a round part: along it, towards the tail or the ground, and hanging a little. In sixteenths of a turn.
 const TURNS = 16, LINE = 255, HEADLONG = 6, flowOf = S => S.map((_, k) => {
@@ -148,7 +162,7 @@ function tube(P, o = {}) {
     for (let k = 0; k < n; k++) { const dy = y + .5 - Y[k]; ROOM[k] = R[k] * R[k] - dy * dy; }
     let m = nearest(order, X, ROOM, 0);
     if (!m) continue;
-    if (even) m = evenly(order, X, Y, R, even, y, m);
+    if (even) m = FINE > 1 ? evenly(order, X, Y, R, even, y, m) : asked(X, Y, R, even, y);
     const down = wy(y), rest = sharp ? part(y - GY - OY) : 0; let left = W, right = -1;
     for (let q = 0; q < m; q++) {
       const k = NEAR[q], cx = X[k], dy = y + .5 - Y[k], room = R[k] * R[k] - dy * dy, half = even ? W * 2 : Math.sqrt(room); let r = R[k], v0 = dy / r, lit = v0 * l1;
@@ -310,7 +324,7 @@ const crease = ({ t, r, lies, legs, ramps }, g, p) => {
     const s = w - col * 17 - 2 - much * 8, bow = Math.sin(s * .5) * .7; if (s > 0 && s < 5 + much * 12 && Math.abs(v - row * 5 - 2.5 - bow) < .5 / size + .05) t[i] = was[i] - 1;
   }
 };
-const hairFor = g => id => { const { fur } = BODY[id]; return fur ? Math.round((3.5 + Math.min(3, fur) * 1.6) * Math.min(1.25, g.size || 1) * 10) : 0; }; // a short coat has clean edges
+const hairFor = g => id => { const { fur } = BODY[id]; return fur ? Math.round((3.5 + Math.min(3, fur) * 1.6) * Math.min(1.25, g.size || 1) * 10) : g.shortHair || 0; }; // a short coat has clean edges
 const groom = (out, g, p) => {
   if (BODY[g.legs || g.body].edge === 0 && !BODY[g.legs || g.body].fur) crease(out, g, p);
   const coats = new Set([g.coat, g.legCoat, g.headCoat, g.face, g.neck, g.tailCoat, g.mane, g.comb, g.pawCoat, g.tailGene?.coat, g.tailGene?.tailCoat, g.tailGene?.mane, ...(g.neckFade || []), ...(g.legFade || []), ...(g.tailFade || [])].filter(Boolean)), soft = out.ramps.map(n => coats.has(n));

@@ -43,10 +43,11 @@ const HURT = {
     pose: p => ({ dy: p.dy + 1.5, tilt: p.tilt + .035 + wave(p.tick || 0, .3) * .012 }),
     sever: (k, leg, lift) => {
       const { out, tube, limbs, B, zx, zy, tick, memo } = k, old = [out.t.slice(), out.r.slice()], hairs = k.hairs?.length, gut = out.ramp('gut'), r = shank(B);
-      const keep = (cut, [dx, dy], side, ours = () => true) => { const X = zx(cut[0]), Y = zy(cut[1]), got = []; for (let i = 0; i < W * Math.min(H, GY + OY); i++) { if (out.t[i] === old[0][i] && out.r[i] === old[1][i]) continue; const u = (i % W - X) / FINE, v = ((i / W | 0) - Y) / FINE, deep = (u * dx + v * dy) * side; if (deep < 0) continue; const d = deep > 4.5 ? deep : deep - jag(u * dy - v * dx); if (d >= 0 && ours(i)) got.push(i, d < 2.4 ? 2 + (((i % W - OX + ((i / W | 0) - OY) * W) % 3 + 3) % 3 > 0) : out.t[i], d < 2.4 ? gut : out.r[i]); } return got; }, lay = got => { for (let q = 0; q < got.length; q += 3) { out.t[got[q]] = got[q + 1]; out.r[got[q]] = got[q + 2]; } };
+      const keep = (cut, [dx, dy], side, ours = () => true) => { const X = zx(cut[0]), Y = zy(cut[1]), got = []; for (let i = 0; i < W * Math.min(H, GY + OY); i++) { if (out.t[i] === old[0][i] && out.r[i] === old[1][i]) continue; const u = (i % W - X) / FINE, v = ((i / W | 0) - Y) / FINE, deep = (u * dx + v * dy) * side; if (deep < 0) continue; const d = deep > 4.5 ? deep : deep - jag(u * dy - v * dx); if (d >= 0 && ours(i)) got.push(i, d < 2.4 ? 2 + (((i % W - OX + ((i / W | 0) - OY) * W) % 3 + 3) % 3 > 0) : out.t[i], d < 2.4 ? gut : out.r[i]); } return got; }, lay = (got, by = 0) => { for (let q = 0; q < got.length; q += 3) { out.t[got[q] - by] = got[q + 1]; out.r[got[q] - by] = got[q + 2]; } };
       const near = (x, y, [ax, ay], [bx, by]) => { const [x0, y0, x1, y1] = [zx(ax), zy(ay), zx(bx), zy(by)], q = clamp(((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2 || 1), 0, 1); return Math.hypot(x - x0 - (x1 - x0) * q, y - y0 - (y1 - y0) * q); };
       const size = ({ foot, low, bend }) => Math.hypot(foot[0] - low[0], foot[1] - low[1]) + Math.hypot(low[0] - bend[0], low[1] - bend[1]);
-      const { n, at, cutA, foot } = aside(-Math.round(9 * (zx(1) - zx(0))), () => { leg([0, 0, 0]); const stood = limbs.pop(), n = size(stood), at = clamp(n * .42, 8.5, 15), cutA = up(stood, at); return { n, at, cutA, foot: keep(cutA, [0, 1], 1) }; }); if (k.hairs) k.hairs.length = hairs || 0;
+      const away = Math.round(9 * (zx(1) - zx(0))), later = FINE > 1 ? 0 : away; // big dots draw the foot in its place and then move it
+      const { n, at, cutA, foot } = aside(later - away, () => { leg([0, 0, 0]); const stood = limbs.pop(), n = size(stood), at = clamp(n * .42, 8.5, 15), cutA = up(stood, at); return { n, at, cutA, foot: keep(cutA, [0, 1], 1) }; }); if (k.hairs) k.hairs.length = hairs || 0;
       out.t.set(old[0]); out.r.set(old[1]);
       leg([lift[0] + wave(tick, .5) * 1.6, lift[1] - 1, lift[2] || 0]); const raised = limbs.at(-1), { top, bend, low } = raised, folded = lift[1] < -6, mid = u => [0, 1].map(i => bend[i] + (top[i] - bend[i]) * u); // a raised leg folds, so it is cut across the upper arm
       const cutB = folded ? mid(.3) : up(raised, Math.max(at + 8, n * .86)), a = folded ? bend : up(raised, Math.max(at + 2, n * .6)), m = Math.hypot(a[0] - cutB[0], a[1] - cutB[1]) || 1, dir = [(a[0] - cutB[0]) / m, (a[1] - cutB[1]) / m], stump = keep(cutB, dir, -1, i => !folded || near(i % W, i / W | 0, top, bend) <= near(i % W, i / W | 0, bend, low));
@@ -54,7 +55,7 @@ const HURT = {
       cutA[0] -= 9; // it stands a little apart, so the gap shows
       if (!k.p.lying) { // a dead one lies on top of it
       out.rim = true; out.stamp(tube([[cutA[0], cutA[1] + 2, clamp(r * .4, 1.1, 2.2)], [cutA[0] + .4, cutA[1] - 3, clamp(r * .4, 1.1, 2.2)]], { hatch: 0, add: 1 }), 'bone'); out.rim = false;
-      lay(foot);
+      lay(foot, later);
       }
       bone(k, [cutB[0] - dir[0] * 2, cutB[1] - dir[1] * 2], dir, clamp(r * .36, 1.2, 2.2), clamp(r * 1.7, 6, 10));
       lay(stump);

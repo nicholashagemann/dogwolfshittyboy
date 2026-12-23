@@ -6,9 +6,14 @@ import { area, AREA_IDS, species, STARTERS, STATS } from '../game/src/rules/spec
 import { UNIQUE, unique } from '../prototype5/unique.js';
 import { UNIQUE_B } from '../prototype5/unique-b.js';
 import { LOOK_TEXT, MODELS } from './content.js';
+import { ask, onNotes, verdictOf } from './notes.js';
 import { again, demo, how, play, show } from './stage.ts';
 
-const main = document.querySelector('main'), theater = document.getElementById('theater');
+const main = document.querySelector('main'), theater = document.getElementById('theater'), SPRITES = 'new sprites', CROSSES = 'crosses round two';
+const judge = (id, round, about) => document.getElementById('verdict').replaceChildren(ask(id, round, about));
+// A blank page says nothing: whatever goes wrong is written where the animals should be.
+const trouble = error => { console.error(error); main.prepend(Object.assign(document.createElement('p'), { className: 'trouble', textContent: `Something on this page did not load or draw: ${error?.message ?? error}. Reloading may help. If it does not, please pass this line on.` })); };
+addEventListener('error', e => trouble(e.error ?? e.message)); addEventListener('unhandledrejection', e => trouble(e.reason));
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
 const title = text => text.charAt(0).toUpperCase() + text.slice(1);
 const SPECIAL = SECRET_IDS.filter(id => LOOK_TEXT[id]);
@@ -43,12 +48,12 @@ const waiting = new Map(), queue = []; let pumping = false;
 const pump = () => { const job = queue.shift(); if (!job) { pumping = false; return; } job(); setTimeout(pump, 0); };
 const near = new IntersectionObserver(all => { for (const { target, isIntersecting } of all) if (isIntersecting && waiting.has(target)) { const creature = waiting.get(target); waiting.delete(target); near.unobserve(target); queue.push(() => { if (target.isConnected) picture(target, drawn(creature)); }); if (!pumping) { pumping = true; setTimeout(pump, 0); } } }, { rootMargin: '300px' });
 const soon = (canvas, creature) => { canvas.width = 180; canvas.height = 120; waiting.set(canvas, creature); near.observe(canvas); return canvas; };
-const tile = (href, name, creature, place, current, press = () => { location.hash = href; theater.scrollIntoView({ block: 'start' }); }) => {
-  const a = el('button', { className: 'pick', onclick: press }, soon(el('canvas'), creature), el('b', { textContent: name })); a.dataset.place = place.replace(/^\w+ /, ''); if (current) a.setAttribute('aria-current', 'true'); return a;
+const tile = (href, name, creature, place, current, press = () => { location.hash = href; theater.scrollIntoView({ block: 'start' }); }, id = href) => {
+  const a = el('button', { className: 'pick', onclick: press }, soon(el('canvas'), creature), el('b', { textContent: name })); a.dataset.place = place.replace(/^\w+ /, ''); if (id) { a.dataset.verdict = id; a.dataset.pick = verdictOf(id); } if (current) a.setAttribute('aria-current', 'true'); return a;
 };
 const beside = creature => { // the new picture, and today's as soon as it is there
   const now = el('canvas'), old = el('canvas'); picture(now, drawn(creature)); old.width = now.width; old.height = now.height;
-  import('./today.js').then(m => picture(old, m.drawn(creature), now.height)).catch(() => { old.closest('figure').remove(); });
+  import('./today.js').then(m => picture(old, m.drawn(creature), now.height)).catch(trouble);
   return el('div', { className: 'beside' }, el('figure', {}, now, el('figcaption', { textContent: 'New' })), el('figure', {}, old, el('figcaption', { textContent: 'In the game today' })));
 };
 const sheet = (name, where, facts, creature, more = []) => el('section', { className: 'sheet' }, el('div', {}, el('h2', { textContent: name }), el('p', { className: 'where', textContent: where }), ...facts), hexagon(creature), el('div', {}, beside(creature), ...more));
@@ -66,6 +71,8 @@ const wound = part => toggle(`Broken ${part}`, () => how.wounds.has(part), on =>
 const foe = el('select', { onchange: () => { how.foe = foe.value; again(); } }, FOES.map(id => el('option', { value: id, textContent: nice(id) }))); foe.id = 'foe';
 document.getElementById('extras').replaceChildren(toggle('Full charge', () => how.full, on => { how.full = on; }), toggle('Slow', () => how.slow, on => { how.slow = on; }), wound('head'), wound('legs'), wound('tail'), el('label', {}, 'Against ', foe));
 
+onNotes(() => { for (const a of document.querySelectorAll('[data-verdict]')) a.dataset.pick = verdictOf(a.dataset.verdict); });
+
 let around = [];
 const step = by => { if (around.length) { const i = around.indexOf(location.hash.slice(1)); location.hash = around[(Math.max(0, i) + by + around.length) % around.length]; } };
 document.getElementById('prev').onclick = () => step(-1); document.getElementById('next').onclick = () => step(1);
@@ -76,7 +83,7 @@ const animals = id => {
   around = EVERYONE.map(each => `animal-${each}`);
   main.replaceChildren(sheet(nice(id), `${name}${id === boss ? ', extinct' : ''}`, [abilityOf(id), ...(pair ? [fact('Special partner', `${nice(partner)}, for ${secret(pair).name}.`)] : [])], creature),
     ...HOMES.map(home => el('section', { className: 'group' }, el('h3', { textContent: home.later ? `${home.name}, then ${home.later}` : home.name }), el('div', { className: 'picks' }, home.ids.map(each => tile(`animal-${each}`, nice(each), born(purebred(each)), home.place, each === id))))));
-  perform(creature, place);
+  judge(`animal-${id}`, SPRITES, nice(id)); perform(creature, place);
 };
 
 const BEST = { dogwolf: 2, stink: 4, blur: 4, undying: 4, phantom: 6, zen: 4, fortress: 4, ghost: 8, bone: 6, minotaur: 4, reaper: 4, ego: 4, highhorse: 4, loudmouth: 4, hogzilla: 5, awakening: 4 }, chosen = {}; // which of the twelve builds to show first
@@ -87,7 +94,7 @@ const specials = id => {
   const choose = el('select', { id: 'build', onchange: () => { chosen[id] = Number(choose.value); specials(id); } }, all.flatMap((g, i) => (i % 2 !== pick % 2 ? [] : [el('option', { value: i, selected: i === pick, textContent: `${species(g.head).name} head, ${species(g.body).name} body, ${species(g.legs).name} legs, ${species(g.tail).name} tail` })])));
   main.replaceChildren(sheet(title(name), `${nice(pair[0])} + ${species(pair[1]).name}`, [ownAbility(id), fact('Look', LOOK_TEXT[id].replace(/: press “Face left”|: press any attack and its eyes snap open/, '')), el('label', { className: 'pickone' }, 'Which parts', choose)], creature),
     el('section', { className: 'group' }, el('h3', { textContent: `All ${SPECIAL.length}` }), el('div', { className: 'picks' }, SPECIAL.map(each => tile(`special-${each}`, title(secret(each).name), born(crossOf(each)), 'laboratory', each === id)))));
-  perform(creature, 'laboratory'); if (focused) document.getElementById('build').focus();
+  judge(`special-${id}`, CROSSES, `${title(name)}: ${['head', 'body', 'legs', 'tail'].map(p => `${all[pick][p]} ${p}`).join(', ')}`); perform(creature, 'laboratory'); if (focused) document.getElementById('build').focus();
 };
 
 const PARTS = ['head', 'body', 'legs', 'tail'], SPLITS = PARTS.flatMap((a, i) => PARTS.slice(i + 1).map(b => [a, b]));
@@ -109,6 +116,7 @@ const splicer = () => {
   el('section', { className: 'group' }, el('fieldset', {}, el('legend', { textContent: `Two parts from the ${species(a).name}` }), chips('split', SPLITS.map(pair => pair.join(' + ')), i => may(i * 2) || may(i * 2 + 1))),
     el('fieldset', {}, el('legend', { textContent: 'Senses and ability' }), chips('senses', [0, 1].map(i => { const way = all[split * 2 + i], { special } = species(way.special); return `${species(way.senses).name} senses, ${species(way.special).name} ability${may(split * 2 + i) ? '' : ` (needs its ${special.move.part})`}`; }), i => may(split * 2 + i))),
     el('fieldset', {}, el('legend', { textContent: 'Mutations' }), el('div', { className: 'picks six' }, grows))));
+  const parts4 = ['head', 'body', 'legs', 'tail'].map(p => genome[p]); judge(`cross-${[...parts4, ...mutations].join('-')}`, CROSSES, `${PARTS.map((p, i) => `${species(parts4[i]).name} ${p}`).join(', ')}${mutations.length ? `, with ${mutations.map(m => mutation(m).name).join(', ')}` : ''}`);
   perform(creature, 'laboratory'); document.getElementById('moves').append(shuffle, mutant); if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
 };
 
@@ -117,15 +125,17 @@ const mutations = (animal = 'wolf', id = 'venom') => {
   const creature = born(purebred(animal), 0, [id]), own = ownName(creature, id); around = []; theater.className = 'fixed';
   const try_ = (who, what, name) => tile('', name, born(purebred(who), 0, [what]), homeOf(who).place, who === animal && what === id, () => { mutations(who, what); theater.scrollIntoView({ block: 'start' }); });
   main.replaceChildren(sheet(own ?? title(mutation(id).name), nice(animal), [fact(title(mutation(id).name), `${title(mutation(id).text)}.`)], creature), ...SLOTS.map(slot => el('section', { className: 'group' }, el('h3', { textContent: title(slot) }), el('div', { className: 'list' }, MUTATION_IDS.filter(each => mutation(each).part === slot).map(each => { const twist = TWISTS.find(u => u.mutation === each), star = WEARS[twist.animals[0]] ?? twist.animals[0]; return el('div', {}, fact(title(mutation(each).name), `${title(mutation(each).text)}.`), el('div', { className: 'two' }, try_(MODELS[each], each, nice(MODELS[each])), try_(star, each, twist.name))); })))));
-  perform(creature, homeOf(animal).place); const uses = { head: 'bite', legs: 'leg', tail: 'body' }[mutation(id).part]; if (id === 'dread' || id === 'glow') play('call'); else if (uses) play(uses);
+  judge(`mutation-${id}-${animal}`, SPRITES, `${nice(animal)} with ${mutation(id).name}`); perform(creature, homeOf(animal).place); const uses = { head: 'bite', legs: 'leg', tail: 'body' }[mutation(id).part]; if (id === 'dread' || id === 'glow') play('call'); else if (uses) play(uses);
 };
 
-const route = () => {
-  queue.length = 0; waiting.clear(); near.disconnect(); theater.className = '';
-  const hash = location.hash.slice(1), [view, ...rest] = hash.split('-'), id = rest.join('-'), tab = { animal: 'animals', special: 'special', secret: 'special', secrets: 'special', splicer: 'splicer', mutations: 'mutations' }[view] ?? 'animals';
+// Loaded only when its tab is opened.
+const lazy = async (load, name) => { theater.hidden = true; around = []; main.replaceChildren(el('p', { textContent: 'Loading…' })); const made = await load(); if (location.hash.slice(1) !== name) return; main.replaceChildren(); made[name](main); };
+const route = () => { try { go(); } catch (error) { main.replaceChildren(); trouble(error); } document.body.dataset.ready = 1; };
+const go = () => {
+  queue.length = 0; waiting.clear(); near.disconnect(); theater.className = ''; theater.hidden = false;
+  const hash = location.hash.slice(1), [view, ...rest] = hash.split('-'), id = rest.join('-'), tab = { animal: 'animals', special: 'special', secret: 'special', secrets: 'special', splicer: 'splicer', mutations: 'mutations', finer: 'finer', engine: 'engine' }[view] ?? 'animals';
   for (const a of document.querySelectorAll('nav a')) if (a.getAttribute('href') === `#${tab}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-  if (tab === 'special') specials(SPECIAL.includes(id) ? id : SPECIAL[0]); else if (tab === 'splicer') splicer(); else if (tab === 'mutations') mutations(); else animals(EVERYONE.includes(id) ? id : 'megatherium');
-  document.body.dataset.ready = 1;
+  if (tab === 'special') specials(SPECIAL.includes(id) ? id : SPECIAL[0]); else if (tab === 'splicer') splicer(); else if (tab === 'mutations') mutations(); else if (tab === 'finer') lazy(() => import('./finer.js'), 'finer').catch(trouble); else if (tab === 'engine') lazy(() => import('./engine.js'), 'engine').catch(trouble); else animals(EVERYONE.includes(id) ? id : 'megatherium');
 };
 addEventListener('hashchange', route); route();
 Object.assign(window, { book: { demo, play, EVERYONE, SPECIAL, drawn, born, purebred, crossOf, now: () => current, left: () => waiting.size + queue.length } });

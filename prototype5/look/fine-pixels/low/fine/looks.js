@@ -38,8 +38,10 @@ const loop = (n, f) => { for (let i = 0; i < n; i++) f(i); };
 const span = D => clampTo((Math.max(...D.shape.map(v => v[0])) + 12) / 40, .7, 1.5), clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
 const chance = i => { const v = Math.sin(i * 127.1) * 43758.5; return v - Math.floor(v); };
 // Bits that drift up and away: smoke, stink, embers. Each has its own spot and its own moment to fade.
+// Today's bigger dots place smoke, gas and glints as if every animal were as big as a wolf. They stay there; small dots put them on its back.
+const onBack = (x, y, zx, zy) => FINE > 1 ? [zx(x), zy(y)] : [x, y];
 const drift = ({ back, put, hex, tick, zx, zy }, n, cols, { rise = 34, from = 0, span = 1, wide = 6, big = 0 } = {}) => loop(n, i => {
-  const [x, y, r] = back(Math.min(1, from + chance(i + 3) * span)), t = ((tick * .035 + chance(i)) % 1), X = zx(x) + Math.sin(tick * .12 + i) * wide * t - t * 8, Y = zy(y + r * .3) - t * rise;
+  const [x, y, r] = back(Math.min(1, from + chance(i + 3) * span)), t = ((tick * .035 + chance(i)) % 1), [x0, y0] = onBack(x, y + r * .3, zx, zy), X = x0 + Math.sin(tick * .12 + i) * wide * t - t * 8, Y = y0 - t * rise;
   const col = hex(cols[Math.min(cols.length - 1, Math.floor(t * cols.length))]), s = Math.round((1 - t) * big) + (big ? 1 : 0);
   for (let a = 0; a <= s; a++) for (let c = 0; c <= s; c++) put(X + a, Y + c, col);
 });
@@ -102,7 +104,7 @@ const thinner = (D, base, top = base) => ({ ...D, neck: [D.neck[0] * base, D.nec
 const ball = (x, y, r, n = 12) => Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * Math.PI * 2) * r, y + Math.sin(i / n * Math.PI * 2) * r]);
 // Puffs of gas behind the animal, every other pixel, swelling as they rise.
 const gas = ({ px, back, hex, tick, fine: { zx, zy } }, n, cols) => loop(n, i => {
-  const t = (tick * .018 + i / n) % 1, [x, y] = back(chance(i + 5)), R = (7 + t * 13) * FINE, X = Math.round(zx(x) + (-6 - t * 12 + Math.sin(tick * .08 + i * 2) * 5) * FINE), Y = Math.round(zy(y) + (16 - t * 46) * FINE), c = hex(cols[Math.min(cols.length - 1, Math.floor(t * cols.length))]);
+  const t = (tick * .018 + i / n) % 1, [x, y] = back(chance(i + 5)), R = (7 + t * 13) * FINE, [x0, y0] = onBack(x, y, zx, zy), X = Math.round(x0 + (-6 - t * 12 + Math.sin(tick * .08 + i * 2) * 5) * FINE), Y = Math.round(y0 + (16 - t * 46) * FINE), c = hex(cols[Math.min(cols.length - 1, Math.floor(t * cols.length))]);
   for (let v = -R | 0; v <= R; v++) for (let u = -R | 0; u <= R; u++) { const q = Math.hypot(u, v * 1.15) / R, p = ((Y + v) * W + X + u) * 4; if (q > 1 || X + u < 2 || X + u > W - 3 || Y + v < 2 || Y + v > GY + OY || px[p + 3]) continue; if ((X + u + Y + v) % 2 || (q > .82 && (X + u) % 2) || (t > .85 && (Y + v) % 2)) continue; [px[p], px[p + 1], px[p + 2]] = c; px[p + 3] = 255; }
 });
 
@@ -111,7 +113,7 @@ export const LOOKS = {
   dogwolf: g => ({ ...recoat(g, 'moon'), saddle: 1, headData: wolfish(g), get iris() { return this.flipped ? ['#ffcf4a', '#c98a1e'] : ['#7fd4ff', '#2f86d0']; },
     look: {
       body: ({ out, poly, blank, b, B }) => { const [x, y, r] = [B.mid[0] + 4, B.mid[1] - 1, B.mid[2]], n = Math.min(8, r * .62), P = []; loop(13, i => { const a = -1.9 + i / 12 * 3.8; P.push(b(x - 4 + Math.cos(a + Math.PI) * n, y - 1 + Math.sin(a + Math.PI) * n)); }); loop(13, i => { const a = 1.9 - i / 12 * 3.8; P.push(b(x - 4 + n * .55 + Math.cos(a + Math.PI) * n * .82, y - 1 + Math.sin(a + Math.PI) * n * .82)); }); out.stamp(poly(blank(), P, 5), 'moon', { line: false }); },
-      paint: ({ back, put, hex, tick, zx, zy }) => loop(5, i => { const t = (tick * .05 + i * .2) % 1, [x, y] = back(.1 + chance(i + Math.floor(tick * .05 + i * .2) * 7) * .85), c = hex('#ffffff'); if (t > .35) return; const s = t > .1 && t < .25 ? 2 : 1; loop(s * 2 + 1, k => { put(zx(x) + k - s, zy(y) + 5, c); put(zx(x), zy(y) + 5 + k - s, c); }); }),
+      paint: ({ back, put, hex, tick, zx, zy }) => loop(5, i => { const t = (tick * .05 + i * .2) % 1, [x, y] = back(.1 + chance(i + Math.floor(tick * .05 + i * .2) * 7) * .85), c = hex('#ffffff'); if (t > .35) return; const s = t > .1 && t < .25 ? 2 : 1, [X, Y] = onBack(x, y, zx, zy); loop(s * 2 + 1, k => { put(X + k - s, Y + 5, c); put(X, Y + 5 + k - s, c); }); }),
     } }),
   // A porcupine wearing a skunk's stripe: brown fur, a full coat of quills tipped with green, short ones over the brow, in a cloud nobody wants to stand in.
   stink: g => ({ ...recoat(g, 'stinkfur'), legMark: 'dark', bodyData: { ...(g.bodyData || BODY[g.body]), quills: 'reekquill' }, headData: { ...g.headData, bristles: HEAD.porcupine.bristles.map(([x, y, dx, dy, w]) => [x * sizeOf(g), y * sizeOf(g) - (g.head === 'skunk' ? 1 : 0), dx * sizeOf(g), dy * sizeOf(g), w]) }, look: {
