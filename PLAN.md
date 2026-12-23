@@ -107,10 +107,9 @@ Money, shop and items are gone. DNA is the only currency.
 
 ## Coming next: decided by Nick, not in the game yet
 Drawings:
-- **Base moves, signature moves and Peekaboo** go in next, in that order. The six signature moves are redrawn and approved (`prototype5/look/signature/`), with marks under a boss's health that show the charge of its move.
 - **Necks**, second round: `prototype5/look/necks/`. Waiting for Nick's yes.
 - **All 48 animals against photos of the real ones** (Nick): `prototype5/look/animals/`. Waiting for Nick.
-- **Every special move gets a motion of its own** (Nick): the list is `prototype5/look/SPECIALS.md`, the first six are in `prototype5/look/specials/`.
+- **Every special move gets a motion of its own** (Nick): the list is `prototype5/look/SPECIALS.md`, the first six (`prototype5/look/specials/`) go in next, the other eight are being drawn.
 - Then how crosses are put together, so that a cross looks like one real animal (Nick).
 
 Later: two kinds of bite, "sharp teeth do more damage flat teeth have more of chance to hit" (Nick).
