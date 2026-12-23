@@ -5,3 +5,10 @@
 
 A signature move is two motions in `motions.ts`: one below full charge, and one in `AT_FULL` that plays only when a full charge lands. `them` holds what happens to the enemy meanwhile: `hold` 0 to 1 pulls it between the front paws, `lift` 0 to 1 raises it to them, `over` turns it upside down.
 A boss shows its charge under its plate as soon as its move is in `AT_FULL`.
+
+## Agreed with balance, 22 December
+
+- `full` on the move event comes with balance's big batch. Once that is in, leave that file out: `git apply -p1 --exclude=game/src/rules/fight.ts prototype5/look/signature/source/grab.patch`.
+- The `special` part of every round-two boss and every last boss is the extinct animal, so it picks the right animation.
+- Whether an animal may use the move is a separate mark, `signature: true`, that only bosses get. Always ask `moveOf(creature, 'special')` first: it is `null` for a Minotaur the player bred.
+- A boss announces the move the turn before, never bluffs with it, and uses it only at 6.

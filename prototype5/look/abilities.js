@@ -1,51 +1,38 @@
-// What all 48 abilities do, grouped, with what would change. For abilities.html.
-export const STATUSES = [
-  { id: 'winded', name: 'Winded', rule: 'Its next attack does half damage.', out: 'Get rid of it with a cheap attack. Waiting does not help.', from: 'elephant', on: 'cat' },
-  { id: 'dizzy', name: 'Dizzy', rule: 'Goes last for two turns.', out: 'Guard: that still goes first.', from: 'giraffe', on: 'wombat' },
-  { id: 'exposed', name: 'Exposed', rule: 'Half its defense for two turns.', out: 'Guard until it is over.', from: 'grizzly', on: 'pig' },
-  { id: 'sore', name: 'Sore spot', rule: 'The next hit on it is critical. Gone after two turns.', out: 'Guard: a stopped hit uses it up.', from: 'sable', on: 'dog' },
-  { id: 'pinned', name: 'Pinned', rule: 'Cannot dodge this turn or the next.', out: 'Guard.', from: 'spidermonkey', on: 'wolf' },
+// The abilities page: what every attack and every ability does, with Nick's answers of 22 December in it. For abilities.html.
+export const BASICS = [
+  { name: 'Body', does: 'takes 1 charge from every enemy move' },
+  { name: 'Claw', does: 'hits harder on a hurt part', who: 'claw' },
+  { name: 'Kick', does: 'breaks parts faster', who: 'kick' },
+  { name: 'Stomp', does: 'ignores part of the defense', who: 'stomp' },
+  { name: 'Punch', does: 'hits harder the weaker the enemy is', who: 'punch' },
 ];
-// keep: who owns it. change: [animal, ability, what it does today, what it would do, a status it causes, a new name].
-export const REPEATS = [
-  { name: 'Ignores dodge', keep: [['gigantopithecus', 'Grab', 'full charge ignores dodge']], change: [
-    ['skunk', 'Spray', 'blinds, ignores dodge', 'blinds for the rest of the fight'],
-    ['lion', 'Mighty roar', 'scares, ignores dodge', 'scares and lowers attack, but does no damage'],
-    ['giraffe', 'Neck swing', 'ignores dodge, slows', 'makes the enemy dizzy, and hits harder than now', 'dizzy']] },
-  { name: 'Also hurts the legs', keep: [['mammoth', 'Tusk sweep', 'full charge also hurts the legs']], change: [
-    ['sable', 'Scimitar horns', 'also hurts the legs', 'leaves a sore spot', 'sore']] },
-  { name: 'Breaks parts, or just hits hard', keep: [['wolf', 'Hamstring', 'breaks parts fast, lowers speed'], ['daeodon', 'Bone crusher', 'full charge breaks parts twice as fast'], ['megatherium', 'Giant claws', 'full charge hits even harder']], change: [
-    ['grizzly', 'Maul', 'a heavy blow that breaks parts', 'tears the hide open: the enemy is exposed', 'exposed']] },
-  { name: 'A huge blow that goes last', keep: [['rhino', 'Horn charge', 'the heaviest blow, but goes last']], change: [
-    ['moose', 'Antler charge', 'a very heavy blow, but goes last', 'spends the charge of all its moves on one huge blow']] },
-  { name: 'Ignores defense', keep: [['polarbear', 'Ice breaker', 'ignores defense']], open: [['snowleopard', 'Cliff pounce', 'You are already choosing a new one.']], change: [] },
-  { name: 'A part never breaks', keep: [['buffalo', 'Surefooted giant', 'its legs never break']], change: [
-    ['muskox', 'Iron skull', 'its head never breaks', 'nothing drains its charge', '', 'Thick skull'],
-    ['wombat', 'Armored rump', 'tail never breaks, body attacks ignore guard', 'body attacks ignore guard']] },
-  { name: 'Harder to hit', keep: [['cheetah', 'Outrun', 'the faster it is than the enemy, the harder it is to hit']], change: [
-    ['zebra', 'Dazzle', 'harder to hit', 'the enemy cannot aim or land a critical hit'],
-    ['hare', 'Zigzag', 'harder to hit, and every dodge charges its moves', 'every dodge fully charges its moves']] },
-  { name: 'Takes the enemy’s charge', keep: [['irishelk', 'Great antlers', 'full charge drains 2 charge from every enemy move']], change: [
-    ['elephant', 'Trunk throw', 'they lose their charge', 'leaves the enemy winded', 'winded']] },
-  { name: 'Stronger at full charge', note: 'All six boss moves work like this now.', keep: [], change: [
-    ['hippo', 'River jaws', 'hits far harder at full charge', 'heals it by part of the damage it does']] },
+export const CALLS = [
+  { name: 'Howl', does: '+2 attack for itself', who: 'howl' }, { name: 'Growl', does: '-2 attack for the enemy', who: 'growl' },
+  { name: 'Glare', does: '-2 dodge and -2 speed for the enemy', who: 'glare' }, { name: 'Roar', does: '-2 defense for the enemy', who: 'roar' },
 ];
-export const APART = [
-  { name: 'Strikes and cannot be hit', note: 'Still alike. You kept both: the lynx hits twice as hard, but once a fight.', list: [['lynx', 'Vanish'], ['arcticfox', 'Snow dive']] },
-  { name: 'Hits harder when…', note: 'Each has its own moment.', list: [['horse', 'Bolt', 'it goes first'], ['tiger', 'Ambush', 'it is the first turn'], ['cougar', 'Patient hunter', 'it has waited'], ['bison', 'Stampede', 'it is healthy'], ['wolverine', 'Sore loser', 'it is hurt'], ['boar', 'Tusk rip', 'the part is hurt'], ['hyena', 'Its new move', 'the enemy is weak']] },
-  { name: 'Healing and food', list: [['pig', 'Tough gut', 'licking heals more'], ['anteater', 'Ant snack', 'heals after a fight'], ['camel', 'Hump', 'heals when below half'], ['goat', 'Eats anything', 'more DNA']] },
-  { name: 'Staying alive', list: [['cat', 'Nine lives'], ['opossum', 'Play dead'], ['honeybadger', 'Fearless', 'no fear, stun or poison']] },
-  { name: 'Guard', list: [['porcupine', 'Quills', 'hurts whoever hits its guard'], ['armadillo', 'Roll up', 'strikes while guarding']] },
-  { name: 'One of a kind', list: [['dog', 'Good boy', 'more focus'], ['bull', 'Hook ’em', 'rage'], ['bighorn', 'Skull ram', 'stuns'], ['smilodon', 'Saber stab', 'bleeds'], ['gorilla', 'Chest beat', 'attack and defense up'], ['capybara', 'Unsuspecting', 'the enemy misses its first turn'], ['spidermonkey', 'Tail grab', 'pins']] },
+export const BITES = [
+  { id: 'sharp', name: 'Sharp teeth', does: 'critical more often', who: 'dog cat wolf skunk boar opossum smilodon grizzly cougar lynx tiger lion hyena daeodon cheetah polarbear wolverine arcticfox snowleopard honeybadger'.split(' ') },
+  { id: 'flat', name: 'Flat teeth', does: 'hits more often' }, // everyone else
 ];
-export const NAMES = { gigantopithecus: 'Giant ape', skunk: 'Skunk', lion: 'Lion', giraffe: 'Giraffe', mammoth: 'Woolly mammoth', sable: 'Sable antelope', wolf: 'Wolf', daeodon: 'Hell pig', megatherium: 'Giant sloth', grizzly: 'Grizzly', rhino: 'Rhino', moose: 'Moose', polarbear: 'Polar bear', snowleopard: 'Snow leopard', buffalo: 'Cape buffalo', muskox: 'Musk ox', wombat: 'Wombat', cheetah: 'Cheetah', zebra: 'Zebra', hare: 'Arctic hare', irishelk: 'Irish elk', elephant: 'Elephant', hippo: 'Hippo', lynx: 'Lynx', arcticfox: 'Arctic fox', horse: 'Horse', tiger: 'Tiger', cougar: 'Cougar', bison: 'Bison', wolverine: 'Wolverine', boar: 'Boar', hyena: 'Hyena', pig: 'Pig', anteater: 'Anteater', camel: 'Camel', goat: 'Goat', cat: 'Cat', opossum: 'Opossum', honeybadger: 'Honey badger', porcupine: 'Porcupine', armadillo: 'Armadillo', dog: 'Dog', bull: 'Longhorn', bighorn: 'Bighorn ram', smilodon: 'Sabertooth', gorilla: 'Gorilla', capybara: 'Capybara', spidermonkey: 'Spider monkey' };
-
-// The marks, drawn the way the game draws bleeding and stun: specks with a dark edge. [x, y, size, colour], from the head, the body or the ground under it.
-const each = (n, f) => Array.from({ length: n }, (_, i) => f(i));
-export const MARKS = {
-  winded: { on: 'mouth', colours: ['#a9bdd6', '#ffffff'], motes: tick => [0, 8].flatMap(late => { const t = (tick + late) % 16; return t > 13 ? [] : [[0, 0, 5], [3, -3, 5], [4, 2, 4]].map(([x, y, n], i) => [6 + t * 1.5 + x, 2 - t * .4 + y, t < 2 ? n - 2 : t > 11 ? n - 3 : n, i === 2 || t > 9 ? 0 : 1]); }) },
-  dizzy: { on: 'head', colours: ['#c64fb0', '#ffc4ee'], motes: tick => each(34, i => { const a = i * .36 - tick * .4, r = 1 + i * .42; return [Math.cos(a) * r - 4, -32 + Math.sin(a) * r * .6, 2, i > 25 ? 1 : 0]; }) },
-  exposed: { on: 'body', colours: ['#c8641e', '#ffdca8'], motes: tick => each(33, i => { const row = i / 11 | 0, u = i % 11; return [-14 + row * 9 + u * .8, -11 + u * 1.9, u < 2 || u > 8 ? 1 : 3, u > 2 && u < 8 && (tick + row * 4) % 20 < 5 ? 1 : 0]; }) },
-  sore: { on: 'body', colours: ['#e0305c', '#ffe0e6'], motes: tick => { const p = tick % 14, r = p < 4 ? 6 + p * 1.2 : 10.8 - (p - 4) * .5; return [...each(36, i => [Math.cos(i * Math.PI / 18) * r, Math.sin(i * Math.PI / 18) * r, 2, 0]), [0, 0, p < 4 ? 6 : 4, p < 4 ? 1 : 0]]; } },
-  pinned: { on: 'floor', colours: ['#8a5f38', '#f0cf96'], motes: tick => each(68, i => { const ring = i / 34 | 0, a = (i % 34) * Math.PI / 17, tug = tick % 24 < 4 ? (tick % 2) * 2 - 1 : 0; return [Math.cos(a) * 14 + tug, -7 - ring * 6 + Math.sin(a) * 3.5, 2, (i % 34) % 6 < 3 ? 1 : 0, Math.sin(a) < -.1]; }) },
-};
+// [animal, ability, what it does, 1 if it changed today]
+export const GROUPS = [
+  { name: 'Causes a status', list: [['skunk', 'Spray', 'blinds, ignores dodge'], ['lion', 'Mighty roar', 'scares, ignores dodge'], ['bighorn', 'Skull ram', 'stuns'], ['bull', 'Hook ’em', 'hits, then flies into a rage'], ['smilodon', 'Saber stab', 'full charge makes the enemy bleed'], ['grizzly', 'Maul', 'a heavy blow that makes the enemy bleed', 1]] },
+  { name: 'Gets past something', list: [['gigantopithecus', 'Grab', 'full charge ignores dodge'], ['megatherium', 'Giant claws', 'full charge goes through guards', 1], ['polarbear', 'Ice breaker', 'ignores defense']] },
+  { name: 'Hurts parts', list: [['wolf', 'Hamstring', 'breaks parts fast, lowers speed'], ['daeodon', 'Bone crusher', 'full charge breaks parts twice as fast'], ['mammoth', 'Tusk charge', 'hits the body; full charge also hurts the legs', 1]] },
+  { name: 'One part never breaks', list: [['buffalo', 'Surefooted giant', 'its legs never break, and its stomps hit harder', 1], ['muskox', 'Iron skull', 'its head never breaks, and its bites hit harder', 1], ['wombat', 'Armored rump', 'its tail never breaks; its body slams ignore guard and hit harder', 1]] },
+  { name: 'Hits harder when…', list: [['horse', 'Bolt', 'it goes first; also flees for free'], ['tiger', 'Ambush', 'it is the first turn'], ['cougar', 'Patient hunter', 'it has waited'], ['bison', 'Full steam?', 'it is healthy'], ['wolverine', 'Sore loser', 'it is hurt: 10%, 20%, then 30%', 1], ['boar', 'Tusk rip', 'the part is already hurt'], ['hyena', 'Easy pickings?', 'the enemy is below half health'], ['rhino', 'Horn charge', 'always: the heaviest blow, but it goes last']] },
+  { name: 'Hard to hit', list: [['cheetah', 'Outrun', 'the faster it is than the enemy, the harder it is to hit'], ['zebra', 'Dazzle', 'the enemy cannot aim or land a critical hit', 1], ['lynx', 'Vanish', 'strikes and cannot be hit this turn; once a fight'], ['arcticfox', 'Snow dive', 'a light strike, and cannot be hit this turn'], ['capybara', 'Unsuspecting', 'the enemy misses its first turn']] },
+  { name: 'Changes numbers', list: [['dog', 'Good boy', 'more focus, full again every fight'], ['gorilla', 'Chest beat', 'more attack and defense'], ['elephant', 'Trunk throw', 'the enemy loses its charge']] },
+  { name: 'Healing and food', list: [['pig', 'Tough gut', 'licking heals more'], ['anteater', 'Ant snack', 'heals after every fight'], ['camel', 'Hump', 'heals when below half health'], ['hippo', 'River jaws', 'heals by a small part of the damage it does', 1], ['goat', 'Eats anything', 'more DNA from every feast']] },
+  { name: 'Staying alive', list: [['cat', 'Nine lives', 'dies nine times'], ['opossum', 'Play dead', 'gets away, once'], ['moose', 'Shed', 'once a fight, its antlers break instead of another part', 1], ['honeybadger', 'Fearless', 'no fear, stun or poison']] },
+  { name: 'Uses its guard', list: [['porcupine', 'Quills', 'whoever hits its guard gets hurt'], ['armadillo', 'Roll up', 'strikes while guarding, but blocking earns it nothing', 1]] },
+];
+// Still open: pick one, or none. The first is the one we would pick.
+export const OPEN = [
+  { id: 'sable', options: [['Payback', 'hits much harder if the enemy has already attacked this turn'], ['Lion killer', 'hits harder if the enemy has more health than it'], ['Red mist', 'flies into a rage the first time a part of it breaks']] },
+  { id: 'giraffe', options: [['Long neck', 'its bite always goes first'], ['Neck swing', 'as strong as a bite, and slows the enemy'], ['Neck swing', 'weaker than a bite, but stuns at full charge']] },
+  { id: 'irishelk', note: 'Great antlers, at full charge', options: [['Lock antlers', 'the enemy cannot bite for two turns'], ['Toss', 'the enemy goes last next turn'], ['Bellow', 'scares the enemy']] },
+  { id: 'snowleopard', note: 'Dies fast, wins 7 of 100', options: [['Cliff pounce', 'full charge stuns, if it goes first'], ['Cliff pounce', 'makes the enemy bleed']] },
+  { id: 'spidermonkey', note: 'Needs to live longer or hit harder', options: [['Peekaboo', 'covers the enemy’s eyes: it is blind'], ['Sticky fingers', 'steals 2 charge from the enemy’s fullest move']] },
+  { id: 'hare', options: [['Zigzag', 'every dodge fully charges its moves']] },
+];
