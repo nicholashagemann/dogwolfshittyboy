@@ -32,7 +32,7 @@ check('a long neck ducks under the name plates when it rears or sits on somebody
 
 check('an elephant lifts nobody up behind the name plates', () => {
   const elephant = born(purebred('elephant'));
-  for (const id of ['cat', 'hare', 'wolf', 'horse'] as const) {
+  for (const id of ['cat', 'hare', 'wolf', 'horse', 'camel', 'sable', 'moose', 'mammoth'] as const) {
     const stand = standFor({ you: fighter(elephant, 'player'), foe: fighter(born(purebred(id)), 'prey') });
     const lifts = [10, 11, 12].map((t) => heldBy({ stand, by: 'you', gene: geneOf(elephant) }, 'toss', t).rise);
     const top = (stand.foe.reach.top + Math.max(...lifts)) / Math.max(1, stand.need);

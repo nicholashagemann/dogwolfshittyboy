@@ -78,10 +78,9 @@ export const walkUp = (grip: Grip, name: MotionName, t: number): Fit => {
   return { ...fit, step: fit.step + stepFor(grip, name, t) };
 };
 
-// A trunk lifts nobody up behind the name plates. Whoever it throws may fly there.
+// A trunk lifts nobody up behind the name plates, though whoever it throws may fly there. Who has no room to go up is turned over instead.
 const PLATES = 164;
-const roomOver = ({ stand }: Grip, name: MotionName, it: Standing, thrown: number): number =>
-  motion(name).by === 'trunk' && thrown === 0 ? Math.max(0, PLATES * Math.max(1, stand.need) - tall(it)) : Infinity;
+const roomOver = ({ stand }: Grip, it: Standing): number => Math.max(0, PLATES * Math.max(1, stand.need) - tall(it));
 
 // A boar throws a wolf high, a mammoth hardly at all, and nobody throws a mammoth far.
 const HEAVY = 20000; // as much as anyone can throw all the way up
@@ -96,8 +95,10 @@ export const heldBy = (grip: Grip, name: MotionName, t: number): Held => {
   if (isTooBig(me, it)) return { shift: -YANK * hold * Math.min(1, (t - closed) / 2) * d, rise: 0, over: false };
   const [then, now] = [pawsAt(grip, name, closed), pawsAt(grip, name, t)];
   const up = now.up - then.up;
-  const over = turned || (up > CLEAR && up + tall(it) > CEILING);
+  const trunk = motion(name).by === 'trunk';
+  const room = roomOver(grip, it);
+  const over = turned || (up > CLEAR && (trunk ? room < CLEAR : up + tall(it) > CEILING));
   const spot = over ? tall(it) - then.up : then.up; // the height of the held spot above whatever is lowest
   const walked = stepFor(grip, name, t) - stepFor(grip, name, closed);
-  return { shift: ((now.along - then.along) * d + walked) * hold, rise: rise + Math.min(roomOver(grip, name, it, rise), Math.max(0, now.up - spot) * hold), over };
+  return { shift: ((now.along - then.along) * d + walked) * hold, rise: rise + Math.min(trunk && rise === 0 ? room : Infinity, Math.max(0, now.up - spot) * hold), over };
 };
