@@ -45,7 +45,7 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. (M) = decided by the
 - **Feast** (replaces Scavenge): eat the animal you just beat for DNA. DNA resets to 0 every run.
 - **Heal at home** (Nick): gives 50% of full health, and 50% back to every part that is hurt but not broken. The first costs 1 DNA, and each one costs 1 more than the last; after a boss it is back to 1. **Mend** is only for a broken part: 2 DNA, one part at a time.
 - Between areas, spend DNA to heal or to mutate. No free healing between areas: you must choose.
-- Bosses always give DNA, **always more than a full heal costs**, on top of the normal choice after the fight. Plant-eaters can feast too.
+- **A boss gives 3 DNA,** on top of the normal choice after the fight. That is exactly what it costs to heal from almost nothing to full health right after it: 1 DNA for the first half and 2 for the second. Plant-eaters can feast too.
 - **Buying a mutation:** pick one of three. Buying brings a new batch of three, and each one costs more than the last.
   Head, body, legs, tail, senses and reflexes can each mutate once, so six at most. Mutations show on the sprite. A normal run ends with two to four; all six takes feasting after most fights.
 - **Enemies keep pace with you:** one attack at the area's level, the rest about half as high. In round two they carry 1, 2, 2, 3, 3, 4 mutations by area, and bosses one more.
