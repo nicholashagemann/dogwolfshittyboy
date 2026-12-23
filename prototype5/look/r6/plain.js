@@ -30,6 +30,9 @@ const RED = ['#a8362f', '#84241f', '#f0b8a0'];
 const tag = (p, x, y, r) => { p.stroke(`M${x} ${y - r - 6} L${x} ${y - r}`, '#6b4a10', 5); p.stroke(`M${x} ${y - r - 6} L${x} ${y - r}`, '#e8d8a8', 2); p.disc(x, y, r + 1.4, '#6b4a10'); p.disc(x, y, r, '#ffd268'); p.disc(x - r * .3, y - r * .34, r * .5, '#fff0b8'); p.disc(x - r * .1, y - r * .1, r * .6, '#ffd268'); paw(p, x, y - r * .16, '#8a5a14', r / 17); };
 const bark = (p) => { for (let k = 0; k < 46; k++) { const x = hash(k, 1) * p.w, y = hash(k, 2) * p.h - 6, n = 7 + hash(k, 3) * 17; p.stroke(`M${x} ${y} Q${x + (hash(k, 4) - .5) * 7} ${y + n / 2} ${x + (hash(k, 5) - .5) * 4} ${y + n}`, k % 3 ? '#463c30' : '#7b6c56', 1.4); } };
 const claw = (p, x, y, s) => { const q = p.at(x, y, s); q.path('M0 0 Q-3 -13 -17 -17 Q-23 -18 -24 -13 L-22 -8 Q-10 -8 0 0 Z', '#241a14'); q.path('M-2.4 -3 Q-6 -12 -17 -15.4 Q-21 -16 -22 -12.4 L-21 -10 Q-11 -9.4 -2.4 -3 Z', '#f3e6cb'); q.path('M-2.4 -3 Q-8 -8.6 -21 -10 L-21.4 -11.6 Q-11 -11 -2.4 -3 Z', '#b9a27c'); };
+// the heart from the health plate, bandaged, large
+const HEART = 'M0 14 L-13 1 Q-17 -4 -14 -9.6 Q-7.4 -16 0 -8.4 Q7.4 -16 14 -9.6 Q17 -4 13 1 Z';
+const mended = (p, x, y, s) => { const q = p.at(x, y, s); q.stroke(HEART, '#5c0f22', 3.4); q.path(HEART, '#e0383f'); q.path('M0 14 L13 1 Q17 -4 14 -9.6 Q13 -5 9 -1 Q4 5 -3 11 Z', '#b3222f'); q.path('M-12.6 -4 Q-13 -9.6 -8 -10.4 Q-5 -10.6 -4.4 -9.4 Q-9.6 -9 -10.4 -3.4 Z', '#ff9a9a'); for (const [d, n] of [['M-4.4 -6.4 L10 6.4', 'M-3.6 -6 L9 5.2'], ['M10 -7.6 L-3 6.6', 'M9 -7 L-2.4 5.4']]) { q.stroke(d, '#8a5a3a', 6.4); q.stroke(d, '#f0d2a4', 4.6); q.stroke(n, '#fff2dc', 1.6); } q.path('M0 -2.6 L6 -2.6 L6 2.8 L0 2.8 Z', '#fff2dc'); for (const [a, b] of [[1.4, -1.2], [4.2, -1.2], [1.4, 1.2], [4.2, 1.2]]) q.dot(a - .4, b - .4, .9, .9, '#c99a68'); };
 const HAND = 'M-5 9 L-7 2 L-12 -3 Q-13 -6 -10 -5.6 L-5.6 -2 L-6.6 -12 Q-6 -15 -4 -12 L-2.6 -4 L-1.4 -15 Q0 -18 1.4 -15 L1.4 -4 L4.4 -13 Q6.6 -15 6.8 -12 L4.8 -2 L9 -8 Q11.4 -9.4 11 -6 L7 3 L5 9 Z';
 const CUP = ['..kkkkkkkkkk..','kkkccllllcckkk','k.kcllllccdk.k','k.kclllcccdk.k','kkkcllccccdkkk','.kkcllccccdkk.','...kclcccdk...','....kcccdk....','.....kcdk.....','.....kcdk.....','...kkccddkk...','...kccccddk...','...kkkkkkkk...'];
 export const PLAIN = {
@@ -61,6 +64,7 @@ export const PLAIN = {
   compare: [80, 40, ['#1f5f6b', '#0f3640'], (p) => { for (let k = 0; k < 7; k++) { const a = -3.05 + k * .47; p.path(`M40 34 L${40 + Math.cos(a) * 70} ${34 + Math.sin(a) * 70} L${40 + Math.cos(a + .22) * 70} ${34 + Math.sin(a + .22) * 70} Z`, '#296f7b'); } shifted(p, 0, 2, SMALL['33c'][1]); }],
   strap: [178, 26, ['#a8362f', '#5a1512'], (p) => { strap(p, RED); p.disc(15, 12.5, 7.6, '#6b4a10'); p.disc(15, 12.5, 6.4, '#ffd268'); p(12, 8, 4, 2, '#fff0b8'); paw(p, 15, 11.6, '#8a5a14', .42); }],
   'frog asleep': [34, 28, null, (p) => recoloured(p, ASLEEP.frog, (q) => shifted(q, 1, 1, BAR['34e'][2]))], 'bird asleep': [34, 28, null, (p) => recoloured(p, ASLEEP.bird, (q) => shifted(q, 1, 1, BAR['34d'][2]))],
+  stand: [184, 44, ['#9c2f4c', '#561426'], (p) => { mended(p, 23, 22, 1.12); }],
   // behind the names of the four parts: #010101 is the face, a little darker
   'part head': [84, 36, null, (p) => p.path('M34 40 L36 22 L30 4 L46 12 L62 12 L78 4 L72 22 L74 40 Z', '#010101')],
   'part body': [84, 36, null, (p) => { for (let k = 0; k < 5; k++) p.stroke(`M${32 + k * 12} -2 Q${43 + k * 12} 18 ${31 + k * 12} 38`, '#010101', 4.4); }],

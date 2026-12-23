@@ -1,0 +1,13 @@
+# c4 crosses, from stills: verdict, worst fault, fix
+- Evergreen: PASS. body still mostly plain deer. Fix: moose shoulder hump, heavier muzzle.
+- Bone eater: PASS. front tusk lies over the shut snout. Fix: root it in the jaw, lip over its base.
+- Minotaur: PASS. nose ring still reads almost full. Fix: half ring, both ends in the nose.
+- Rude awakening: PASS, narrowly. near horn's wide base sits on the neck. Fix: narrow it, root it on the skull above the ear; remove orange specks on the back.
+- Big ego: FAIL. face still off centre, at the mane's front edge. Fix: move it back, add mane in front of brow and chin.
+- Fortress: FAIL. Scales good. tusks hang off the snout tip. Fix: root them behind the mouth corner. Mammoth size and hexagon version can't be checked here.
+- Blur A: PASS. clawed back feet, plain front feet. Fix: matching toes.
+- Blur B: PASS, BEST. Hare haunches and long feet make one new animal. open mouth is a grey clump (all three). Fix: two clear front teeth, dark mouth.
+- Blur C: FAIL. cheetah feet all round, no hare legs as asked. Fix: drop it.
+- Zen: FAIL. long hoofed camel legs, not capybara legs as asked. Fix: short, thick, toed legs; add the missing camel tail.
+- Unbreakable: PASS. long smooth tail looks borrowed. Fix: furry wombat stub.
+- High horse: PASS. kicking back legs bend like rubber. Fix: firm hock angle.

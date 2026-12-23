@@ -55,3 +55,4 @@ main:has(>.button){display:grid;grid-template-columns:repeat(auto-fill,minmax(mi
 .labstage{position:relative;margin-inline:auto}.labstage canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}.labspots button{position:absolute;min-height:0;padding:0;background:none;border-radius:8px}.labspots button:disabled{opacity:0}
 .fixrow .apart{margin-inline-start:14px}
 .button.sets{grid-column:1/-1}.button.sets .both{max-width:none;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr))}.button.narrow figure:first-child{max-width:300px}.settled summary{font-size:21px;font-weight:600;cursor:pointer;min-height:44px;display:list-item;padding-top:8px}.settled .button{padding-inline:0}.button .both.one{grid-template-columns:minmax(0,1fr);max-width:560px}.button.over .both.one{max-width:1000px}
+.labnote { margin: .25rem 1rem .5rem; max-width: 70ch; font-size: .9rem; }

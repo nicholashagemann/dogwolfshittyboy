@@ -1,0 +1,66 @@
+--- a/game/src/ui/controls.ts
++++ b/game/src/ui/controls.ts
+@@ -149,9 +149,8 @@
+ // What lies on the face of a plain button, if anything does.
+ const underlay = (pen: Pen, { kin, press }: Of<'chip'>): ((box: Box) => void) | undefined =>
+   (kin === 'heal' ? (box) => { layHeal(pen, box, press === null); } : undefined);
+-const plainSkin = ({ press, on }: Of<'chip'>, kin: 'plain' | 'heal' | 'buy'): Skin => {
++const plainSkin = ({ press, on }: Of<'chip'>, kin: 'plain' | 'heal'): Skin => {
+   if (on) return PICKED;
+-  if (kin === 'buy') return press === null ? STONE : KINS.plain;
+   return press === null ? SHUT[kin] : KINS[kin];
+ };
+ // Its name, and a second line or how much of it is left.
+@@ -166,8 +165,9 @@
+     return;
+   }
+   if (hasOwn(kin)) {
+-    const [face, { ink }] = paintOwn(pen, chip, kin, touch);
+-    if (LOOKS[kin].mute !== true) paintWords(pen, chip, face, ink);
++    const [[x, y, w, h], { ink }] = paintOwn(pen, chip, kin, touch);
++    const { mute, from = 0 } = LOOKS[kin];
++    if (mute !== true) paintWords(pen, chip, [x + from, y, w - from, h], ink);
+     return;
+   }
+   const look = plainSkin(chip, kin);
+--- a/game/src/ui/plain.ts
++++ b/game/src/ui/plain.ts
+@@ -8,13 +8,14 @@
+ import type { Kin, Of } from './widgets.ts';
+ 
+ // The small buttons that have a look of their own. Whatever goes to another page is wood, like the signpost of the way back.
+-export type OwnKin = Exclude<Kin, 'plain' | 'heal' | 'buy' | 'label'>;
+-type Look = { readonly skin: Skin; readonly art: PictureId; readonly mute?: true }; // mute: the picture says it all
++export type OwnKin = Exclude<Kin, 'plain' | 'heal' | 'label'>;
++type Look = { readonly skin: Skin; readonly art: PictureId; readonly mute?: true; readonly from?: number }; // mute: the picture says it all; from: where its words start
+ const WOOD = skin('#9a6636', '#4e3017');
+ export const LOOKS: Readonly<Record<OwnKin, Look>> = {
+   'way back': { skin: WOOD, art: 'plain way back', mute: true }, 'way on': { skin: WOOD, art: 'plain way on', mute: true },
+   'leaf back': { skin: WOOD, art: 'plain leaf back', mute: true }, 'leaf on': { skin: WOOD, art: 'plain leaf on', mute: true },
+   done: { skin: WOOD, art: 'plain done' }, focus: { skin: skin('#173a56', '#0a1d2d'), art: 'plain focus' }, compare: { skin: skin('#1f5f6b', '#0f3640'), art: 'compare', mute: true },
++  stand: { skin: skin('#9c2f4c', '#561426'), art: 'plain stand', from: 20 },
+ };
+ 
+ export const hasOwn = (kin: Kin): kin is OwnKin => kin in LOOKS;
+--- a/game/src/ui/widgets.ts
++++ b/game/src/ui/widgets.ts
+@@ -62,7 +62,7 @@
+ export type Origin = { readonly home: AreaId | 'farm'; readonly extinct: boolean }; // where an animal comes from
+ export type Cover = CoverId | { readonly leaving: Fighter }; // the picture on a button; leaving: this animal, walking away
+ export type Odds = { readonly hit: number; readonly critical: number }; // from 0 to 1, for a blow at this enemy
+-export type Kin = 'plain' | 'heal' | 'buy' | 'way back' | 'way on' | 'leaf back' | 'leaf on' | 'done' | 'focus' | 'compare' | 'label'; // what a chip is for, told by its look
++export type Kin = 'plain' | 'heal' | 'way back' | 'way on' | 'leaf back' | 'leaf on' | 'done' | 'focus' | 'compare' | 'stand' | 'label'; // what a chip is for, told by its look
+ export type Widget =
+   | (Pressable & { readonly kind: 'card'; readonly icon: Icon; readonly title: string; readonly note: string; readonly level: number; readonly move: MoveId | null; readonly place: AreaPlace | null; readonly cover: Cover | null; readonly effects: readonly Effect[]; readonly kills: Pips; readonly pips: Pips; readonly odds: Odds | null }) // move: which attack it is; kills: how many it still needs for its next level
+   | (Pressable & { readonly kind: 'chip'; readonly kin: Kin; readonly icon: Icon | null; readonly title: string; readonly note: string; readonly price: string; readonly meter: number; readonly left: Pips | null; readonly gene: Gene | null; readonly cover: Cover | null; readonly origin: Origin | null; readonly wound: Wound | null })
+--- a/game/src/ui/pages.ts
++++ b/game/src/ui/pages.ts
+@@ -168,7 +168,7 @@
+ const rallyChip = (scene: At<'map'>, open: readonly Action[]): Widget[] => {
+   if (!canRally(scene)) return [];
+   const words = standsOf(scene.self.creature, 'player') > 1 ? 'last stands' : 'last stand';
+-  return [chip(RALLY, { kin: 'buy', title: words, note: priceOf(RULES.rally.cost, scene.run), hint: `brings your ${words} back. You can buy this once in each life`, press: act(open.find((action) => action.do === 'rally')) })];
++  return [chip(RALLY, { kin: 'stand', title: words, note: priceOf(RULES.rally.cost, scene.run), hint: `brings your ${words} back. You can buy this once in each life`, press: act(open.find((action) => action.do === 'rally')) })];
+ };
+ const mapPage = (game: Game, scene: At<'map'>, showing: Showing): Page => {
+   const { run, self } = scene;

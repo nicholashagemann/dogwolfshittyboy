@@ -1,0 +1,163 @@
+--- a/prototype5/beast.js
++++ b/prototype5/beast.js
+@@ -193,8 +193,21 @@
+   return out;
+ };
+ // Rolled up it is one ball, and leaning turns the whole of it. The head is tucked in at the front, eyes shut.
++// A heavy head on a thick neck hardly turns on the spot when it goes down: the neck reaches forward instead. nod: from how much turn on, how much of the rest is left, how much of the way down, and how far forward for each turn.
++const nodded = (D, p) => {
++  if (!D.nod || p.dead || p.head <= 0) return p;
++  const [from, left, drop, out] = D.nod;
++  return { ...p, head: Math.min(p.head, from) + Math.max(0, p.head - from) * left, hy: p.hy > 0 ? p.hy * drop : p.hy, hx: p.hx + out * p.head };
++};
++// However low it ducks, its belly stays off the ground: short legs bend less.
++const clear = (B, D, given) => {
++  const p = nodded(D, given);
++  if (p.dead || p.dy <= 0) return p;
++  const c = Math.cos(p.tilt), s = Math.sin(p.tilt), low = Math.max(...[B.hip, B.mid, B.chest].map(([x, y, r]) => -44 + x * s + (y + 44) * c + r));
++  return { ...p, dy: Math.min(p.dy, Math.max(0, -2 - low)) };
++};
+ const balled = (B, D, p) => {
+-  if (!p.ball) return [B, D, p];
++  if (!p.ball) return [B, D, clear(B, D, p)];
+   const R = Math.max(B.hip[2], B.mid[2], B.chest[2]) + (B.shell || 0);
+   return [{ ...B, hip: [-1, -44, R], mid: [0, -44, R], chest: [1, -44, R], ball: R }, { ...D, at: [R * .5, -44 + R * .34], bow: null, rise: 0 }, { ...p, dy: p.dy + 44 - R, head: 2.3, hx: 0, hy: 0, jaw: 0, turn: 1, blink: true }];
+ };
+@@ -305,8 +318,9 @@
+   const paw = (F, far, striking, front, a = 0) => {
+     const at = P => P.map(v => spun(v, a)).map(([x, y]) => [F[0] + x, F[1] + y]), coat = g.legCoat || g.coat;
+     if (own) { own.draw({ out, poly, blank, above, coat: g.pawCoat || coat, bare: front && g.look?.scythes }, F, far, striking, front); return; }
+-    if (B.paw === 'hoof') { // a sloped ankle and a dark hoof
+-      out.stamp(poly(poly(blank(), at([[-3, -7], [4, -7], [8, 0], [-3, 0]]), 2), at([[-2, -6], [2, -6], [4, -1], [-2, -1]]), 3), 'hoof', { far });
++    if (B.paw === 'hoof') { // a sloped ankle and a dark hoof, right around the foot: as wide as the leg it is on
++      const w = Math.max(3, 3.2 * B.leg * B.shin + .9);
++      out.stamp(poly(poly(blank(), at([[-w - .4, -7], [w + .6, -7], [w + 4.2, 0], [-w - 1, 0]]), 2), at([[-w + .6, -6], [w - 1, -6], [w + 1, -1], [-w, -1]]), 3), 'hoof', { far });
+       return;
+     }
+     if (B.paw === 'pad') { // the leg spreads into a round cushion, with three rounded nails at the front
+@@ -453,7 +467,7 @@
+   }
+   if (g.crest) { // hair lying back along the shoulders and neck: short overlapping strands
+     const P = (g.crestAt || [.5, .72, .9]).map(back), up = [N[0] - 7, N[1] - 11], top = g.crestTop ? [A[0] + g.crestTop[0], A[1] + g.crestTop[1]] : [A[0] - 13, A[1] - 6], S = spline([...P, a3(up, 1), a3(top, 1)], 8);
+-    S.forEach(([x, y], i) => { const n = 6 + (i * 5) % 4, m = Math.min(1, (i + 2) / 5); out.stamp(poly(blank(), [[x - 2, y + 4], [x - n * m - 2, y - 1.5 * m], [x - n * m * .4, y - (2 + (i * 7) % 3 + (g.crestUp || 0) * i / S.length) * m], [x + 4, y + 1]], i % 4 ? 2 : 3), g.crest, { line: false }); });
++    S.forEach(([x, y], i) => { const n = 6 + (i * 5) % 4 + (g.crestFull || 0) * Math.sin(Math.min(1, i / S.length * 1.15) * Math.PI), m = Math.min(1, (i + 2) / 5); out.stamp(poly(blank(), [[x - 2, y + 4], [x - n * m - 2, y - 1.5 * m], [x - n * m * .4, y - (2 + (i * 7) % 3 + (g.crestUp || 0) * i / S.length) * m], [x + 4, y + 1]], i % 4 ? 2 : 3), g.crest, { line: false }); });
+     if (g.crestShade) S.forEach(([x, y], i) => { const n = 6 + (i * 5) % 4, m = Math.min(1, (i + 2) / 5), q = (i * 3) % 5; if (q < 3) out.stamp(poly(blank(), [[x, y + (q ? 3 : 0)], [x - n * m * .8, y - (q ? .4 : 1.6) * m], [x - n * m * .3, y - (q ? 1 : 2.4) * m], [x + 1.6, y + (q ? 1.4 : -.6)]], q ? 1 : 4), g.crest, { line: false }); }); // dark between the locks, light along their tops
+   }
+   if (p.out) { const spot = ([x, y]) => [zx(x), zy(y)]; Object.assign(p.out, { head: spot(h([4, 0])), eye: spot(h(D.eye)), body: spot(b(mx, my)), legs: spot([GX + B.foreX - 3, GY - 14]), tail: spot(b(hx - hr - 5, hy)) }); }
+--- a/prototype5/animals.js
++++ b/prototype5/animals.js
+@@ -213,7 +213,7 @@
+     horns: [{ ramp: 'antler', shift: [6, -1], tubes: [
+       [[1, -9, 2.8], [-6, -20, 2.7], [-14, -34, 2.4], [-14, -49, 2], [-5, -60, 1.1]],
+       [[-1, -13, 2], [9, -17, 1.8], [17, -25, .9]], [[-7, -22, 2], [3, -28, 1.7], [11, -38, .9]], [[-13, -34, 1.9], [-3, -41, 1.5], [4, -51, .9]], [[-15, -46, 1.7], [-22, -54, 1.3], [-23, -62, .8]]] }] },
+-  boar: { neck: [17, 14], at: [36, -44], earGap: 5, eye: [6, -5], eyeMap: 'bead', iris: ['#c0552c', '#7a2f1e'],
++  boar: { nod: [.28, .3, 1, 9], neck: [17, 14], at: [36, -44], earGap: 5, eye: [6, -5], eyeMap: 'bead', iris: ['#c0552c', '#7a2f1e'],
+     earShape: [[[-9, -9], [-13, -22], [-5, -18], [0, -10]], [[-7, -10], [-10, -18], [-5, -15], [-3, -10]]],
+     shape: [[-14, -4], [-9, -12], [0, -13], [9, -9], [19, -4], [30, -1], [33, 0], [33, 8], [29, 9], [20, 7], [12, 7], [7, 11], [0, 15], [-10, 14]],
+     planes: [[4, [[-9, -12], [0, -13], [9, -9], [19, -4], [30, -1], [18, -1], [4, -6]]], [2, [[-14, 1], [-4, 4], [8, 4], [20, 5], [12, 7], [7, 11], [0, 15], [-10, 14]]], [5, [[-4, 4], [5, 3], [8, 6], [3, 10], [-3, 9]]]],
+@@ -268,7 +268,7 @@
+     nose: [[24, -4], [29, -1], [30, 2], [27, 3], [24, 0]], lip: [[28, 6], [22, 7], [14, 6], [9, 8]], fangs: [[23, 3, 2]], lipY: 7,
+     jaw: { at: [3, 8], rest: .06, tone: 3, p: [[-3, 0], [9, 0], [20, -1], [22, 1], [19, 4], [10, 5], [-1, 5]], teeth: [[18, 2, 2]] },
+     ...regal([[2, -13, 2.2], [14, -18, 2], [23, -29, .9]]) },
+-  moose: { neck: [17, 12], flow: 1, at: [42, -82], ear: 'leaf', earGap: 4, eye: [3, -4], eyeMap: 'hoof', iris: ['#8a5a2c', '#54341c'], flat: [30, 24],
++  moose: { nod: [.06, .35, .4, 16], neck: [17, 12], flow: 1, at: [42, -82], ear: 'leaf', earGap: 4, eye: [3, -4], eyeMap: 'hoof', iris: ['#8a5a2c', '#54341c'], flat: [30, 24],
+     earShape: [[[-7, -6], [-18, -11], [-22, -8], [-17, -2], [-8, -1]], [[-9, -5], [-17, -9], [-18, -7], [-14, -3]]],
+     shape: [[-11, -2], [-8, -10], [0, -12], [8, -9], [17, -7], [26, -8], [33, -5], [37, 2], [37, 9], [32, 12], [25, 10], [16, 7], [8, 9], [2, 12], [-6, 13], [-12, 6]],
+     planes: [[4, [[-8, -10], [0, -12], [8, -9], [17, -7], [26, -8], [33, -5], [24, -5], [4, -7]]], [2, [[-11, 1], [0, 3], [12, 3], [16, 7], [8, 9], [2, 12], [-6, 13]]], [4, [[27, 2], [35, 1], [36, 8], [32, 11], [26, 9]]]],
+@@ -338,7 +338,7 @@
+     planes: [[4, [[-8, -10], [0, -13], [8, -10], [18, -4], [26, 0], [16, -1], [3, -7]]], [2, [[-12, 3], [-1, 6], [9, 6], [18, 11], [12, 10], [7, 13], [1, 15], [-6, 14]]], [2, [[22, 4], [30, 5], [30, 12], [25, 14], [19, 11]]], [3, [[24, 5], [29, 6], [29, 9], [24, 9]]]], headMark: [[5, [[5, -11], [9, -9], [18, -4], [25, 0], [22, 1], [14, -3], [6, -8]]]],
+     nose: [[26, 3], [29, 4], [29, 7], [27, 7]], lip: [[30, 11], [24, 12], [18, 10], [13, 11]], fangs: [[26, 3, 2]], lipY: 12, lock: [[2, [[-5, -11], [-3, -16], [2, -16], [8, -12.5], [13, -8], [17, -3], [11, -6.5], [9, -8.5], [6, -8.5], [3, -9.5], [0, -8.5], [-2, -10]]], [3, [[-2, -15], [2, -15], [8, -11.5], [12, -8], [6, -10.5], [1, -13]]]],
+     jaw: { at: [3, 12], rest: .05, tone: 1, p: [[-3, -1], [9, -1], [21, 0], [23, 2], [19, 5], [10, 5], [-1, 4]], teeth: [[20, 2, 2]] } }, 1.14, 8) },
+-  bull: { ...ox, iris: ['#c0442c', '#7a2418'], headMark: [[5, [[4, -14], [10, -11], [18, -5], [24, -1], [27, 4], [27, 11], [22, 13], [15, 10], [14, 1], [7, -8]]]],
++  bull: { ...ox, nod: [.08, .42, 1, 17], iris: ['#c0442c', '#7a2418'], headMark: [[5, [[4, -14], [10, -11], [18, -5], [24, -1], [27, 4], [27, 11], [22, 13], [15, 10], [14, 1], [7, -8]]]],
+     horns: [{ ramp: 'longhorn', shift: [0, 0], tubes: [[[0, -11, 3.8], [-9, -15, 3.7], [-22, -15, 3.2], [-34, -20, 2.4], [-41, -31, .8]]], farTubes: [[[8, -13, 3.6], [17, -17, 3.4], [29, -17, 2.8], [39, -22, 2.1], [45, -32, .8]]] }] }, // a longhorn: burnt orange, and horns as wide as it is
+   goat: { ...ram, at: [36, -69], beardAt: [[12.5, 4, 1.7], [12.2, 8, 1.5], [10.6, 12.5, .5]], eye: [6, -3], eyeMap: 'billy', iris: ['#ffc93c', '#c98a22'],
+     earShape: [[[-5, -6], [-10, -8], [-17, -5], [-21, 1], [-16, 2], [-9, 0], [-5, -2]], [[-8, -5], [-13, -4], [-18, 0], [-13, -1], [-8, -2]]], earTone: 1, horns: [{ ramp: 'horn', shift: [5, -1], tubes: [[[0, -10, 3], [-3, -20, 2.7], [-11, -29, 2.1], [-22, -32, .9]]] }] },
+@@ -400,7 +400,7 @@
+   rhino: { name: 'rhino', body: 'rhino', head: 'rhino', tail: 'cord', coat: 'rhino', mark: 'folds', legMark: 'creases', size: 1.5 },
+   dog: { name: 'dog', body: 'dog', head: 'dog', tailShape: [[4, 1, 3.2], [-4, -5, 3.4], [-9, -14, 3.7], [-5, -23, 3.6, 5, 2], [3, -22, 2.9, 8, 5], [4, -17, 1.2, 8, 7]], tailFur: 1.8, tailEven: 1, coat: 'dog', mark: 'patch', size: .94 },
+   cat: { name: 'cat', body: 'housecat', head: 'housecat', tailShape: [[2, 1, 2.6], [-7, -1, 2.3], [-14, -10, 2.2, 2, 2], [-16, -23, 2.1, 5, 2], [-20, -35, 1.9, 8, 3], [-25, -40, 1.2, 8, 5]], tailMark: 'bands', mark: 'tabby', neckMark: 'tabby', legMark: 'socks', coat: 'cat', size: .84 },
+-  horse: { name: 'horse', body: 'horse', head: 'horse', tailShape: [[3, 1, 4], [-7, 5, 5, 0, -8], [-13, 20, 6, -2, -20], [-15, 36, 5.4, -4, -32], [-19, 48, 1.4, -6, -42]], tailFur: 2, tailCoat: 'hyenaDark', coat: 'horse', mane: 'hyenaDark', crest: 'hyenaDark', crestAt: [.76, .86, .95], crestTop: [-9, -11], size: 1.12 },
++  horse: { name: 'horse', body: 'horse', head: 'horse', tailShape: [[3, 1, 4], [-7, 5, 5, 0, -8], [-13, 20, 6, -2, -20], [-15, 36, 5.4, -4, -32], [-19, 48, 1.4, -6, -42]], tailFur: 2, tailCoat: 'hyenaDark', coat: 'horse', mane: 'hyenaDark', crest: 'hyenaDark', crestAt: [.76, .86, .95], crestTop: [-9, -11], crestFull: 5, size: 1.12 },
+   bull: { name: 'longhorn', body: 'bull', head: 'bull', tail: 'cord', coat: 'bull', mane: 'bull', size: 1.25 },
+   goat: { name: 'goat', body: 'goat', head: 'goat', tail: 'stub', coat: 'goat', beard: 'goat', size: .9 },
+   pig: { name: 'pig', body: 'pig', head: 'pig', tailShape: [[4, 0, 2.2], [-3, 1, 2], [-9, -4, 1.9], [-7, -11, 1.8, 2], [-1, -10, 1.6, 2], [-2, -4, 1.4, 2], [-9, -1, 1.3, 2], [-15, -5, .8, 3]], coat: 'pig', size: .95 },
+--- a/prototype5/gore.js
++++ b/prototype5/gore.js
+@@ -85,12 +85,12 @@
+       leg([lift[0] + wave(tick, .5) * 1.6, lift[1] - 1, lift[2] || 0]); const raised = limbs.at(-1), { top, bend, low } = raised, folded = lift[1] < -6, mid = u => [0, 1].map(i => bend[i] + (top[i] - bend[i]) * u); // a raised leg folds, so it is cut across the upper arm
+       const high = !folded && apart.cut[1] < bend[1], cutB = folded ? mid(.3) : apart.cut, m = Math.hypot(bend[0] - cutB[0], bend[1] - cutB[1]) || 1, dir = folded ? [(bend[0] - cutB[0]) / m, (bend[1] - cutB[1]) / m] : apart.dir, stump = keep(cutB, dir, -1).filter(([i]) => !(folded || high) || (([x, y]) => near(x, y, top, bend) <= near(x, y, bend, low))([i % W, i / W | 0]));
+       out.t.set(old[0]); out.r.set(old[1]);
+-      const away = Math.round(9 * (zx(1) - zx(0))); cutA[0] -= 9; // it stands a little apart, so the gap shows
++      const aside = 4, away = Math.round(aside * scale), stub = clamp(apart.len * .3, .8, 3); cutA[0] -= aside; // it stays where it stood, only clear of the other front foot
+       if (!k.p.lying) { // a dead one lies on top of it
+-      out.rim = true; out.stamp(tube([[cutA[0], cutA[1] + 2, clamp(r * .4, 1.1, 2.2)], [cutA[0] + .4, cutA[1] - 3, clamp(r * .4, 1.1, 2.2)]], { hatch: 0, add: 1 }), 'bone'); out.rim = false;
++      out.rim = true; out.stamp(tube([[cutA[0], cutA[1] + 2, clamp(r * .4, 1.1, 2.2)], [cutA[0] + .4, cutA[1] - stub, clamp(r * .4, 1.1, 2.2)]], { hatch: 0, add: 1 }), 'bone'); out.rim = false;
+       for (const [i, t, q] of foot) { out.t[i - away] = t; out.r[i - away] = q; }
+       }
+-      (folded ? bone : snapped)(k, folded ? [cutB[0] - dir[0] * 2, cutB[1] - dir[1] * 2] : [cutB[0], cutB[1] + knob], folded ? dir : [.2, .98], folded ? knob : Math.max(knob * 1.15, 2.3 / scale), folded ? clamp(r * 1.7, 6, 10) : Math.max(4.4, (apart.len - 2 + knob * 1.2) / 1.3)); // it hangs
++      (folded ? bone : snapped)(k, folded ? [cutB[0] - dir[0] * 2, cutB[1] - dir[1] * 2] : [cutB[0], cutB[1] + knob], folded ? dir : [.2, .98], folded ? knob : Math.max(knob * 1.15, 2.3 / scale), folded ? clamp(r * 1.7, 6, 10) : Math.max(2.6, (apart.len - 3.5 + knob) / 1.3)); // it hangs
+       for (const [i, t, q] of stump) { out.t[i] = t; out.r[i] = q; }
+       wound(k, [cutB[0] - 2, cutB[1]]); memo.lost = cutA;
+     },
+--- a/game/src/ui/reaction.ts
++++ b/game/src/ui/reaction.ts
+@@ -10,26 +10,27 @@
+ type Reaction = { readonly kind: 'hurt' | 'bracing' | 'dodging'; readonly keys: Keys };
+ 
+ // What poison, a wound or thorns do to it.
+-const WINCE: Change = { off: -8, tilt: -0.07, head: -0.2, jaw: 0.35 };
++const WINCE: Change = { off: -11, tilt: -0.1, head: -0.28, dy: 3, jaw: 0.6, tail: 0.3 };
+ export const FLINCH: Keys = [[0, WINCE], [1, WINCE]];
+ 
+ // Where it is hit...
+ const PARTS: Readonly<Record<Part, Change>> = {
+-  head: { head: -0.42, hx: -7, hy: -4, tilt: -0.05, jaw: 0.5 }, // the head snaps back
+-  body: { tilt: -0.07, head: -0.2, dy: 1, jaw: 0.4 },
+-  legs: { dy: 7, tilt: 0.1, head: -0.1, paw: [-9, 0], far: [-5, 0], jaw: 0.4 }, // the legs give way
+-  tail: { tilt: 0.12, head: -0.15, tail: 0.9, rear: [9, -9, 0.3], rearFar: [6, -4, 0.2], jaw: 0.4 }, // the back end is thrown up
++  head: { head: -0.5, hx: -8, hy: -5, tilt: -0.14, jaw: 0.9, tail: 0.4, paw: [7, -8], far: [3, -3] }, // the head snaps back, and the front half with it
++  body: { tilt: -0.15, head: -0.3, dy: 4, jaw: 0.8, tail: 0.5, paw: [9, -9], far: [5, -4] }, // knocked off its front feet
++  legs: { dy: 11, tilt: 0.16, head: -0.24, paw: [-13, 0], far: [-8, 0], jaw: 0.8, tail: 0.4 }, // the legs give way
++  tail: { tilt: 0.17, head: -0.26, tail: 1, rear: [10, -12, 0.4], rearFar: [7, -6, 0.3], jaw: 0.8 }, // the back end is thrown up
+ };
+ // ...and which way the blow goes.
+ type Way = 'shove' | 'press' | 'lift';
+ const WAYS: Readonly<Record<Way, { readonly at: Change; readonly after: Change }>> = { // at: while the blow is on it; after: where that sends it
+-  shove: { at: {}, after: { off: -14 } },
++  shove: { at: { off: -5 }, after: { off: -22 } },
+   press: { at: { dy: 9, tilt: 0.04, head: 0.3, paw: [7, 0], rear: [-6, 0] }, after: { off: -3 } },
+   lift: { at: { tilt: -0.1, head: -0.15 }, after: { off: -9, rise: 12, tilt: -0.08 } },
+ };
+ const GOES: Readonly<Partial<Record<MotionName, Way>>> = { stomp: 'press', chop: 'press', maul: 'press', rampage: 'press', hook: 'lift', sweep: 'lift', jerk: 'lift', leap: 'press', ram: 'press', icebreak: 'press', surge: 'press', dive: 'lift' };
+-const SCALE = [0, 0.6, 1, 1.5] as const;
+-const LASTS = [0, 5, 7, 10] as const; // frames, after everything stood still
++const SCALE = [0, 0.75, 1, 1.4] as const;
++const LASTS = [0, 6, 8, 10] as const; // frames, after everything stood still
++const SMART: Change = { off: -13, dy: 7, tilt: 0.05, head: 0.22, jaw: 0.25, tail: -0.4 }; // then it hunches over where it hurts, before it stands up again
+ const FLATTEST = 16; // it cannot be pressed lower
+ 
+ const NUMBERS = ['off', 'rise', 'dy', 'tilt', 'head', 'hx', 'hy', 'jaw', 'tail'] as const;
+@@ -79,7 +80,7 @@
+ const hurt = (event: Moved, name: MotionName, hit: number): Reaction => {
+   const { hold } = timingOf(event, name);
+   const { at, after } = struckPose(event, name);
+-  return { kind: 'hurt', keys: [[hit - 1, {}], [hit, at], [hit + hold + 1, at], [hit + hold + 3, after], [hit + hold + LASTS[weightOf(event)], {}]] };
++  return { kind: 'hurt', keys: [[hit - 1, {}], [hit, at], [hit + hold + 1, at], [hit + hold + 3, after], [hit + hold + LASTS[weightOf(event)] - 3 + Number(weightOf(event) === 1), together([SMART], SCALE[weightOf(event)])], [hit + hold + LASTS[weightOf(event)], {}]] };
+ };
+ export const reactionTo = (event: Moved, name: MotionName, target: Gene): Reaction | null => {
+   const { gesture } = motion(name);
+--- a/game/src/ui/motions.ts
++++ b/game/src/ui/motions.ts
+@@ -68,9 +68,9 @@
+   // legs
+   swipe: { gesture: 'claw', hit: 7, keys: [[0, { paw: [6, -26], tilt: -0.1, hx: -4, dy: 2 }], [4, RAISED], [6, { off: 50, paw: [34, -58], tilt: -0.24, head: 0.02, hx: -12, jaw: 0.35 }], [7, { off: 58, paw: [46, -34], tilt: -0.1, head: 0.12, hx: -14, hy: 4, dy: 2, jaw: 0.4 }], [9, { off: 58, paw: [34, -6], tilt: 0.06, head: 0.26, hx: -8, hy: 8, dy: 5, jaw: 0.3 }], [13, {}]] },
+   flurry: { gesture: 'claw', hit: 6, keys: [[0, { paw: [6, -26], tilt: -0.1, hx: -4, dy: 2 }], [3, RAISED], [5, { off: 54, paw: [34, -54], far: [8, -20], tilt: -0.22, hx: -12, jaw: 0.3 }], [6, { off: 58, paw: [40, -40], far: [20, -10], tilt: -0.12, head: 0.1, hx: -14, jaw: 0.35 }], [8, { off: 62, paw: [14, -8], far: [34, -38], tilt: -0.12, head: 0.1, hx: -14, jaw: 0.4 }], [10, { off: 62, paw: [40, -30], far: [12, -6], tilt: -0.08, head: 0.14, hx: -14, jaw: 0.35 }], [15, {}]] },
+-  maul: { gesture: 'claw', hit: 8, keys: [[0, { paw: [9, -26], far: [6, -14], tilt: -0.17, off: -3 }], [5, { off: -4, tilt: -0.42, head: 0.15, paw: [14, -56], far: [12, -46], jaw: 0.45 }], [7, { off: 48, tilt: -0.3, head: 0.15, paw: [30, -46], far: [26, -38], jaw: 0.5 }], [8, { off: 58, tilt: -0.04, dy: 4, paw: [30, -14], far: [26, -10], jaw: 0.5 }], [11, { off: 58, dy: 5, paw: [22, 0], far: [18, 0], jaw: 0.3 }], [16, {}]] },
++  maul: { gesture: 'claw', hit: 8, keys: [[0, { paw: [13, -30], tilt: -0.07, head: 0.1, dy: 2, off: -4 }], [5, { off: -4, tilt: -0.42, head: 0.15, paw: [14, -56], far: [12, -46], jaw: 0.45 }], [7, { off: 48, tilt: -0.3, head: 0.15, paw: [30, -46], far: [26, -38], jaw: 0.5 }], [8, { off: 58, tilt: -0.04, dy: 4, paw: [30, -14], far: [26, -10], jaw: 0.5 }], [11, { off: 58, dy: 5, paw: [22, 0], far: [18, 0], jaw: 0.3 }], [16, {}]] },
+   // stands to its full height, roars, then tears down with one paw after the other
+-  rampage: { gesture: 'claw', hit: 11, keys: [[0, { paw: [6, -30], far: [8, -20], tilt: -0.24, head: 0.1, jaw: 0.3, glare: 1, off: -3 }], [4, { ...TOWERING, off: -4, jaw: 0.8 }], [6, { ...TOWERING, off: 2, hx: 3, jaw: 0.95, quake: 0.4 }], [8, { ...TOWERING, off: 14, jaw: 0.9, quake: 0.4 }], [10, { ...TOWERING, off: 54, tilt: -0.34, paw: [32, -48], jaw: 0.9 }], [11, { ...TEARING, paw: [30, -10], far: [18, -52], quake: 1 }], [13, { ...TEARING, off: 66, paw: [12, 0], far: [30, -42] }], [14, { ...TEARING, off: 72, paw: [6, 0], far: [28, -6], quake: 1 }], [17, { ...TEARING, off: 70, jaw: 0.5 }], [22, {}]] },
++  rampage: { gesture: 'claw', hit: 11, keys: [[0, { tilt: -0.46, head: 0.2, paw: [15, -58], far: [20, -40], jaw: 0.7, glare: 1, off: -5 }], [4, { ...TOWERING, off: -4, jaw: 0.8 }], [6, { ...TOWERING, off: 2, hx: 3, jaw: 0.95, quake: 0.4 }], [8, { ...TOWERING, off: 14, jaw: 0.9, quake: 0.4 }], [10, { ...TOWERING, off: 54, tilt: -0.34, paw: [32, -48], jaw: 0.9 }], [11, { ...TEARING, paw: [30, -10], far: [18, -52], quake: 1 }], [13, { ...TEARING, off: 66, paw: [12, 0], far: [30, -42] }], [14, { ...TEARING, off: 72, paw: [6, 0], far: [28, -6], quake: 1 }], [17, { ...TEARING, off: 70, jaw: 0.5 }], [22, {}]] },
+   punch: { gesture: 'slam', hit: 7, keys: [[0, { paw: [-6, -24], tilt: -0.12, off: -5 }], [4, { off: -10, tilt: -0.2, paw: [-16, -38], head: 0.08 }], [6, { off: 48, tilt: -0.1, head: 0.05, hx: -12, paw: [34, -44] }], [7, { off: 60, ...PUNCHED }], [9, { off: 60, ...PUNCHED }], [14, {}]] },
+   buck: { gesture: 'slam', hit: 7, keys: [[0, { turn: 1, head: 0.12, hy: 3, rear: [3, -12, 0.25] }], [3, { turn: 1, off: 20, dy: 4, tilt: 0.04, head: 0.25, hy: 6, rear: [9, -16, 0.3], rearFar: [7, -9, 0.2] }], [6, { ...KICKING, off: 50, tilt: 0.24, rear: [-18, -34, 0.95], rearFar: [-15, -28, 0.85] }], [7, KICKING], [9, KICKING], [12, { turn: 1, off: 34, dy: 3 }], [13, { off: 28, dy: 2 }], [17, {}]] },
+   chop: { gesture: 'slam', hit: 7, keys: [[0, { paw: [10, -22], tilt: -0.09, off: -3 }], [4, { off: -5, tilt: -0.34, head: 0.18, paw: [16, -50], far: [10, -36] }], [6, { off: 48, tilt: -0.26, head: 0.15, paw: [30, -44], far: [22, -46] }], [7, { off: 58, tilt: -0.14, head: 0.12, paw: [31, -20], far: [26, -44] }], [9, { off: 60, tilt: -0.06, paw: [20, 0], far: [28, -18] }], [14, {}]] },

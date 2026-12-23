@@ -24,11 +24,11 @@ export const arena = (G, name) => {
   return {
     figure,
     // you and foe: species, or creatures made with this version's own rules
-    set: ({ you, foe, where, wounds = [] }) => { const mine = make(G.born(G.purebred(you)), 'player'), theirs = make(G.born(G.purebred(foe)), 'prey'); for (const part of wounds) theirs.parts[part] = 0; place = where; fight = { you: mine, foe: theirs, intent: { move: 'bite', shown: 'guard', aim: 'body', focus: false }, turn: 3, first: 'you', blow: 'bite' }; playback = null; effects = []; shake = 0; world.setAttribute('aria-label', `${name}: ${you} against ${foe}`); fit(); },
-    strike: (id, full) => {
+    set: ({ you, foe, where, wounds = [], mine: own = [] }) => { const mine = make(G.born(G.purebred(you)), 'player'), theirs = make(G.born(G.purebred(foe)), 'prey'); for (const part of wounds) theirs.parts[part] = 0; for (const part of own) mine.parts[part] = 0; place = where; fight = { you: mine, foe: theirs, intent: { move: 'bite', shown: 'guard', aim: 'body', focus: false }, turn: 3, first: 'you', blow: 'bite' }; playback = null; effects = []; shake = 0; world.setAttribute('aria-label', `${name}: ${you} against ${foe}`); fit(); },
+    strike: (id, full, { aim = 'body', result = 'hit' } = {}) => {
       const plain = G.moveOf(fight.you.creature, id), move = full && plain.peak !== undefined ? { ...plain, ...plain.peak } : plain, now = structuredClone(fight); now.you.charge[id] = full ? 6 : 3;
-      const after = structuredClone(now), damage = full ? HARD : SOFT; after.you.charge[id] = 1; after.foe.hp -= damage; if (move.inflict !== undefined) after.foe.status[move.inflict] = 2;
-      effects = []; playback = { game: gameWith(now), events: [{ kind: 'move', by: 'you', id, move, aim: 'body', result: 'hit', critical: false, full, after, damage }], t: 0 };
+      const after = structuredClone(now), damage = result !== 'hit' || id === 'call' ? 0 : full ? HARD : SOFT; after.you.charge[id] = 1; after.foe.hp -= damage; if (move.inflict !== undefined) after.foe.status[move.inflict] = 2;
+      effects = []; playback = { game: gameWith(now), events: [{ kind: 'move', by: 'you', id, move, aim, result: id === 'call' ? 'done' : result, critical: false, full, after, damage }], t: 0 };
     },
     frame: () => {
       tick += 1; effects = effects.map(each => ({ ...each, life: each.life - 1 })).filter(({ life }) => life > 0); shake = Math.max(0, shake - 1);

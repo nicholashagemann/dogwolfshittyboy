@@ -358,7 +358,7 @@
 +};
 --- /dev/null
 +++ b/game/src/ui/crossrow.ts
-@@ -0,0 +1,81 @@
+@@ -0,0 +1,87 @@
 +import type { PodSide } from '../places/lab.ts';
 +import type { Part } from '../rules/moves.ts';
 +import { species } from '../rules/species.ts';
@@ -395,13 +395,19 @@
 +  pen.text(sign.title, x + w / 2, y + h / 2 - 3.6, look.ink, { align: 'middle', room: w - 12, edge: edgeOf(look) });
 +};
 +
-+export type Share = { readonly box: Box; readonly part: Part; readonly side: PodSide; readonly id: SpeciesId; readonly stats: readonly (readonly [Stat, number])[] | null; readonly on: boolean }; // stats: null for a special cross, whose numbers are its own whatever it takes
-+export const paintPart = (pen: Pen, { box, id, stats, on }: Share, touch: Touch): void => {
++export type Share = { readonly box: Box; readonly part: Part; readonly side: PodSide; readonly id: SpeciesId; readonly stats: readonly (readonly [Stat, number])[] | null; readonly on: boolean; readonly lost?: Readonly<Partial<Record<Stat, number>>> }; // stats: null for a special cross, whose numbers are its own whatever it takes; lost: what a cross with too many points gives up of each
++export const paintPart = (pen: Pen, { box, id, stats, on, lost = {} }: Share, touch: Touch): void => {
 +  const look = on ? PICKED : homeSkin(originOf(id));
 +  const [x, y, w, h] = paintPill(pen, box, look, touch);
 +  const row = y + h / 2 - 3.6;
 +  if (stats === null) pen.text(species(id).name, x + w / 2, row, look.ink, { align: 'middle', room: w - 12, edge: edgeOf(look) });
-+  else for (const [i, [stat, value]] of stats.entries()) pen.text(`${stat} ${value}`, x + 14 + i * 88, row, look.ink, { edge: edgeOf(look) });
++  else {
++    for (const [i, [stat, value]] of stats.entries()) {
++      const [words, off, at] = [`${stat} ${value}`, lost[stat] ?? 0, x + 14 + i * 88];
++      pen.text(words, at, row, look.ink, { edge: edgeOf(look) });
++      if (on && off > 0) pen.text(`-${off}`, at + pen.width(words) + 4, row, RED);
++    }
++  }
 +};
 +
 +const paintCream = (pen: Pen, [x, y, w, h]: Box): void => {

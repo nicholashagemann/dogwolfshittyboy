@@ -44,9 +44,11 @@ export const lab = main => {
   const creature = () => { const secretId = hidden(), genome = Object.fromEntries(PARTS.map(p => [p, idOf(sideOf(p))])); const senses = genome.head, gift = two() ? s[s.gift] : s.a; return { ...born({ ...genome, senses, special: gift }), secret: secretId }; };
   const numbers = part => CARRIES[part].map(name => { const own = hidden(); return [name, own ? Number(secret(own).line[['health', 'attack', 'defense', 'speed', 'dodge', 'senses'].indexOf(name)]) : species(idOf(sideOf(part))).stats[name]]; });
   const points = () => PARTS.flatMap(numbers).reduce((n, [, v]) => n + v, 0);
+  const lost = () => { const all = PARTS.flatMap(numbers).map(([name, v]) => [name, v]), off = {}; if (!two() || hidden()) return off; for (let over = points() - CAP; over > 0; over--) { const most = all.reduce((x, y) => (y[1] > x[1] ? y : x)); most[1]--; off[most[0]] = (off[most[0]] ?? 0) + 1; } return off; }; // more than 20: one at a time, from the highest
+  const left = part => { const off = lost(); return numbers(part).map(([name, v]) => [v - (off[name] ?? 0), off[name] ?? 0]); };
   const lacks = side => { if (two() && s[side] === 'cat') return 'cat'; const part = needs(s[side]); return part !== null && two() && s.from[part] !== side ? part : null; };
   const mended = () => { if (two() && lacks(s.gift) && !lacks(s.gift === 'a' ? 'b' : 'a')) s.gift = s.gift === 'a' ? 'b' : 'a'; };
-  const trouble = () => { if (!two()) return ''; const n = PARTS.filter(p => s.from[p] === 'a').length; if (s.a === s.b) return 'two different animals'; if (n === 0 || n === 4) return 'take a part from both'; if (!hidden() && points() > CAP) return `too strong: ${points()} of ${CAP} points`; if (!hidden() && lacks(s.gift)) return 'neither ability fits these parts'; return ''; };
+  const trouble = () => { if (!two()) return ''; const n = PARTS.filter(p => s.from[p] === 'a').length; if (s.a === s.b) return 'two different animals'; if (n === 0 || n === 4) return 'take a part from both'; if (!hidden() && lacks(s.gift)) return 'neither ability fits these parts'; return ''; };
 
   // ---- painting
   const button = (box, look, { on = false, shut = false, over = false, cover } = {}) => paintPill(pen, box, on ? PICKED : shut ? SHUT.plain : look, shut ? 'none' : over ? 'over' : 'none', cover);
@@ -57,15 +59,15 @@ export const lab = main => {
   const scale = () => { const dots = canvas.width / plan.w, high = plan.pods.a.foot - plan.pods.a.top - 10; return Math.max(1, Math.min(...(two() ? [s.a, s.b] : [s.a]).map(id => { const { front, back, top } = reachOf(geneOf(born(purebred(id)))); return Math.floor(Math.min(1, (GLASS * 2 + 6) / (front + back), high / top) * dots); }))) / dots; }; // both at one size, so you see which is bigger
   const zone = (box, label, press, state = {}) => zones.push({ box, label, press, ...state });
   const paintPod = side => {
-    const { x, top, foot } = plan.pods[side], id = s.shown === 'locked' ? null : side === 'b' && !two() ? null : s[side], g = pen.context, open = s.open === side, drained = s.born === null ? 0 : Math.min(1, s.born / 10);
+    const { x, top, foot } = plan.pods[side], id = side === 'b' && !two() ? null : s[side], g = pen.context, open = s.open === side, drained = s.born === null ? 0 : Math.min(1, s.born / 10);
     pen.context.save(); g.beginPath(); g.rect(x - GLASS, top, GLASS * 2 + 1, foot - top); g.clip();
     let stood = null;
     if (id && drained < 1) { g.globalAlpha = 1 - drained; stood = animal(id, side, x, foot - 6 + Math.round(Math.sin(s.tick / 9 + (side === 'a' ? 0 : 2)) * 1.5), GLASS * 2 - 1, foot - top - 6, { size: scale() }); g.globalAlpha = 1; }
-    const lit = s.shown !== 'locked' && (side === 'a' || two());
+    const lit = side === 'a' || two(), dark = s.shown === 'locked' && side === 'b';
     if (lit) { const low = top + (foot - top) * drained; g.fillStyle = LIQUID[side].flat; g.fillRect(x - GLASS, low, GLASS * 2 + 1, foot - low); for (let i = 0; i < 9; i++) { const y = foot - ((s.tick * (.7 + hash(i, 3) * .7) + hash(i) * 100) % (foot - top)), bx = x - GLASS + 8 + hash(i, 7) * (GLASS * 2 - 16) + Math.sin(s.tick / 6 + i) * 1.5; if (y > low) pen.rect(Math.round(bx), Math.round(y), i % 3 ? 1 : 2, i % 3 ? 1 : 2, LIQUID[side].glow); } }
     pen.rect(x - GLASS + 6, top + 5, 3, foot - top - 14, lit ? 'rgba(230,255,240,.55)' : 'rgba(200,220,230,.18)'); pen.rect(x - GLASS + 11, top + 5, 1, foot - top - 30, 'rgba(230,255,240,.3)'); g.restore();
     if (open) pen.ring([x - GLASS - 1, top - 1, GLASS * 2 + 3, foot - top + 2], GOLD, 2, 2);
-    if (s.shown === 'locked') return;
+    if (dark) { for (const [ax, ay, bx, by] of [[12, 1, 24, 22], [24, 22, 15, 38], [24, 22, 38, 30]]) for (let i = 0; i <= 24; i++) pen.rect(Math.round(x + ax + (bx - ax) * i / 24), Math.round(top + ay + (by - ay) * i / 24), 1, 1, '#7b8d9a'); const f = button([x - 50, plan.sign, 100, plan.id === 'tall' ? 18 : 15], SHUT.plain, { shut: true }); pen.text('beat a mutant boss first', x, f[1] + f[3] / 2 - 3.4, '#c6cdd8', { align: 'middle', room: 90, size: .85 }); return; }
     const sign = [x - 50, plan.sign, 100, plan.id === 'tall' ? 18 : 15], over = s.over === `sign ${side}`;
     if (!id) { const f = button(sign, skin('#54418a', '#33265c'), { over }); pen.text('add an animal', x, f[1] + f[3] / 2 - 3.6, '#ffffff', { align: 'middle', room: 88, edge: '#1f1540' }); const cy = (top + foot) / 2; pen.rect(x - 9, cy - 2, 19, 4, '#7b8d9a'); pen.rect(x - 1.5, cy - 9.5, 4, 19, '#7b8d9a'); }
     else { const home = originOf(id), look = homeSkin(home), f = button(sign, look, { over, cover: whole => { const strip = homeStrip(home); pen.dots(strip, whole[0], whole[1] + whole[3] - strip.height * DOT); pen.dots(strip, whole[0] + 79, whole[1] + whole[3] - strip.height * DOT); } }); pen.text(species(id).name, x, f[1] + f[3] / 2 - 3.6, '#ffffff', { align: 'middle', room: 88, edge: edgeOf(look) }); }
@@ -80,15 +82,15 @@ export const lab = main => {
   const says = ([name, value]) => `${title(name)} ${value}`;
   const paintRow = (part, i) => {
     const boxes = plan.row(i), tall = plan.id === 'tall', own = hidden();
-    for (const side of two() ? ['a', 'b'] : ['a']) { const id = s[side], on = sideOf(part) === side, look = homeSkin(originOf(id)), key = `${part} ${side}`, f = button(boxes[side], look, { on, over: s.over === key }), ink = on ? DARK : '#ffffff', edge = on ? '' : edgeOf(look), mine = CARRIES[part].map(name => [name, species(id).stats[name]]), [x, y, w, h] = f;
+    for (const side of two() ? ['a', 'b'] : ['a']) { const id = s[side], on = sideOf(part) === side, look = homeSkin(originOf(id)), key = `${part} ${side}`, f = button(boxes[side], look, { on, over: s.over === key }), ink = on ? DARK : '#ffffff', edge = on ? '' : edgeOf(look), mine = CARRIES[part].map(name => [name, species(id).stats[name]]), [x, y, w, h] = f, off = on ? lost() : {}, less = ([name]) => (off[name] ? `-${off[name]}` : '');
       if (own) pen.text(species(id).name, x + w / 2, y + h / 2 - 3.6, ink, { align: 'middle', edge, room: w - 12 });
-      else if (tall) mine.forEach((each, k) => pen.text(says(each), x + w / 2, y + h / 2 - 3.6 + (k - (mine.length - 1) / 2) * 10, ink, { align: 'middle', edge }));
-      else mine.forEach((each, k) => pen.text(says(each), side === 'a' ? x + 14 + k * 88 : x + 14 + k * 88, y + h / 2 - 3.6, ink, { edge }));
+      else if (tall) mine.forEach((each, k) => { const at = y + h / 2 - 3.6 + (k - (mine.length - 1) / 2) * 10; pen.text(says(each), x + w / 2, at, ink, { align: 'middle', edge }); pen.text(less(each), x + w / 2 + pen.width(says(each)) / 2 + 4, at, '#b3202c'); });
+      else mine.forEach((each, k) => { pen.text(says(each), x + 14 + k * 88, y + h / 2 - 3.6, ink, { edge }); pen.text(less(each), x + 18 + k * 88 + pen.width(says(each)), y + h / 2 - 3.6, '#b3202c'); });
       zone(boxes[side], `${title(part)} from the ${species(id).name}: ${mine.map(says).join(', ')}`, () => take(part, side), { key, on }); }
     const [x, y, w, h] = boxes.mid; pen.slab([x, y, w, h], INK, 5); pen.slab([x + 1, y + 1, w - 2, h - 2], CREAM, 4);
     pen.dots(pictureOf(`aim ${part}`, undefined, colour => (colour === '#010101' ? DARK : CREAM), 'label'), x + 5, y + h / 2 - (tall ? 10 : 3.5)); const words = own ? (s.met || s.born !== null ? numbers(part).map(([, v]) => v).join('  ') : '?') : '';
-    if (tall) pen.text(part, x + w / 2 + 5, y + h / 2 - 11, DARK, { align: 'middle', room: w - 22 }), pen.text(own ? words : `${numbers(part).map(([, v]) => v).join('  ')}`, x + w / 2, y + h / 2 + 1, '#8f5710', { align: 'middle' });
-    else pen.text(part, x + (own ? 18 : w / 2 + 5), y + h / 2 - 3.6, DARK, { align: own ? 'left' : 'middle' }), own && pen.text(words, x + w - 8, y + h / 2 - 3.6, '#8f5710', { align: 'right' });
+    if (tall) pen.text(part, x + w / 2 + 5, y + h / 2 - 11, DARK, { align: 'middle', room: w - 22 }), (own ? pen.text(words, x + w / 2, y + h / 2 + 1, '#8f5710', { align: 'middle' }) : left(part).forEach(([v, off], k, all) => pen.text(String(v), x + w / 2 + (k - (all.length - 1) / 2) * 12, y + h / 2 + 1, off ? '#b3202c' : '#8f5710', { align: 'middle' })));
+    else pen.text(part, x + 18, y + h / 2 - 3.6, DARK), own ? pen.text(words, x + w - 8, y + h / 2 - 3.6, '#8f5710', { align: 'right' }) : left(part).forEach(([v, off], k, all) => pen.text(String(v), x + w - 8 - (all.length - 1 - k) * 12, y + h / 2 - 3.6, off ? '#b3202c' : '#8f5710', { align: 'right' }));
   };
   const paintGifts = () => {
     const own = hidden(), tall = plan.id === 'tall';
@@ -103,7 +105,7 @@ export const lab = main => {
     if (t === null || t >= 12) { if (t === null) g.globalAlpha = two() ? .88 : 1; animal(null, 'a', x, floor - 1, plan.mid.half * 2 + (plan.id === 'tall' ? 70 : 40), floor - top - 22, { gene: geneOf(c), key, dark: unseen }); g.globalAlpha = 1; if (unseen) pen.text('?', x, floor - 58, '#ffd268', { align: 'middle', size: 1.4 }); }
     if (t !== null && t < 14) for (const side of ['a', 'b']) for (let i = 0; i < 7; i++) { const at = t / 10 - i * .09; if (at > 0 && at < 1) { const [hx, hy] = hoseAt(plan, side, at); pen.slab([hx - 1, hy, 5, 5], LIQUID[side].glow, 2.5); } }
     if (t !== null && t >= 9 && t < 15) { g.globalAlpha = [.35, .8, 1, .9, .55, .25][t - 9]; pen.slab([x - plan.mid.half, top + 6, plan.mid.half * 2, floor - top], '#fffbe0', 40); g.globalAlpha = 1; }
-    const why = trouble(), name = own ? (unseen ? '???' : title(secret(own).name)) : two() ? `${title(species(s.a).name)} + ${species(s.b).name}` : species(s.a).name, words = t === null && why ? why : own ? name : `${name}, ${points()} points`, wide = pen.width(words) + 16, sy = plan.id === 'tall' ? 184 : 17;
+    const why = trouble(), name = own ? (unseen ? '???' : title(secret(own).name)) : two() ? `${title(species(s.a).name)} + ${species(s.b).name}` : species(s.a).name, words = t === null && why ? why : own ? name : Object.keys(lost()).length ? `${name}: too many points` : `${name}, ${points()} points`, wide = pen.width(words) + 16, sy = plan.id === 'tall' ? 184 : 17;
     pen.slab([x - wide / 2, sy, wide, 13], INK, 5); pen.text(words, x, sy + 2.6, why && t === null ? '#ff9a8c' : CREAM, { align: 'middle' });
     const ready = t !== null && t >= 16, label = ready || !two() ? 'begin' : 'Unholy Union', look = ready || !two() ? skin('#b8651b', '#6e3a0e') : skin('#54418a', '#33265c'), shut = Boolean(why) || (t !== null && !ready), f = button(plan.go, look, { shut, over: s.over === 'go' });
     pen.text(label, x, f[1] + f[3] / 2 - 3.6, shut ? '#b4bcc9' : '#ffffff', { align: 'middle', edge: shut ? '#171b23' : edgeOf(look) }); zone(plan.go, title(label), shut ? null : () => { if (ready || !two()) { s.born = null; if (own) s.met = true; } else { s.born = calm.matches ? 16 : 0; if (own && calm.matches) s.met = true; } }, { key: 'go' });
@@ -116,11 +118,10 @@ export const lab = main => {
     const low = plan.h - (tall ? 33 : 19), turn = (kin, words, bx, to) => { const box = [bx, low, 62, tall ? 30 : 17], c = chip(box, { title: '', label: words, kin, press: to ? { kind: 'skip' } : null }); paintChip(pen, c, to && s.over === words ? 'over' : 'none'); zone(box, words, to, { key: words }); };
     turn('done', 'Done', x, () => { s.open = null; }); pen.text('done', x + 31, low + (tall ? 10 : 3.6), '#ffffff', { align: 'middle', edge: '#2a1808' }); if (pages > 1) { turn('leaf back', 'Earlier animals', plan.w - x - 127, s.page > 0 ? () => { s.page--; } : null); turn('leaf on', 'More animals', plan.w - x - 63, s.page < pages - 1 ? () => { s.page++; } : null); }
   };
-  const paintLocked = () => { const { x } = plan.mid, y = plan.id === 'tall' ? 330 : 172; pen.slab([x - 104, y, 208, 40], INK, 8); pen.slab([x - 103, y + 1, 206, 38], CREAM, 7); pen.text('the lab has no power', x, y + 8, DARK, { align: 'middle' }); pen.text('beat a mutated boss to turn it on', x, y + 22, '#8f5710', { align: 'middle', room: 190 }); };
   const render = () => {
-    if (!pen) return; const g = pen.context, lit = s.shown === 'locked' ? false : two() ? true : 'a', key = `${plan.id} ${lit}`; rooms[key] ??= roomOf(plan, lit); zones = []; pen.clear(); g.imageSmoothingEnabled = false; g.drawImage(rooms[key], 0, 0);
+    if (!pen) return; const g = pen.context, lit = two() ? true : 'a', key = `${plan.id} ${lit}`; rooms[key] ??= roomOf(plan, lit); zones = []; pen.clear(); g.imageSmoothingEnabled = false; g.drawImage(rooms[key], 0, 0);
     paintHeader(pen, { place: 'lab', step: 0, quiet: { sound: false, music: false }, settings: true, dna: null }); paintPod('a'); paintPod('b');
-    if (s.shown === 'locked') paintLocked(); else { paintMiddle(); if (s.open) paintList(); else { PARTS.forEach(paintRow); paintGifts(); } }
+    paintMiddle(); if (s.open) paintList(); else { PARTS.forEach(paintRow); paintGifts(); }
     if (!s.open) { const look = skin('#9a6636', '#4e3017'), f = button(plan.back, look, { over: s.over === 'back' }); pen.text('back', f[0] + f[2] / 2, f[1] + f[3] / 2 - 3.4, '#ffffff', { align: 'middle', edge: edgeOf(look), size: .85 }); zone(plan.back, 'Back (does nothing here)', () => {}, { key: 'back' }); }
   };
   // real buttons over the picture, so keyboard and touch work as in the game
@@ -129,11 +130,11 @@ export const lab = main => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   // ---- around it: which moment to look at
-  const VIEWS = [['cross', 'Two animals', () => { s.a = 'lion'; s.b = 'boar'; s.from = { head: 'a', body: 'b', legs: 'b', tail: 'a' }; s.gift = 'a'; s.shown = 'cross'; }], ['special', 'A special cross', () => { s.a = 'dog'; s.b = 'wolf'; s.from = { head: 'b', body: 'b', legs: 'a', tail: 'a' }; s.shown = 'cross'; s.met = false; }], ['strong', 'Too strong', () => { s.a = 'mammoth'; s.b = 'smilodon'; s.from = { head: 'b', body: 'a', legs: 'b', tail: 'b' }; s.gift = 'b'; s.shown = 'cross'; }], ['one', 'One animal', () => { s.a = 'grizzly'; s.shown = 'one'; }], ['pick', 'Choosing an animal', () => { s.a = 'lion'; s.b = 'boar'; s.from = { head: 'a', body: 'b', legs: 'b', tail: 'a' }; s.shown = 'cross'; s.open = 'b'; }], ['locked', 'Before you unlock it', () => { s.shown = 'locked'; }]];
+  const VIEWS = [['cross', 'Two animals', () => { s.a = 'lion'; s.b = 'boar'; s.from = { head: 'a', body: 'b', legs: 'b', tail: 'a' }; s.gift = 'a'; s.shown = 'cross'; }], ['special', 'A special cross', () => { s.a = 'dog'; s.b = 'wolf'; s.from = { head: 'b', body: 'b', legs: 'a', tail: 'a' }; s.shown = 'cross'; s.met = false; }], ['strong', 'Too many points', () => { s.a = 'mammoth'; s.b = 'smilodon'; s.from = { head: 'b', body: 'a', legs: 'b', tail: 'b' }; s.gift = 'b'; s.shown = 'cross'; }], ['one', 'One animal', () => { s.a = 'grizzly'; s.shown = 'one'; }], ['pick', 'Choosing an animal', () => { s.a = 'lion'; s.b = 'boar'; s.from = { head: 'a', body: 'b', legs: 'b', tail: 'a' }; s.shown = 'cross'; s.open = 'b'; }], ['locked', 'Before you unlock it', () => { s.shown = 'locked'; }]];
   const row = el('div', { className: 'fixrow' }), foot = el('div', { className: 'fixfoot' }), shape = el('button', { className: 'side', textContent: 'On a phone', onclick: () => { s.phone = !s.phone; fit(); tell(); } });
   const tell = () => { shape.setAttribute('aria-pressed', Boolean(s.phone)); };
   row.append(...VIEWS.map(([, textContent, go]) => el('button', { textContent, onclick: () => { s.open = null; s.born = null; go(); mended(); save(); render(); lay(); } })), shape);
-  foot.append(ask('lab-pods', 'the lab', 'The lab with two pods'));
+  foot.append(el('p', { className: 'labnote', textContent: 'A cross with too many points loses them one at a time from its highest number, shown in red. How many is too many is still being tested.' }), ask('lab-pods', 'the lab', 'The lab with two pods'));
   const root = el('section', { className: 'fix labpage' }, row, stage, foot); main.append(root);
   const fit = () => { const narrow = s.phone || innerWidth < 620, next = narrow ? TALL : WIDE; const width = stage.parentElement.clientWidth, height = Math.max(260, innerHeight - (narrow && innerWidth < 620 ? 0 : 236)), wide = Math.min(width, height * next.w / next.h, narrow ? 460 : Infinity) || 300, full = innerWidth < 620 ? width : wide; stage.style.width = `${full}px`; stage.style.aspectRatio = `${next.w}/${next.h}`; if (plan !== next) { plan = next; pen = new Pen(canvas, plan.w, plan.h); laid = ''; } pen.fit(Math.max(2, Math.round(full * devicePixelRatio / plan.w))); render(); lay(); };
   addEventListener('resize', fit); fit(); tell();

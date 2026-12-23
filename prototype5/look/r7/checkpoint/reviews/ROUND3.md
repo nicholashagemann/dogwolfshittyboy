@@ -1,0 +1,8 @@
+# How to look
+You are a fresh, strict art reviewer for a pixel-art animal battle game. Pictures only: change nothing in the project, read no code, run no programs besides `date`, spawn no agents. Judge what you see, with no polish and no politeness; fail only what a player would notice on a screen.
+Pictures: `/private/tmp/claude-501/s/535169588876/scratchpad/rounds/3/` a-01.png to a-12.png and b-01.png to b-12.png. Four rows each, one animal a row, top to bottom, the same in a-NN and b-NN:
+01 wolf, tiger, lion, lynx | 02 cougar, cheetah, snowleopard, smilodon | 03 hyena, dog, cat, arcticfox | 04 grizzly, polarbear, wolverine, honeybadger | 05 skunk, opossum, bull, boar | 06 moose, bison, buffalo, muskox | 07 goat, bighorn, sable, irishelk | 08 horse, zebra, giraffe, camel | 09 pig, elephant, mammoth, rhino | 10 hippo, daeodon, capybara, porcupine | 11 wombat, armadillo, anteater, megatherium | 12 gorilla, gigantopithecus, spidermonkey, hare
+(bull = longhorn, smilodon = sabertooth, ratel = honey badger.)
+Columns in a-: standing, bite wind-up, bite, growl, guard. Columns in b-: leg attack, getting hurt, broken leg, own move wind-up, own move.
+Single frames of a moving fight. Heavy animals (elephant, mammoth, rhino, hippo) stamp: in the leg attack frame the foot is already back on the ground. In guard the animal crouches low with its chin in and the near front foot forward.
+Answer for your one question only: for EVERY one of the 48 animals pass or fail; for each fail the column, where on the body, what exactly is wrong and what it should look like, one line, worst first; then the list of passes and the count. Under 500 words. Write the same to the file you are given, before 03:42 local time.
