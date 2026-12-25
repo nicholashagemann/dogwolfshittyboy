@@ -5,7 +5,7 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 const many = (before, ids) => ids.split(' ').map(id => before + id);
 const CROSSES = { loudmouth: 'Loudmouth', zen: 'Zen', ego: 'Big ego', stampede: 'Stampede', minotaur: 'Minotaur', awakening: 'Rude awakening', blur: 'Blur, half and half', blurB: 'Blur, hare legs', blurC: 'Blur, cheetah legs', juggernaut: 'Juggernaut', highhorse: 'High horse', ninetails: 'Nine tails', unbreakable: 'Unbreakable', undying: 'Undying', reaper: 'Reaper', stink: 'Stink bomb', eyes: 'Dead eye', devil: 'Devil horns', headbanger: 'Headbanger', hogzilla: 'Hogzilla', evergreen: 'Evergreen', bone: 'Bone eater', fortress: 'Fortress', phantom: 'Phantom stripes', ghost: 'Ghost saber', dogwolf: 'Dogwolf' };
 // The big one has a line for each of its pages.
-const FIRST = { href: '#patterns-crosses', picture: 'crosses', name: 'Special crosses', text: 'All 24, today beside new, Blur in three versions. New this round: broken legs, faces in pain, and attacks.',
+const FIRST = { href: '#patterns-crosses', picture: 'crosses', name: 'Special crosses', text: 'All 24, today beside new, Blur in three versions. Second round: markings, eyes, claws and wounds.',
   pages: Object.entries(CROSSES).map(([id, name]) => ({ href: `#patterns-crosses-${id}`, name, ids: [`redrawn-${id}`] })) };
 const THEN = [
   { href: '#patterns-faces', picture: 'patterns', name: 'Redrawn animals', text: 'What came back in many of your notes, redrawn on every animal. Eight pages.', ids: many('pattern-', 'faces markings hooves necks guard hurt legs stuck') },
