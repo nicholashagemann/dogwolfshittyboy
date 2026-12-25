@@ -117,7 +117,7 @@ check('after a win you can also retreat, which says what it costs, and escape do
 
 const arrowKeys = (parents: readonly SpeciesId[]) => {
   const { buttons } = pointing();
-  const { widgets } = pageFor({ ...newGame(1), scene: { at: 'lab', parents } }, { ...UNDECIDED, pod: 0, leaf: 1 }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' });
+  const { widgets } = pageFor({ ...newGame(1), scene: { at: 'lab', parents } }, { ...UNDECIDED, lab: true, pod: 0, leaf: 1 }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' });
   buttons.show(widgets.flatMap((widget) => ('press' in widget ? [widget] : [])), 2);
   return [buttons.forKey('ArrowLeft'), buttons.forKey('ArrowRight')];
 };
@@ -128,7 +128,7 @@ check('the arrow keys turn the page of animals, and do nothing when they all fit
 check('in the lab the key 1 joins two animals, and then begins', () => {
   const { buttons } = pointing();
   const keyed = (made: boolean) => {
-    const { widgets } = pageFor({ ...newGame(1), mixing: true, scene: { at: 'lab', parents: STARTERS } }, { ...UNDECIDED, parents: ['dog', 'pig'], made }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '', brew: 16 });
+    const { widgets } = pageFor({ ...newGame(1), mixing: true, scene: { at: 'lab', parents: STARTERS } }, { ...UNDECIDED, lab: true, parents: ['dog', 'pig'], made }, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '', brew: 16 });
     buttons.show(widgets.flatMap((widget) => ('press' in widget ? [widget] : [])), 2);
     return [buttons.forKey('1')?.kind, buttons.forKey('2')];
   };
@@ -155,7 +155,7 @@ check('whoever plays by keyboard keeps the place on a new page, but never lands 
 });
 const openLab = (choice: Choice) => pageFor({ ...newGame(1), mixing: true, scene: { at: 'lab', parents: STARTERS } }, choice, { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' }).widgets.flatMap((widget) => ('press' in widget ? [widget] : []));
 check('an animal picked by keyboard leaves the focus on the pod it went into', () => {
-  const open: Choice = { ...UNDECIDED, pod: 1 };
+  const open: Choice = { ...UNDECIDED, lab: true, pod: 1 };
   const pig = openLab(open).findIndex((each) => 'title' in each && each.title === 'pig' && each.kind === 'chip');
   assert.equal(focusAfter(true, openLab(open), pig, openLab(lean({ kind: 'parent', id: 'pig' }, open))), 'pig, choose another animal');
 });

@@ -8,10 +8,10 @@ import type { Of, Widget } from './widgets.ts';
 
 // An animal's six numbers as a shape, and two of them on top of each other to compare.
 export type Rated = Pick<Fighter, 'creature'> & Partial<Pick<Fighter, 'mods'>>; // mods: what calls did to them in this fight
-const ring = (cx: number, cy: number, radius: (i: number) => number): (readonly [number, number])[] =>
+export const ring = (cx: number, cy: number, radius: (i: number) => number): (readonly [number, number])[] =>
   STATS.map((_, i) => [cx + Math.sin((i / 6) * Math.PI * 2) * radius(i), cy - Math.cos((i / 6) * Math.PI * 2) * radius(i)]);
 
-const trace = ({ context }: Pen, points: readonly (readonly [number, number])[], stroke: string, fill: string): void => {
+export const trace = ({ context }: Pen, points: readonly (readonly [number, number])[], stroke: string, fill: string): void => {
   context.beginPath();
   for (const [x, y] of points) context.lineTo(x, y);
   context.closePath();
@@ -29,7 +29,7 @@ export const EDGE = 5 * STEP;
 export const FARTHEST = 7.3 * STEP;
 export const cornersOf = ({ creature, mods }: Rated): number[] => STATS.map((name) => Math.min(FARTHEST, Math.max(0, statOf(creature, name) + (mods?.[name] ?? 0)) * STEP));
 
-const INKS = [['#1f7a3d', 'rgba(63,186,106,.55)'], ['#a81f3c', 'rgba(226,61,91,.4)']] as const;
+export const INKS = [['#1f7a3d', 'rgba(63,186,106,.55)'], ['#a81f3c', 'rgba(226,61,91,.4)']] as const;
 // Whose shape is whose: each name on its own side, in the colour of its shape.
 const paintRivals = (pen: Pen, [mine, theirs]: readonly Rated[], x: number, y: number): void => {
   if (mine === undefined || theirs === undefined) return;

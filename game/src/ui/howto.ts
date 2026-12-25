@@ -77,8 +77,8 @@ const carried = (): string => {
   return `T${shares.slice(1, -1).reduce((all, share) => `${all}, ${share}`, shares[0] ?? '').slice(1)} and ${shares.at(-1) ?? ''}.`;
 };
 const union = (): Sheet => ({ title: `The lab and the ${CROSSING}`, notes: [
-  { lesson: 'pods', title: 'Two animals in one', words: 'Once you have beaten a mutated boss, the second pod works too. Put an animal in each pod. Then choose which one gives the head, the body, the legs and the tail. Each must give at least one part.' },
-  { lesson: 'parts', title: 'What each part brings', words: `${carried()} The numbers in the middle are those of the new animal.` },
+  { lesson: 'pods', title: 'Two animals in one', words: `Once you have beaten a mutated boss, the ${CROSSING} button on the start page takes you to the lab. Put an animal in each pod. Then choose which one gives the head, the body, the legs and the tail. Each must give at least one part.` },
+  { lesson: 'parts', title: 'What each part brings', words: `${carried()} The hexagon in the middle shows the numbers of the new animal.` },
   { lesson: 'gift', title: 'One ability', words: 'You choose the ability of one parent. If it is a move, the new animal needs the part that does it. A cat never passes on its nine lives. Some pairs make a special animal. It has its own numbers and its own ability, whichever parts you choose.' },
   { lesson: 'limit', title: 'Too many points', words: 'If the six numbers of the new animal add up to too much, it loses points from the highest ones. The loss is shown in red.' },
 ] });

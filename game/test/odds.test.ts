@@ -99,17 +99,20 @@ check('pointing at a name on the hexagon says what that number is for', () => {
   assert.deepEqual(hints.map(([label]) => label), STATS.map((stat) => `${stat} ${species('dog').stats[stat]}`)); // the number is read out too
   assert.ok(new Set(hints.map(([, hint]) => hint)).size === 6 && hints.every(([, hint = '']) => hint.length > 5 && hint.length <= 90));
 });
-check('pointing at a part in the lab says what each of its numbers is for, in one line beside the buttons at the bottom', () => {
+check('in the lab a part says which numbers it brings and a name on a hexagon what the number is for, in one line beside the buttons at the bottom', () => {
   const lab = { ...newGame(1), mixing: true };
   for (const parents of [['dog', 'dog'], ['dog', 'pig'], ['dog', 'cat']] as const) {
-    const { widgets } = pageFor(lab, { ...UNDECIDED, parents }, STILL);
+    const { widgets } = pageFor(lab, { ...UNDECIDED, lab: true, parents }, STILL);
     const parts = widgets.flatMap((widget) => (widget.kind === 'part' ? [widget] : []));
-    assert.equal(parts.length, parents[0] === parents[1] ? 4 : 8);
-    for (const { part, hint } of parts) {
-      for (const stat of CARRIES[part]) assert.ok(hint.includes(`${stat}: ${MEANS[stat]}`), `${part}: ${hint}`);
+    assert.equal(parts.length, parents[0] === parents[1] ? 0 : 8);
+    for (const { part, id, hint } of parts) assert.equal(hint, CARRIES[part].map((stat) => `${stat} ${species(id).stats[stat]}`).join(' and '));
+    const names = widgets.flatMap((widget) => (widget.kind === 'spot' ? [widget] : []));
+    assert.equal(names.length, parents[0] === parents[1] ? 6 : 18);
+    for (const { label, hint } of names) assert.equal(hint, STATS.filter((stat) => label.startsWith(stat)).map((stat) => MEANS[stat]).join());
+    for (const { label, hint } of [...parts, ...names]) {
       const right = Math.max(...widgets.flatMap((widget) => (widget.kind === 'chip' && widget.box[1] > 250 ? [widget.box[0] + widget.box[2]] : [])));
       const words = widgets.find((widget) => widget.kind === 'words');
-      assert.ok(words !== undefined && words.x - widthOf(spoken(hint)) / 2 - 8 > right, `${part}: ${widthOf(spoken(hint))}`);
+      assert.ok(words !== undefined && words.x - widthOf(spoken(hint)) / 2 - 8 > right, `${label}: ${widthOf(spoken(hint))}`);
     }
   }
 });

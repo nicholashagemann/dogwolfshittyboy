@@ -12,6 +12,7 @@ import type { AreaId } from '../rules/species.ts';
 import { fightPage } from './duel.ts';
 import { deskPage, NAMELESS } from './desk.ts';
 import { labPage } from './lab.ts';
+import { startPage } from './start.ts';
 import { gainOf, healing, priceOf } from './spoils.ts';
 import { standsOf } from '../rules/lives.ts';
 import { canRally } from '../rules/shop.ts';
@@ -148,11 +149,15 @@ export const mealPage = (scene: At<'spoils'>, zoom: number): Page => ({
   ...whereabouts(scene), zoom, beasts: [], alt: `${titleOf(scene.self.creature)} is eating`, widgets: cards([{ icon: 'skip', title: 'skip', press: { kind: 'skip' } }]),
 });
 
+const beforeLife = (game: Game, scene: At<'lab'>, choice: Choice, showing: Showing): Page => {
+  if (choice.bragging > 0) return bragPage(game, choice.bragging, showing);
+  return choice.lab ? labPage(game, scene, choice, showing) : startPage(game, scene, choice, showing);
+};
 export const pageFor = (game: Game, choice: Choice, showing: Showing): Page => {
   const { scene } = game;
   if (choice.desk !== 'shut' && choice.desk !== 'record') return deskPage(choice.desk, showing, choice.sheet);
   switch (scene.at) {
-    case 'lab': return choice.bragging > 0 ? bragPage(game, choice.bragging, showing) : labPage(game, scene, choice, showing);
+    case 'lab': return beforeLife(game, scene, choice, showing);
     case 'map': return mapPage(game, scene, showing);
     case 'fight': return fightPage(game, scene, choice, showing);
     case 'spoils': return spoilsPage(game, scene, showing);

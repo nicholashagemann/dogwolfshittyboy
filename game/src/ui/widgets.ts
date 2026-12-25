@@ -11,6 +11,7 @@ import { CREAM, GOLD, INK, STAGE } from './brush.ts';
 import type { Effect } from './facts.ts';
 import type { CoverId } from './covers.ts';
 import { pictureOf, rgbOf } from './dots.ts';
+import { paintHexagon } from './hexagon.ts';
 import type { Icon } from './icons.ts';
 import { paintChart } from './chart.ts';
 import type { Rated } from './chart.ts';
@@ -22,7 +23,7 @@ import type { Pen } from './pen.ts';
 import { paintCard, paintChip } from './controls.ts';
 import { MOODS } from './pill.ts';
 import type { Touch } from './pill.ts';
-import { paintGift, paintGiftLabel, paintPart, paintSign, paintSum } from './crossrow.ts';
+import { paintGift, paintGiftLabel, paintPart, paintSign } from './crossrow.ts';
 import { paintPodCross } from './making.ts';
 import { paintPod } from './pods.ts';
 import { paintSheet } from './sheet.ts';
@@ -35,6 +36,7 @@ export type Lean =
   | { readonly kind: 'compare' }
   | { readonly kind: 'brag'; readonly page: number }
   | { readonly kind: 'parent'; readonly id: SpeciesId }
+  | { readonly kind: 'lab'; readonly open: boolean } // from the start page into it, and back
   | { readonly kind: 'pod'; readonly side: Give | null } // opens the list of animals for it, or shuts it
   | { readonly kind: 'alone' } // empties the second pod
   | { readonly kind: 'give'; readonly part: Part; readonly side: Give }
@@ -84,8 +86,8 @@ export type Widget =
   // the lab
   | (Pressable & { readonly kind: 'pod'; readonly side: Give; readonly id: SpeciesId | null; readonly sure: boolean; readonly open: boolean; readonly power: boolean; readonly drained: number; readonly mix: Readonly<Record<Part, Give>> | null; readonly tick: number; readonly scale: number }) // sure: picked, not only pointed at
   | (Pressable & { readonly kind: 'sign'; readonly id: SpeciesId | null; readonly power: boolean; readonly title: string })
-  | (Pressable & { readonly kind: 'part'; readonly part: Part; readonly side: Give; readonly id: SpeciesId; readonly stats: readonly (readonly [Stat, number])[] | null; readonly lost: Partial<Record<Stat, number>> }) // null: a special cross takes no numbers from its parents
-  | { readonly kind: 'sum'; readonly box: Box; readonly part: Part; readonly now: readonly { readonly stat: Stat; readonly value: number; readonly lost: number }[] | null }
+  | (Pressable & { readonly kind: 'part'; readonly part: Part; readonly side: Give; readonly id: SpeciesId })
+  | { readonly kind: 'hexagon'; readonly x: number; readonly y: number; readonly creature: Creature; readonly unseen: boolean; readonly lost: Readonly<Partial<Record<Stat, number>>> }
   | (Pressable & { readonly kind: 'gift'; readonly side: Give | null; readonly name: string; readonly text: string; readonly lacks: boolean })
   | { readonly kind: 'between'; readonly box: Box; readonly choose: boolean } // the two abilities
   | { readonly kind: 'cross'; readonly creature: Creature; readonly unseen: boolean; readonly brew: number | null; readonly words: string; readonly trouble: boolean; readonly tick: number }
@@ -158,15 +160,15 @@ const paintWords = (pen: Pen, widget: Of<'words'>): void => {
   for (const [i, line] of lines.entries()) pen.text(line, widget.x, box[1] + 4 + i * 9, CREAM, { align: 'middle', room, raw: i > 0 });
 };
 
-type InLab = Of<'pod' | 'sign' | 'part' | 'sum' | 'gift' | 'between' | 'cross' | 'board'>;
-const LAB_KINDS: readonly string[] = ['pod', 'sign', 'part', 'sum', 'gift', 'between', 'cross', 'board'] satisfies readonly InLab['kind'][];
+type InLab = Of<'pod' | 'sign' | 'part' | 'hexagon' | 'gift' | 'between' | 'cross' | 'board'>;
+const LAB_KINDS: readonly string[] = ['pod', 'sign', 'part', 'hexagon', 'gift', 'between', 'cross', 'board'] satisfies readonly InLab['kind'][];
 const isInLab = (widget: Widget): widget is InLab => LAB_KINDS.includes(widget.kind);
 const paintInLab = (pen: Pen, widget: InLab, touch: Touch): void => {
   switch (widget.kind) {
     case 'pod': { paintPod(pen, widget, touch); break; }
     case 'sign': { paintSign(pen, widget, touch); break; }
     case 'part': { paintPart(pen, widget, touch); break; }
-    case 'sum': { paintSum(pen, widget); break; }
+    case 'hexagon': { paintHexagon(pen, widget); break; }
     case 'gift': { paintGift(pen, widget, touch); break; }
     case 'between': { paintGiftLabel(pen, widget.box, widget.choose); break; }
     case 'cross': { paintPodCross(pen, widget); break; }

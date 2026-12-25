@@ -8,11 +8,11 @@ import type { Part } from '../rules/moves.ts';
 import { secret } from '../rules/secrets.ts';
 import { AREA_IDS, species, STARTERS, STATS } from '../rules/species.ts';
 import type { SpeciesId, Stat } from '../rules/species.ts';
-import { MEANS } from './chart.ts';
 import { abilityWords } from './facts.ts';
 import { counted } from './points.ts';
 import { crossIn, pickedFor } from './cross.ts';
 import type { Picked } from './cross.ts';
+import { hexagonAt } from './hexagon.ts';
 import { homeOf, originOf } from './home.ts';
 import { CROSSING } from './news.ts';
 import { chip, picking } from './page.ts';
@@ -22,7 +22,7 @@ import { drainedAt } from './making.ts';
 import { scaleOf } from './pods.ts';
 import type { Herd, Widget } from './widgets.ts';
 
-// Where a life begins: a pod for each parent, the cross between them, and under it who gives which part and which ability.
+// Behind its button on the start page: a pod for each parent, the cross between them, the numbers of all three, who gives which part and which ability.
 const SIDES: readonly Give[] = [0, 1];
 const MADE = 16; // steps until two animals have become one
 const PODS = [[8, 30, 117, 104], [356, 30, 117, 104]] as const;
@@ -122,27 +122,23 @@ const listOf = ({ lab, choice, showing }: Lab, side: Give): Widget[] => {
 };
 
 // ---------- who gives what ----------
-const statsOf = (id: SpeciesId, part: Part): readonly (readonly [(typeof STATS)[number], number])[] => {
-  const { line } = lineOf(purebred(id));
-  return CARRIES[part].map((stat) => [stat, line[stat]] as const);
-};
 const told = (stat: Stat, value: number, lost = 0): string => `${stat} ${value}${lost > 0 ? `, ${lost} lost` : ''}`;
-const shareOf = ({ choice }: Lab, { cross, lost }: Seen, part: Part, [side, y]: readonly [Give, number]): Widget => {
+const shareOf = ({ choice }: Lab, { cross }: Seen, part: Part, [side, y]: readonly [Give, number]): Widget => {
   const id = choice.parents[side];
-  const own = statsOf(id, part);
-  const isPlain = cross.hidden === null || !cross.paired; // a special cross has numbers of its own
-  const on = !cross.paired || choice.mix[part] === side;
-  const gone = on ? lost : {};
-  const says = isPlain ? `: ${own.map(([stat, value]) => told(stat, value, gone[stat])).join(', ')}` : '';
-  return { kind: 'part', part, side, id, box: [side === 0 ? 6 : 286, y, 188, 16], stats: isPlain ? own : null, lost: gone, on, label: `${part} of the ${species(id).name}${says}`, hint: CARRIES[part].map((stat) => `${stat}: ${MEANS[stat]}`).join('; '), press: cross.paired ? { kind: 'give', part, side } : null };
+  const { line } = lineOf(purebred(id));
+  const brings = cross.hidden === null ? CARRIES[part].map((stat) => told(stat, line[stat])).join(' and ') : ''; // a special cross has numbers of its own
+  return { kind: 'part', part, side, id, box: [side === 0 ? 127 : 303, y, 50, 16], on: choice.mix[part] === side, label: `${part} of the ${species(id).name}${brings === '' ? '' : `: ${brings}`}`, hint: brings, press: { kind: 'give', part, side } };
 };
-const rowOf = (all: Lab, now: Seen, part: Part, i: number): Widget[] => {
-  const y = 159 + i * 17;
+// Under each pod the numbers of the animal in it, and between them those of the cross.
+const MIDDLE = 192.5;
+const hexagonsOf = ({ choice }: Lab, { cross, creature, unseen, lost }: Seen): Widget[] => {
+  const [first, second] = choice.parents.map((id) => ({ creature: born(purebred(id)), unseen: false, lost: {} }));
   return [
-    ...(now.cross.paired ? SIDES : [0 as const]).map((side) => shareOf(all, now, part, [side, y])),
-    { kind: 'sum', part, box: [197, y, 86, 15], now: now.unseen ? null : CARRIES[part].map((stat) => ({ stat, value: now.line[stat], lost: now.lost[stat] ?? 0 })) },
+    ...(first === undefined ? [] : hexagonAt(65, MIDDLE, first)),
+    ...(cross.paired && second !== undefined ? [...hexagonAt(240, MIDDLE, { creature, unseen, lost }), ...hexagonAt(415, MIDDLE, second)] : []),
   ];
 };
+const sharesOf = (all: Lab, now: Seen): Widget[] => (now.cross.paired ? PARTS.flatMap((part, i) => SIDES.map((side) => shareOf(all, now, part, [side, 159 + i * 17]))) : []);
 const GIFTS = [[6, 228, 188, 26], [286, 228, 188, 26]] as const;
 const ALL = [6, 228, 468, 26] as const; // where there is only one, it has room for every word
 const LONG = 65; // letters that fit into half of it
@@ -188,20 +184,21 @@ const altFor = ({ cross: { trouble }, unseen, line, lost }: Seen, words: string)
   return `lab, ${spoken(words)}. ${STATS.map((stat) => told(stat, line[stat], lost[stat])).join(', ')}`;
 };
 const footOf = ({ game }: Lab): Widget[] => [
-  chip([6, 256, 62, 13], { title: 'brags', label: `brags, ${counted(game.found.length, 'achievement')}`, press: { kind: 'brag', page: 1 } }),
-  chip([70, 256, 62, 13], { title: 'record', hint: 'your best run, and what kills you', press: { kind: 'desk', to: 'record' } }),
-  chip([134, 256, 62, 13], { title: 'how to play', press: { kind: 'desk', to: 'howto' } }),
+  chip([6, 256, 44, 13], { title: 'back', hint: 'to the start page', press: { kind: 'lab', open: false } }),
+  chip([52, 256, 44, 13], { title: 'brags', label: `brags, ${counted(game.found.length, 'achievement')}`, press: { kind: 'brag', page: 1 } }),
+  chip([98, 256, 46, 13], { title: 'record', hint: 'your best run, and what kills you', press: { kind: 'desk', to: 'record' } }),
+  chip([146, 256, 62, 13], { title: 'how to play', press: { kind: 'desk', to: 'howto' } }),
 ];
 export const labPage = (game: Game, lab: At<'lab'>, choice: Choice, showing: Showing): Page => {
   const all: Lab = { game, lab, choice, showing };
   const now = seen(all);
   const words = wordsFor(all, now);
   return {
-    place: 'lab', step: 0, scene: homeOf(game), zoom: 1, beasts: [], alt: altFor(now, words),
+    place: 'lab', step: 0, scene: homeOf(game, choice), zoom: 1, beasts: [], alt: altFor(now, words),
     widgets: [
       ...podsOf(all, now),
       { kind: 'cross', creature: now.creature, unseen: now.unseen, brew: now.brew, words, trouble: now.cross.trouble !== '', tick: showing.tick },
-      ...(choice.pod === null ? [goOf(now), ...PARTS.flatMap((part, i) => rowOf(all, now, part, i)), ...giftsOf(all, now), ...footOf(all), { kind: 'words', x: 338, y: 254, words: showing.caption } as const] : listOf(all, choice.pod)),
+      ...(choice.pod === null ? [goOf(now), ...hexagonsOf(all, now), ...sharesOf(all, now), ...giftsOf(all, now), ...footOf(all), { kind: 'words', x: 346, y: 254, words: showing.caption } as const] : listOf(all, choice.pod)),
     ],
   };
 };

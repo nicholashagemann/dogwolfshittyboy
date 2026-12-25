@@ -47,7 +47,7 @@ check('a trait or a special cross has no card for a special move, and its name s
   }
 });
 
-const labWith = (parents: Choice['parents'], found: Game['found']): readonly Widget[] => pageFor({ ...newGame(1), mixing: true, found }, { ...UNDECIDED, parents }, STILL).widgets;
+const labWith = (parents: Choice['parents'], found: Game['found']): readonly Widget[] => pageFor({ ...newGame(1), mixing: true, found }, { ...UNDECIDED, lab: true, parents }, STILL).widgets;
 const gifts = (widgets: readonly Widget[]) => widgets.flatMap((widget) => (widget.kind === 'gift' ? [{ name: widget.name, text: widget.text, press: widget.press }] : []));
 check('in the lab the ability of a special pair is a mystery until it is made, and is the only one', () => {
   assert.deepEqual(gifts(labWith(['dog', 'wolf'], [])), [{ name: '???', text: 'an ability of its own', press: null }]);

@@ -23,7 +23,7 @@ const placeIn = (next: readonly Button[], was: Button | undefined, keyed: boolea
   if (was === undefined) return -1;
   const same = next.findIndex((each) => titleOf(each) === titleOf(was));
   if (same >= 0 || !keyed) return same;
-  const back = next.findIndex((each) => nameOf(each) === 'back');
+  const back = next.findIndex((each) => each.kind === 'card' && nameOf(each) === 'back'); // not the small one that leaves the lab
   return back >= 0 || nameOf(was) === '' ? back : next.findIndex((each) => nameOf(each) === nameOf(was));
 };
 // Only what stays chosen or stays on is said to be pressed or not. The cards for the sound say so in their own words.

@@ -24,6 +24,7 @@ const inLab = (what: InLab, choice: Choice): Choice => {
 export const lean = (what: Lean, choice: Choice): Choice => {
   if (isInLab(what)) return inLab(what, choice);
   switch (what.kind) {
+    case 'lab': return { ...choice, lab: what.open, pod: null, made: false, leaf: null };
     case 'aim': return { ...choice, aim: what.part };
     case 'focus': return { ...choice, focus: !choice.focus };
     case 'compare': return { ...choice, compare: !choice.compare };

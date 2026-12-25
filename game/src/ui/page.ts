@@ -23,15 +23,16 @@ import type { Cover, Gene, Herd, Kin, Odds, Origin, Pips, Press, Widget, Wound }
 
 // What you are leaning toward before you commit. None of it changes the game.
 export type Desk = 'shut' | 'open' | 'sure' | 'rename' | 'forget' | 'record' | 'howto'; // the settings, their questions, your records and how to play
-export type Choice = { readonly aim: Part; readonly focus: boolean; readonly compare: boolean; readonly bragging: number; readonly parents: readonly [SpeciesId, SpeciesId]; readonly mix: Readonly<Record<Part, Give>>; readonly ability: Give; readonly pod: Give | null; readonly made: boolean; readonly herd: Herd; readonly leaf: number | null; readonly sheet: number; readonly desk: Desk };
-export const UNDECIDED: Choice = { aim: 'body', focus: false, compare: false, bragging: 0, parents: ['dog', 'dog'], mix: { head: 0, body: 1, legs: 1, tail: 0 }, ability: 0, pod: null, made: false, herd: 'all', leaf: null, desk: 'shut', sheet: 0 };
+export type Choice = { readonly aim: Part; readonly focus: boolean; readonly compare: boolean; readonly bragging: number; readonly parents: readonly [SpeciesId, SpeciesId]; readonly mix: Readonly<Record<Part, Give>>; readonly ability: Give; readonly lab: boolean; readonly pod: Give | null; readonly made: boolean; readonly herd: Herd; readonly leaf: number | null; readonly sheet: number; readonly desk: Desk };
+export const UNDECIDED: Choice = { aim: 'body', focus: false, compare: false, bragging: 0, parents: ['dog', 'dog'], mix: { head: 0, body: 1, legs: 1, tail: 0 }, ability: 0, lab: false, pod: null, made: false, herd: 'all', leaf: null, desk: 'shut', sheet: 0 };
 
 // You keep aiming where you aimed last, until that part breaks. Every fight starts on the body.
 export const aimAfter = (before: Scene, after: Scene, aim: Part): Part =>
   (before.at === 'fight' && after.at === 'fight' && after.fight.foe.parts[aim] > 0 ? aim : 'body');
 
-// The animal goes into the pod that is open. One animal alone is in both places: the second pod is then empty.
+// On the start page a click picks one animal. In the lab it goes into the pod that is open. One animal alone is in both places: the second pod is then empty.
 export const picking = (choice: Choice, id: SpeciesId): Choice => {
+  if (!choice.lab) return { ...choice, parents: [id, id] };
   const [first, second] = choice.parents;
   const parents = choice.pod === 1 ? [first, id] as const : [id, first === second ? id : second] as const;
   return { ...choice, parents, made: choice.made && parents.join() === choice.parents.join() };
@@ -39,12 +40,12 @@ export const picking = (choice: Choice, id: SpeciesId): Choice => {
 
 // A new life starts as whatever you picked last. If that was only the dog, or it is gone, it starts as the first animal you beat.
 export const afresh = (choice: Choice, scene: Scene): Choice => {
-  const calm = { ...choice, pod: null, made: false, herd: 'all', leaf: null } as const;
+  const calm = { ...choice, lab: false, pod: null, made: false, herd: 'all', leaf: null } as const;
   if (scene.at !== 'lab') return calm;
   const [first, second] = choice.parents;
-  if (choice.parents.every((id) => scene.parents.includes(id)) && (first !== 'dog' || second !== 'dog')) return calm;
+  if (choice.parents.every((id) => scene.parents.includes(id)) && (first !== 'dog' || second !== 'dog')) return { ...calm, leaf: 0 };
   const id = scene.parents.find((each) => !STARTERS.includes(each)) ?? 'dog';
-  return { ...calm, parents: [id, id] };
+  return { ...calm, leaf: 0, parents: [id, id] };
 };
 
 // The controls, and under them the world: where it is, who is in it and how far back the camera stands.

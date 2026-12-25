@@ -15,7 +15,7 @@ export class Recorder extends Pen {
   }
 }
 const nothing = (): void => undefined;
-const context = { save: nothing, restore: nothing, clip: nothing, beginPath: nothing, moveTo: nothing, lineTo: nothing, closePath: nothing, fill: nothing, fillRect: nothing, translate: nothing, scale: nothing, drawImage: nothing };
+const context = { save: nothing, restore: nothing, clip: nothing, beginPath: nothing, moveTo: nothing, lineTo: nothing, closePath: nothing, fill: nothing, stroke: nothing, fillRect: nothing, translate: nothing, scale: nothing, drawImage: nothing };
 export const recorder = (): Recorder => {
   Object.assign(globalThis, { Path2D: Object, document: { createElement: () => ({ width: 0, height: 0, style: {}, getContext: () => context }) } });
   return new Recorder(document.createElement('canvas'), 480, 270);

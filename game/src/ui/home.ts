@@ -6,6 +6,7 @@ import type { Game } from '../rules/game.ts';
 import { PARTS } from '../rules/moves.ts';
 import { area, AREA_IDS } from '../rules/species.ts';
 import type { SpeciesId } from '../rules/species.ts';
+import type { Choice } from './page.ts';
 import type { Origin } from './widgets.ts';
 
 const sameGenome = (a: Genome, b: Genome): boolean => [...PARTS, 'senses' as const, 'special' as const].every((gene) => a[gene] === b[gene]);
@@ -21,8 +22,10 @@ const homeFor = (genome: Genome): PlaceId => {
   if (!sameGenome(genome, purebred(genome.body))) return 'laboratory';
   return glacierOf(genome.body) ?? (originOf(genome.body).home === 'farm' ? 'farm' : 'den');
 };
-// The lab is a place of its own, whichever animal stands in it.
-export const homeOf = ({ scene, mixing }: Pick<Game, 'scene' | 'mixing'>): PlaceId => {
-  if (scene.at === 'lab') return mixing ? 'pods' : 'pods without power';
+export const homeName = (home: PlaceId): string => home.replace(/ \d$/, ''); // all three glaciers go by one name (P)
+// Before a life begins it is the home of the animal you picked. The lab is a place of its own, whichever animal stands in it.
+export const homeOf = ({ scene, mixing }: Pick<Game, 'scene' | 'mixing'>, { lab, parents }: Pick<Choice, 'lab' | 'parents'>): PlaceId => {
+  if (scene.at === 'lab' && lab) return mixing ? 'pods' : 'pods without power';
+  if (scene.at === 'lab') return homeFor(purebred(parents[0]));
   return homeFor((scene.at === 'fight' ? scene.fight.you : scene.self).creature.genome);
 };

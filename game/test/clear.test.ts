@@ -144,8 +144,8 @@ check('statuses and changed numbers stay under the health bar, each explained, a
 const lab = (mixing: boolean, choice: Partial<Choice>) => pageFor({ ...newGame(1), mixing, scene: { at: 'lab', parents: ['dog', 'cat'] } }, { ...UNDECIDED, ...choice }, STILL).widgets;
 const titles = (widgets: readonly Widget[]): string[] => widgets.flatMap((widget) => (widget.kind === 'chip' ? [widget.title] : []));
 check('the lab has one button to begin, and the way to everything else', () => {
-  assert.deepEqual(titles(lab(false, {})), ['begin', 'brags', 'record', 'how to play']);
-  assert.deepEqual(titles(lab(true, { parents: ['dog', 'lynx'] })), ['Unholy Union', 'brags', 'record', 'how to play']);
+  assert.deepEqual(titles(lab(true, { lab: true })), ['begin', 'back', 'brags', 'record', 'how to play']);
+  assert.deepEqual(titles(lab(true, { lab: true, parents: ['dog', 'lynx'] })), ['Unholy Union', 'back', 'brags', 'record', 'how to play']);
 });
 check('achievements show every title and half of how', () => {
   const chips = [1, 2, 3].flatMap((page) => lab(false, { bragging: page })).filter((widget) => widget.kind === 'chip');

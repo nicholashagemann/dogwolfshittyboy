@@ -90,9 +90,9 @@ const fits = ({ box: [, , w, h], cover }: Covered): boolean => {
   const high = (h - 2) / DOT;
   return typeof cover === 'string' && sizeOf(artOf(cover, high)).join() === [w / DOT, high].join();
 };
-const LOW = new Map<string, CoverId>([['begin', 'begin'], ['brags', 'brags'], ['record', 'record'], ['how to play', 'howto'], ['Unholy Union', 'union']]);
+const LOW = new Map<string, CoverId>([['begin', 'begin'], ['back', 'back'], ['brags', 'brags'], ['record', 'record'], ['how to play', 'howto'], ['Unholy Union', 'union']]);
 check('a low button of the lab has its drawing only if there is one as wide and as high as the button', () => {
-  const pages = ([['dog', 'dog'], ['dog', 'cat']] as const).map((parents) => pageFor({ ...newGame(1), mixing: true }, { ...UNDECIDED, parents }, SHOWING));
+  const pages = ([['dog', 'dog'], ['dog', 'cat']] as const).map((parents) => pageFor({ ...newGame(1), mixing: true }, { ...UNDECIDED, lab: true, parents }, SHOWING));
   const low = pages.flatMap(({ widgets }) => widgets.filter((widget): widget is Of<'chip'> => widget.kind === 'chip'));
   assert.deepEqual([...new Set(low.map(({ title }) => title))], [...LOW.keys()]);
   for (const chip of low) {

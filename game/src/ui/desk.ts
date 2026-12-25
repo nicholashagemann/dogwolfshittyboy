@@ -6,7 +6,7 @@ import type { Widget } from './widgets.ts';
 // The settings, from the gear in the corner: sound, music, who is playing, and starting over. Whatever cannot be undone asks first.
 type Asked = Exclude<Desk, 'shut' | 'record'>;
 type Question = { readonly alt: string; readonly words: string; readonly list: readonly CardText[] };
-// Also true in the lab and after a win, where no life is going on: then the latest life is the one before.
+// Also true on the start page and after a win, where no life is going on: then the latest life is the one before.
 const OVER = 'if you are in a life now, it ends. You keep your achievements and the animals you beat in your latest life. Your last body is gone';
 export const NAMELESS = 'type a name first';
 const STAY = 'to the settings, nothing changes';
@@ -41,7 +41,7 @@ const ask = (desk: Exclude<Asked, 'howto'>, showing: Showing): Question => {
     case 'open': return settings(showing);
     case 'rename': return renaming(showing);
     case 'sure': return { alt: `start over? ${OVER}`, words: OVER, list: [
-      { icon: 'again', cover: 'restart', title: 'restart', press: { kind: 'restart' }, hint: 'start again in the lab' }, back('open', STAY),
+      { icon: 'again', cover: 'restart', title: 'restart', press: { kind: 'restart' }, hint: 'pick an animal and begin again' }, back('open', STAY),
     ] };
     case 'forget': return { alt: `delete ${player}?`, words: `delete ${player}? Every animal, achievement and record goes too`, list: [
       { icon: 'bin', cover: 'delete', title: 'delete', press: { kind: 'forget' }, hint: 'there is no way back' }, back('open', STAY),

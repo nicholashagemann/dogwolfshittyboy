@@ -61,7 +61,7 @@ const type = (words: string): void => { app.typed = input.value = words; };
 // Whatever was going on makes room for this game.
 const open = (saved: Saved, name: string | null): void => {
   Object.assign(app, { name, saved, ...relive(saved), asking: name === null, playback: null, meal: null, ending: null, news: SILENT, effects: [], shake: 0, hint: '' });
-  app.ending = resumed(app.game, homeOf(app.game));
+  app.ending = resumed(app.game, homeOf(app.game, app.choice));
 };
 const sitDown = (name: string): void => {
   if (name === '') return;
@@ -146,7 +146,7 @@ const isTyping = (): boolean => app.asking || app.choice.desk === 'rename';
 
 const look = (): Page => {
   const { playback, meal, ending, news, choice, tick, dots, game } = app;
-  const still: Showing = { tick, dots, calm: calm.matches, doing: null, flash: null, caption: app.hint, over: app.over, brew: app.brew, home: homeOf(game), player: app.name ?? '', quiet: speaker.quiet, typed: app.typed, names: names() };
+  const still: Showing = { tick, dots, calm: calm.matches, doing: null, flash: null, caption: app.hint, over: app.over, brew: app.brew, home: homeOf(game, choice), player: app.name ?? '', quiet: speaker.quiet, typed: app.typed, names: names() };
   if (app.asking) return whoPage({ ...app, names: still.names ?? [] }, still);
   if (choice.desk === 'record') return recordPage(app.records, still);
   if (away()) return pageFor(game, choice, still);
@@ -241,7 +241,7 @@ const step = (): void => {
     stepShow();
   }
   const { scene, mixing } = app.playback?.game ?? app.game;
-  speaker.music(tuneOn({ scene, meal: app.meal, home: homeOf({ scene, mixing }), ending: app.ending, asking: app.asking }));
+  speaker.music(tuneOn({ scene, meal: app.meal, home: homeOf({ scene, mixing }, app.choice), ending: app.ending, asking: app.asking }));
   render();
 };
 
