@@ -38,30 +38,33 @@ export const PAGES = {
   hurt: { name: 'Getting hurt', picks: ['dog', 'cat', 'wolf', 'capybara', 'horse', 'grizzly', 'elephant'], plays: ['hurt'] },
   legs: { name: 'Broken leg', picks: ['opossum', 'grizzly', 'dog', 'horse', 'rhino', 'lion', 'giraffe'], plays: ['call', 'bite'], broken: true },
   stuck: { name: 'Teeth, ears, tails', picks: ['smilodon', 'boar', 'anteater', 'wombat', 'elephant', 'goat', 'mammoth'], plays: ['bite', 'call'] },
-  crosses: { name: 'Crosses', plays: ['special', 'bite', 'leg', 'call'], each: true },
+  crosses: { name: 'Special crosses', plays: ['special', 'bite', 'leg', 'call', 'guarded', 'hurt'], each: true },
 };
 // look: head, body, legs and tail; what stands in the game today when there are more versions of it
 const CROSSES = {
   ego: ['Big ego', 'cat.lion.lion.cat'], fortress: ['Fortress', 'armadillo.mammoth.mammoth.armadillo'], blurB: ['Blur, hare legs', 'hare.cheetah.cheetah.hare', 'blur'], blur: ['Blur, half and half', 'hare.cheetah.cheetah.hare'], blurC: ['Blur, cheetah legs', 'hare.cheetah.cheetah.hare', 'blur'],
   minotaur: ['Minotaur', 'bull.gigantopithecus.gigantopithecus.bull'], evergreen: ['Evergreen', 'irishelk.moose.moose.irishelk'], bone: ['Bone eater', 'daeodon.hyena.hyena.daeodon'], awakening: ['Rude awakening', 'grizzly.buffalo.buffalo.grizzly'], zen: ['Zen', 'capybara.camel.camel.capybara'],
   unbreakable: ['Unbreakable', 'honeybadger.honeybadger.wombat.wombat'], phantom: ['Phantom stripes', 'tiger.zebra.zebra.tiger'], juggernaut: ['Juggernaut', 'elephant.elephant.rhino.rhino'], stampede: ['Stampede', 'bison.bison.boar.boar'], hogzilla: ['Hogzilla', 'pig.polarbear.polarbear.pig'],
-  ninetails: ['Nine tails', 'arcticfox.arcticfox.spidermonkey.spidermonkey'], highhorse: ['High horse', 'horse.giraffe.giraffe.horse'], loudmouth: ['Loudmouth', 'gorilla.hippo.hippo.gorilla'], eyes: ['Dead eye', 'lynx.lynx.cougar.cougar'], ghost: ['Ghost saber', 'smilodon.snowleopard.smilodon.snowleopard'],
+  ninetails: ['Nine tails', 'arcticfox.arcticfox.spidermonkey.spidermonkey'], highhorse: ['High horse', 'horse.giraffe.giraffe.horse'], loudmouth: ['Loudmouth', 'gorilla.hippo.hippo.gorilla'], dogwolf: ['Dogwolf', 'dog.wolf.dog.wolf'], stink: ['Stink bomb', 'skunk.porcupine.porcupine.skunk'], undying: ['Undying', 'opossum.wolverine.wolverine.opossum'], reaper: ['Reaper', 'anteater.megatherium.megatherium.anteater'], devil: ['Devil horns', 'goat.goat.sable.sable'], headbanger: ['Headbanger', 'bighorn.bighorn.muskox.muskox'],
+  eyes: ['Dead eye', 'lynx.lynx.cougar.cougar'], ghost: ['Ghost saber', 'smilodon.snowleopard.smilodon.snowleopard'],
 };
+const LEGS = { loudmouth: 'gorilla', zen: 'capybara', blurB: 'hare' }; // new legs, so a new leg attack
 const HELD = 12, REST = 8, GROUND = '#8ea590';
 const inside = stance => ({ ...stance, off: Math.max(-24, Math.min(24, stance.off * .35)), rise: Math.min(60, stance.rise ?? 0) }); // it stays in the picture
 
-export const patterns = (main, asked) => {
+export const patterns = (main, hash) => {
+  const [asked, who] = (hash ?? '').split('-');
   const key = asked in PAGES ? asked : kept.pattern in PAGES ? kept.pattern : 'faces', page = PAGES[key]; keep({ pattern: key });
   const names = page.each ? Object.fromEntries(Object.entries(CROSSES).map(([id, [name]]) => [id, name])) : Object.fromEntries(EVERYONE.map(id => [id, nice(id)])), picks = page.picks ?? Object.keys(CROSSES), off = OFF[key] ?? [];
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), part = document.createElement('canvas'), chosen = `pattern-${key}`;
-  let id = names[kept[chosen]] ? kept[chosen] : picks[0], cells = [], turn = 0, t = 0, tick = 0, room = [0, 0, 1, 1], still = calm.matches;
+  let broken = Boolean(page.broken), id = names[who] ? who : names[kept[chosen]] ? kept[chosen] : picks[0], cells = [], turn = 0, t = 0, tick = 0, room = [0, 0, 1, 1], still = calm.matches;
   const tabs = el('div', { className: 'fixtabs', role: 'navigation' }, Object.entries(PAGES).map(([each, { name }]) => { const a = el('a', { href: `#patterns-${each}`, textContent: name }); if (each === key) a.setAttribute('aria-current', 'page'); return a; })); tabs.setAttribute('aria-label', 'Patterns');
   const row = el('div', { className: 'fixrow' }), pair = el('div', { className: 'fixpair' }), foot = el('div', { className: 'fixfoot' }), left = el('div', { className: 'stilloff' });
 
   const cellOf = side => {
     const { C, E, name } = side, look = page.each ? (name === 'Today' ? CROSSES[id][2] ?? id : id) : null, [head, body, legs, tail] = look ? CROSSES[id][1].split('.') : [id, id, id, id];
-    const plain = side.cross({ head, body, legs, tail }, look ? 0 : side.mixed), whole = look ? side.dress(plain, look) : plain, gene = page.broken ? side.maim(whole, ['legs']) : whole;
-    const own = C.born(look ? { ...C.purebred(body), head, body, legs: look === 'loudmouth' && name === 'New' ? 'gorilla' : legs, tail, bite: head, call: head } : C.purebred(id)), canvas = el('canvas'); canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', `${names[id]}, ${name.toLowerCase()}`);
+    const plain = side.cross({ head, body, legs, tail }, look ? 0 : side.mixed), whole = look ? side.dress(plain, look) : plain, gene = broken ? side.maim(whole, ['legs']) : whole;
+    const own = C.born(look ? { ...C.purebred(body), head, body, legs: (name === 'New' && LEGS[look]) || legs, tail, bite: head, call: head } : C.purebred(id)), canvas = el('canvas'); canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', `${names[id]}, ${name.toLowerCase()}`);
     const plays = page.plays.map(kind => {
       if (kind === 'guarded' || kind === 'hurt') { // what the game itself makes of a blow, from its first frame on
         const { keys, kind: doing } = side.answer({ kind: 'move', by: 'you', id: 'bite', move: C.moveOf(own, 'bite'), aim: 'body', result: kind === 'hurt' ? 'hit' : 'guarded', critical: false, full: false, damage: kind === 'hurt' ? .3 : 0 }, 'bite', gene), first = keys[0][0];
@@ -80,7 +83,7 @@ export const patterns = (main, asked) => {
   };
   const paint = cell => {
     const { canvas, E, gene, plays } = cell, { width, height } = canvas; if (!width) return;
-    const stance = still && !page.broken ? stanceOf(cell, plays[turn % plays.length], HELD + Math.round(plays[turn % plays.length].long / 2)) : stanceOf(cell, plays[turn % plays.length], t), g = canvas.getContext('2d'), [l, up, r, down] = room, fits = Math.min(width / (r - l + 8), (height - 8) / (down - up + 14)), k = fits > 1 ? Math.floor(fits) : fits;
+    const stance = still && !broken ? stanceOf(cell, plays[turn % plays.length], HELD + Math.round(plays[turn % plays.length].long / 2)) : stanceOf(cell, plays[turn % plays.length], t), g = canvas.getContext('2d'), [l, up, r, down] = room, fits = Math.min(width / (r - l + 8), (height - 8) / (down - up + 14)), k = fits > 1 ? Math.floor(fits) : fits;
     part.width = E.W; part.height = E.H; part.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(E.draw(gene, stance)), E.W, E.H), 0, 0);
     g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = GROUND; g.fillRect(0, 0, width, height);
     const ground = page.close ? Math.round(height / 2 - (up + down) / 2 * k) : Math.round(height - (down + 7) * k);
@@ -90,10 +93,11 @@ export const patterns = (main, asked) => {
   const size = new ResizeObserver(all => { for (const { target } of all) { const r = target.getBoundingClientRect(); target.width = Math.round(r.width * devicePixelRatio); target.height = Math.round(r.height * devicePixelRatio); } render(); });
   const choose = (next, focus) => { id = next; keep({ [chosen]: id }); open(); if (focus) (row.querySelector(`[data-id="${id}"]`) ?? row.querySelector('select')).focus(); };
   const slow = el('button', { textContent: 'Slow', className: 'side', onclick: () => { how.slow = !how.slow; slow.setAttribute('aria-pressed', how.slow); keep({ slow: how.slow }); } }); slow.setAttribute('aria-pressed', how.slow);
+  const leg = el('button', { textContent: 'Broken leg', className: 'side', onclick: () => { broken = !broken; leg.setAttribute('aria-pressed', broken); open(); leg.focus(); } }); leg.setAttribute('aria-pressed', broken);
   const open = () => {
     size.disconnect(); cells = SIDES.map(cellOf); turn = 0; t = 0; pair.replaceChildren(...cells.map(cell => cell.figure)); measure(); for (const { canvas } of cells) size.observe(canvas);
     const others = page.each ? [] : EVERYONE.filter(each => !picks.includes(each)), more = el('select', { onchange: () => more.value && choose(more.value, true) }, el('option', { value: '', textContent: 'Another animal' }), others.map(each => el('option', { value: each, textContent: names[each], selected: each === id }))); more.setAttribute('aria-label', 'Another animal');
-    row.replaceChildren(...picks.map(each => { const b = el('button', { textContent: names[each], onclick: () => choose(each, true) }); b.dataset.id = each; b.setAttribute('aria-pressed', each === id); return b; }), ...(others.length ? [more] : []), slow);
+    row.replaceChildren(...picks.map(each => { const b = el('button', { textContent: names[each], onclick: () => choose(each, true) }); b.dataset.id = each; b.setAttribute('aria-pressed', each === id); return b; }), ...(others.length ? [more] : []), ...(page.each ? [leg] : []), slow);
     if (page.each || !foot.firstChild) foot.replaceChildren(ask(page.each ? `redrawn-${id}` : `pattern-${key}`, 'patterns', page.each ? names[id] : page.name));
     left.replaceChildren(...(off.length ? [el('h3', { textContent: 'Not right yet' }), el('ul', {}, off.map(([who, what]) => { const b = el('button', { textContent: names[who], onclick: () => { choose(who, false); root.scrollIntoView({ block: 'start' }); } }); if (who === id) b.setAttribute('aria-current', 'true'); return el('li', {}, b, ` ${what}`); }))] : []));
   };

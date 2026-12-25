@@ -3,11 +3,12 @@ import { onNotes, verdictOf } from './notes.js';
 const PICTURES = import.meta.glob('./start/*.png', { eager: true, query: '?url', import: 'default' });
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
 const many = (before, ids) => ids.split(' ').map(id => before + id);
-const CROSSES = many('redrawn-', 'ego fortress blurB blur blurC minotaur evergreen bone awakening zen unbreakable phantom juggernaut stampede hogzilla ninetails highhorse loudmouth eyes ghost');
+const CROSSES = { loudmouth: 'Loudmouth', zen: 'Zen', ego: 'Big ego', stampede: 'Stampede', minotaur: 'Minotaur', awakening: 'Rude awakening', blur: 'Blur, half and half', blurB: 'Blur, hare legs', blurC: 'Blur, cheetah legs', juggernaut: 'Juggernaut', highhorse: 'High horse', ninetails: 'Nine tails', unbreakable: 'Unbreakable', undying: 'Undying', reaper: 'Reaper', stink: 'Stink bomb', eyes: 'Dead eye', devil: 'Devil horns', headbanger: 'Headbanger', hogzilla: 'Hogzilla', evergreen: 'Evergreen', bone: 'Bone eater', fortress: 'Fortress', phantom: 'Phantom stripes', ghost: 'Ghost saber', dogwolf: 'Dogwolf' };
 // The big one has a line for each of its pages.
-const FIRST = { href: '#patterns-faces', picture: 'patterns', name: 'Redrawn animals', text: 'What came back in many of your notes, redrawn on every animal, today beside new. Each page lists what still looks wrong.',
-  pages: [['faces', 'Faces'], ['markings', 'Markings'], ['hooves', 'Hooves'], ['necks', 'Necks'], ['guard', 'Guard'], ['hurt', 'Getting hurt'], ['legs', 'Broken leg'], ['stuck', 'Teeth, ears, tails'], ['crosses', 'Special crosses']].map(([id, name]) => ({ href: `#patterns-${id}`, name, ids: id === 'crosses' ? CROSSES : [`pattern-${id}`] })) };
+const FIRST = { href: '#patterns-crosses', picture: 'crosses', name: 'Special crosses', text: 'All 24, today beside new, Blur in three versions. New this round: broken legs, faces in pain, and attacks.',
+  pages: Object.entries(CROSSES).map(([id, name]) => ({ href: `#patterns-crosses-${id}`, name, ids: [`redrawn-${id}`] })) };
 const THEN = [
+  { href: '#patterns-faces', picture: 'patterns', name: 'Redrawn animals', text: 'What came back in many of your notes, redrawn on every animal. Eight pages.', ids: many('pattern-', 'faces markings hooves necks guard hurt legs stuck') },
   { href: '#making', picture: 'making', name: 'Making a cross', text: 'Safe or risky, the making itself, jackpot and snake eyes. Press everything.', ids: ['making', 'making-choice', 'making-luck', 'making-grade'] },
   { href: '#arena', picture: 'arena', name: 'Boss arena', text: 'One sample, for the tundra. If it is right, the other areas follow.', ids: ['arena-tundra'] },
   { href: '#moves-antlers', picture: 'antlers', name: 'Great antlers', text: 'The throw, today beside new.', ids: ['move-antlers'] },
