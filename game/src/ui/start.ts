@@ -36,7 +36,7 @@ const startCards = ({ mixing, found }: Game, picked: SpeciesId): CardText[] => [
   { icon: 'paw', cover: 'begin', title: 'begin', press: act({ do: 'born', genome: purebred(picked) }), hint: picked === 'cat' ? 'nine lives' : 'one life' },
   mixing
     ? { icon: 'helix', cover: 'union', title: CROSSING, press: { kind: 'lab', open: true }, hint: 'go to the lab and make one animal out of two' }
-    : { icon: 'lock', cover: 'union', title: CROSSING, press: null, hint: 'beat a mutated boss first' },
+    : { icon: 'lock', cover: 'union', title: CROSSING, press: null, hint: 'first beat the bosses of all six areas in one life' },
   { icon: 'trophy', cover: 'brags', title: 'brags', note: String(found.length), hint: `${found.length} of ${ACHIEVEMENT_IDS.length} achievements`, press: { kind: 'brag', page: 1 } },
   { icon: 'bone', cover: 'record', title: 'record', hint: 'your best run, and what kills you', press: { kind: 'desk', to: 'record' } },
   { ...howtoCard, cover: 'howto' },

@@ -68,6 +68,22 @@ check('the records, the achievements and the body all come through a change of r
   const kept = read(otherRules(write(played(NOTHING, 20).saved, { ...earned, grave: BODY }, records)));
   assert.deepEqual(kept, { seed: 9, before: { ...EARNED, records, grave: BODY }, picks: [] });
 });
+// Is Unholy Union open for whoever once came this far: after an ordinary reload, and after a change of rules?
+const withBest = (areas: number | null, mixing = false): readonly boolean[] => {
+  const records: Records = { ...NO_RECORDS, lives: 1, best: areas === null ? null : { areas, genome: purebred('dog'), mutations: [] } };
+  const text = write({ seed: 9, before: { ...NOTHING, mixing, records }, picks: [] }, { ...newGame(9), mixing }, records);
+  return [text, otherRules(text)].map((each) => back(each).mixing);
+};
+check('whoever once beat six areas in one life finds Unholy Union open, whatever the key was when that was saved', () => {
+  assert.deepEqual([null, 0, 5, 6, 7, 12].map((areas) => withBest(areas)), [[false, false], [false, false], [false, false], [true, true], [true, true], [true, true]]);
+  assert.deepEqual(withBest(5, true), [true, true]); // what was open stays open
+});
+check('opening Unholy Union moves no pick of a saved run: the crosses come after all the single animals', () => {
+  const lab: Game = { ...newGame(9), scene: { at: 'lab', parents: [...STARTERS, 'wolf', 'boar'] } };
+  const [shut, open] = [options(lab), options({ ...lab, mixing: true })];
+  assert.ok(open.length > shut.length && shut.length === STARTERS.length + 2);
+  assert.deepEqual(open.slice(0, shut.length), shut);
+});
 check('a body that was kept is met once, and not after it was avenged', () => {
   const kept: Saved = { seed: 9, before: { ...NOTHING, grave: { ...BODY, area: 'woods', step: 0 } }, picks: [] };
   const start = load(kept);

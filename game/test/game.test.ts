@@ -235,9 +235,9 @@ check('in a mutated area, what killed you is the body of the cross waiting where
   }
 });
 const mixes = (game: Game): number => options(game).filter((action) => action.do === 'born' && action.genome.head !== action.genome.body).length;
-check('two animals can only be crossed once a mutant boss has been beaten, and then for good', () => {
+check('two animals can only be crossed once all six areas have been beaten in one life, and then for good', () => {
   let game = onMap(9);
-  for (let i = 0; i < 6; i++) game = clear(game);
+  for (let i = 0; i < 5; i++) game = clear(game);
   assert.equal(game.mixing, false);
   assert.equal(mixes({ ...game, scene: { at: 'lab', parents: STARTERS } }), 0);
   assert.equal(options({ ...game, scene: { at: 'lab', parents: STARTERS } }).length, STARTERS.length);

@@ -5,6 +5,7 @@ import { act, options } from '../src/rules/game.ts';
 import type { Game } from '../src/rules/game.ts';
 import { mutation, STATUSES } from '../src/rules/moves.ts';
 import type { MutationId, Status } from '../src/rules/moves.ts';
+import { AREA_IDS } from '../src/rules/species.ts';
 import { deathOf, moodAt, paintDeath } from '../src/ui/death.ts';
 import { deathPage, fightPage } from '../src/ui/duel.ts';
 import { DRIPPED } from '../src/ui/extinct.ts';
@@ -50,10 +51,19 @@ check('a kill that is not enough only fills a pip, and nobody shows off', () => 
 });
 check('after a boss the move goes first, then the animal, then the words', () => {
   const before = atBoss();
-  at(before, 'fight').fight.foe.creature.mutations.push('venom');
+  at(before, 'fight').fight.you.focus = 0; // so there is something to say: it is full again
   const news = newsOf(before, finish(before));
   assert.deepEqual(kinds(news), ['move', 'animal', 'words']);
   assert.deepEqual(news[1], { kind: 'animal', level: 2, creature: news[1]?.kind === 'animal' ? news[1].creature : null });
+});
+const unlocked = (beaten: number, mixing = false): boolean => {
+  const before = { ...atBoss(), mixing };
+  const { run, hunt } = at(before, 'fight');
+  AREA_IDS.filter((id) => id !== hunt.area).slice(0, beaten).forEach((id) => { run.beaten[id] = 1; });
+  return newsOf(before, finish(before)).some((news) => news.kind === 'words' && news.words === 'unlocked: Unholy Union');
+};
+check('the boss of the sixth area opens Unholy Union, and it is said once', () => {
+  assert.deepEqual([unlocked(0), unlocked(4), unlocked(5), unlocked(5, true)], [false, false, true, false]);
 });
 check('the animal stops growing at level six', () => {
   const before = atBoss();

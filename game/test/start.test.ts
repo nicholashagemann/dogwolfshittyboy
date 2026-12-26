@@ -32,7 +32,7 @@ check('every life begins on the start page, also once two animals can be joined'
 });
 check('the button of the lab is locked and says why until two can be joined, then it opens the lab, and back leads to the start page', () => {
   assert.equal(pressOf(see(), 'Unholy Union'), null);
-  assert.equal(cardsOn(see()).find(({ title }) => title === 'Unholy Union')?.hint, 'beat a mutated boss first');
+  assert.equal(cardsOn(see()).find(({ title }) => title === 'Unholy Union')?.hint, 'first beat the bosses of all six areas in one life');
   const open = pressOf(see({}, true), 'Unholy Union');
   assert.ok(open?.kind === 'lab');
   const inside = lean(open, { ...UNDECIDED, parents: ['wolf', 'wolf'] });

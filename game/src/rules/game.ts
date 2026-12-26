@@ -53,7 +53,7 @@ export type Action =
 
 export type Game = Dice & { scene: Scene; grave: Grave | null; mixing: boolean; found: AchievementId[]; events: readonly FightEvent[] };
 
-// Unholy Union, crossing two animals, is locked until you have beaten a mutant boss once. After that it stays open for good.
+// Unholy Union, crossing two animals, is locked until you have beaten all six areas in one life, which is when they mutate. After that it stays open for good.
 export const newGame = (seed: number): Game => ({ seed, scene: { at: 'lab', parents: STARTERS }, grave: null, mixing: false, found: [], events: [] });
 
 const isBoss = (hunt: Hunt): boolean => hunt.step === hunt.foes.length - 1;
@@ -158,8 +158,8 @@ const win = (game: Game, { run, hunt, fight }: At<'fight'>): Scene => {
   run.stays[hunt.area] = { ...run.stays[hunt.area], [hunt.step]: undefined };
   const gifts = recover(game, run, hunt, self);
   if (!isBoss(hunt)) return { at: 'spoils', run, hunt, self, gifts, tricked: false };
-  game.mixing ||= fight.foe.creature.mutations.length > 0;
   run.beaten[hunt.area] += 1;
+  game.mixing ||= roundOf(run) > 0;
   run.bosses.push(fight.foe.creature.genome);
   delete run.eaten[hunt.area];
   delete run.stays[hunt.area];

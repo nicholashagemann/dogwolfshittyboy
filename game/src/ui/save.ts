@@ -79,12 +79,15 @@ const unpackRecords = ([counts = '', killers = '', areas, best]: readonly string
   };
 };
 
+// Whoever once beat all six areas in one life has earned Unholy Union, also if that was when it still took a mutant boss.
+const hasMutated = ({ best }: Records): boolean => best !== null && best.areas >= AREA_IDS.length;
 const pack = ({ mixing, found, grave, beaten, records }: Earned): string => `${[Number(mixing), ...found].join(',')}/${beaten.join(',')}/${packRecords(records)}${packGrave(grave)}`;
 const unpack = (text = ''): Earned => {
   const [earned = '', body] = text.split('|');
   const [won = '', animals = '', ...rest] = earned.split('/');
   const [mixing, ...ids] = won.split(',');
-  return { mixing: mixing === '1', grave: graveFrom(body), found: ids.flatMap((id): AchievementId[] => ACHIEVEMENT_IDS.filter((known) => known === id)), beaten: animalsIn(animals.split(',')), records: unpackRecords(rest) };
+  const records = unpackRecords(rest);
+  return { mixing: mixing === '1' || hasMutated(records), grave: graveFrom(body), found: ids.flatMap((id): AchievementId[] => ACHIEVEMENT_IDS.filter((known) => known === id)), beaten: animalsIn(animals.split(',')), records };
 };
 
 export const write = ({ seed, before, picks }: Saved, game: Won, records = NO_RECORDS, pool: readonly SpeciesId[] = []): string => {
