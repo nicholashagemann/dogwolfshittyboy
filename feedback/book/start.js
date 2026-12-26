@@ -1,37 +1,52 @@
-// The first page: what waits for an answer, most important first, each with a picture and how much of it is judged.
-import { onNotes, verdictOf } from './notes.js';
+// The first page lists what still waits for an answer, and nothing else. The last page lists every answer given.
+// Both are made from the one list in things.js, so a thing is never in two places.
+import { noteOf, onNotes, verdictOf } from './notes.js';
+import { answers, earlier, GROUPS, isJudged, THINGS, waits } from './things.js';
 const PICTURES = import.meta.glob('./start/*.png', { eager: true, query: '?url', import: 'default' });
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
-const many = (before, ids) => ids.split(' ').map(id => before + id);
-const CROSSES = { loudmouth: 'Loudmouth', zen: 'Zen', ego: 'Big ego', stampede: 'Stampede', minotaur: 'Minotaur', awakening: 'Rude awakening', blur: 'Blur, rabbit behind', blurB: 'Blur, hare legs', blurC: 'Blur, cheetah legs', juggernaut: 'Juggernaut', highhorse: 'High horse', ninetails: 'Nine tails', unbreakable: 'Unbreakable', undying: 'Undying', reaper: 'Reaper', stink: 'Stink bomb', eyes: 'Dead eye', devil: 'Devil horns', headbanger: 'Headbanger', hogzilla: 'Hogzilla', evergreen: 'Evergreen', bone: 'Bone eater', fortress: 'Fortress', phantom: 'Phantom stripes', ghost: 'Ghost saber', dogwolf: 'Dogwolf' };
-// The big one has a line for each of its pages.
-const FIRST = { href: '#patterns-crosses', picture: 'crosses', name: 'Special crosses', text: 'All 24, today beside new, Blur in three versions. Second round: markings, eyes, claws and wounds.',
-  pages: Object.entries(CROSSES).map(([id, name]) => ({ href: `#patterns-crosses-${id}`, name, ids: [`redrawn-${id}`] })) };
-const THEN = [
-  { href: '#patterns-seven', picture: 'seven', name: 'Seven crosses again', text: 'Fortress, Phantom stripes, Minotaur, Evergreen, Blur, Ghost saber and Hogzilla, after your notes.', ids: many('redrawn-', 'fortress phantom minotaur evergreen blur ghost hogzilla') },
-  { href: '#patterns-idle', picture: 'idle', name: 'The mammoth standing still', text: 'Its head now stays above its shoulders. Others with a hump beside it.', ids: ['pattern-idle'] },
-  { href: '#patterns-ears', picture: 'ears', name: 'Elephant and mammoth ears', text: 'Folds, a rolled edge and a shadow. They spread in a call and fold back in pain.', ids: ['pattern-ears'] },
-  { href: '#patterns-saw', picture: 'saw', name: 'Saw teeth', text: 'Now inside the mouth, behind the lips. On every animal and special cross.', ids: ['pattern-saw'] },
-  { href: '#buttons', picture: 'cracks', name: 'Broken attack buttons', text: 'Thin cracks, reaching further left, and the halved power in red. First on the Buttons page.', ids: ['btn-crack-2'] },
-  { href: '#buttons', picture: 'skip', name: 'Skip button', text: 'The same leap, a better rabbit. On the Buttons page.', ids: ['btn-skip-2'] },
-  { href: '#patterns-faces', picture: 'patterns', name: 'Redrawn animals', text: 'What came back in many of your notes, redrawn on every animal. Eight pages.', ids: many('pattern-', 'faces markings hooves necks guard hurt legs stuck') },
-  { href: '#making', picture: 'making', name: 'Making a cross', text: 'Safe or risky, the making itself, jackpot and snake eyes. Press everything.', ids: ['making', 'making-choice', 'making-luck', 'making-grade'] },
-  { href: '#arena', picture: 'arena', name: 'Boss arena', text: 'One sample, for the tundra. If it is right, the other areas follow.', ids: ['arena-tundra'] },
-  { href: '#moves-antlers', picture: 'antlers', name: 'Great antlers', text: 'Without full charge the enemy now falls too: once over, onto its back.', ids: ['move-antlers-2'] },
-  { href: '#buttons', picture: 'buttons', name: 'Buttons', text: 'Eight sets, redrawn after your last notes.', ids: many('btn-', 'lab-low lab-wood aim-2 names-2 inherit-2 award close-2 skip-2') },
-];
-const LATER = [['#moves-burp', 'The burp'], ['#moves-starts', 'How attacks start'], ['#finer', 'Finer pixels'], ['#engine', 'One engine']];
-export const WAITING = { first: FIRST, then: THEN };
+const said = ({ pick, note }) => [pick && `${pick}.`, note.trim()].filter(Boolean).join(' ');
+
+let listening = false, now = null;
+const live = fill => { fill(); now = fill; if (!listening) { listening = true; onNotes(() => now?.()); } };
+
+const card = thing => {
+  const done = thing.ids.filter(isJudged).length, last = thing.ids.map(earlier).map(id => id && noteOf(id)).find(note => note && (note.pick || note.note.trim()));
+  return el('a', { href: thing.href, className: 'todo' },
+    thing.picture ? el('img', { src: PICTURES[`./start/${thing.picture}.png`], alt: '' }) : [],
+    el('div', {}, el('h4', { textContent: thing.name }), el('p', { textContent: thing.text }),
+      last ? el('p', { className: 'last', textContent: `Your note on the drawing before: ${said(last)}` }) : [],
+      thing.ids.length > 1 ? el('p', { className: 'mark', textContent: `${done} of ${thing.ids.length} answered` }) : []));
+};
 
 export const start = main => {
-  main.className = 'start'; const marks = [];
-  const mark = (ids, short) => { const e = el('span', { className: 'mark' }); marks.push(() => { const done = ids.filter(verdictOf), n = done.length, bad = done.some(id => verdictOf(id) === 'Not yet'); e.dataset.state = !n ? 'open' : n < ids.length ? 'some' : bad ? 'bad' : 'done'; e.textContent = ids.length === 1 ? (n ? verdictOf(ids[0]) : short ? '' : 'Not judged') : n || !short ? `${n} of ${ids.length} judged` : `${ids.length} to judge`; }); return e; };
-  const picture = ({ picture: file }) => el('img', { src: PICTURES[`./start/${file}.png`], alt: '' });
-  main.append(
-    el('section', { className: 'intro' }, el('h2', { textContent: 'Waiting for your verdict' }), el('p', { textContent: 'Nothing here goes into the game until you say Good. Your answers and notes save themselves.' })),
-    el('section', { className: 'big' }, el('a', { href: FIRST.href, className: 'shot', ariaLabel: FIRST.name }, picture(FIRST)), el('div', {}, el('h3', { textContent: FIRST.name }), el('p', { textContent: FIRST.text }), el('div', { className: 'lines' }, FIRST.pages.map(({ href, name, ids }) => el('a', { href }, el('b', { textContent: name }), mark(ids, true)))))),
-    el('section', { className: 'rest' }, THEN.map(each => el('a', { href: each.href }, picture(each), el('div', {}, el('h3', { textContent: each.name }), el('p', { textContent: each.text }), mark(each.ids))))),
-    el('section', { className: 'later' }, el('h3', { textContent: 'No hurry' }), el('p', {}, LATER.flatMap(([href, textContent]) => [el('a', { href, textContent }), ' ']))));
-  const fill = () => marks.forEach(f => f()); fill(); if (!listening) { listening = true; onNotes(() => now?.()); } now = fill;
+  main.className = 'start';
+  live(() => {
+    const list = THINGS.filter(waits), count = list.length;
+    main.replaceChildren(
+      el('section', { className: 'intro' }, el('h2', { textContent: 'To judge' }),
+        el('p', { className: 'count', textContent: count ? `${count} ${count === 1 ? 'thing waits' : 'things wait'} for your answer. Newest first. Each one leaves this list once you have answered.` : 'Nothing waits for your answer.' }),
+        el('p', { textContent: 'Open one, look at it moving, and answer under it. “Next to judge” at the top then takes you to the following one.' })),
+      ...GROUPS.map(group => [group, list.filter(thing => thing.group === group)]).filter(([, things]) => things.length).map(([group, things]) =>
+        el('section', { className: 'todos' }, el('h3', { textContent: `${group} (${things.length})` }), el('div', { className: things.some(thing => thing.picture) ? 'grid' : 'grid plain' }, things.map(card)))));
+  });
 };
-let listening = false, now = null;
+
+const when = at => { const day = new Date(at); return Number.isNaN(day.getTime()) ? '' : day.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+const nameOf = ({ id, about }) => about || THINGS.find(thing => thing.ids.includes(id))?.name || id;
+export const judged = main => {
+  main.className = 'start';
+  live(() => {
+    const all = answers(), spoken = THINGS.filter(thing => thing.said);
+    main.replaceChildren(
+      el('section', { className: 'intro' }, el('h2', { textContent: 'Judged' }), el('p', { textContent: `${all.length} answers, newest first in each group. Press a name to see the drawing.` })),
+      ...(spoken.length ? [el('section', { className: 'answers' }, el('h3', { textContent: 'Said in words' }), el('ul', {}, spoken.map(thing => el('li', {}, el('a', { href: thing.href, textContent: thing.name }), ` ${thing.said}`))))] : []),
+      ...GROUPS.map(group => [group, all.filter(each => each.group === group)]).filter(([, each]) => each.length).map(([group, each]) => {
+        const box = el('details', { className: 'answers' }, el('summary', { textContent: `${group} (${each.length})` }), el('ul', {}, each.map(answer => {
+          const row = el('li', {}, el('a', { href: answer.href, textContent: nameOf(answer) }), el('span', { className: 'mark', textContent: ` ${answer.pick || 'Note'}` }), answer.note.trim() ? ` ${answer.note.trim()}` : '', el('small', { textContent: ` ${when(answer.at)}${answer.old ? ', on an earlier drawing' : ''}` }));
+          row.querySelector('.mark').dataset.state = answer.pick === 'Not yet' ? 'bad' : answer.pick ? 'done' : 'open'; return row;
+        })));
+        return box;
+      }));
+  });
+};
+export { verdictOf };

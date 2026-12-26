@@ -24,6 +24,7 @@ export const ask = (id, round, about, answers = ['Good', 'Not yet']) => {
 };
 export const verdictOf = id => notes.get(id)?.pick ?? '';
 export const noteOf = id => notes.get(id) ?? null;
+export const everyNote = () => [...notes];
 const listeners = []; export const onNotes = f => listeners.push(f);
 const tell = () => { refresh(); for (const f of listeners) f(); };
 

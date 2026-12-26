@@ -20,6 +20,7 @@ import { mutate as mutate2 } from '../t2/prototype5/mutations.js';
 import { AREA_IDS, area, species, STARTERS } from '../t1/game/src/rules/species.ts';
 import { keep, kept } from './kept.js';
 import { ask } from './notes.js';
+import { beforeLine, crossKey } from './things.js';
 import { OFF } from './off.js';
 import { how } from './stage.ts';
 
@@ -43,19 +44,18 @@ export const PAGES = {
   idle: { name: 'Standing still', picks: ['mammoth', 'elephant', 'bison', 'muskox', 'camel', 'megatherium', 'mammothbison', 'wolfmammoth', 'fortress'], plays: ['hold-special', 'wait', 'tired', 'hold-bite', 'hold-body'], only: true },
   ears: { name: 'Elephant and mammoth ears', picks: ['elephant', 'mammoth', 'juggernaut', 'elewolf', 'mammothlion'], plays: ['call', 'bite', 'guarded', 'hurt', 'special'], close: true, wider: 1.45, only: true },
   saw: { name: 'Saw teeth', picks: ['dog', 'wolf', 'grizzly', 'horse', 'hippo', 'giraffe', 'gorilla', 'elephant'], plays: ['bite', 'call', 'hurt'], close: true, mutation: 'saw' }, // a mutation: on every animal and on the special crosses
-  seven: { name: 'Seven crosses again', picks: ['fortress', 'phantom', 'minotaur', 'evergreen', 'blur', 'ghost', 'hogzilla'], plays: ['body', 'bite', 'leg', 'special', 'guarded', 'hurt'], each: 'redrawn' },
   crosses: { name: 'Special crosses', plays: ['special', 'bite', 'leg', 'call', 'guarded', 'hurt'], each: 'redrawn' },
 };
 // look: head, body, legs and tail; what stands in the game today when there are more versions of it
 const CROSSES = {
-  ego: ['Big ego', 'cat.lion.lion.cat'], fortress: ['Fortress', 'armadillo.mammoth.mammoth.armadillo'], blurB: ['Blur, hare legs', 'hare.cheetah.cheetah.hare', 'blur'], blur: ['Blur, rabbit behind', 'hare.cheetah.cheetah.hare'], blurC: ['Blur, cheetah legs', 'hare.cheetah.cheetah.hare', 'blur'],
+  ego: ['Big ego', 'cat.lion.lion.cat'], fortress: ['Fortress', 'armadillo.mammoth.mammoth.armadillo'], blur: ['Blur', 'hare.cheetah.cheetah.hare'],
   minotaur: ['Minotaur', 'bull.gigantopithecus.gigantopithecus.bull'], evergreen: ['Evergreen', 'irishelk.moose.moose.irishelk'], bone: ['Bone eater', 'daeodon.hyena.hyena.daeodon'], awakening: ['Rude awakening', 'grizzly.buffalo.buffalo.grizzly'], zen: ['Zen', 'capybara.camel.camel.capybara'],
   unbreakable: ['Unbreakable', 'honeybadger.honeybadger.wombat.wombat'], phantom: ['Phantom stripes', 'tiger.zebra.zebra.tiger'], juggernaut: ['Juggernaut', 'elephant.elephant.rhino.rhino'], stampede: ['Stampede', 'bison.bison.boar.boar'], hogzilla: ['Hogzilla', 'pig.polarbear.polarbear.pig'],
   ninetails: ['Nine tails', 'arcticfox.arcticfox.spidermonkey.spidermonkey'], highhorse: ['High horse', 'horse.giraffe.giraffe.horse'], loudmouth: ['Loudmouth', 'gorilla.hippo.hippo.gorilla'], dogwolf: ['Dogwolf', 'dog.wolf.dog.wolf'], stink: ['Stink bomb', 'skunk.porcupine.porcupine.skunk'], undying: ['Undying', 'opossum.wolverine.wolverine.opossum'], reaper: ['Reaper', 'anteater.megatherium.megatherium.anteater'], devil: ['Devil horns', 'goat.goat.sable.sable'], headbanger: ['Headbanger', 'bighorn.bighorn.muskox.muskox'],
   eyes: ['Dead eye', 'lynx.lynx.cougar.cougar'], ghost: ['Ghost saber', 'smilodon.snowleopard.smilodon.snowleopard'],
 };
 const MIXES = { elewolf: ['Elephant head, wolf', 'elephant.wolf.wolf.wolf'], mammothlion: ['Mammoth head, lion', 'mammoth.lion.lion.lion'], mammothbison: ['Mammoth head, bison', 'mammoth.bison.bison.bison'], wolfmammoth: ['Wolf head, mammoth', 'wolf.mammoth.mammoth.wolf'] }; // plain crosses, for a head on another body
-const LEGS = { loudmouth: 'gorilla', blurB: 'hare' }; // new legs, so a new leg attack
+const LEGS = { loudmouth: 'gorilla' }; // new legs, so a new leg attack
 const HELD = 12, REST = 8, GROUND = '#8ea590';
 const inside = stance => ({ ...stance, off: Math.max(-24, Math.min(24, stance.off * .35)), rise: Math.min(60, stance.rise ?? 0) }); // it stays in the picture
 
@@ -108,7 +108,7 @@ export const patterns = (main, hash) => {
     size.disconnect(); cells = SIDES.map(cellOf); turn = 0; t = 0; pair.replaceChildren(...cells.map(cell => cell.figure)); measure(); for (const { canvas } of cells) size.observe(canvas);
     const others = page.each ? [] : Object.keys(names).filter(each => !picks.includes(each)), more = el('select', { onchange: () => more.value && choose(more.value, true) }, el('option', { value: '', textContent: 'Another animal' }), others.map(each => el('option', { value: each, textContent: names[each], selected: each === id }))); more.setAttribute('aria-label', 'Another animal');
     row.replaceChildren(...picks.map(each => { const b = el('button', { textContent: names[each], onclick: () => choose(each, true) }); b.dataset.id = each; b.setAttribute('aria-pressed', each === id); return b; }), ...(others.length ? [more] : []), ...(page.each ? [leg] : []), slow);
-    if (page.each || !foot.firstChild) foot.replaceChildren(ask(page.each ? `${page.each}-${id}` : `pattern-${key}`, 'patterns', page.each ? names[id] : page.name));
+    if (page.each || !foot.firstChild) { const asked = page.each ? crossKey(id) : `pattern-${key}`; foot.replaceChildren(ask(asked, 'patterns', page.each ? names[id] : page.name), beforeLine(asked)); }
     left.replaceChildren(...(off.length ? [el('h3', { textContent: 'Not right yet' }), el('ul', {}, off.map(([who, what]) => { const b = el('button', { textContent: names[who], onclick: () => { choose(who, false); root.scrollIntoView({ block: 'start' }); } }); if (who === id) b.setAttribute('aria-current', 'true'); return el('li', {}, b, ` ${what}`); }))] : []));
   };
   main.className = 'wide'; const root = el('section', { className: `fix patterned${page.each ? ' tworows' : ''}` }, tabs, row, pair, foot, left); main.append(root); open();

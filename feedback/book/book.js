@@ -9,14 +9,15 @@ import { LOOK_TEXT, MODELS } from './content.js';
 import { keep, kept } from './kept.js';
 import { ask, noteOf, onNotes, verdictOf } from './notes.js';
 import { again, demo, how, play, show } from './stage.ts';
-import { start } from './start.js';
+import { judged, start } from './start.js';
+import { crossKey, earlier, nextAfter } from './things.js';
 
-const main = document.querySelector('main'), theater = document.getElementById('theater'), SINCE = '26 Dec, newest everywhere', SPRITES = 'newest sprites', CROSSES = 'newest crosses';
+const main = document.querySelector('main'), theater = document.getElementById('theater'), SINCE = '26 Dec, three pages', SPRITES = 'newest sprites', CROSSES = 'newest crosses';
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
 // The answer belongs to the newest drawing. What was said about an earlier one stays readable under it.
-const newest = id => id.replace(/^animal-/, 'newest-').replace(/^special-/, 'redrawn-');
+const newest = id => (id.startsWith('special-') ? crossKey(id.slice(8)) : id.replace(/^animal-/, 'newest-'));
 const judge = (id, round, about, fresh = newest(id)) => {
-  const before = el('p', { className: 'before' }), fill = () => { const { pick = '', note = '' } = (fresh !== id && noteOf(id)) || {}; before.hidden = !pick && !note; before.textContent = `Your note on the drawing before this one: ${[pick && `${pick}.`, note].filter(Boolean).join(' ')}`; };
+  const before = el('p', { className: 'before' }), fill = () => { const prior = earlier(fresh) ?? (fresh !== id ? id : null), { pick = '', note = '' } = (prior && noteOf(prior)) || {}; before.hidden = !pick && !note; before.textContent = `Your note on the drawing before this one: ${[pick && `${pick}.`, note].filter(Boolean).join(' ')}`; };
   fill(); told = fill; document.getElementById('verdict').replaceChildren(ask(fresh, round, about), before);
 };
 let told = null;
@@ -148,13 +149,15 @@ const patternsPage = async key => { theater.hidden = true; around = []; main.rep
 const route = () => { try { go(); } catch (error) { main.replaceChildren(); trouble(error); } document.body.dataset.ready = 1; };
 const go = () => {
   queue.length = 0; waiting.clear(); near.disconnect(); theater.className = ''; theater.hidden = false; main.className = '';
-  const open = location.hash.slice(1), hash = open || (kept.since === SINCE && typeof kept.open === 'string' && kept.open) || 'start', [view, ...rest] = hash.split('-'), id = rest.join('-'), tab = { start: 'start', fix: 'fixes', fixes: 'fixes', moves: 'moves', patterns: 'patterns', pattern: 'patterns', faces: 'patterns', face: 'patterns', buttons: 'buttons', lab: 'lab', making: 'making', arena: 'arena', animal: 'animals', special: 'special', secret: 'special', secrets: 'special', splicer: 'splicer', mutations: 'mutations', finer: 'finer', engine: 'engine' }[view] ?? 'animals';
+  const open = location.hash.slice(1), hash = open || (kept.since === SINCE && typeof kept.open === 'string' && kept.open) || 'start', [view, ...rest] = hash.split('-'), id = rest.join('-'), tab = { start: 'start', judged: 'judged', fix: 'fixes', fixes: 'fixes', moves: 'moves', patterns: 'patterns', pattern: 'patterns', faces: 'patterns', face: 'patterns', buttons: 'buttons', lab: 'lab', making: 'making', arena: 'arena', animal: 'animals', special: 'special', secret: 'special', secrets: 'special', splicer: 'splicer', mutations: 'mutations', finer: 'finer', engine: 'engine' }[view] ?? 'animals';
   const group = document.querySelector(`#pages a[href="#${tab}"]`)?.parentElement.dataset.group;
   for (const a of document.querySelectorAll('header a, #pages a')) if (a.dataset.group ? a.dataset.group === group : a.getAttribute('href') === `#${tab}`) a.setAttribute('aria-current', a.dataset.group ? 'true' : 'page'); else a.removeAttribute('aria-current');
   for (const row of document.querySelectorAll('#pages div')) { row.hidden = row.dataset.group !== group; const here = row.querySelector('[aria-current]'); if (here) row.scrollLeft = here.offsetLeft - row.offsetLeft - 60; }
   if (!open) { try { history.replaceState(null, '', `#${hash}`); } catch { location.hash = hash; return; } }
   keep({ open: hash, since: SINCE });
-  if (tab === 'start') { theater.hidden = true; around = []; main.replaceChildren(); start(main); } else if (tab === 'fixes') fixing(id).catch(trouble); else if (tab === 'patterns') patternsPage(view === 'patterns' ? id : 'faces').catch(trouble); else if (tab === 'special') specials(SPECIAL.includes(id) ? id : SPECIAL[0]); else if (tab === 'splicer') splicer(); else if (tab === 'mutations') mutations(...(EVERYONE.includes(kept.mutant?.[0]) && MUTATION_IDS.includes(kept.mutant[1]) ? kept.mutant : [])); else if (tab === 'finer') lazy(() => import('./finer.js'), 'finer').catch(trouble); else if (tab === 'moves') judging(id).catch(trouble); else if (tab === 'buttons') lazy(() => import('./buttons.js'), 'buttons').catch(trouble); else if (tab === 'arena') lazy(() => import('./bossarena.js'), 'arena').catch(trouble); else if (tab === 'making') lazy(() => import('./making.js'), 'making').catch(trouble); else if (tab === 'lab') lazy(() => import('./lab.js'), 'lab').catch(trouble); else if (tab === 'engine') lazy(() => import('./engine.js'), 'engine').catch(trouble); else animals(EVERYONE.includes(id) ? id : 'megatherium');
+  if (tab === 'start') { theater.hidden = true; around = []; main.replaceChildren(); start(main); } else if (tab === 'judged') { theater.hidden = true; around = []; main.replaceChildren(); judged(main); } else if (tab === 'fixes') fixing(id).catch(trouble); else if (tab === 'patterns') patternsPage(view === 'patterns' ? id : 'faces').catch(trouble); else if (tab === 'special') specials(SPECIAL.includes(id) ? id : SPECIAL[0]); else if (tab === 'splicer') splicer(); else if (tab === 'mutations') mutations(...(EVERYONE.includes(kept.mutant?.[0]) && MUTATION_IDS.includes(kept.mutant[1]) ? kept.mutant : [])); else if (tab === 'finer') lazy(() => import('./finer.js'), 'finer').catch(trouble); else if (tab === 'moves') judging(id).catch(trouble); else if (tab === 'buttons') lazy(() => import('./buttons.js'), 'buttons').catch(trouble); else if (tab === 'arena') lazy(() => import('./bossarena.js'), 'arena').catch(trouble); else if (tab === 'making') lazy(() => import('./making.js'), 'making').catch(trouble); else if (tab === 'lab') lazy(() => import('./lab.js'), 'lab').catch(trouble); else if (tab === 'engine') lazy(() => import('./engine.js'), 'engine').catch(trouble); else animals(EVERYONE.includes(id) ? id : 'megatherium');
 };
-addEventListener('hashchange', route); route();
+// One press from any page to the next thing that waits.
+const nextUp = () => { const link = document.getElementById('nextup'), here = location.hash, thing = here === '#start' || here === '#judged' ? null : nextAfter(here); link.hidden = !thing; if (thing) { link.href = thing.href; link.textContent = `Next to judge: ${thing.name}`; } };
+onNotes(nextUp); addEventListener('hashchange', () => { route(); nextUp(); }); route(); nextUp();
 Object.assign(window, { book: { demo, play, EVERYONE, SPECIAL, drawn, born, purebred, crossOf, now: () => current, left: () => waiting.size + queue.length } });

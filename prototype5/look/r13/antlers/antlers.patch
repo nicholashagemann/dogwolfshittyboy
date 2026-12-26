@@ -1,0 +1,11 @@
+--- /private/tmp/claude-501/s/535169588876/scratchpad/rake0/antlers.ts	2026-12-26 00:28:59
++++ /private/tmp/claude-501/s/535169588876/scratchpad/bk.FgBI/t3/game/src/ui/antlers.ts	2026-12-26 00:28:59
+@@ -112,7 +112,7 @@
+   const sunk = smooth((still - on) / (letsGoAt(name) - on - 1)); // a small one slides down between the antlers until its belly lies on them
+   const carried = Math.max(0, now.up - belly - Math.max(0, then.up - belly) * (1 - sunk));
+   const lift = liftOf(me, it);
+-  return { shift: ((now.along - then.along) * d + walked) * hold, rise: Math.min(carried, roomAt(grip, it, name)) * hold + rise * lift, over: false, roll: it.growth === 1 ? turns(roll, lift) : 0 };
++  return { shift: ((now.along - then.along) * d + walked) * hold, rise: Math.min(carried, roomAt(grip, it, name)) * hold + rise * lift, over: false, roll: it.growth === 1 ? (name === 'rake' ? roll % 4 : turns(roll, lift)) : 0 };
+ };
+ 
+ // Whoever comes down only goes down until its belly or its nose is on the ground.
