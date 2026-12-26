@@ -1,4 +1,4 @@
-import { act, options } from '../rules/game.ts';
+import { act } from '../rules/game.ts';
 import type { Action, Game } from '../rules/game.ts';
 import { paintBeast } from './beast.ts';
 import { STAGE } from './brush.ts';
@@ -33,7 +33,7 @@ import { homeOf } from './home.ts';
 import { paintRemains } from './remains.ts';
 import { tally } from './records.ts';
 import type { Records } from './records.ts';
-import { poolAfter, relive, restart } from './save.ts';
+import { placeOf, poolAfter, relive, restart } from './save.ts';
 import type { Saved } from './save.ts';
 import { fresh, names, reseat, seat, store, unseat } from './seats.ts';
 import { appearing } from './stack.ts';
@@ -76,7 +76,7 @@ const sitDown = (name: string): void => {
 // One real step of the game: play it, save it, and say so if it earned something.
 const play = (action: Action): void => {
   const { game: before, choice } = app;
-  const index = options(before).findIndex((each) => JSON.stringify(each) === JSON.stringify(action));
+  const index = placeOf(before, action);
   app.game = act(before, action);
   Object.assign(app, { records: tally(app.records, before, app.game), pool: poolAfter(app.pool, app.game) });
   app.saved = { ...app.saved, picks: [...app.saved.picks, index] };

@@ -136,7 +136,7 @@ check('a mutation that works earlier says so, in the hover and on the card', () 
 });
 const focusHint = (id: 'dog' | 'cat'): string => pageFor(hunting(1, id), UNDECIDED, STILL).widgets.flatMap((widget) => (widget.kind === 'chip' && widget.title === 'focus' ? [widget.hint] : [])).join('');
 check('the hover of focus counts what it adds, and a dog gets more', () => {
-  assert.ok(focusHint('cat').startsWith(`${RULES.focusCharge} more charge, ${RULES.focusGuard} on guard;`), focusHint('cat'));
-  assert.ok(focusHint('dog').startsWith(`${RULES.focusCharge + 1} more charge, ${RULES.focusGuard} on guard;`), focusHint('dog'));
+  assert.ok(focusHint('cat').startsWith(`+${RULES.focusCharge} charge, not on a guard;`), focusHint('cat'));
+  assert.ok(focusHint('dog').startsWith(`+${RULES.focusCharge + 1} charge, not on a guard;`), focusHint('dog'));
   assert.ok(focusHint('dog').length <= 90);
 });

@@ -31,7 +31,7 @@ export const RULES = {
   aimed: 0.6, // damage to health when not hitting the body
   part: 2, // how fast a part breaks compared with health
   broken: 0.5, // strength left in a broken part
-  focusGuard: 1, // charge that focus adds to a guard; every other move gets focusCharge
+  focusGuard: 1, // what focus added to a guard while it still could: only for runs saved then, see focus.ts
   through: 0.5, // share of a stronger blow that breaks through it
   fortress: 2, // charge a fortress guard loses by guarding; any other move, or guard, falls to 1
   counter: 1, // charge every move gains from blocking a real hit

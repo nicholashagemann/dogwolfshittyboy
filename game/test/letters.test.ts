@@ -166,7 +166,7 @@ const wordsIn = (effects: readonly Effect[]): string[] => effects.flatMap((effec
 check('focus is spent at the first step, and what happens at the end of the turn is still there when you may choose again', () => {
   const game = { ...hunting(1, 'dog'), seed: 3 };
   at(game, 'fight').fight.you.status.fear = 1;
-  const after = act(game, { do: 'turn', plan: { move: 'guard', aim: 'body', focus: true } });
+  const after = act(game, { do: 'turn', plan: { move: 'call', aim: 'body', focus: true } });
   const steps = play(game, after, true);
   assert.deepEqual(wordsIn(steps[0] ?? []), ['-1 Focus']);
   assert.ok(wordsIn(steps.at(-1) ?? []).includes('fear over'));
@@ -237,6 +237,6 @@ check('a dog that focuses is told what it gives back, by the button and over its
   const game = { ...hunting(1, 'dog'), seed: 3 };
   Object.assign(at(game, 'fight').fight.you, { hp: 0.5 });
   Object.assign(at(game, 'fight').fight.foe.status, { stun: 1 });
-  const told = (focus: boolean): boolean => play(game, act(game, { do: 'turn', plan: { move: 'guard', aim: 'body', focus } }), focus).some((step) => wordsIn(step).includes('+2 Health'));
+  const told = (focus: boolean): boolean => play(game, act(game, { do: 'turn', plan: { move: 'call', aim: 'body', focus } }), focus).some((step) => wordsIn(step).includes('+2 Health'));
   assert.deepEqual([told(true), told(false)], [true, false]);
 });

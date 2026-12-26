@@ -1,9 +1,10 @@
 import { ACHIEVEMENT_IDS } from '../rules/achievements.ts';
 import type { AchievementId } from '../rules/achievements.ts';
 import { RULES } from '../rules/balance.ts';
+import { perk } from '../rules/creature.ts';
 import { mixesOf } from '../rules/crossing.ts';
 import { act, newGame, options } from '../rules/game.ts';
-import type { Game } from '../rules/game.ts';
+import type { Action, Game } from '../rules/game.ts';
 import { BASICS, CALLS, GUARD, mutation, MUTATION_IDS, PARTS } from '../rules/moves.ts';
 import { lastBossOf } from '../rules/pack.ts';
 import { secret, SECRET_IDS } from '../rules/secrets.ts';
@@ -97,6 +98,15 @@ const unpack = (text = ''): Earned => {
   return { mixing: mixing === '1' || hasMutated(records), grave: graveFrom(body), found: ids.flatMap((id): AchievementId[] => ACHIEVEMENT_IDS.filter((known) => known === id)), beaten: animalsIn(animals.split(',')), records };
 };
 
+// A pick is a place in this list. Until 25 December 2026 a guard could also be focused, and it keeps its place here, so every run saved before plays back as it was. The game does not offer it. It can go when the rules change next.
+export const placesIn = (game: Game): readonly Action[] => {
+  const { scene } = game;
+  const couldFocus = scene.at === 'fight' && scene.fight.you.focus > 0 && perk(scene.fight.you.creature, 'blood focus') === 0;
+  return options(game).flatMap((action) => (couldFocus && action.do === 'turn' && action.plan.move === 'guard' ? [action, { ...action, plan: { ...action.plan, focus: true } }] : [action]));
+};
+
+export const placeOf = (game: Game, action: Action): number => placesIn(game).findIndex((each) => JSON.stringify(each) === JSON.stringify(action));
+
 export const write = ({ seed, before, picks }: Saved, game: Won, records = NO_RECORDS, pool: readonly SpeciesId[] = []): string => {
   const now = earnedIn(game, cutShort(records, game.scene));
   return [STAMP, seed, pack(before), pack(isOver(game) ? now : { ...now, beaten: together(pool, now.beaten) }), ...picks].join(' ');
@@ -123,7 +133,7 @@ export const relive = ({ seed, before, picks }: Saved): { readonly game: Game; r
   let { records, beaten: pool } = before;
   let game: Game = { ...newGame(seed), mixing: before.mixing, found: [...before.found], grave: before.grave, scene: { at: 'lab', parents: [...STARTERS, ...before.beaten] } };
   for (const index of picks) {
-    const action = options(game)[index];
+    const action = placesIn(game)[index];
     if (action === undefined) continue;
     const next = act(game, action);
     records = tally(records, game, next);

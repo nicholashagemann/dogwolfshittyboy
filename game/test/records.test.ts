@@ -6,7 +6,7 @@ import type { SpeciesId } from '../src/rules/species.ts';
 import { recordPage } from '../src/ui/record.ts';
 import { cutShort, givenUp, NO_RECORDS, nemesisOf, tally } from '../src/ui/records.ts';
 import type { Records } from '../src/ui/records.ts';
-import { isOutdated, NOTHING, read, relive, restart, write } from '../src/ui/save.ts';
+import { isOutdated, NOTHING, placeOf, read, relive, restart, write } from '../src/ui/save.ts';
 import type { Saved } from '../src/ui/save.ts';
 import { at, check, choose, finish, hunting } from './arena.ts';
 
@@ -22,7 +22,7 @@ const livesOf = (lives: number, before: Saved['before'] = NOTHING): { readonly s
     records = tally(records, game, next);
     over += Number(game.scene.at === 'fight' && next.scene.at === 'lab');
     fights += Number(game.scene.at === 'fight' && next.scene.at === 'spoils');
-    picks.push(index);
+    picks.push(placeOf(game, action));
     game = next;
   }
   return { saved: { seed: 3, before, picks }, game, records, fights };

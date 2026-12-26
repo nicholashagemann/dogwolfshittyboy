@@ -53,6 +53,10 @@ const usedCard = (you: Fighter, id: MoveId): CardText => ({
   icon: id, title: moveOf(you.creature, id)?.name ?? id, note: '', pips: [0, RULES.full, 0], press: null, move: id,
   level: levelShown(you.creature, id), effects: [{ word: 'used', status: null, needs: 0 }], kills: killsFor(you.creature, id), hint: 'works once per fight, and you have used it',
 });
+const UNFOCUSED = 'focus does not work on a guard. You guard without it, and it costs you nothing';
+// The chances and the damage first, then what it does. With focus on, a guard says instead why it gets none.
+const hintOf = (fight: Fight, plan: Plan, isOn: boolean): string =>
+  (isOn && plan.move === 'guard' && fight.you.status.rage === 0 ? UNFOCUSED : oddsIn(fight, plan) + damageIn(fight, plan) + hintFor(fight, plan.move));
 const moveCard = (allowed: readonly Action[], fight: Fight, choice: Choice, id: MoveId): CardText => {
   const { you } = fight;
   if (isUsed(you, id)) return usedCard(you, id);
@@ -63,7 +67,7 @@ const moveCard = (allowed: readonly Action[], fight: Fight, choice: Choice, id: 
   const extra = plan.focus ? focused(you, id) - charge : 0; // what focus adds shows on the card before you spend it
   return {
     icon: id, title: move?.name ?? id, note: powerShown(you, plan), pips: [charge, RULES.full, extra], press: act(action),
-    level: levelShown(you.creature, id), effects: id === 'guard' && you.status.rage > 0 ? [RAGING] : effectsFor(fight, id), kills: killsFor(you.creature, id), move: id, hint: oddsIn(fight, plan) + damageIn(fight, plan) + hintFor(fight, id), odds: oddsOf(fight, 'you', plan),
+    level: levelShown(you.creature, id), effects: id === 'guard' && you.status.rage > 0 ? [RAGING] : effectsFor(fight, id), kills: killsFor(you.creature, id), move: id, hint: hintOf(fight, plan, choice.focus), odds: oddsOf(fight, 'you', plan),
   };
 };
 
@@ -98,7 +102,7 @@ const focusLeft = (you: Fighter): Pick<Parameters<typeof chip>[1], 'left' | 'lab
   if (perk(creature, 'blood focus') > 0) return { label: 'focus', hint: `attacks only: costs ${points(RULES.blood)} health, fills the charge and enrages you` };
   const praised = RULES.praise * perk(creature, 'good boy');
   const lasts = perk(creature, 'good boy') > 0 ? 'full again every fight' : 'has to last the whole area';
-  return { left: [focus, RULES.focus], label: `focus, ${focus} of ${RULES.focus} left`, hint: `${focusAdds(you, 'bite')} more charge, ${focusAdds(you, 'guard')} on guard;${praised > 0 ? ` heals ${points(praised)};` : ''} a full charge hits more often - ${lasts}` };
+  return { left: [focus, RULES.focus], label: `focus, ${focus} of ${RULES.focus} left`, hint: `+${focusAdds(you, 'bite')} charge, not on a guard;${praised > 0 ? ` heals ${points(praised)};` : ''} a full charge hits more often - ${lasts}` };
 };
 
 // Nothing it has can be aimed: it is blinded, or stripes dazzle it. Then only the body is there to pick.

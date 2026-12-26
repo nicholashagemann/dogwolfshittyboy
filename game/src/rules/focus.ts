@@ -7,7 +7,8 @@ import { heal } from './wounds.ts';
 // A minotaur pays in blood instead of focus, as often as it dares.
 const bleeds = (me: Fighter): boolean => perk(me.creature, 'blood focus') > 0;
 const ATTACKS: ReadonlySet<MoveId> = new Set(['bite', 'leg', 'body', 'special']);
-export const canFocus = (me: Fighter, move: MoveId): boolean => (bleeds(me) ? me.hp > RULES.blood && ATTACKS.has(move) : me.focus > 0);
+// A guard takes no focus (Nick).
+export const canFocus = (me: Fighter, move: MoveId): boolean => (bleeds(me) ? me.hp > RULES.blood && ATTACKS.has(move) : me.focus > 0 && move !== 'guard');
 
 export const concentrate = (me: Fighter, move: MoveId): void => {
   if (bleeds(me)) {
@@ -15,6 +16,7 @@ export const concentrate = (me: Fighter, move: MoveId): void => {
     me.status.rage = RULES.lastsFor.rage;
   } else me.focus -= 1;
   heal(me, RULES.praise * perk(me.creature, 'good boy'));
+  // Nobody can focus a guard any more. This is for runs saved when they could, and goes when the rules change next.
   const added = move === 'guard' ? RULES.focusGuard : RULES.focusCharge + perk(me.creature, 'good boy');
   me.charge[move] = bleeds(me) ? RULES.full : Math.min(RULES.full, me.charge[move] + added);
 };

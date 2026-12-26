@@ -37,7 +37,7 @@ const SAID: readonly (readonly [Lesson, object, string])[] = [
   ['card', { fullAim: 0.71 }, 'bars add 71% to it'], ['card', { full: 9 }, 'All 9 bars'],
   ['card', { spread: { least: 0.21, most: 0.71 } }, 'between 21% and 71%'], ['dodge', { leastHit: 0.07 }, 'never goes below 7% unless the enemy is blind'],
   ['aim', { aimed: 0.71 }, 'only 71% of that'], ['aim', { broken: 0.23 }, 'is 23% as strong'],
-  ['focus', { focusCharge: 7 }, 'the move you pick 7 more charge'], ['focus', { focusGuard: 7 }, 'or 7 for a guard'],
+  ['focus', { focusCharge: 7 }, 'the move you pick 7 more charge'],
   ['focus', { focus: 8 }, 'You get 8 focus'],
   ['focus', { chargeBase: 0, chargeStep: 1, start: 2 }, 'from 2 bars to 4 is 100% more damage'], ['senses', { aim: { ...RULES.aim, bite: 0.71 } }, 'a bite hits 71% of the time'],
   ['level', { kills: [2, 5, 9] }, 'needs 2 skulls to reach level 2. The next levels need 3 and 4 more'], ['level', { kills: [2, 5, 9] }, 'Level 4 is the highest'], ['level', { level: 0.71 }, 'adds 71% damage'], ['level', { specialCharge: 5 }, 'needs 5 bars before you can use it'],

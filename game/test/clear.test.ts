@@ -4,7 +4,6 @@ import { born, inflicts, moveOf, movesOf, purebred, ripeOf } from '../src/rules/
 import type { Creature } from '../src/rules/creature.ts';
 import { fighter } from '../src/rules/fight.ts';
 import type { Fight } from '../src/rules/fight.ts';
-import { concentrate } from '../src/rules/focus.ts';
 import { area, AREA_IDS, STARTERS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { mutation, MUTATION_IDS } from '../src/rules/moves.ts';
@@ -168,13 +167,17 @@ const guarding = (coming: number, focus = false) => {
   }, 'guard', { focus });
   return [word, ...squares];
 };
-check('guard shows its charge and what focus adds, and gives nothing away about the coming blow', () => {
-  const { you } = structuredClone(at(hunting(1, 'dog'), 'fight').fight);
-  const had = you.charge.guard;
-  concentrate(you, 'guard');
-  const adds = you.charge.guard - had;
-  assert.ok(adds > 0);
-  assert.deepEqual([guarding(1), guarding(6), guarding(6, true)], [['', 2, 6, 0], ['', 2, 6, 0], ['', 2, 6, adds]]);
+check('guard shows its charge, nothing for focus, and gives nothing away about the coming blow', () => {
+  assert.deepEqual([guarding(1), guarding(6), guarding(6, true)], [['', 2, 6, 0], ['', 2, 6, 0], ['', 2, 6, 0]]);
+});
+const guard = (focus: boolean, prepare: (fight: Fight) => void = () => {}) => cardOf(prepare, 'guard', { focus });
+check('with focus on, the guard says why it gets none, and can still be used', () => {
+  const none = /^focus does not work on a guard/;
+  assert.match(guard(true).hint, none);
+  assert.doesNotMatch(guard(false).hint, none);
+  assert.deepEqual(guard(true).press, { kind: 'act', action: { do: 'turn', plan: { move: 'guard', aim: 'body', focus: false } } });
+  const raging = guard(true, ({ you }) => { you.status.rage = 2; }); // then it cannot guard at all
+  assert.deepEqual([raging.press, none.test(raging.hint)], [null, false]);
 });
 check('nothing under the enemy says what is coming', () => {
   const { widgets } = pageFor(hunting(1, 'dog'), UNDECIDED, STILL);

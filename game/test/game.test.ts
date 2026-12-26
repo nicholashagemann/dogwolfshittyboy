@@ -11,27 +11,29 @@ import { pick } from '../src/rules/rng.ts';
 import { bossesOf } from '../src/rules/pack.ts';
 import { area, AREA_IDS, STARTERS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
-import { NOTHING, load, read, write } from '../src/ui/save.ts';
+import { NOTHING, load, placeOf, read, write } from '../src/ui/save.ts';
 import { at, check, choose, finish, hunting, onMap, SEEDS, strikes } from './arena.ts';
 
 const fighters = ({ scene }: Game) => {
   if (scene.at === 'fight') return [scene.fight.you, scene.fight.foe];
   return scene.at === 'lab' ? [] : [scene.self];
 };
-const wander = (seed: number, steps: number): { game: Game; picks: number[]; trail: Game[] } => {
+const wander = (seed: number, steps: number): { game: Game; picks: number[]; places: number[]; trail: Game[] } => {
   const dice = { seed };
   const picks: number[] = [];
+  const places: number[] = []; // the same picks, as a save counts them
   const trail = [newGame(seed)];
   let [game] = [newGame(seed)];
   for (let i = 0; i < steps; i++) {
     const choice = pick(dice, [...options(game).keys()]);
     const action = options(game)[choice];
     assert.ok(action !== undefined);
-    game = act(game, action);
     picks.push(choice);
+    places.push(placeOf(game, action));
+    game = act(game, action);
     trail.push(game);
   }
-  return { game, picks, trail };
+  return { game, picks, places, trail };
 };
 const fleeAs = (id: SpeciesId) => choose(choose(finish(hunting(3, id)), ({ do: verb }) => verb === 'lick'), ({ do: verb }) => verb === 'flee');
 const mauled = (last: number): Game => {
@@ -76,9 +78,9 @@ check('acting never changes the game you had', () => {
 check('an action from another place is refused', () => { assert.throws(() => act(newGame(1), { do: 'flee' }), /cannot flee/u); });
 check('the same seed and picks give the same game, through a save and back', () => {
   for (const seed of [1, 2, 3]) {
-    const { game, picks } = wander(seed, 80);
+    const { game, picks, places } = wander(seed, 80);
     assert.deepEqual(replay(seed, picks), game);
-    const saved = read(write({ seed, before: NOTHING, picks }, game));
+    const saved = read(write({ seed, before: NOTHING, picks: places }, game));
     assert.ok(saved !== null);
     assert.deepEqual(load(saved), game);
   }
@@ -233,6 +235,9 @@ check('in a mutated area, what killed you is the body of the cross waiting where
       assert.equal(new Set(genomesOf(foes)).size, 6);
     }
   }
+});
+check('no enemy ever focuses, whatever it plans', () => {
+  for (const seed of SEEDS) for (const { scene } of wander(seed, 60).trail) if (scene.at === 'fight') assert.equal(scene.fight.intent.focus, false);
 });
 const mixes = (game: Game): number => options(game).filter((action) => action.do === 'born' && action.genome.head !== action.genome.body).length;
 check('two animals can only be crossed once all six areas have been beaten in one life, and then for good', () => {
