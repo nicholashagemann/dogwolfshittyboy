@@ -166,8 +166,8 @@ const giftsOf = (all: Lab, now: Seen): Widget[] => {
 
 // ---------- the cross, and beginning as it ----------
 const goOf = ({ cross, creature: { genome }, brew }: Seen): Widget => {
-  if (cross.paired && brew === null) return chip(GO, { kin: 'go', title: CROSSING, hint: cross.trouble, press: cross.trouble === '' ? { kind: 'unite' } : null });
-  return chip(GO, { kin: 'go', title: 'begin', hint: cross.genome.special === 'cat' ? 'nine lives' : 'one life', press: brew === null || brew >= MADE ? { kind: 'act', action: { do: 'born', genome } } : null });
+  if (cross.paired && brew === null) return chip(GO, { cover: 'union', title: CROSSING, hint: cross.trouble, press: cross.trouble === '' ? { kind: 'unite' } : null });
+  return chip(GO, { cover: 'begin', title: 'begin', hint: cross.genome.special === 'cat' ? 'nine lives' : 'one life', press: brew === null || brew >= MADE ? { kind: 'act', action: { do: 'born', genome } } : null });
 };
 const wordsFor = ({ choice }: Lab, { cross, creature, unseen, line, lost }: Seen): string => {
   if (cross.trouble !== '') return cross.trouble;
@@ -184,9 +184,9 @@ const altFor = ({ cross: { trouble }, unseen, line, lost }: Seen, words: string)
 };
 const footOf = ({ game }: Lab): Widget[] => [
   chip([6, 256, 44, 13], { title: 'back', hint: 'to the start page', press: { kind: 'lab', open: false } }),
-  chip([52, 256, 44, 13], { title: 'brags', label: `brags, ${counted(game.found.length, 'achievement')}`, press: { kind: 'brag', page: 1 } }),
-  chip([98, 256, 46, 13], { title: 'record', hint: 'your best run, and what kills you', press: { kind: 'desk', to: 'record' } }),
-  chip([146, 256, 62, 13], { title: 'how to play', press: { kind: 'desk', to: 'lab howto' } }),
+  chip([52, 256, 62, 13], { title: 'brags', cover: 'brags', label: `brags, ${counted(game.found.length, 'achievement')}`, press: { kind: 'brag', page: 1 } }),
+  chip([116, 256, 62, 13], { title: 'record', cover: 'record', hint: 'your best run, and what kills you', press: { kind: 'desk', to: 'record' } }),
+  chip([180, 256, 62, 13], { title: 'how to play', cover: 'howto', press: { kind: 'desk', to: 'lab howto' } }),
 ];
 export const labPage = (game: Game, lab: At<'lab'>, choice: Choice, showing: Showing): Page => {
   const all: Lab = { game, lab, choice, showing };
@@ -197,7 +197,7 @@ export const labPage = (game: Game, lab: At<'lab'>, choice: Choice, showing: Sho
     widgets: [
       ...podsOf(all, now),
       { kind: 'cross', creature: now.creature, unseen: now.unseen, brew: now.brew, words, trouble: now.cross.trouble !== '', tick: showing.tick },
-      ...(choice.pod === null ? [goOf(now), ...hexagonsOf(all, now), ...sharesOf(all, now), ...giftsOf(all, now), ...footOf(all), { kind: 'words', x: 346, y: 254, words: showing.caption } as const] : listOf(all, choice.pod)),
+      ...(choice.pod === null ? [goOf(now), ...hexagonsOf(all, now), ...sharesOf(all, now), ...giftsOf(all, now), ...footOf(all), { kind: 'words', x: 361, y: 254, words: showing.caption } as const] : listOf(all, choice.pod)),
     ],
   };
 };

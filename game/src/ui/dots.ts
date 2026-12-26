@@ -2,7 +2,7 @@ import { makeCanvas } from './brush.ts';
 import data from './dots.json' with { type: 'json' };
 
 // Every picture on a button and every letter in the game, as rows of dots: half a step of the stage each, one size everywhere (Nick's choice).
-// dots.json is made by prototype5/look/r5/bake.html from the drawings Nick picked, and by r6/bake.html: whatever starts with `plain`, the sleeping frog and bird, and the scales. Change a drawing there, never here.
+// dots.json is made by prototype5/look/r5/bake.html from the drawings Nick picked, by r7/low-buttons.js: whatever starts with `low`, and by r6/bake.html: whatever starts with `plain`, the sleeping frog and bird, and the scales. Change a drawing there, never here.
 export const DOT = 0.5;
 type Picture = { readonly w: number; readonly h: number; readonly colours: readonly string[]; readonly dots: string };
 export type PictureId = keyof typeof data.pictures;

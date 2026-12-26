@@ -95,7 +95,7 @@ const turning = (at: number, count: number): Widget[] => {
     { kind: 'spot', box: [0, 0, 480, 270], label: last ? 'done' : 'go on', hint: '', press: last ? SHUT : { kind: 'sheet', at: at + 1 }, on: false },
     ...(at === 0 ? [] : [arrow(10, '<', at - 1)]),
     last ? chip([408, 248, 62, 19], { title: 'done', kin: 'done', press: SHUT }) : arrow(408, '>', at + 1),
-    chip([446, 3, 24, 16], { title: 'x', label: 'close', press: SHUT }),
+    chip([446, 3, 24, 16], { title: 'x', kin: 'close', label: 'close', press: SHUT }),
   ];
 };
 // Everything on a sheet is read aloud too.

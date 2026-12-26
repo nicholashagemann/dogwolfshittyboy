@@ -159,3 +159,12 @@ check('an animal picked by keyboard leaves the focus on the pod it went into', (
   const pig = openLab(open).findIndex((each) => 'title' in each && each.title === 'pig' && each.kind === 'chip');
   assert.equal(focusAfter(true, openLab(open), pig, openLab(lean({ kind: 'parent', id: 'pig' }, open))), 'pig, choose another animal');
 });
+check('over your last body, where there are no cards, the numbers pick a mutation', () => {
+  const game = hunting(1, 'dog');
+  assert.ok(game.scene.at === 'fight');
+  const { run, hunt, fight: { you } } = game.scene;
+  const { widgets } = pageFor({ ...game, scene: { at: 'spoils', run, hunt, self: you, gifts: ['shock', 'saw'], tricked: false } }, UNDECIDED, { tick: 0, dots: 3, doing: null, flash: null, caption: '', calm: true });
+  const { buttons } = pointing();
+  buttons.show(widgets.flatMap((widget) => ('press' in widget ? [widget] : [])), 2);
+  assert.deepEqual(['1', '2', '3'].map((key) => { const press = buttons.forKey(key); return press?.kind === 'act' && press.action.do === 'inherit' ? press.action.id : null; }), ['shock', 'saw', null]);
+});

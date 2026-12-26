@@ -124,8 +124,22 @@ const withPicked = (list: readonly Action[]): (Action | null)[] => {
 };
 const missedFeast = ({ tricked }: At<'spoils'>): Pick<CardText, 'note' | 'hint'> =>
   (tricked ? { note: 'it got away', hint: 'it was playing dead' } : { note: 'picked clean', hint: 'you ate here before' });
+// What your last body wore, to pick one from: along the bottom, like at home. There are no cards then, so more than three get the whole width, and a fifth and a sixth stand on top at the left.
+const oldChips = (self: At<'spoils'>['self'], old: readonly (Action & { readonly do: 'inherit' })[], caption: string): Widget[] => {
+  const [from, pitch, across] = old.length > 3 ? [4, 118, 4] : [110, 123, 3];
+  const top = old.length > across ? 168 : 219;
+  return [
+    { kind: 'words', x: from + 78, y: top - 18, words: 'one from your last body' }, { kind: 'words', x: 370, y: 201, words: caption },
+    ...old.map((action, i) => {
+      const { part, name, text } = mutation(action.id);
+      const [column, y] = i < across ? [i, 219] : [i - across, top];
+      return chip([from + column * pitch, y, pitch - 3, 47], { gene: { creature: self.creature, id: action.id }, title: `${part}: ${spoken(name)}`, note: text, press: act(action) });
+    }),
+  ];
+};
 const spoilsPage = (game: Game, scene: At<'spoils'>, showing: Showing): Page => {
   const { run, self } = scene;
+  const old = options(game).flatMap((action) => (action.do === 'inherit' ? [action] : []));
   const list = withPicked(options(game)).flatMap((action): CardText[] => {
     if (action === null) return [{ icon: 'helix', cover: 'feast', title: 'feast', press: null, ...missedFeast(scene) }];
     const press = act(action);
@@ -133,20 +147,20 @@ const spoilsPage = (game: Game, scene: At<'spoils'>, showing: Showing): Page => 
     if (action.do === 'feast') return [{ icon: 'helix', cover: 'feast', title: 'feast', press, ...gainOf.feast(scene) }];
     if (action.do === 'stalk') return [{ icon: 'eye', cover: 'stalk', title: 'stalk', press, ...gainOf.stalk() }];
     if (action.do === 'leave') return [{ icon: 'back', cover: { leaving: self }, title: 'retreat', press, hint: 'go home. This area starts over, with the same boss' }];
-    return action.do === 'inherit' ? [{ icon: 'bone', title: mutation(action.id).name, press, hint: 'from your last body' }] : [];
+    return [];
   });
   return {
     ...whereabouts(scene), ...resting(asItIs(self), FIELDWIDE, showing), alt: `${titleOf(self.creature)} won, ${points(self.hp)} health left`,
     widgets: [
       ...cards(list), { kind: 'plate', x: 226, fighter: self, level: levelIn(run) }, ...livesSpots(self, 226),
-      { kind: 'words', x: 292, y: 230, words: showing.caption },
+      ...(old.length === 0 ? [{ kind: 'words', x: 292, y: 230, words: showing.caption } as const] : oldChips(self, old, showing.caption)),
     ],
   };
 };
 
 // While it eats there is only one thing to press.
 export const mealPage = (scene: At<'spoils'>, zoom: number): Page => ({
-  ...whereabouts(scene), zoom, beasts: [], alt: `${titleOf(scene.self.creature)} is eating`, widgets: cards([{ icon: 'skip', title: 'skip', press: { kind: 'skip' } }]),
+  ...whereabouts(scene), zoom, beasts: [], alt: `${titleOf(scene.self.creature)} is eating`, widgets: cards([{ icon: 'skip', cover: 'skip', title: 'skip', press: { kind: 'skip' } }]),
 });
 
 const beforeLife = (game: Game, scene: At<'lab'>, choice: Choice, showing: Showing): Page => {

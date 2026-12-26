@@ -13,7 +13,7 @@ type Look = { readonly skin: Skin; readonly art: PictureId; readonly mute?: true
 const WOOD = skin('#9a6636', '#4e3017');
 export const LOOKS: Readonly<Record<OwnKin, Look>> = {
   'leaf back': { skin: WOOD, art: 'plain leaf back', mute: true }, 'leaf on': { skin: WOOD, art: 'plain leaf on', mute: true },
-  done: { skin: WOOD, art: 'plain done' }, focus: { skin: skin('#173a56', '#0a1d2d'), art: 'plain focus' }, compare: { skin: skin('#1f5f6b', '#0f3640'), art: 'compare', mute: true },
+  done: { skin: WOOD, art: 'plain done' }, close: { skin: skin('#7a2f2a', '#431512'), art: 'plain close', mute: true }, focus: { skin: skin('#173a56', '#0a1d2d'), art: 'plain focus' }, compare: { skin: skin('#1f5f6b', '#0f3640'), art: 'compare', mute: true },
 };
 
 export const hasOwn = (kin: Kin): kin is OwnKin => kin in LOOKS;

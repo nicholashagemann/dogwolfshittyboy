@@ -32,11 +32,12 @@ const lightOf = (colour: string): number => [0.3, 0.59, 0.11].reduce((sum, part,
 
 // A button in the list of the settings, and one on a page with few of them, in dots.
 const [LIST, CARD] = [40, 78];
+const LAB: ReadonlyMap<CoverId, readonly [w: number, h: number]> = new Map([['union', [216, 32]], ['begin', [216, 32]], ['brags', [124, 22]], ['record', [124, 22]], ['howto', [124, 22]]]);
 const SETTINGS = ['sound', 'sound off', 'music', 'music off', 'player', 'credits', 'rename', 'delete', 'restart'] as const;
 const bothOf = (id: CoverId): PictureId[] => [artOf(id, LIST), artOf(id, CARD)];
 const highOf = (id: PictureId): number => {
   if (!id.startsWith('plain')) return 68;
-  return id.endsWith('tall') || id === 'plain more' ? CARD : LIST;
+  return id.endsWith('tall') || id === 'plain more' || id === 'plain skip' ? CARD : LIST;
 };
 check('every picture fills its button and shows something', () => {
   for (const id of [...COVER_IDS.flatMap(bothOf), ...PLACES]) {
@@ -44,6 +45,13 @@ check('every picture fills its button and shows something', () => {
     assert.ok(pixels.every((colour) => colour !== ''), `${id} leaves holes`);
     assert.ok(new Set(pixels).size >= 3, `${id} is nearly empty`);
     if (id !== 'heal') assert.deepEqual(sizeOf(id), [186, highOf(id)], `${id} is another size than its button`);
+  }
+});
+check('the five low buttons of the lab have pictures of their own, as large as the button', () => {
+  for (const [id, size] of LAB) {
+    const art = artOf(id, size[1]);
+    assert.deepEqual([art, sizeOf(art)], [`low ${id}`, size]);
+    assert.ok(new Set(paintedBy(art)).size >= 3 && !paintedBy(art).includes(''), `${art} leaves holes`);
   }
 });
 check('every cover has drawings of its own, and a low button never gets half of a tall one', () => {

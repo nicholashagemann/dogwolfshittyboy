@@ -130,8 +130,7 @@ const paintGene = (pen: Pen, { title, note, price, press, box }: Of<'chip'>, gen
   const top = y + (lines.length > 1 ? 4.4 : 7.6);
   pen.text(title, x + 8, top, look.ink, { size: 0.95, room: 78, ...soft });
   for (const [i, line] of lines.entries()) pen.text(line, x + 8, top + 8.6 + i * EFFECT.step, look.ink, { size: EFFECT.size, room: EFFECT.room, raw: i > 0, ...soft });
-  const low = top + 10.4 + lines.length * EFFECT.step;
-  paintPrice(pen, price, [x + 8, low], shut);
+  if (price !== '') paintPrice(pen, price, [x + 8, top + 10.4 + lines.length * EFFECT.step], shut);
 };
 // Mending: the part that is hurt, what it costs, and how much of it is left.
 const paintWound = (pen: Pen, { title, note, meter, press, box }: Of<'chip'>, wound: Wound, touch: Touch): void => {
@@ -201,10 +200,18 @@ const paintLeaving = (pen: Pen, { title, box, press }: Of<'chip'>, cover: Cover,
   const [x, y, , h] = paintPill(pen, box, look, shut ? 'none' : touch, (whole) => { layCover(pen, cover, whole, shut); });
   pen.text(title, x + 8, y + h / 2 - 3.5, look.ink, { edge: edgeOf(look) });
 };
+// A low button of the lab: its picture at both ends, and the name between them.
+const paintSlim = (pen: Pen, { title, box, press }: Of<'chip'>, cover: Cover, touch: Touch): void => {
+  const shut = press === null;
+  const look = shut ? STONE : coverSkin(cover);
+  const [x, y, w, h] = paintPill(pen, box, look, shut ? 'none' : touch, (whole) => { layCover(pen, cover, whole, shut); });
+  const size = h < 14 ? 0.8 : 1; // the lowest ones have room for small letters only
+  pen.text(title, x + w / 2, y + h / 2 - 3.5 * size, look.ink, { size, align: 'middle', room: w - 12, edge: edgeOf(look) });
+};
 export const paintChip = (pen: Pen, chip: Of<'chip'>, touch: Touch): void => {
   if (chip.gene !== null) paintGene(pen, chip, chip.gene, touch);
   else if (chip.wound !== null) paintWound(pen, chip, chip.wound, touch);
   else if (chip.origin !== null) paintKind(pen, chip, chip.origin, touch);
   else if (chip.cover === null) paintPlain(pen, chip, touch);
-  else paintLeaving(pen, chip, chip.cover, touch);
+  else (typeof chip.cover === 'string' ? paintSlim : paintLeaving)(pen, chip, chip.cover, touch);
 };

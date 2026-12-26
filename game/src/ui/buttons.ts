@@ -40,7 +40,7 @@ const describe = (button: HTMLButtonElement, widget: Button | undefined): void =
   for (const [name, value] of Object.entries(says)) if (button.getAttribute(name) !== value) button.setAttribute(name, value);
 };
 
-const isBeginning = ({ press }: Button): boolean => press?.kind === 'unite' || (press?.kind === 'act' && press.action.do === 'born'); // the lab has no cards: there, 1 begins
+const isNumbered = ({ press }: Button): boolean => press?.kind === 'unite' || (press?.kind === 'act' && ['born', 'inherit'].includes(press.action.do)); // where there are no cards: in the lab 1 begins, and over your last body it takes the first mutation
 
 export class Buttons {
   private key = '';
@@ -66,7 +66,7 @@ export class Buttons {
   private forCard(key: string): Press | null {
     const cards = this.now.filter((widget) => widget.kind === 'card');
     if (key === 'Escape') return (cards.find(({ title }) => title === 'back') ?? this.now.find(({ label }) => label === 'close'))?.press ?? null;
-    const numbered: readonly Button[] = cards.length > 0 ? cards : this.now.filter(isBeginning);
+    const numbered: readonly Button[] = cards.length > 0 ? cards : this.now.filter(isNumbered);
     return numbered[Number(key) - 1]?.press ?? null;
   }
 

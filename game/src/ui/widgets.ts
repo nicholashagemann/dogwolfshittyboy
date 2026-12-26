@@ -75,7 +75,7 @@ export type Herd = AreaId | 'farm' | 'all';
 export type Origin = { readonly home: AreaId | 'farm'; readonly extinct: boolean; readonly face?: SpeciesId }; // where an animal comes from
 export type Cover = CoverId | { readonly leaving: Fighter }; // the picture on a button; leaving: this animal, walking away
 export type Odds = { readonly hit: number; readonly critical: number }; // from 0 to 1, for a blow at this enemy
-export type Kin = 'plain' | 'heal' | 'buy' | 'go' | 'leaf back' | 'leaf on' | 'done' | 'focus' | 'compare' | 'label'; // what a chip is for, told by its look
+export type Kin = 'plain' | 'heal' | 'buy' | 'go' | 'leaf back' | 'leaf on' | 'done' | 'close' | 'focus' | 'compare' | 'label'; // what a chip is for, told by its look
 export type Widget =
   | (Pressable & { readonly kind: 'card'; readonly icon: Icon; readonly title: string; readonly note: string; readonly level: number; readonly move: MoveId | null; readonly place: AreaPlace | null; readonly cover: Cover | null; readonly effects: readonly Effect[]; readonly kills: Pips; readonly pips: Pips; readonly odds: Odds | null }) // move: which attack it is; kills: how many it still needs for its next level
   | (Pressable & { readonly kind: 'chip'; readonly kin: Kin; readonly icon: Icon | null; readonly title: string; readonly note: string; readonly price: string; readonly meter: number; readonly left: Pips | null; readonly gene: Gene | null; readonly cover: Cover | null; readonly origin: Origin | null; readonly wound: Wound | null })
