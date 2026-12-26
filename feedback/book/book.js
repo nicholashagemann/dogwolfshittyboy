@@ -15,7 +15,7 @@ import { crossKey, earlier, nextAfter } from './things.js';
 const main = document.querySelector('main'), theater = document.getElementById('theater'), SINCE = '26 Dec, three pages', SPRITES = 'newest sprites', CROSSES = 'newest crosses';
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
 // The answer belongs to the newest drawing. What was said about an earlier one stays readable under it.
-const newest = id => (id.startsWith('special-') ? crossKey(id.slice(8)) : id.replace(/^animal-/, 'newest-'));
+const newest = id => (id.startsWith('special-') ? crossKey(id.slice(8)) : id === 'animal-megatherium' ? 'newest2-megatherium--megatherium' : id.replace(/^animal-/, 'newest-'));
 const judge = (id, round, about, fresh = newest(id)) => { told = null; document.getElementById('verdict').replaceChildren(ask(fresh, round, about)); }; // an empty box for each animal; older notes are not shown here
 let told = null;
 // A blank page says nothing: whatever goes wrong is written where the animals should be.

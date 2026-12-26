@@ -13,6 +13,6 @@ Pictures (each also as `-phone`): 1 safe, 2 risky, 3 an ability that needs the l
 Checked: 2,496 makings, over all pairs of 13 animals and every choice of body, legs, way and ability. Each cross had the body, legs and ability picked, and every total was in his range.
 
 For him to answer:
-1. "3 mutations left" or "3 unions left"?
+1. Answered: "3 unions left".
 2. Head and tail are luck here, because he named body and legs. The older rule says "who gives which part", which could mean all four. Is luck right for head and tail?
 3. A light goes out only on Discard. Should Begin use one up too?

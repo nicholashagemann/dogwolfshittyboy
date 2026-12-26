@@ -5,13 +5,14 @@ import BEFORE_26 from './before.json'; // his answers on the animal and cross sh
 
 // Crosses drawn again after the answer to their first redraw: the new drawing gets a new answer, the old one stays readable.
 export const SECOND = ['ego', 'minotaur', 'zen', 'fortress', 'blur', 'awakening', 'juggernaut', 'ninetails', 'dogwolf'];
-export const crossKey = id => (SECOND.includes(id) ? `redrawn2-${id}` : `redrawn-${id}`);
+export const THIRD = ['fortress', 'zen', 'ninetails', 'awakening', 'blur']; // and once more after that
+export const crossKey = id => (THIRD.includes(id) ? `redrawn3-${id}` : SECOND.includes(id) ? `redrawn2-${id}` : `redrawn-${id}`);
 // The answer given to the drawing before this one, if this one has a key of its own.
-const BEFORE = { 'making-choice-2': 'making-choice', 'pattern-saw-2': 'pattern-saw', 'move-hyena-2': 'animal-hyena' };
-export const earlier = key => (key.startsWith('redrawn2-') ? key.replace('redrawn2-', 'redrawn-') : BEFORE[key] ?? null);
+const BEFORE = { 'making-choice-2': 'making-choice', 'pattern-saw-2': 'pattern-saw', 'move-hyena-2': 'animal-hyena', 'newest2-megatherium': 'newest-megatherium', 'arena-delta-2': 'arena-delta', 'move-signature': 'newest-megatherium' };
+export const earlier = key => (key.startsWith('redrawn3-') ? key.replace('redrawn3-', 'redrawn2-') : key.startsWith('redrawn2-') ? key.replace('redrawn2-', 'redrawn-') : BEFORE[key] ?? null);
 
 // What changed in each of the nine, in a line.
-const AGAIN = { ego: 'The old flaming mane and lion’s coat are back. The cat’s face is larger, in the middle, with both ears and whiskers.', zen: 'Camel legs and tail, capybara feet, head further forward.', minotaur: 'The bull’s own face again, on the new body and horns.', fortress: 'One tusk above the trunk, one below.', blur: 'Claws on the back feet.', awakening: 'Head a bit higher.', juggernaut: 'Rear tusk lower.', ninetails: 'The white chest thins out softly before the legs begin.', dogwolf: 'A soft edge round the ear.' };
+const AGAIN = { ego: 'The first drawing again.', zen: 'The short neck of today’s drawing, with the camel’s tail and capybara feet. The head is further right, clear of the humps.', minotaur: 'The bull’s own face again, on the new body and horns.', fortress: 'Two tusks: the front one before the trunk, the back one behind it.', blur: 'The back legs flow into the feet, and the spots go down to the toes.', awakening: 'Today’s horns are back. The rest is as it was.', juggernaut: 'Rear tusk lower.', ninetails: 'A neck halfway between the short one and the long one.', dogwolf: 'A soft edge round the ear.' };
 const CROSSES = { ego: 'Big ego', minotaur: 'Minotaur', zen: 'Zen', fortress: 'Fortress', blur: 'Blur', awakening: 'Rude awakening', juggernaut: 'Juggernaut', ninetails: 'Nine tails', dogwolf: 'Dogwolf', loudmouth: 'Loudmouth', stampede: 'Stampede', highhorse: 'High horse', unbreakable: 'Unbreakable', undying: 'Undying', reaper: 'Reaper', stink: 'Stink bomb', eyes: 'Dead eye', devil: 'Devil horns', headbanger: 'Headbanger', hogzilla: 'Hogzilla', evergreen: 'Evergreen', bone: 'Bone eater', phantom: 'Phantom stripes', ghost: 'Ghost saber' };
 const many = (before, ids) => ids.split(' ').map(id => before + id);
 
@@ -20,7 +21,7 @@ export const GROUPS = ['Special crosses', 'Animals', 'Buttons and screens', 'Mov
 export const THINGS = [
   ...Object.entries(CROSSES).map(([id, name]) => ({ group: 'Special crosses', name, href: AGAIN[id] ? `#patterns-crosses-${id}` : `#special-${id}`, ids: [crossKey(id)], picture: AGAIN[id] ? `cross-${id}` : undefined, text: AGAIN[id] ?? 'Today beside new, every move.' })),
   { group: 'Animals', name: 'Elephant', href: '#animal-elephant', picture: 'elephant', ids: ['newest-elephant'], text: 'Tusks curved like the mammoth’s, smaller.' },
-  { group: 'Animals', name: 'Giant sloth', href: '#animal-megatherium', picture: 'sloth', ids: ['newest-megatherium'], text: 'Claws grow out of the toes, the toes out of the foot. No outline between them.' },
+  { group: 'Animals', name: 'Giant sloth', href: '#patterns-feet', picture: 'sloth', ids: ['newest2-megatherium'], text: 'The fur runs on down over the feet. Last beside new.' },
   { group: 'Animals', name: 'Elephant and mammoth ears', href: '#patterns-ears', picture: 'ears', ids: ['pattern-ears'], text: 'Folds, a rolled edge and a shadow. They spread in a call and fold back in pain.' },
   { group: 'Animals', name: 'Standing still', href: '#patterns-idle', picture: 'idle', ids: ['pattern-idle'], text: 'The mammoth’s head stays above its shoulders.' },
   { group: 'Animals', name: 'Saw teeth, bigger', href: '#patterns-saw', picture: 'saw2', ids: ['pattern-saw-2'], text: 'The points are about a third longer and a little wider. Last beside new, on every animal and special cross.' },
@@ -29,10 +30,11 @@ export const THINGS = [
   { group: 'Buttons and screens', name: 'The lab', href: '#making', picture: 'lab', ids: ['making-choice-2', 'making-left', 'making-luck', 'making-grade', 'making'], text: 'Drawn again to your note: you pick body and legs as today. Gold is picked, blue can be picked, grey cannot. Safe is a red heart, the vials are back. Two answers wait: the choice, and the lights that count down.' },
   { group: 'Buttons and screens', name: 'Aim buttons, player names, achievements', href: '#buttons', picture: 'buttons', ids: many('btn-', 'aim-3 names-3 award-2 toast'), text: 'Aim in B with the olive tail, a paw print for a new player, the achievement card with one funny line, and what plays when you earn one.' },
   { group: 'Buttons and screens', name: 'Buttons you have judged', href: '#buttons', ids: many('btn-', 'crack-2 skip-2 inherit-2 close-2 lab-low lab-wood'), text: 'Broken part, Skip, a mutation from your old body, Close, the lab’s buttons.' },
+  { group: 'Moves', name: 'Signature moves start the same', href: '#moves-signature', picture: 'signature', ids: ['move-signature'], text: 'Each extinct animal’s own move has one start and one tell, charged or not.' },
   { group: 'Moves', name: 'The hyena’s neck bite', href: '#moves-hyena', picture: 'hyena', ids: ['move-hyena-2'], text: 'A neck grab, a hold, one bite down. No shaking. Last beside new.' },
   { group: 'Moves', name: 'Great antlers', href: '#moves-antlers', picture: 'antlers', ids: ['move-antlers-2'], text: 'Without full charge the enemy now falls too: once over, onto its back.' },
   { group: 'Moves', name: 'The burp after a feast', href: '#moves-burp', ids: ['move-burp'], text: 'The sound and the little cloud.' },
-  { group: 'Arenas', name: 'Giant sloth’s arena, delta', href: '#arena', picture: 'arena-delta', ids: ['arena-delta'], text: 'A burrow in the river bank; round two is the mutated one. If this is the right direction, the other bosses follow, each in its own area.' },
+  { group: 'Arenas', name: 'Giant sloth’s arena, delta', href: '#arena', picture: 'arena-delta', ids: ['arena-delta-2'], text: 'The claw marks stay on the cliff. No eyes in the cave in round two. If this is the right direction, the other bosses follow, each in its own area.' },
   { group: 'Arenas', name: 'Boss arena, tundra', href: '#arena', picture: 'arena', ids: ['arena-tundra'], text: 'The mammoth’s arena.' },
 ];
 
@@ -56,18 +58,19 @@ export const nextAfter = hash => { const list = waiting(), at = list.findIndex(t
 
 // Where an answer's drawing is shown, and which kind of thing it is, from its key alone.
 const KINDS = [
-  [/^(redrawn2?|special)-(.+)$/, 'Special crosses', m => (SECOND.includes(m[2]) && m[1] !== 'special' ? `#patterns-crosses-${m[2]}` : `#special-${m[2]}`)],
+  [/^(redrawn[23]?|special)-(.+)$/, 'Special crosses', m => (SECOND.includes(m[2]) && m[1] !== 'special' ? `#patterns-crosses-${m[2]}` : `#special-${m[2]}`)],
+  [/^newest2-/, 'Animals', () => '#patterns-feet'],
   [/^(newest|animal)-(.+)$/, 'Animals', m => `#animal-${m[2]}`],
   [/^pattern-(.+)$/, 'Animals', m => `#patterns-${m[1].replace(/--.*$/, '').replace(/-2$/, '')}`],
   [/^(mutation|cross|again)-/, 'Animals', m => (m[1] === 'mutation' ? '#mutations' : m[1] === 'cross' ? '#splicer' : '#patterns')],
   [/^(btn-|making)/, 'Buttons and screens', m => (m[1] === 'making' ? '#making' : '#buttons')],
-  [/^move-(antlers|burp|hyena)?/, 'Moves', m => `#moves-${m[1] ?? 'starts'}`],
+  [/^move-(antlers|burp|hyena|signature)?/, 'Moves', m => `#moves-${m[1] ?? 'starts'}`],
   [/^note-/, 'Moves', () => '#moves-blows'],
   [/^arena-/, 'Arenas', () => '#arena'],
 ];
 const placeOf = id => { for (const [test, group, href] of KINDS) { const m = test.exec(id); if (m) return { group, href: href(m) }; } return { group: 'Animals', href: '#animals' }; };
 // An answer is about an earlier drawing when a newer key for the same thing exists.
-const NEWER = [[/^special-(.+)$/, m => crossKey(m[1])], [/^redrawn-(.+)$/, m => (SECOND.includes(m[1]) ? `redrawn2-${m[1]}` : null)], [/^animal-(.+)$/, m => `newest-${m[1]}`], [/^btn-(aim|names)(-2)?$/, m => `btn-${m[1]}-3`], [/^btn-(inherit|close|skip)$/, m => `btn-${m[1]}-2`], [/^btn-(award|brags)$/, () => 'btn-award-2'], [/^btn-crack-thin$/, () => 'btn-crack-2'], [/^move-antlers$/, () => 'move-antlers-2'], [/^making-choice$/, () => 'making-choice-2'], [/^pattern-saw$/, () => 'pattern-saw-2']];
+const NEWER = [[/^special-(.+)$/, m => crossKey(m[1])], [/^redrawn-(.+)$/, m => (SECOND.includes(m[1]) ? `redrawn2-${m[1]}` : null)], [/^redrawn2-(.+)$/, m => (THIRD.includes(m[1]) ? `redrawn3-${m[1]}` : null)], [/^newest-megatherium$/, () => 'newest2-megatherium'], [/^arena-delta$/, () => 'arena-delta-2'], [/^animal-(.+)$/, m => `newest-${m[1]}`], [/^btn-(aim|names)(-2)?$/, m => `btn-${m[1]}-3`], [/^btn-(inherit|close|skip)$/, m => `btn-${m[1]}-2`], [/^btn-(award|brags)$/, () => 'btn-award-2'], [/^btn-crack-thin$/, () => 'btn-crack-2'], [/^move-antlers$/, () => 'move-antlers-2'], [/^making-choice$/, () => 'making-choice-2'], [/^pattern-saw$/, () => 'pattern-saw-2']];
 const isOld = id => NEWER.some(([test, to]) => { const m = test.exec(id); return m && to(m) !== null; });
 // Every answer given, newest first, with where it belongs.
 export const answers = () => everyNote().filter(([id]) => isJudged(id)).map(([id, note]) => ({ id, ...note, ...placeOf(id), old: isOld(id) })).sort((a, b) => String(b.at).localeCompare(String(a.at)));

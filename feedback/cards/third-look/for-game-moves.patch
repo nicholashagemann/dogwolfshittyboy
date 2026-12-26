@@ -1,0 +1,133 @@
+--- a/game/src/ui/motions.ts
++++ b/game/src/ui/motions.ts
+@@ -27,7 +27,6 @@
+ const BEATING = { tilt: -0.34, head: -0.1, jaw: 0.4 };
+ const RAISED = { off: -6, paw: [-2, -52], tilt: -0.34, head: -0.1, hx: -8, jaw: 0.2 };
+ const PUNCHED = { paw: [48, -42], tilt: -0.02, head: 0.08, hx: -14, jaw: 0.35 };
+-const REACHING = { tilt: -0.14, head: 0.06, paw: [30, -30], far: [6, 0], jaw: 0.15 }; // one paw out, still on the other three
+ const OPEN = { tilt: -0.4, head: 0.12, paw: [34, -58], far: [40, -70], jaw: 0.35 };
+ const GRIPPED = { off: 84, dy: 5, tilt: 0.06, head: 0.14, hy: 3, paw: [36, -16], far: [44, -20], jaw: 0.3 };
+ const HOISTED = { off: 70, tilt: -0.42, head: -0.1, paw: [30, -84], far: [38, -90], jaw: 0.6 };
+@@ -42,7 +41,7 @@
+ const TEARING = { off: 62, tilt: -0.06, dy: 4, head: 0.1, jaw: 0.75, glare: 1 };
+ const POUNCED = { off: 82, rise: 12, tilt: 0.12, paw: [22, -22], far: [18, -12], rear: [-8, -5, 0.4], rearFar: [-6, -4, 0.4], jaw: 0.5 };
+ 
+-// The wind-ups of the signature moves at full charge, and what they hold on to.
++// The wind-ups of the signature moves, and what they hold on to.
+ const FANGED = { tilt: -0.4, head: -0.16, hy: -2, paw: [16, -50], far: [12, -40], jaw: 1, glare: 1 };
+ const PINNING = { off: 112, dy: 5, tilt: 0.14, head: 0.42, hy: 12, hx: 6, jaw: 0.35, paw: [24, -6], far: [18, -2] };
+ const RAKING = { head: 0.86, hy: 20, hx: 4, dy: 8, tilt: 0.12, paw: [10, -2], glare: 1 };
+@@ -56,6 +55,16 @@
+ const SPREAD = { tilt: -0.5, head: 0.3, paw: [16, -76], far: [28, -92], jaw: 0.4 };
+ const COVERING = { off: 92, tilt: -0.3, head: 0.12, paw: [36, -66], far: [41, -69], rear: [6, -4, -0.2], jaw: 0.2 };
+ 
++// How each signature move starts, at any charge. Nick: the same start and the same tell, charged or not. What follows may differ, this may not.
++const OPENINGS = {
++  grab: [[0, OPEN], [3, { ...OPEN, off: -10, dy: 6, jaw: 0.5 }]],
++  stab: [[0, FANGED], [3, { ...FANGED, off: -10, tilt: -0.46, dy: 4 }]],
++  rake: [[0, RAKING], [2, { ...RAKING, off: -8, head: 0.66 }], [4, { ...RAKING, off: -12, head: 0.98 }], [6, { ...RAKING, off: -14, head: 0.7 }]],
++  tusks: [[0, TRUMPETING], [3, { ...TRUMPETING, off: -8, tilt: -0.28, paw: [14, -44], jaw: 0.8 }], [5, { ...AIMING, off: -14, dy: 7, quake: 1 }], [7, { ...AIMING, off: -16 }]],
++  crush: [[0, GAPING], [3, { ...GAPING, off: -10, dy: 5, tilt: -0.18 }], [6, { ...GAPING, off: -12, dy: 6, tilt: -0.2, quake: 0.4 }]],
++  cleave: [[0, LOOMING], [4, { ...LOOMING, off: -4, tilt: -0.6, jaw: 0.9 }], [7, { ...LOOMING, off: 22, dy: 3, jaw: 0.8 }]],
++} as const satisfies Readonly<Record<string, readonly Key[]>>;
++
+ const MOTIONS = {
+   ...SPECIAL_MOTIONS,
+   // mouths
+@@ -89,47 +98,47 @@
+   charge: { gesture: 'slam', hit: 12, keys: [[0, { head: 0.42, hy: 12, hx: 4, dy: 3, tilt: 0.05, paw: [8, -14] }], [2, { ...AIMING, off: -6, paw: [-10, -1] }], [4, { ...AIMING, off: -10, paw: [8, -14] }], [6, { ...AIMING, off: -16, paw: [-10, -1] }], [8, { ...AIMING, off: 6, rise: 5, paw: [18, -14], far: [14, -18], rear: [-14, -8, 0.5], rearFar: [-10, -5, 0.4] }], [10, { ...AIMING, off: 38, rise: 1, paw: [-12, -7], far: [-16, -10], rear: [14, -5], rearFar: [18, -8] }], [12, { ...SHOVING, off: 78, rise: 3, paw: [16, -9], far: [12, -14], rear: [-14, -6, 0.5], rearFar: [-10, -4, 0.4], quake: 1 }], [14, { ...SHOVING, off: 90, tilt: -0.02, paw: [-6, 0], rear: [8, 0] }], [16, { ...SHOVING, off: 84, head: 0.3, hy: 4 }], [22, {}]] },
+   // Grab at full charge: arms wide, down around it, a squeeze, up overhead, upside down, and into the ground.
+   grabbed: { gesture: 'slam', hit: 18,
+-    keys: [[0, OPEN], [3, { ...OPEN, off: -10, dy: 6, jaw: 0.5 }], [6, { ...GRIPPED, off: 74, tilt: -0.2, paw: [44, -42], far: [50, -50], jaw: 0.9 }], [8, GRIPPED], [10, { ...GRIPPED, dy: 9, jaw: 0.5 }], [13, { ...HOISTED, off: 74 }], [16, { ...HOISTED, jaw: 0.95, quake: 0.4 }], [18, { ...SLAMMED, quake: 1 }], [21, { ...SLAMMED, quake: 1 }], [26, {}]],
++    keys: [...OPENINGS.grab, [6, { ...GRIPPED, off: 74, tilt: -0.2, paw: [44, -42], far: [50, -50], jaw: 0.9 }], [8, GRIPPED], [10, { ...GRIPPED, dy: 9, jaw: 0.5 }], [13, { ...HOISTED, off: 74 }], [16, { ...HOISTED, jaw: 0.95, quake: 0.4 }], [18, { ...SLAMMED, quake: 1 }], [21, { ...SLAMMED, quake: 1 }], [26, {}]],
+     them: [[0, {}], [7, {}], [8, { hold: 1, jaw: 0.4 }], [10, { hold: 1, jaw: 0.6 }], [13, { hold: 1, jaw: 0.6 }], [14, { hold: 1, over: 1, jaw: 0.6 }], [16, { hold: 1, over: 1, jaw: 0.7 }], [18, { hold: 1, over: 1, jaw: 0.8 }], [21, { hold: 0.9, over: 1, jaw: 0.5 }], [22, { hold: 0.6, rise: 12, dy: 6 }], [26, {}]] },
+-  // Below full charge: a short snatch, a small lift, and it drops it.
+-  grab: { gesture: 'slam', hit: 11,
+-    keys: [[0, REACHING], [2, { ...REACHING, off: -6, dy: 4 }], [5, GRIPPED], [7, { ...GRIPPED, dy: 7 }], [9, { ...GRIPPED, tilt: -0.14, dy: 0, paw: [40, -40], far: [46, -46], jaw: 0.5 }], [11, { ...SLAMMED, off: 80 }], [13, { ...SLAMMED, off: 80 }], [18, {}]],
+-    them: [[0, {}], [4, {}], [5, { hold: 1, jaw: 0.4 }], [7, { hold: 1, jaw: 0.5 }], [9, { hold: 1, jaw: 0.6 }], [11, { hold: 1, dy: 8, jaw: 0.7 }], [13, { hold: 0.6, dy: 6 }], [18, {}]] },
++  // Below full charge: a small lift, and it drops it.
++  grab: { gesture: 'slam', hit: 12,
++    keys: [...OPENINGS.grab, [6, GRIPPED], [8, { ...GRIPPED, dy: 7 }], [10, { ...GRIPPED, tilt: -0.14, dy: 0, paw: [40, -40], far: [46, -46], jaw: 0.5 }], [12, { ...SLAMMED, off: 80 }], [14, { ...SLAMMED, off: 80 }], [19, {}]],
++    them: [[0, {}], [5, {}], [6, { hold: 1, jaw: 0.4 }], [8, { hold: 1, jaw: 0.5 }], [10, { hold: 1, jaw: 0.6 }], [12, { hold: 1, dy: 8, jaw: 0.7 }], [14, { hold: 0.6, dy: 6 }], [19, {}]] },
+   // Saber stab: rears with its mouth wide open, comes down with both sabers, leans on them and rips them out.
+   stabbed: { gesture: 'bite', hit: 9,
+-    keys: [[0, FANGED], [3, { ...FANGED, off: -10, tilt: -0.46, dy: 4 }], [6, { ...FANGED, off: 66, rise: 12, tilt: -0.2, head: -0.3, paw: [26, -34], far: [22, -26] }], [9, { ...PINNING, quake: 1 }], [11, { ...PINNING, head: 0.54, hy: 15 }], [13, PINNING], [15, { ...PINNING, head: 0.56, hy: 15, quake: 0.4 }], [17, { off: 84, tilt: -0.16, head: -0.5, hy: -5, jaw: 0.9, paw: [8, -14] }], [19, { off: 50, tilt: -0.08, head: -0.3, jaw: 0.6 }], [24, {}]],
++    keys: [...OPENINGS.stab, [6, { ...FANGED, off: 66, rise: 12, tilt: -0.2, head: -0.3, paw: [26, -34], far: [22, -26] }], [9, { ...PINNING, quake: 1 }], [11, { ...PINNING, head: 0.54, hy: 15 }], [13, PINNING], [15, { ...PINNING, head: 0.56, hy: 15, quake: 0.4 }], [17, { off: 84, tilt: -0.16, head: -0.5, hy: -5, jaw: 0.9, paw: [8, -14] }], [19, { off: 50, tilt: -0.08, head: -0.3, jaw: 0.6 }], [24, {}]],
+     them: [[0, {}], [8, {}], [9, { dy: 10, tilt: 0.1, head: 0.2, jaw: 0.6 }], [15, { dy: 12, tilt: 0.12, head: 0.3, jaw: 0.7 }], [17, { off: -10, tilt: -0.1, head: -0.3, jaw: 0.7 }], [24, {}]] },
+   stab: { gesture: 'bite', hit: 7,
+-    keys: [[0, { head: -0.12, hy: -1, hx: 2, jaw: 0.6, tilt: -0.04, dy: 2 }], [3, { off: -8, dy: 4, tilt: -0.08, head: -0.28, jaw: 0.9 }], [6, { ...BITING, off: 66, head: -0.14, jaw: 0.95 }], [7, { ...BITING, off: 94, head: 0.34, hy: 8, jaw: 0.35 }], [9, { ...BITING, off: 92, head: 0.34, hy: 8, jaw: 0.35 }], [14, {}]],
++    keys: [...OPENINGS.stab, [6, { ...BITING, off: 66, head: -0.14, jaw: 0.95 }], [7, { ...BITING, off: 94, head: 0.34, hy: 8, jaw: 0.35 }], [9, { ...BITING, off: 92, head: 0.34, hy: 8, jaw: 0.35 }], [14, {}]],
+     them: [[0, {}], [6, {}], [7, { dy: 4, tilt: 0.05, jaw: 0.4 }], [9, { dy: 4, tilt: 0.05, jaw: 0.4 }], [14, {}]] },
+   // Great antlers: down to the ground, a shake, then up under its chin and across its eyes, once and back.
+   raked: { gesture: 'slam', hit: 11,
+-    keys: [[0, RAKING], [2, { ...RAKING, off: -8, head: 0.66 }], [4, { ...RAKING, off: -12, head: 0.98 }], [6, { ...RAKING, off: -14, head: 0.7 }], [9, { ...RAKING, off: 96, paw: [14, -8] }], [11, { off: 116, head: 0.66, hy: 12, tilt: 0.02, dy: 2, quake: 1 }], [13, { ...TOSSED, off: 104, tilt: -0.24, head: -0.2 }], [15, { off: 112, head: 0.7, hy: 13, tilt: 0.05, dy: 4 }], [17, { off: 108, head: 0.1, hy: 0, tilt: -0.08 }], [19, { ...TOSSED, off: 84, head: -0.3, tilt: -0.1 }], [24, {}]],
++    keys: [...OPENINGS.rake, [9, { ...RAKING, off: 96, paw: [14, -8] }], [11, { off: 116, head: 0.66, hy: 12, tilt: 0.02, dy: 2, quake: 1 }], [13, { ...TOSSED, off: 104, tilt: -0.24, head: -0.2 }], [15, { off: 112, head: 0.7, hy: 13, tilt: 0.05, dy: 4 }], [17, { off: 108, head: 0.1, hy: 0, tilt: -0.08 }], [19, { ...TOSSED, off: 84, head: -0.3, tilt: -0.1 }], [24, {}]],
+     them: [[0, {}], [9, {}], [11, { tilt: -0.08, head: -0.2, jaw: 0.6, shut: 1 }], [13, { off: -6, tilt: -0.24, head: -0.4, paw: [6, -14], far: [10, -10], jaw: 0.7, shut: 1 }], [15, { off: -8, tilt: -0.04, head: 0.2, jaw: 0.5, shut: 1 }], [17, { off: -14, tilt: -0.14, head: -0.35, jaw: 0.6, shut: 1 }], [20, { off: -12, head: 0.35, hy: 6, shut: 1 }], [24, { shut: 1 }]] },
+-  rake: { gesture: 'slam', hit: 7,
+-    keys: [[0, { head: 0.4, hy: 9, hx: 3, dy: 3, tilt: 0.05 }], [3, { off: -8, head: 0.56, hy: 13, dy: 5, tilt: 0.07 }], [6, { off: 62, head: 0.66, hy: 13, hx: 6, tilt: 0.08 }], [7, { off: 96, head: 0.62, hy: 11, tilt: 0.02 }], [9, { off: 88, head: -0.1, hy: -2, tilt: -0.08 }], [14, {}]],
+-    them: [[0, {}], [6, {}], [7, { tilt: -0.08, head: -0.25, jaw: 0.4 }], [9, { off: -5, tilt: -0.08, head: -0.25, jaw: 0.4 }], [14, {}]] },
++  rake: { gesture: 'slam', hit: 10,
++    keys: [...OPENINGS.rake, [9, { off: 62, head: 0.66, hy: 13, hx: 6, tilt: 0.08 }], [10, { off: 96, head: 0.62, hy: 11, tilt: 0.02 }], [12, { off: 88, head: -0.1, hy: -2, tilt: -0.08 }], [17, {}]],
++    them: [[0, {}], [9, {}], [10, { tilt: -0.08, head: -0.25, jaw: 0.4 }], [12, { off: -5, tilt: -0.08, head: -0.25, jaw: 0.4 }], [17, {}]] },
+   // Tusk charge: trumpets and stamps, gallops in low and takes its legs, shoves it back, then rips up into its body. (Nick: legs first, body last.)
+   tusked: { gesture: 'slam', hit: 20, first: 13,
+-    keys: [[0, TRUMPETING], [3, { ...TRUMPETING, off: -8, tilt: -0.28, paw: [14, -44], jaw: 0.8 }], [5, { ...AIMING, off: -14, dy: 7, quake: 1 }], [7, { ...AIMING, off: -16 }], [9, { ...AIMING, off: 12, rise: 5, paw: [18, -14], far: [14, -18], rear: [-14, -8, 0.5], rearFar: [-10, -5, 0.4] }], [11, { ...AIMING, off: 60, rise: 1, paw: [-12, -7], far: [-16, -10], rear: [14, -5], rearFar: [18, -8] }], [13, { ...GORING, off: 112, paw: [14, -6], quake: 0.6 }], [15, { ...GORING, off: 132, paw: [-8, 0], rear: [8, 0] }], [18, { ...GORING, off: 152, paw: [8, 0], rear: [-6, 0] }], [20, { off: 154, tilt: -0.24, head: -0.42, hy: -6, paw: [6, -14], jaw: 0.6, quake: 1 }], [23, { off: 146, tilt: -0.22, head: -0.46, hy: -6, paw: [6, -12], jaw: 0.6 }], [30, {}]],
++    keys: [...OPENINGS.tusks, [9, { ...AIMING, off: 12, rise: 5, paw: [18, -14], far: [14, -18], rear: [-14, -8, 0.5], rearFar: [-10, -5, 0.4] }], [11, { ...AIMING, off: 60, rise: 1, paw: [-12, -7], far: [-16, -10], rear: [14, -5], rearFar: [18, -8] }], [13, { ...GORING, off: 112, paw: [14, -6], quake: 0.6 }], [15, { ...GORING, off: 132, paw: [-8, 0], rear: [8, 0] }], [18, { ...GORING, off: 152, paw: [8, 0], rear: [-6, 0] }], [20, { off: 154, tilt: -0.24, head: -0.42, hy: -6, paw: [6, -14], jaw: 0.6, quake: 1 }], [23, { off: 146, tilt: -0.22, head: -0.46, hy: -6, paw: [6, -12], jaw: 0.6 }], [30, {}]],
+     them: [[0, {}], [12, {}], [13, { off: -4, dy: 12, tilt: 0.1, head: 0.2, paw: [-16, 0], far: [-12, 0], jaw: 0.7 }], [15, { off: -14, dy: 14, tilt: 0.1, head: 0.1, paw: [12, 0], far: [8, 0], jaw: 0.5 }], [18, { off: -28, dy: 14, tilt: 0.06, paw: [14, 0], far: [10, 0], jaw: 0.5 }], [20, { off: -26, rise: 10, tilt: -0.34, head: -0.4, paw: [8, -20], far: [12, -14], jaw: 0.9 }], [22, { off: -28, rise: 8, tilt: -0.34, head: -0.4, paw: [8, -20], far: [12, -14], jaw: 0.9 }], [24, { off: -28, dy: 14, tilt: 0.08, head: 0.3, jaw: 0.6 }], [30, {}]] },
+-  tusks: { gesture: 'slam', hit: 11,
+-    keys: [[0, { ...AIMING, head: 0.4, hy: 10 }], [3, { ...AIMING, off: -10 }], [5, { ...AIMING, off: 24, rise: 4, paw: [18, -14], far: [14, -18], rear: [-14, -8, 0.5], rearFar: [-10, -5, 0.4] }], [7, { ...SHOVING, off: 98, paw: [-6, 0], rear: [8, 0] }], [9, { ...SHOVING, off: 110 }], [11, { off: 112, tilt: -0.08, head: -0.12, hy: -1 }], [13, { off: 108, tilt: -0.08, head: -0.16, hy: -2 }], [18, {}]],
+-    them: [[0, {}], [6, {}], [7, { off: -5, tilt: -0.04, jaw: 0.4 }], [9, { off: -14, tilt: -0.05, jaw: 0.4 }], [11, { off: -14, tilt: -0.16, head: -0.25, jaw: 0.6 }], [13, { off: -14, tilt: -0.14, head: -0.2, jaw: 0.5 }], [18, {}]] },
++  tusks: { gesture: 'slam', hit: 15,
++    keys: [...OPENINGS.tusks, [9, { ...AIMING, off: 24, rise: 4, paw: [18, -14], far: [14, -18], rear: [-14, -8, 0.5], rearFar: [-10, -5, 0.4] }], [11, { ...SHOVING, off: 98, paw: [-6, 0], rear: [8, 0] }], [13, { ...SHOVING, off: 110 }], [15, { off: 112, tilt: -0.08, head: -0.12, hy: -1 }], [17, { off: 108, tilt: -0.08, head: -0.16, hy: -2 }], [22, {}]],
++    them: [[0, {}], [10, {}], [11, { off: -5, tilt: -0.04, jaw: 0.4 }], [13, { off: -14, tilt: -0.05, jaw: 0.4 }], [15, { off: -14, tilt: -0.16, head: -0.25, jaw: 0.6 }], [17, { off: -14, tilt: -0.14, head: -0.2, jaw: 0.5 }], [22, {}]] },
+   // Bone crusher: the mouth opens as far as it goes, and one enormous bite. (Nick: "just one big bite".)
+   crushed: { gesture: 'bite', hit: 10,
+-    keys: [[0, GAPING], [3, { ...GAPING, off: -10, dy: 5, tilt: -0.18 }], [6, { ...GAPING, off: -12, dy: 6, tilt: -0.2, quake: 0.4 }], [9, { ...BITING, off: 104, head: 0, hy: 14, jaw: 1 }], [10, { ...CLOSED, off: 116, quake: 1 }], [15, { ...CLOSED, off: 114 }], [22, {}]],
++    keys: [...OPENINGS.crush, [9, { ...BITING, off: 104, head: 0, hy: 14, jaw: 1 }], [10, { ...CLOSED, off: 116, quake: 1 }], [15, { ...CLOSED, off: 114 }], [22, {}]],
+     them: [[0, {}], [9, {}], [10, { dy: 13, tilt: 0.1, head: 0.3, jaw: 0.9 }], [15, { dy: 11, tilt: 0.08, head: 0.25, jaw: 0.7 }], [22, {}]] },
+-  crush: { gesture: 'bite', hit: 7,
+-    keys: [[0, { head: -0.1, hx: 3, jaw: 0.55, dy: 2 }], [3, { off: -8, dy: 3, tilt: -0.06, head: -0.26, jaw: 0.85 }], [6, { ...BITING, off: 88, head: 0.02, hy: 12, jaw: 0.9 }], [7, { ...CLOSED, off: 98 }], [10, { ...CLOSED, off: 96 }], [15, {}]],
+-    them: [[0, {}], [6, {}], [7, { dy: 5, tilt: 0.04, jaw: 0.5 }], [10, { dy: 4, jaw: 0.4 }], [15, {}]] },
++  crush: { gesture: 'bite', hit: 10,
++    keys: [...OPENINGS.crush, [9, { ...BITING, off: 88, head: 0.02, hy: 12, jaw: 0.9 }], [10, { ...CLOSED, off: 98 }], [13, { ...CLOSED, off: 96 }], [18, {}]],
++    them: [[0, {}], [9, {}], [10, { dy: 5, tilt: 0.04, jaw: 0.5 }], [13, { dy: 4, jaw: 0.4 }], [18, {}]] },
+   // Giant claws: up to its full height and slowly forward; the first arm sweeps the guard aside, the second comes down.
+   cleaved: { gesture: 'claw', hit: 15,
+-    keys: [[0, LOOMING], [4, { ...LOOMING, off: -4, tilt: -0.6, jaw: 0.9 }], [7, { ...LOOMING, off: 22, dy: 3, jaw: 0.8 }], [10, { ...LOOMING, off: 66, tilt: -0.44, paw: [34, -60], far: [18, -82] }], [11, { off: 84, tilt: -0.3, head: 0.24, paw: [38, -26], far: [18, -80], jaw: 0.8, quake: 0.4 }], [13, { off: 88, tilt: -0.32, head: 0.24, paw: [10, -12], far: [26, -82], jaw: 0.9 }], [15, { off: 96, dy: 7, tilt: 0.02, head: 0.2, paw: [14, 0], far: [40, -8], jaw: 0.8, quake: 1 }], [18, { off: 94, dy: 7, tilt: 0.02, head: 0.2, paw: [14, 0], far: [32, -2], jaw: 0.5 }], [24, {}]],
++    keys: [...OPENINGS.cleave, [10, { ...LOOMING, off: 66, tilt: -0.44, paw: [34, -60], far: [18, -82] }], [11, { off: 84, tilt: -0.3, head: 0.24, paw: [38, -26], far: [18, -80], jaw: 0.8, quake: 0.4 }], [13, { off: 88, tilt: -0.32, head: 0.24, paw: [10, -12], far: [26, -82], jaw: 0.9 }], [15, { off: 96, dy: 7, tilt: 0.02, head: 0.2, paw: [14, 0], far: [40, -8], jaw: 0.8, quake: 1 }], [18, { off: 94, dy: 7, tilt: 0.02, head: 0.2, paw: [14, 0], far: [32, -2], jaw: 0.5 }], [24, {}]],
+     them: [[0, {}], [10, {}], [11, { off: -10, tilt: -0.14, head: -0.3, paw: [-4, -12], jaw: 0.4 }], [14, { off: -8, tilt: -0.1, head: -0.2, jaw: 0.4 }], [15, { off: -10, dy: 16, tilt: 0.12, head: 0.35, jaw: 0.8 }], [18, { off: -10, dy: 16, tilt: 0.1, head: 0.3, jaw: 0.5 }], [24, {}]] },
+-  cleave: { gesture: 'claw', hit: 8,
+-    keys: [[0, { paw: [10, -34], tilt: -0.14, off: -3, head: 0.06 }], [4, { off: -6, tilt: -0.28, head: 0.12, paw: [16, -54], far: [8, -12], jaw: 0.4 }], [6, { off: 50, tilt: -0.2, head: 0.1, paw: [32, -44], far: [10, -12], jaw: 0.5 }], [8, { off: 78, tilt: -0.02, dy: 4, paw: [32, -10], jaw: 0.5 }], [10, { off: 76, dy: 4, paw: [24, 0], jaw: 0.3 }], [15, {}]],
+-    them: [[0, {}], [7, {}], [8, { off: -4, dy: 6, tilt: 0.05, head: 0.2, jaw: 0.5 }], [10, { off: -4, dy: 5, jaw: 0.3 }], [15, {}]] },
++  cleave: { gesture: 'claw', hit: 11,
++    keys: [...OPENINGS.cleave, [9, { off: 56, tilt: -0.36, head: 0.2, paw: [34, -60], far: [16, -34], jaw: 0.6 }], [11, { off: 78, tilt: -0.02, dy: 4, paw: [32, -10], jaw: 0.5 }], [13, { off: 76, dy: 4, paw: [24, 0], jaw: 0.3 }], [18, {}]],
++    them: [[0, {}], [10, {}], [11, { off: -4, dy: 6, tilt: 0.05, head: 0.2, jaw: 0.5 }], [13, { off: -4, dy: 5, jaw: 0.3 }], [18, {}]] },
+   // Peekaboo: hops up to its face, claps both hands over its eyes, takes one away, peeks, and punches with that one.
+   peekaboo: { gesture: 'slam', hit: 19, eyes: [7, 19],
+     keys: [[0, SPREAD], [3, { ...SPREAD, off: -8, dy: 9, tilt: -0.2 }], [5, { ...COVERING, off: 60, paw: [30, -78], far: [42, -84] }], [7, COVERING], [9, { ...COVERING, head: 0.26, jaw: 0.4 }], [11, { ...COVERING, head: 0 }], [13, { ...COVERING, head: 0.26, jaw: 0.5 }], [16, { ...COVERING, off: 88, tilt: -0.34, paw: [-4, -58], glare: 1, jaw: 0.6 }], [17, { ...COVERING, off: 86, tilt: -0.36, paw: [-8, -58], glare: 1, jaw: 0.6 }], [19, { ...COVERING, off: 96, tilt: -0.08, paw: [46, -64], far: [30, -60], jaw: 0.7 }], [21, { ...COVERING, off: 94, tilt: -0.06, paw: [46, -62], far: [16, -40], jaw: 0.5 }], [28, {}]],
+--- a/game/test/signature-motions.test.ts
++++ b/game/test/signature-motions.test.ts
+@@ -1,4 +1,5 @@
+ import assert from 'node:assert/strict';
++import { isDeepStrictEqual } from 'node:util';
+ import { born, purebred } from '../src/rules/creature.ts';
+ import type { FightEvent } from '../src/rules/fight.ts';
+ import type { Game } from '../src/rules/game.ts';
+@@ -21,6 +22,17 @@
+   for (const id of BOSSES) assert.ok(lengthOf(atFull(specialOf(id))) > lengthOf(specialOf(id)), `the full one of the ${id} takes longer`);
+ });
+ 
++// Nick: "make sure giant claws has the same start animation and tell regardless of whether it's fully charged or not - this should apply to all signature moves."
++check('a signature move starts the same at any charge, so the tell never gives the charge away', () => {
++  for (const id of BOSSES) {
++    const [small, full] = [motion(specialOf(id)).keys, motion(atFull(specialOf(id))).keys];
++    const parts = small.findIndex((key, i) => !isDeepStrictEqual(key, full[i]));
++    assert.ok(parts >= 2, `the ${id} holds and winds up the same way`);
++    assert.ok((small[parts - 1]?.[0] ?? 0) >= 3, `for at least a quarter of a second, the ${id}`);
++    assert.ok((small[parts]?.[1].off ?? 0) > 20 && motion(specialOf(id)).hit > (small[parts - 1]?.[0] ?? 0), `until the ${id} goes for the enemy`);
++  }
++});
++
+ check('nobody else moves like that', () => {
+   for (const id of EVERYONE) for (const move of ['bite', 'leg', 'body', 'call', 'special'] as const) {
+     if (move === 'special' && (BOSSES.includes(id) || id === 'spidermonkey')) continue; // Peekaboo has a bigger one too

@@ -30,7 +30,7 @@ const any = list => list[Math.floor(Math.random() * list.length)], tileBox = i =
 
 export const making = main => {
   main.className = 'wide'; const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const s = { ids: ['lion', 'boar'], mix: { body: 0, legs: 1 }, gift: 0, way: 'safe', pick: 'attack', used: new Set(), power: 3, open: null, word: 'mutation', rolled: null, got: null, fate: null, force: null, match: null, wish: null, told: 0, brew: null, luck: 0, gone: null, tick: 0 };
+  const s = { ids: ['lion', 'boar'], mix: { body: 0, legs: 1 }, gift: 0, way: 'safe', pick: 'attack', used: new Set(), power: 3, open: null, word: 'union', rolled: null, got: null, fate: null, force: null, match: null, wish: null, told: 0, brew: null, luck: 0, gone: null, tick: 0 };
   const canvas = el('canvas'), spots = el('div', { className: 'labspots' }), stage = el('div', { className: 'labstage' }, canvas, spots); let pen = null, over = null, zones = [], laid = '';
   const dark = () => s.power === 0 && s.brew === null && s.gone === null, ready = () => s.ids.every(Boolean);
   const paired = () => { s.rolled = s.got = s.fate = s.brew = s.gone = null; if (!ready()) return; if (!can({ part: 'body', side: 0 })) s.mix.body = 1; settle('body'); };
@@ -109,7 +109,7 @@ export const making = main => {
   main.append(el('section', { className: 'fix labpage beside2' }, el('div', { className: 'holder' }, stage, el('p', { className: 'labnote', textContent: 'It works: press the pods, the stats and the buttons in the picture.' })), el('div', { className: 'cards' },
     card('making', 'The making', 'Making a creature', 'Two animals drain away and one steps out.', chip_('Make one', () => { fresh(); act('make'); })),
     card('making-choice-2', 'Safe or risky', 'Safe or risky', 'You always pick the body and the legs, so health and speed are certain. Grey with a die is luck. Safe: the other four stats have a minimum. Risky: you pick the ability and one stat, the rest is luck.', way('safe'), way('risky')),
-    card('making-left', 'How many are left', 'Lights, Discard and the last choice', 'Three lights above the buttons, and the three vials on the wall. Each discard puts one out. With one left, the choice is Begin or a pure animal. Which words do you want?', left('“3 mutations left”', 'mutation', 3), left('“3 unions left”', 'union', 3), left('The last one', null, 1)),
+    card('making-left', 'How many are left', 'Lights, Discard and the last choice', 'Three lights above the buttons, and the three vials on the wall. Each discard puts one out. With one left, the choice is Begin or a pure animal, with no Discard.', left('“3 unions left”', 'union', 3), left('The last one', null, 1)),
     card('making-luck', 'Jackpot and snake eyes', 'Jackpot and snake eyes', '20 points or 16. Only a risky cross can get either.', lucky('Jackpot', 'jackpot'), lucky('Snake eyes', 'snake eyes')),
     card('making-grade', 'How well they suit', 'How well they suit', 'The lab says it after the making, never before.', ...MATCHES.map(suits)),
     el('section', { className: 'rules' }, el('h3', { textContent: 'The rules behind it' }), el('p', { textContent: 'Every animal has exactly three great partners. A cross you discard uses up both animals. After three makings the lab goes dark, and the power returns only when you beat a boss.' }), el('div', { className: 'demo' }, chip_('Used up', () => fresh({ used: new Set(['moose', 'tiger', 'grizzly', 'skunk']), open: 0 })), chip_('Power gone', () => fresh({ power: 0 }))),

@@ -1,0 +1,209 @@
+--- a/feedback/book/arena.js
++++ b/feedback/book/arena.js
+@@ -8,13 +8,13 @@
+   world.setAttribute('role', 'img'); words.setAttribute('aria-hidden', 'true');
+   const pen = new G.Pen(words, G.STAGE.w, G.STAGE.h), view = new G.Window(world);
+   const run = { dna: 0, beaten: { woods: 0, mountains: 0, jungle: 0, savanna: 0, tundra: 0, delta: 0 }, trophies: [], bosses: [], offer: [], eaten: {} };
+-  let fight = null, playback = null, effects = [], tick = 0, shake = 0, dots = 2, place = 'woods';
++  let fight = null, playback = null, effects = [], tick = 0, shake = 0, dots = 2, place = 'woods', tell = null;
+   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const gameWith = now => ({ ...G.newGame(1), scene: { at: 'fight', run, hunt: { area: 'woods', step: 3, foes: [now.foe, now.foe, now.foe, now.foe] }, fight: now } });
+   const make = (creature, rank) => ({ ...G.fighter(creature, rank), last: 0, ruse: 0 });
+   const render = () => {
+     if (fight === null) return;
+-    const now = playback?.game ?? gameWith(fight), still = { tick, dots, doing: { you: { kind: 'waiting' }, foe: { kind: 'waiting' } }, flash: null, caption: '', calm: calm() };
++    const now = playback?.game ?? gameWith(fight), still = { tick, dots, doing: { you: tell ?? { kind: 'waiting' }, foe: { kind: 'waiting' } }, flash: null, caption: '', calm: calm() };
+     const page = G.fightPage(now, now.scene, { ...G.UNDECIDED }, playback === null ? still : { ...still, ...G.show(playback, tick) }), quakes = !calm() && page.beasts.some(({ stage }) => stage.quake >= 0.5);
+     view.paint({ place, zoom: page.zoom, tick, jolt: G.jolt(shake, quakes, tick), calm: calm(), spare: SPARE }, inside => { for (const beast of page.beasts) G.paintBeast(inside, { ...beast, mark: null }, { zoom: page.zoom, spare: SPARE }); for (const effect of effects) G.paintEffect(inside, effect); });
+     pen.clear(); for (const effect of effects) G.paintLetters(pen, effect, page.zoom);
+@@ -25,6 +25,8 @@
+     figure,
+     // you and foe: species, or creatures made with this version's own rules
+     set: ({ you, foe, where, wounds = [], mine: own = [] }) => { const mine = make(G.born(G.purebred(you)), 'player'), theirs = make(G.born(G.purebred(foe)), 'prey'); for (const part of wounds) theirs.parts[part] = 0; for (const part of own) mine.parts[part] = 0; place = where; fight = { you: mine, foe: theirs, intent: { move: 'bite', shown: 'guard', aim: 'body', focus: false }, turn: 3, first: 'you', blow: 'bite' }; playback = null; effects = []; shake = 0; world.setAttribute('aria-label', `${name}: ${you} against ${foe}`); fit(); },
++    // what it stands like while it waits to do this
++    threaten: (id, full) => { tell = id === null ? null : { kind: 'threatening', motion: G.motionAt(fight.you.creature, id, full ? 6 : 3) }; render(); },
+     strike: (id, full, { aim = 'body', result = 'hit', breaks = false } = {}) => {
+       const plain = G.moveOf(fight.you.creature, id), move = full && plain.peak !== undefined ? { ...plain, ...plain.peak } : plain, now = structuredClone(fight); now.you.charge[id] = full ? 6 : 3;
+       const after = structuredClone(now), damage = result !== 'hit' || id === 'call' ? 0 : full ? HARD : SOFT; after.you.charge[id] = 1; after.foe.hp -= damage; if (breaks) after.foe.parts[aim] = 0; if (move.inflict !== undefined) after.foe.status[move.inflict] = 2;
+--- a/feedback/book/moves.js
++++ b/feedback/book/moves.js
+@@ -13,6 +13,7 @@
+ import { antlers } from './antlers.js';
+ import { burp } from './burp.js';
+ import { hyena } from './hyena.js';
++import { signature } from './signature.js';
+ import { how } from './stage.ts';
+ 
+ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
+@@ -27,12 +28,12 @@
+ const inside = stance => ({ ...stance, off: Math.max(-40, Math.min(120, stance.off)), rise: Math.min(60, stance.rise ?? 0) });
+ const extent = (px, into, up) => { const dots = new Uint32Array(px.buffer, px.byteOffset, E.W * E.H); for (let i = 0; i < dots.length; i++) if (dots[i]) { const x = i % E.W - E.GX, y = (i - i % E.W) / E.W - E.GY - up; if (x < into[0]) into[0] = x; if (y < into[1]) into[1] = y; if (x > into[2]) into[2] = x; if (y > into[3]) into[3] = y; } };
+ 
+-const PAGES = { antlers: 'Great antlers', hyena: 'The hyena', blows: 'In a fight', burp: 'The burp', starts: 'How attacks start' };
++const PAGES = { signature: 'Signature moves', antlers: 'Great antlers', hyena: 'The hyena', blows: 'In a fight', burp: 'The burp', starts: 'How attacks start' };
+ export const moves = (main, asked) => {
+   const key = asked in PAGES ? asked : kept.judge in PAGES ? kept.judge : 'antlers'; if (asked in PAGES) keep({ judge: asked });
+   const tabs = el('div', { className: 'fixtabs', role: 'navigation' }, Object.entries(PAGES).map(([id, textContent]) => { const a = el('a', { href: `#moves-${id}`, textContent }); if (id === key) a.setAttribute('aria-current', 'page'); return a; })); tabs.setAttribute('aria-label', 'Moves to judge');
+   main.className = 'wide';
+-  if (key === 'blows') import('./blows.js').then(({ blows }) => blows(main, tabs)); else if (key === 'antlers') antlers(main, tabs); else if (key === 'hyena') hyena(main, tabs); else if (key === 'burp') burp(main, tabs); else starts(main, tabs);
++  if (key === 'blows') import('./blows.js').then(({ blows }) => blows(main, tabs)); else if (key === 'antlers') antlers(main, tabs); else if (key === 'hyena') hyena(main, tabs); else if (key === 'signature') signature(main, tabs); else if (key === 'burp') burp(main, tabs); else starts(main, tabs);
+ };
+ 
+ const starts = (main, tabs) => {
+--- a/feedback/book/patterns.js
++++ b/feedback/book/patterns.js
+@@ -18,10 +18,15 @@
+ import { dress as dress2 } from '../t2/prototype5/looks.js';
+ import { mutate as mutate2 } from '../t2/prototype5/mutations.js';
+ import { mutate as mutate3 } from '../t4/prototype5/mutations.js';
++import * as E5 from '../t5/prototype5/beast.js';
++import { maim as maim5 } from '../t5/prototype5/gore.js';
++import { hybrid as cross5, MIXED as M5 } from '../t5/prototype5/hybrid.js';
++import { dress as dress5 } from '../t5/prototype5/looks.js';
++import { mutate as mutate5 } from '../t5/prototype5/mutations.js';
+ import { AREA_IDS, area, species, STARTERS } from '../t1/game/src/rules/species.ts';
+ import { keep, kept } from './kept.js';
+ import { ask } from './notes.js';
+-import { beforeLine, crossKey, SECOND } from './things.js';
++import { beforeLine, crossKey, SECOND, THIRD } from './things.js';
+ import { OFF } from './off.js';
+ import { how } from './stage.ts';
+ 
+@@ -32,6 +37,7 @@
+   { name: 'New', C: NEXT, pose: poseNew, motionOf: newOf, lengthOf: longNew, answer: answerNew, E: E2, maim: maim2, cross: cross2, mixed: M2, dress: dress2, mutate: mutate2 },
+ ];
+ const AGAIN = [{ ...SIDES[1], name: 'Last' }, { ...SIDES[1], mutate: mutate3 }]; // drawn again: the one judged last beside the newest
++const NEWEST = { ...SIDES[1], E: E5, maim: maim5, cross: cross5, mixed: M5, dress: dress5, mutate: mutate5 }, LATER = [AGAIN[0], NEWEST]; // the drawings after his notes of 26 December
+ const EVERYONE = [...STARTERS, ...AREA_IDS.flatMap(id => [...area(id).prey, area(id).boss])];
+ // picks: the animals named in the notes first, then some others. plays: what they do, in turn.
+ export const PAGES = {
+@@ -44,6 +50,7 @@
+   legs: { name: 'Broken leg', picks: ['opossum', 'grizzly', 'dog', 'horse', 'rhino', 'lion', 'giraffe'], plays: ['call', 'bite'], broken: true },
+   stuck: { name: 'Teeth, ears, tails', picks: ['smilodon', 'boar', 'anteater', 'wombat', 'elephant', 'goat', 'mammoth'], plays: ['bite', 'call'] },
+   idle: { name: 'Standing still', picks: ['mammoth', 'elephant', 'bison', 'muskox', 'camel', 'megatherium', 'mammothbison', 'wolfmammoth', 'fortress'], plays: ['hold-special', 'wait', 'tired', 'hold-bite', 'hold-body'], only: true },
++  feet: { name: 'Giant sloth’s feet', picks: ['megatherium', 'reaper'], plays: ['special', 'leg', 'call', 'hurt'], only: true, sides: LATER, key: 'newest2-megatherium' },
+   ears: { name: 'Elephant and mammoth ears', picks: ['elephant', 'mammoth', 'juggernaut', 'elewolf', 'mammothlion'], plays: ['call', 'bite', 'guarded', 'hurt', 'special'], close: true, wider: 1.45, only: true },
+   saw: { name: 'Saw teeth', picks: ['dog', 'wolf', 'grizzly', 'horse', 'hippo', 'giraffe', 'gorilla', 'elephant'], plays: ['bite', 'call', 'hurt'], close: true, mutation: 'saw', sides: AGAIN, key: 'pattern-saw-2' }, // a mutation: on every animal and on the special crosses
+   crosses: { name: 'Special crosses', picks: SECOND, plays: ['special', 'bite', 'leg', 'call', 'guarded', 'hurt'], each: 'redrawn' },
+@@ -107,7 +114,7 @@
+   const slow = el('button', { textContent: 'Slow', className: 'side', onclick: () => { how.slow = !how.slow; slow.setAttribute('aria-pressed', how.slow); keep({ slow: how.slow }); } }); slow.setAttribute('aria-pressed', how.slow);
+   const leg = el('button', { textContent: 'Broken leg', className: 'side', onclick: () => { broken = !broken; leg.setAttribute('aria-pressed', broken); open(); leg.focus(); } }); leg.setAttribute('aria-pressed', broken);
+   const open = () => {
+-    size.disconnect(); cells = (page.sides ?? SIDES).map(cellOf); turn = 0; t = 0; pair.replaceChildren(...cells.map(cell => cell.figure)); measure(); for (const { canvas } of cells) size.observe(canvas);
++    size.disconnect(); cells = (page.sides ?? (page.each ? (THIRD.includes(id) ? LATER : [SIDES[0], NEWEST]) : SIDES)).map(cellOf); turn = 0; t = 0; pair.replaceChildren(...cells.map(cell => cell.figure)); measure(); for (const { canvas } of cells) size.observe(canvas);
+     const others = page.each ? [] : Object.keys(names).filter(each => !picks.includes(each)), more = el('select', { onchange: () => more.value && choose(more.value, true) }, el('option', { value: '', textContent: 'Another animal' }), others.map(each => el('option', { value: each, textContent: names[each], selected: each === id }))); more.setAttribute('aria-label', 'Another animal');
+     row.replaceChildren(...picks.map(each => { const b = el('button', { textContent: names[each], onclick: () => choose(each, true) }); b.dataset.id = each; b.setAttribute('aria-pressed', each === id); return b; }), ...(others.length ? [more] : []), ...(page.each ? [leg] : []), slow);
+     { const base = page.key ?? `pattern-${key}`, asked = page.each ? crossKey(id) : `${base}--${id}`; foot.replaceChildren(ask(asked, 'patterns', page.each ? names[id] : `${page.name}: ${names[id]}`), beforeLine(page.each ? asked : base)); } // one answer for each animal shown
+--- a/feedback/book/book.js
++++ b/feedback/book/book.js
+@@ -15,7 +15,7 @@
+ const main = document.querySelector('main'), theater = document.getElementById('theater'), SINCE = '26 Dec, three pages', SPRITES = 'newest sprites', CROSSES = 'newest crosses';
+ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
+ // The answer belongs to the newest drawing. What was said about an earlier one stays readable under it.
+-const newest = id => (id.startsWith('special-') ? crossKey(id.slice(8)) : id.replace(/^animal-/, 'newest-'));
++const newest = id => (id.startsWith('special-') ? crossKey(id.slice(8)) : id === 'animal-megatherium' ? 'newest2-megatherium--megatherium' : id.replace(/^animal-/, 'newest-'));
+ const judge = (id, round, about, fresh = newest(id)) => { told = null; document.getElementById('verdict').replaceChildren(ask(fresh, round, about)); }; // an empty box for each animal; older notes are not shown here
+ let told = null;
+ // A blank page says nothing: whatever goes wrong is written where the animals should be.
+--- a/feedback/book/things.js
++++ b/feedback/book/things.js
+@@ -5,13 +5,14 @@
+ 
+ // Crosses drawn again after the answer to their first redraw: the new drawing gets a new answer, the old one stays readable.
+ export const SECOND = ['ego', 'minotaur', 'zen', 'fortress', 'blur', 'awakening', 'juggernaut', 'ninetails', 'dogwolf'];
+-export const crossKey = id => (SECOND.includes(id) ? `redrawn2-${id}` : `redrawn-${id}`);
++export const THIRD = ['fortress', 'zen', 'ninetails', 'awakening', 'blur']; // and once more after that
++export const crossKey = id => (THIRD.includes(id) ? `redrawn3-${id}` : SECOND.includes(id) ? `redrawn2-${id}` : `redrawn-${id}`);
+ // The answer given to the drawing before this one, if this one has a key of its own.
+-const BEFORE = { 'making-choice-2': 'making-choice', 'pattern-saw-2': 'pattern-saw', 'move-hyena-2': 'animal-hyena' };
+-export const earlier = key => (key.startsWith('redrawn2-') ? key.replace('redrawn2-', 'redrawn-') : BEFORE[key] ?? null);
++const BEFORE = { 'making-choice-2': 'making-choice', 'pattern-saw-2': 'pattern-saw', 'move-hyena-2': 'animal-hyena', 'newest2-megatherium': 'newest-megatherium', 'arena-delta-2': 'arena-delta', 'move-signature': 'newest-megatherium' };
++export const earlier = key => (key.startsWith('redrawn3-') ? key.replace('redrawn3-', 'redrawn2-') : key.startsWith('redrawn2-') ? key.replace('redrawn2-', 'redrawn-') : BEFORE[key] ?? null);
+ 
+ // What changed in each of the nine, in a line.
+-const AGAIN = { ego: 'The old flaming mane and lion’s coat are back. The cat’s face is larger, in the middle, with both ears and whiskers.', zen: 'Camel legs and tail, capybara feet, head further forward.', minotaur: 'The bull’s own face again, on the new body and horns.', fortress: 'One tusk above the trunk, one below.', blur: 'Claws on the back feet.', awakening: 'Head a bit higher.', juggernaut: 'Rear tusk lower.', ninetails: 'The white chest thins out softly before the legs begin.', dogwolf: 'A soft edge round the ear.' };
++const AGAIN = { ego: 'The first drawing again.', zen: 'The short neck of today’s drawing, with the camel’s tail and capybara feet. The head is further right, clear of the humps.', minotaur: 'The bull’s own face again, on the new body and horns.', fortress: 'Two tusks: the front one before the trunk, the back one behind it.', blur: 'The back legs flow into the feet, and the spots go down to the toes.', awakening: 'Today’s horns are back. The rest is as it was.', juggernaut: 'Rear tusk lower.', ninetails: 'A neck halfway between the short one and the long one.', dogwolf: 'A soft edge round the ear.' };
+ const CROSSES = { ego: 'Big ego', minotaur: 'Minotaur', zen: 'Zen', fortress: 'Fortress', blur: 'Blur', awakening: 'Rude awakening', juggernaut: 'Juggernaut', ninetails: 'Nine tails', dogwolf: 'Dogwolf', loudmouth: 'Loudmouth', stampede: 'Stampede', highhorse: 'High horse', unbreakable: 'Unbreakable', undying: 'Undying', reaper: 'Reaper', stink: 'Stink bomb', eyes: 'Dead eye', devil: 'Devil horns', headbanger: 'Headbanger', hogzilla: 'Hogzilla', evergreen: 'Evergreen', bone: 'Bone eater', phantom: 'Phantom stripes', ghost: 'Ghost saber' };
+ const many = (before, ids) => ids.split(' ').map(id => before + id);
+ 
+@@ -20,7 +21,7 @@
+ export const THINGS = [
+   ...Object.entries(CROSSES).map(([id, name]) => ({ group: 'Special crosses', name, href: AGAIN[id] ? `#patterns-crosses-${id}` : `#special-${id}`, ids: [crossKey(id)], picture: AGAIN[id] ? `cross-${id}` : undefined, text: AGAIN[id] ?? 'Today beside new, every move.' })),
+   { group: 'Animals', name: 'Elephant', href: '#animal-elephant', picture: 'elephant', ids: ['newest-elephant'], text: 'Tusks curved like the mammoth’s, smaller.' },
+-  { group: 'Animals', name: 'Giant sloth', href: '#animal-megatherium', picture: 'sloth', ids: ['newest-megatherium'], text: 'Claws grow out of the toes, the toes out of the foot. No outline between them.' },
++  { group: 'Animals', name: 'Giant sloth', href: '#patterns-feet', picture: 'sloth', ids: ['newest2-megatherium'], text: 'The fur runs on down over the feet. Last beside new.' },
+   { group: 'Animals', name: 'Elephant and mammoth ears', href: '#patterns-ears', picture: 'ears', ids: ['pattern-ears'], text: 'Folds, a rolled edge and a shadow. They spread in a call and fold back in pain.' },
+   { group: 'Animals', name: 'Standing still', href: '#patterns-idle', picture: 'idle', ids: ['pattern-idle'], text: 'The mammoth’s head stays above its shoulders.' },
+   { group: 'Animals', name: 'Saw teeth, bigger', href: '#patterns-saw', picture: 'saw2', ids: ['pattern-saw-2'], text: 'The points are about a third longer and a little wider. Last beside new, on every animal and special cross.' },
+@@ -29,10 +30,11 @@
+   { group: 'Buttons and screens', name: 'The lab', href: '#making', picture: 'lab', ids: ['making-choice-2', 'making-left', 'making-luck', 'making-grade', 'making'], text: 'Drawn again to your note: you pick body and legs as today. Gold is picked, blue can be picked, grey cannot. Safe is a red heart, the vials are back. Two answers wait: the choice, and the lights that count down.' },
+   { group: 'Buttons and screens', name: 'Aim buttons, player names, achievements', href: '#buttons', picture: 'buttons', ids: many('btn-', 'aim-3 names-3 award-2 toast'), text: 'Aim in B with the olive tail, a paw print for a new player, the achievement card with one funny line, and what plays when you earn one.' },
+   { group: 'Buttons and screens', name: 'Buttons you have judged', href: '#buttons', ids: many('btn-', 'crack-2 skip-2 inherit-2 close-2 lab-low lab-wood'), text: 'Broken part, Skip, a mutation from your old body, Close, the lab’s buttons.' },
++  { group: 'Moves', name: 'Signature moves start the same', href: '#moves-signature', picture: 'signature', ids: ['move-signature'], text: 'Each extinct animal’s own move has one start and one tell, charged or not.' },
+   { group: 'Moves', name: 'The hyena’s neck bite', href: '#moves-hyena', picture: 'hyena', ids: ['move-hyena-2'], text: 'A neck grab, a hold, one bite down. No shaking. Last beside new.' },
+   { group: 'Moves', name: 'Great antlers', href: '#moves-antlers', picture: 'antlers', ids: ['move-antlers-2'], text: 'Without full charge the enemy now falls too: once over, onto its back.' },
+   { group: 'Moves', name: 'The burp after a feast', href: '#moves-burp', ids: ['move-burp'], text: 'The sound and the little cloud.' },
+-  { group: 'Arenas', name: 'Giant sloth’s arena, delta', href: '#arena', picture: 'arena-delta', ids: ['arena-delta'], text: 'A burrow in the river bank; round two is the mutated one. If this is the right direction, the other bosses follow, each in its own area.' },
++  { group: 'Arenas', name: 'Giant sloth’s arena, delta', href: '#arena', picture: 'arena-delta', ids: ['arena-delta-2'], text: 'The claw marks stay on the cliff. No eyes in the cave in round two. If this is the right direction, the other bosses follow, each in its own area.' },
+   { group: 'Arenas', name: 'Boss arena, tundra', href: '#arena', picture: 'arena', ids: ['arena-tundra'], text: 'The mammoth’s arena.' },
+ ];
+ 
+@@ -56,18 +58,19 @@
+ 
+ // Where an answer's drawing is shown, and which kind of thing it is, from its key alone.
+ const KINDS = [
+-  [/^(redrawn2?|special)-(.+)$/, 'Special crosses', m => (SECOND.includes(m[2]) && m[1] !== 'special' ? `#patterns-crosses-${m[2]}` : `#special-${m[2]}`)],
++  [/^(redrawn[23]?|special)-(.+)$/, 'Special crosses', m => (SECOND.includes(m[2]) && m[1] !== 'special' ? `#patterns-crosses-${m[2]}` : `#special-${m[2]}`)],
++  [/^newest2-/, 'Animals', () => '#patterns-feet'],
+   [/^(newest|animal)-(.+)$/, 'Animals', m => `#animal-${m[2]}`],
+   [/^pattern-(.+)$/, 'Animals', m => `#patterns-${m[1].replace(/--.*$/, '').replace(/-2$/, '')}`],
+   [/^(mutation|cross|again)-/, 'Animals', m => (m[1] === 'mutation' ? '#mutations' : m[1] === 'cross' ? '#splicer' : '#patterns')],
+   [/^(btn-|making)/, 'Buttons and screens', m => (m[1] === 'making' ? '#making' : '#buttons')],
+-  [/^move-(antlers|burp|hyena)?/, 'Moves', m => `#moves-${m[1] ?? 'starts'}`],
++  [/^move-(antlers|burp|hyena|signature)?/, 'Moves', m => `#moves-${m[1] ?? 'starts'}`],
+   [/^note-/, 'Moves', () => '#moves-blows'],
+   [/^arena-/, 'Arenas', () => '#arena'],
+ ];
+ const placeOf = id => { for (const [test, group, href] of KINDS) { const m = test.exec(id); if (m) return { group, href: href(m) }; } return { group: 'Animals', href: '#animals' }; };
+ // An answer is about an earlier drawing when a newer key for the same thing exists.
+-const NEWER = [[/^special-(.+)$/, m => crossKey(m[1])], [/^redrawn-(.+)$/, m => (SECOND.includes(m[1]) ? `redrawn2-${m[1]}` : null)], [/^animal-(.+)$/, m => `newest-${m[1]}`], [/^btn-(aim|names)(-2)?$/, m => `btn-${m[1]}-3`], [/^btn-(inherit|close|skip)$/, m => `btn-${m[1]}-2`], [/^btn-(award|brags)$/, () => 'btn-award-2'], [/^btn-crack-thin$/, () => 'btn-crack-2'], [/^move-antlers$/, () => 'move-antlers-2'], [/^making-choice$/, () => 'making-choice-2'], [/^pattern-saw$/, () => 'pattern-saw-2']];
++const NEWER = [[/^special-(.+)$/, m => crossKey(m[1])], [/^redrawn-(.+)$/, m => (SECOND.includes(m[1]) ? `redrawn2-${m[1]}` : null)], [/^redrawn2-(.+)$/, m => (THIRD.includes(m[1]) ? `redrawn3-${m[1]}` : null)], [/^newest-megatherium$/, () => 'newest2-megatherium'], [/^arena-delta$/, () => 'arena-delta-2'], [/^animal-(.+)$/, m => `newest-${m[1]}`], [/^btn-(aim|names)(-2)?$/, m => `btn-${m[1]}-3`], [/^btn-(inherit|close|skip)$/, m => `btn-${m[1]}-2`], [/^btn-(award|brags)$/, () => 'btn-award-2'], [/^btn-crack-thin$/, () => 'btn-crack-2'], [/^move-antlers$/, () => 'move-antlers-2'], [/^making-choice$/, () => 'making-choice-2'], [/^pattern-saw$/, () => 'pattern-saw-2']];
+ const isOld = id => NEWER.some(([test, to]) => { const m = test.exec(id); return m && to(m) !== null; });
+ // Every answer given, newest first, with where it belongs.
+ export const answers = () => everyNote().filter(([id]) => isJudged(id)).map(([id, note]) => ({ id, ...note, ...placeOf(id), old: isOld(id) })).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+--- a/feedback/book/bossarena.js
++++ b/feedback/book/bossarena.js
+@@ -1,6 +1,7 @@
+ // The arenas of the bosses, each in its own area, in both rounds.
+ import { draw, geneOf, SHEET } from '../t2/game-make/src/art/animal.ts';
+ import { deltaArena, tundraArena } from '../t2/game-make/src/places/arena.ts';
++import { deltaArena as lastDelta } from '../t2/game-make/src/places/arena-last.ts';
+ import { paintPlace } from '../t2/game-make/src/places/places.ts';
+ import { Plot } from '../t2/game-make/src/places/plot.ts';
+ import { born, purebred } from '../t2/game-make/src/rules/creature.ts';
+@@ -10,14 +11,14 @@
+ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
+ const VIEW = { left: 80, right: 560, top: 143, bottom: 413 }, W = 480, H = 270, made = {};
+ const canvasOf = (pixels, w, h) => { const c = el('canvas', { width: w, height: h }); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels), w, h), 0, 0); return c; };
+-const place = s => { const key = s.old ? `old ${s.boss} ${s.round}` : `${s.boss} ${s.round}`; return (made[key] ??= (() => { if (s.old) return canvasOf(paintPlace(`${s.round} ${AT[s.boss].area}`, VIEW).pixels, W, H); const plot = new Plot(VIEW); let seed = 7; AT[s.boss].make(s.round)(plot, () => (seed = (seed * 16807) % 2147483647) / 2147483647); return canvasOf(plot.pixels, W, H); })()); };
++const place = s => { const key = s.old ? `old ${s.boss} ${s.round}` : `${s.boss} ${s.round} ${s.last}`; return (made[key] ??= (() => { if (s.old) return canvasOf(paintPlace(`${s.round} ${AT[s.boss].area}`, VIEW).pixels, W, H); const plot = new Plot(VIEW); let seed = 7; (s.last && s.boss === 'megatherium' ? lastDelta : AT[s.boss].make)(s.round)(plot, () => (seed = (seed * 16807) % 2147483647) / 2147483647); return canvasOf(plot.pixels, W, H); })()); };
+ export const arena = main => {
+-  main.className = 'wide'; const s = { boss: 'megatherium', round: 'wild', fight: true, old: false, tick: 0 }, calm = matchMedia('(prefers-reduced-motion: reduce)'), genes = Object.fromEntries(['wolf', 'mammoth', 'megatherium'].map(id => [id, geneOf(born(purebred(id)))]));
++  main.className = 'wide'; const s = { boss: 'megatherium', round: 'wild', fight: true, old: false, last: false, tick: 0 }, calm = matchMedia('(prefers-reduced-motion: reduce)'), genes = Object.fromEntries(['wolf', 'mammoth', 'megatherium'].map(id => [id, geneOf(born(purebred(id)))]));
+   const canvas = el('canvas', { width: W, height: H }); canvas.setAttribute('role', 'img'); const stage = el('div', { className: 'labstage' }, canvas), row = el('div', { className: 'fixrow' });
+   const render = () => { const g = canvas.getContext('2d'); g.drawImage(place(s), 0, 0); if (s.fight) for (const [id, x, flip] of [['wolf', 110, false], [s.boss, 370, true]]) { const pic = canvasOf(draw(genes[id], { tick: s.tick }), SHEET.w, SHEET.h); g.save(); g.translate(x, 214); if (flip) g.scale(-1, 1); g.drawImage(pic, -SHEET.x, -SHEET.y); g.restore(); } canvas.setAttribute('aria-label', `${s.old ? `The normal ${AT[s.boss].area}` : `The arena of the ${AT[s.boss].name}`}, round ${s.round === 'wild' ? 'one' : 'two'}`); };
+   const button = (label, on, press) => { const b = el('button', { textContent: label, onclick: () => { press(); all.forEach(f => f()); render(); } }), mark = () => b.setAttribute('aria-pressed', on()); mark(); all.push(mark); return b; }, all = [];
+-  row.append(button('Mammoth, tundra', () => s.boss === 'mammoth', () => { s.boss = 'mammoth'; }), button('Giant sloth, delta', () => s.boss === 'megatherium', () => { s.boss = 'megatherium'; }), button('The area today', () => s.old, () => { s.old = !s.old; }), button('Round two', () => s.round === 'mutated', () => { s.round = s.round === 'wild' ? 'mutated' : 'wild'; }), button('Animals', () => s.fight, () => { s.fight = !s.fight; }));
+-  row.className = 'demo'; const holder = el('div', { className: 'holder' }, stage), root = el('section', { className: 'fix labpage beside2' }, holder, el('div', { className: 'cards' }, el('section', {}, el('h3', { textContent: 'An arena for each boss' }), el('p', { textContent: 'Each boss lives in its own area. The giant sloth has dug a burrow into the river bank of the delta. It is no longer in the tundra. Round two is the mutated one.' }), row, ask('arena-delta', 'the giant sloth’s arena', 'Boss arena, delta'), ask('arena-tundra', 'the mammoth’s arena', 'Boss arena, tundra'))));
++  row.append(button('Mammoth, tundra', () => s.boss === 'mammoth', () => { s.boss = 'mammoth'; }), button('Giant sloth, delta', () => s.boss === 'megatherium', () => { s.boss = 'megatherium'; }), button('Last drawing', () => s.last, () => { s.last = !s.last; s.old = false; }), button('The area today', () => s.old, () => { s.old = !s.old; s.last = false; }), button('Round two', () => s.round === 'mutated', () => { s.round = s.round === 'wild' ? 'mutated' : 'wild'; }), button('Animals', () => s.fight, () => { s.fight = !s.fight; }));
++  row.className = 'demo'; const holder = el('div', { className: 'holder' }, stage), root = el('section', { className: 'fix labpage beside2' }, holder, el('div', { className: 'cards' }, el('section', {}, el('h3', { textContent: 'An arena for each boss' }), el('p', { textContent: 'Each boss lives in its own area. The giant sloth has dug a burrow into the river bank of the delta. Round two is the mutated one. The claw marks now stay on the cliff, and the cave is empty.' }), row, ask('arena-delta-2', 'the giant sloth’s arena', 'Boss arena, delta'), ask('arena-tundra', 'the mammoth’s arena', 'Boss arena, tundra'))));
+   main.append(root); const fit = () => { const wide = Math.min(holder.clientWidth, Math.max(260, innerHeight - 124) * W / H) || 300, full = innerWidth < 620 ? holder.clientWidth : wide; stage.style.width = `${full}px`; stage.style.aspectRatio = `${W}/${H}`; }; addEventListener('resize', fit); fit(); render();
+   let last = 0; const loop = now => { if (!root.isConnected) { removeEventListener('resize', fit); return; } if (s.fight && !document.hidden && !calm.matches && now - last >= 1000 / 12 - 4) { last = now; s.tick++; render(); } requestAnimationFrame(loop); }; requestAnimationFrame(loop); window.arenas = s;
+ };
+--- a/feedback/book/style.css
++++ b/feedback/book/style.css
+@@ -91,3 +91,4 @@
+ .areas{margin:0 0 30px}.areas .grid{grid-template-columns:1fr 1fr;max-width:900px}.areas h2{margin-top:34px}
+ @media(max-width:600px){#groups a{white-space:normal;text-align:center;line-height:1.15;font-size:15px}.areas .grid{grid-template-columns:1fr}}
+ .todo{color:var(--paper)}.areas{margin:0;padding:24px 20px 6px}
++.fourfold .arena-box{max-height:calc((100vh - 300px)/2);max-width:calc((100vh - 300px)/2*1.3926)}@media(max-width:700px){.fourfold .arena-box{max-height:none;max-width:none}}
