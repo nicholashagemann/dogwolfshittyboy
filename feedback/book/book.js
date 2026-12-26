@@ -11,7 +11,7 @@ import { ask, onNotes, verdictOf } from './notes.js';
 import { again, demo, how, play, show } from './stage.ts';
 import { start } from './start.js';
 
-const main = document.querySelector('main'), theater = document.getElementById('theater'), SINCE = '26 Dec, cracks', SPRITES = 'new sprites', CROSSES = 'crosses round two';
+const main = document.querySelector('main'), theater = document.getElementById('theater'), SINCE = '26 Dec, seven', SPRITES = 'new sprites', CROSSES = 'crosses round two';
 const judge = (id, round, about) => document.getElementById('verdict').replaceChildren(ask(id, round, about));
 // A blank page says nothing: whatever goes wrong is written where the animals should be.
 const trouble = error => { console.error(error); main.prepend(Object.assign(document.createElement('p'), { className: 'trouble', textContent: `Something on this page did not load or draw: ${error?.message ?? error}. Reloading may help. If it does not, please pass this line on.` })); };
@@ -96,8 +96,8 @@ const specials = id => {
   const { name, pair } = secret(id), all = ways(...pair), pick = chosen[id] ?? BEST[id] ?? 0, creature = born(all[pick]), focused = document.activeElement?.id === 'build';
   around = SPECIAL.map(each => `special-${each}`);
   const choose = el('select', { id: 'build', onchange: () => { chosen[id] = Number(choose.value); keep({ chosen }); specials(id); } }, all.flatMap((g, i) => (i % 2 !== pick % 2 ? [] : [el('option', { value: i, selected: i === pick, textContent: `${species(g.head).name} head, ${species(g.body).name} body, ${species(g.legs).name} legs, ${species(g.tail).name} tail` })])));
-  main.replaceChildren(sheet(title(name), `${nice(pair[0])} + ${species(pair[1]).name}`, [ownAbility(id), fact('Look', LOOK_TEXT[id].replace(/: press “Face left”|: press any attack and its eyes snap open/, '')), el('label', { className: 'pickone' }, 'Which parts', choose)], creature),
-    el('section', { className: 'group' }, el('h3', { textContent: `All ${SPECIAL.length}` }), el('div', { className: 'picks' }, SPECIAL.map(each => tile(`special-${each}`, title(secret(each).name), born(crossOf(each)), 'laboratory', each === id)))));
+  main.replaceChildren(sheet(title(name), `${nice(pair[0])} + ${species(pair[1]).name}`, [el('p', {}, 'In the game today. ', el('a', { href: `#patterns-crosses-${id}`, textContent: 'See it redrawn' })), ownAbility(id), fact('Look', LOOK_TEXT[id].replace(/: press “Face left”|: press any attack and its eyes snap open/, '')), el('label', { className: 'pickone' }, 'Which parts', choose)], creature),
+    el('section', { className: 'group' }, el('h3', { textContent: `All ${SPECIAL.length}, in the game today` }), el('div', { className: 'picks' }, SPECIAL.map(each => tile(`special-${each}`, title(secret(each).name), born(crossOf(each)), 'laboratory', each === id)))));
   judge(`special-${id}`, CROSSES, `${title(name)}: ${['head', 'body', 'legs', 'tail'].map(p => `${all[pick][p]} ${p}`).join(', ')}`); perform(creature, 'laboratory'); if (focused) document.getElementById('build').focus();
 };
 

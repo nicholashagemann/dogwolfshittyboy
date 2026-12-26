@@ -17,8 +17,8 @@ const LOOKS: Readonly<Record<Broken, Look>> = {
   // one hard knock near the upper right corner, and lines running away from it
   thin: { chips: [], cracks: [
     { wide: 1.5, path: [[70, 10], [73, 6], [72, 3], [75, 0]] }, { wide: 1.5, path: [[70, 10], [77, 13], [82, 12], [87, 16], [93, 15]] },
-    { wide: 1.5, path: [[70, 10], [66, 16], [68, 20], [63, 26], [65, 30], [62, 34]] }, { wide: 1.5, path: [[70, 10], [62, 9], [57, 13], [49, 11], [43, 15], [35, 13]] },
-    { wide: 1, path: [[77, 13], [79, 19], [76, 24], [80, 29], [79, 34]] }, { wide: 1, path: [[57, 13], [54, 19], [56, 23], [51, 28]] }, { wide: 1, path: [[63, 26], [57, 28], [54, 32]] }, { wide: 1, path: [[43, 15], [40, 21], [36, 23]] },
+    { wide: 1.5, path: [[70, 10], [66, 16], [68, 20], [63, 26], [65, 30], [62, 34]] }, { wide: 1.5, path: [[70, 10], [62, 9], [57, 13], [49, 11], [43, 15], [35, 13], [29, 16.5], [24, 14.5], [15, 16.5], [8, 13], [0, 15.5]] },
+    { wide: 1, path: [[77, 13], [79, 19], [76, 24], [80, 29], [79, 34]] }, { wide: 1, path: [[57, 13], [54, 19], [56, 23], [51, 28]] }, { wide: 1, path: [[63, 26], [57, 28], [54, 32]] }, { wide: 1, path: [[43, 15], [40, 21], [35, 23], [30, 26], [22, 24.5], [14, 26.5], [9, 25], [4, 31], [5, 34]] },
   ] },
   // pieces gone from the edge, each with a crack or two behind it
   chips: { chips: [[[62, 0], [64, 3.5], [68, 2.5], [71, 5.5], [75, 3], [78, 0]], [[93, 19], [89.5, 21], [90.5, 24], [87, 27], [89, 34], [93, 34]], [[26, 34], [28, 31], [32, 32], [35, 29.5], [39, 34]], [[0, 9], [3, 11], [2.5, 15], [0, 17]]], cracks: [
@@ -74,6 +74,9 @@ export const paintBroken = (pen: Pen, card: Of<'card'>, how: Broken, touch: Touc
   const [x, y, w, h] = face;
   if (look.chips.length > 0) pen.inside([x + LINE, y + LINE, w - LINE * 2, h - LINE * 2], 8, () => { pen.dots(holes(look, skin, face), x, y); });
   if (how === 'split') { const [first] = look.cracks; if (first) along(first, (a, b, thick) => { if (b * DOT < 2.5 || b * DOT > h - 3) pen.rect(x + a * DOT * w / 93, y + b * DOT * h / 34, thick * DOT, DOT, INK); }); }
-  paintAttack(pen, card, face, skin);
+  // Half its power, rounded, in red on ink: red on a red card would be lost.
+  const half = card.note === '' ? '' : String(Math.round(Number(card.note) / 2));
+  paintAttack(pen, { ...card, note: half }, face, skin);
+  if (half !== '') { const wide = pen.width(half); pen.slab([x + 87 - wide - 2, y + 2.5, wide + 4, 9.5], INK, 2); pen.text(half, x + 87, y + 7.3 - 3.5, '#ff6b78', { align: 'right' }); }
   if (tag) paintTag(pen, face);
 };
