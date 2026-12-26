@@ -151,7 +151,7 @@ Stats and specials: `ANIMALS.md`.
 - Wind up, hold, strike, freeze, recover. **Getting hurt** (Nick): eyes pressed shut, head thrown back, clearly visible (decided, not in the game yet). The title is one colour.
 
 ## Pages
-**How to play** (Nick), six sheets of small pictures: opens once for each new player, then from the home page and Settings. Its numbers come from the rules (`game/src/ui/howto.ts`). If a rule changes, check its sentence.
+**How to play** (Nick), six sheets of small pictures: opens once for each new player, then from the home page and Settings. The sixth, about the lab, is there only once Unholy Union is open. It explains the rules and names no animal: how each one plays differently is for the player to find out (Nick, 25 Dec). Its numbers come from the rules (`game/src/ui/howto.ts`). If a rule changes, check its sentence.
 Lab (pick one animal, or cross two), Hunt (areas), Record. Slim header, at least 60% less text and fewer buttons.
 - **Profiles:** type your name and the game remembers you. (P) This browser only, no password, one save per name, the last one used opens by itself.
 - **Settings** (Nick), a gear top right: sound, switch player, Restart. Restart asks twice, keeps beaten animals and achievements, and leaves no body.

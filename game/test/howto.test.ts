@@ -4,6 +4,8 @@ import { CARRIES } from '../src/rules/crossing.ts';
 import { act, newGame } from '../src/rules/game.ts';
 import type { Game } from '../src/rules/game.ts';
 import { TELLS } from '../src/rules/moves.ts';
+import { secret, SECRET_IDS } from '../src/rules/secrets.ts';
+import { area, AREA_IDS, species, STARTERS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { DOT } from '../src/ui/dots.ts';
 import { hasLetter, roleFor, wideIn } from '../src/ui/glyphs.ts';
@@ -23,7 +25,7 @@ import { at, check, finish, hunting, ruled } from './arena.ts';
 const STILL = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' };
 const OPEN = { kind: 'desk', to: 'howto' } as const;
 const SHUT = { kind: 'desk', to: 'shut' } as const;
-const wordsOf = (lesson: Lesson): string => sheets().flatMap(({ notes }) => notes).find((note) => note.lesson === lesson)?.words ?? '';
+const wordsOf = (lesson: Lesson): string => sheets(true).flatMap(({ notes }) => notes).find((note) => note.lesson === lesson)?.words ?? '';
 
 // Each rule set to something the game would never use, and what the sheet has to say then.
 const SAID: readonly (readonly [Lesson, object, string])[] = [
@@ -32,8 +34,8 @@ const SAID: readonly (readonly [Lesson, object, string])[] = [
   ['card', { fullAim: 0.71 }, 'bars add 71% to it'], ['card', { full: 9 }, 'All 9 bars'],
   ['card', { spread: { least: 0.21, most: 0.71 } }, 'between 21% and 71%'], ['dodge', { leastHit: 0.07 }, 'never goes below 7% unless the enemy is blind'],
   ['aim', { aimed: 0.71 }, 'only 71% of that'], ['aim', { broken: 0.23 }, 'is 23% as strong'],
-  ['focus', { focusCharge: 7 }, 'the move you pick 7 more charge'], ['focus', { focusCharge: 7 }, 'dog gets 8 charge'], ['focus', { focusGuard: 7 }, 'or 7 for a guard'], ['focus', { focusGuard: 7 }, 'but still 7 for a guard'],
-  ['focus', { focus: 8 }, 'You get 8 focus'], ['focus', { focus: 8 }, 'with all 8 focus'], ['focus', { praise: 0.17 }, 'heals 17 health'],
+  ['focus', { focusCharge: 7 }, 'the move you pick 7 more charge'], ['focus', { focusGuard: 7 }, 'or 7 for a guard'],
+  ['focus', { focus: 8 }, 'You get 8 focus'],
   ['focus', { chargeBase: 0, chargeStep: 1, start: 2 }, 'from 2 bars to 4 is 100% more damage'], ['senses', { aim: { ...RULES.aim, bite: 0.71 } }, 'a bite hits 71% of the time'],
   ['level', { kills: [2, 5, 9] }, 'needs 2 skulls to reach level 2. The next levels need 3 and 4 more'], ['level', { kills: [2, 5, 9] }, 'Level 4 is the highest'], ['level', { level: 0.71 }, 'adds 71% damage'], ['level', { specialCharge: 5 }, 'needs 5 bars before you can use it'],
   ['health', { base: 0 }, '25% less'], ['attack', { base: 0 }, '33% more'], ['defense', { base: 0 }, '25% less'], // 3 and 4 are then all there is
@@ -56,7 +58,7 @@ check('the two stances it describes are the ones the enemy takes', () => {
 });
 const widthOf = (words: string): number => wideIn(roleFor(1), words) * DOT;
 check('every sentence fits its row at full size, in letters the game has', () => {
-  for (const { notes } of sheets()) for (const { title, words } of notes) {
+  for (const { notes } of sheets(true)) for (const { title, words } of notes) {
     const { room } = shapeOf(notes.length);
     const lines = wrapped(words, room, widthOf);
     assert.equal(lines.join(' '), words);
@@ -67,11 +69,11 @@ check('every sentence fits its row at full size, in letters the game has', () =>
 });
 
 const pressesIn = (widgets: readonly Widget[]): [string, unknown][] => widgets.flatMap((widget): [string, unknown][] => ('press' in widget ? [[widget.label, widget.press]] : []));
-const sheetAt = (sheet: number) => pageFor(hunting(1, 'dog'), { ...UNDECIDED, desk: 'howto', sheet }, STILL);
+const sheetAt = (sheet: number, mixing = true) => pageFor({ ...hunting(1, 'dog'), mixing }, { ...UNDECIDED, desk: 'howto', sheet }, STILL);
 check('each sheet is read aloud in full, a click goes on to the next, and the last one closes', () => {
-  const all = sheets();
-  for (const [i, { title, notes }] of all.entries()) {
-    const { widgets, alt } = sheetAt(i);
+  for (const mixing of [false, true]) for (const [i, { title, notes }] of sheets(mixing).entries()) {
+    const all = sheets(mixing);
+    const { widgets, alt } = sheetAt(i, mixing);
     const last = i === all.length - 1;
     const presses = new Map(pressesIn(widgets));
     assert.ok(alt.includes(`${i + 1} of ${all.length}. ${title}`));
@@ -81,6 +83,18 @@ check('each sheet is read aloud in full, a click goes on to the next, and the la
     assert.deepEqual(presses.get('close'), SHUT);
     assert.deepEqual([presses.get('previous page'), presses.get('next page')], [i === 0 ? undefined : { kind: 'sheet', at: i - 1 }, last ? undefined : { kind: 'sheet', at: i + 1 }]);
   }
+});
+check('until Unholy Union is open there is no page about the lab, and not a word about it', () => {
+  assert.deepEqual([sheets(false).length, sheets(true).length], [5, 6]);
+  assert.ok(!/\blab\b|\bpods?\b|unholy union/i.test(JSON.stringify(sheets(false))));
+  assert.deepEqual(sheets(true).slice(0, 5), sheets(false));
+  assert.match(sheets(true)[5]?.title ?? '', /lab.*Unholy Union/);
+});
+check('how to play explains the game and names no animal', () => {
+  const told = sheets(true).flatMap(({ title, notes }) => [title].concat(notes.flatMap((note) => [note.title, note.words]))).join(' ');
+  const animals = [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey), ...AREA_IDS.map((id) => area(id).boss)].map((id) => species(id).name);
+  assert.equal(animals.length, 48);
+  for (const name of [...animals, ...SECRET_IDS.map((id) => secret(id).name)]) assert.ok(!new RegExp(`\\b${name}s?\\b`, 'i').test(told), name);
 });
 check('it always opens on the first sheet', () => {
   const third = lean({ kind: 'sheet', at: 2 }, lean(OPEN, UNDECIDED));

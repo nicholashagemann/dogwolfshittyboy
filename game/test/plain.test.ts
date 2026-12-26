@@ -42,7 +42,7 @@ const blinded = (blind: number): Game => {
 
 check('the picture of a small button is as wide and as high as the button, so nothing repeats or is cut off', () => {
   const sheet = buttonsOn(newGame(1), { desk: 'howto', sheet: 1 });
-  const all = [...buttonsOn(lab(true), { lab: true, pod: 0 }), ...sheet, ...buttonsOn(newGame(1), { desk: 'howto', sheet: 5 }), ...buttonsOn(hunting(1, 'dog'))];
+  const all = [...buttonsOn(lab(true), { lab: true, pod: 0 }), ...sheet, ...buttonsOn(lab(true), { desk: 'howto', sheet: 5 }), ...buttonsOn(hunting(1, 'dog'))];
   for (const [kin, { art }] of Object.entries(LOOKS)) {
     const found = all.filter((widget) => widget.kind === 'chip' && widget.kin === kin);
     assert.ok(found.length > 0, `nothing on any page is ${kin}`);
@@ -53,7 +53,7 @@ check('an arrow is a picture and writes no words, and every other button says wh
   const arrows = [...buttonsOn(lab(true), { lab: true, pod: 0 }), ...buttonsOn(newGame(1), { desk: 'howto', sheet: 1 })].filter(({ title }) => title === '<' || title === '>');
   assert.deepEqual(arrows.map((widget) => widget.kind === 'chip' && widget.kin), ['leaf back', 'leaf on', 'leaf back', 'leaf on']);
   for (const arrow of arrows) assert.deepEqual([painted(arrow).said, painted(arrow).laid.length], [[], 1], arrow.label);
-  const [done] = chipsOf(buttonsOn(newGame(1), { desk: 'howto', sheet: 5 }), 'done');
+  const [done] = chipsOf(buttonsOn(newGame(1), { desk: 'howto', sheet: 4 }), 'done');
   const [focus] = chipsOf(buttonsOn(hunting(1, 'dog')), 'focus');
   assert.ok(done && focus);
   assert.deepEqual([done, focus].map((widget) => painted(widget).said.map(({ words }) => words)), [['done'], ['focus']]);

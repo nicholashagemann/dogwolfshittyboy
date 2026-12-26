@@ -155,7 +155,7 @@ const beforeLife = (game: Game, scene: At<'lab'>, choice: Choice, showing: Showi
 };
 export const pageFor = (game: Game, choice: Choice, showing: Showing): Page => {
   const { scene } = game;
-  if (choice.desk !== 'shut' && choice.desk !== 'record') return deskPage(choice.desk, showing, choice.sheet);
+  if (choice.desk !== 'shut' && choice.desk !== 'record') return deskPage(choice.desk, showing, choice.sheet, game.mixing);
   switch (scene.at) {
     case 'lab': return beforeLife(game, scene, choice, showing);
     case 'map': return mapPage(game, scene, showing);

@@ -42,8 +42,8 @@ const paintRow = (pen: Pen, { lesson, title, words }: Row, y: number, { h, from,
   else pen.text(title, PAGE.x + from, top, GOLD, { size: 1.05 });
   for (const [i, line] of lines.entries()) pen.text(line, PAGE.x + from, top + (small ? 0 : TITLE) + i * STEP, CREAM, { raw: true });
 };
-export const paintSheet = (pen: Pen, at: number): void => {
-  const all = sheets();
+export const paintSheet = (pen: Pen, at: number, mixing: boolean): void => {
+  const all = sheets(mixing);
   const sheet = all[at];
   if (sheet === undefined) return;
   const shape = shapeOf(sheet.notes.length);
