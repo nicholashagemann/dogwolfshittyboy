@@ -92,3 +92,4 @@ main:has(>.button){display:grid;grid-template-columns:repeat(auto-fill,minmax(mi
 @media(max-width:600px){#groups a{white-space:normal;text-align:center;line-height:1.15;font-size:15px}.areas .grid{grid-template-columns:1fr}}
 .todo{color:var(--paper)}.areas{margin:0;padding:24px 20px 6px}
 .fourfold .arena-box{max-height:calc((100vh - 300px)/2);max-width:calc((100vh - 300px)/2*1.3926)}@media(max-width:700px){.fourfold .arena-box{max-height:none;max-width:none}}
+.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),544px));gap:14px;margin-top:18px}.button .awards img{border-radius:20px}@media(max-width:700px){.button .awards img{image-rendering:auto}}
