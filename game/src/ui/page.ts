@@ -22,7 +22,7 @@ import type { Cover, Gene, Herd, Kin, Odds, Origin, Pips, Press, Widget, Wound }
 // What every page is made of.
 
 // What you are leaning toward before you commit. None of it changes the game.
-export type Desk = 'shut' | 'open' | 'sure' | 'rename' | 'forget' | 'record' | 'howto'; // the settings, their questions, your records and how to play
+export type Desk = 'shut' | 'open' | 'sure' | 'rename' | 'forget' | 'record' | 'howto' | 'lab howto'; // the settings, their questions, your records, and how to play the game and the lab
 export type Choice = { readonly aim: Part; readonly focus: boolean; readonly compare: boolean; readonly bragging: number; readonly parents: readonly [SpeciesId, SpeciesId]; readonly mix: Readonly<Record<Part, Give>>; readonly ability: Give; readonly lab: boolean; readonly pod: Give | null; readonly made: boolean; readonly herd: Herd; readonly leaf: number | null; readonly sheet: number; readonly desk: Desk };
 export const UNDECIDED: Choice = { aim: 'body', focus: false, compare: false, bragging: 0, parents: ['dog', 'dog'], mix: { head: 0, body: 1, legs: 1, tail: 0 }, ability: 0, lab: false, pod: null, made: false, herd: 'all', leaf: null, desk: 'shut', sheet: 0 };
 

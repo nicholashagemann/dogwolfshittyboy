@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { act, newGame, options } from '../src/rules/game.ts';
 import type { Game } from '../src/rules/game.ts';
 import { enter, keep, savedOf } from '../src/ui/players.ts';
-import { isOutdated, load, NOTHING, poolAfter, read, relive, restart, write } from '../src/ui/save.ts';
+import { isOutdated, isSameRules, load, NOTHING, poolAfter, read, relive, restart, stampOf, write } from '../src/ui/save.ts';
 import type { Saved } from '../src/ui/save.ts';
 import { NO_RECORDS } from '../src/ui/records.ts';
 import type { Records } from '../src/ui/records.ts';
 import { purebred } from '../src/rules/creature.ts';
-import { MUTATION_IDS } from '../src/rules/moves.ts';
+import { RULES } from '../src/rules/balance.ts';
+import { mutation, MUTATION_IDS } from '../src/rules/moves.ts';
 import { SECRET_IDS } from '../src/rules/secrets.ts';
 import { STARTERS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
@@ -67,6 +68,17 @@ check('the records, the achievements and the body all come through a change of r
   const records: Records = { lives: 7, fights: 41, wins: 1, best: { areas: 5, genome: { ...purebred('dog'), legs: 'boar' }, mutations: MUTATION_IDS.slice(2, 4) }, killers: [{ id: 'wolf', times: 3 }, { id: 'hare', times: 1 }] };
   const kept = read(otherRules(write(played(NOTHING, 20).saved, { ...earned, grave: BODY }, records)));
   assert.deepEqual(kept, { seed: 9, before: { ...EARNED, records, grave: BODY }, picks: [] });
+});
+check('rewording a text ends no run, but changing a number does', () => {
+  const plates = mutation('plates');
+  const [now, reworded, stronger] = [plates, { ...plates, text: 'like a tank' }, { ...plates, stats: { ...plates.stats, defense: 3 } }].map((each) => stampOf([RULES, [each]]));
+  assert.equal(reworded, now);
+  assert.notEqual(stronger, now);
+  assert.notEqual(stampOf([{ ...RULES, full: RULES.full + 1 }, [plates]]), now);
+});
+check('a run saved while the texts still counted goes on, for as long as the rules stay the same', () => {
+  const [then, now] = ['19-714415974', '19-2680030912'];
+  assert.deepEqual([isSameRules(then, now), isSameRules(now, now), isSameRules(then, '19-5'), isSameRules(then, '20-2680030912'), isSameRules('19-5', now)], [true, true, false, false, false]);
 });
 // Is Unholy Union open for whoever once came this far: after an ordinary reload, and after a change of rules?
 const withBest = (areas: number | null, mixing = false): readonly boolean[] => {

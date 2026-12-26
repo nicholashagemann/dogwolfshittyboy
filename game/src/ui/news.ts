@@ -8,6 +8,7 @@ import type { MoveId } from '../rules/moves.ts';
 
 // What a step of the game brought, worked out by comparing before with after, and told one thing at a time.
 export const CROSSING = 'Unholy Union';
+export const KEY = 'beat all 6 normal bosses on one life'; // what opens it, in Nick's words
 type MoveNews = { readonly kind: 'move'; readonly id: MoveId; readonly creature: Creature; readonly from: string; readonly to: string; readonly level: number; readonly pips: readonly [had: number, has: number, all: number]; readonly up: boolean };
 export type News = MoveNews | { readonly kind: 'animal'; readonly creature: Creature; readonly level: number } | { readonly kind: 'words'; readonly words: string };
 
@@ -49,7 +50,7 @@ export const newsOf = (before: Game, after: Game): News[] => {
   const words = [
     ...focusNews(before, after, is), ...bodyNews(before, after, was, is),
     ...after.found.slice(before.found.length).map((id) => `achievement: ${achievement(id).title}`),
-    ...(after.mixing && !before.mixing ? [`unlocked: ${CROSSING}`] : []),
+    ...(after.mixing && !before.mixing ? [`unlocked: ${CROSSING}, on the start page. How to play in the lab explains it`] : []),
   ];
   const learned = after.scene.at === 'won' ? [] : [...moves, ...grown]; // too late to matter
   return [...learned, ...words.map((each): News => ({ kind: 'words', words: each }))];

@@ -1,6 +1,6 @@
 import { CREAM, GOLD, INK, STAGE } from './brush.ts';
 import { sheets } from './howto.ts';
-import type { Lesson } from './howto.ts';
+import type { About, Lesson } from './howto.ts';
 import { paintLesson } from './lessons.ts';
 import type { Pen } from './pen.ts';
 
@@ -42,13 +42,13 @@ const paintRow = (pen: Pen, { lesson, title, words }: Row, y: number, { h, from,
   else pen.text(title, PAGE.x + from, top, GOLD, { size: 1.05 });
   for (const [i, line] of lines.entries()) pen.text(line, PAGE.x + from, top + (small ? 0 : TITLE) + i * STEP, CREAM, { raw: true });
 };
-export const paintSheet = (pen: Pen, at: number, mixing: boolean): void => {
-  const all = sheets(mixing);
+export const paintSheet = (pen: Pen, at: number, about: About): void => {
+  const all = sheets(about);
   const sheet = all[at];
   if (sheet === undefined) return;
   const shape = shapeOf(sheet.notes.length);
   pen.flood(INK);
   pen.text(sheet.title, PAGE.x, 6.5, GOLD, { size: 1.4 });
   for (const [i, note] of sheet.notes.entries()) paintRow(pen, note, PAGE.y + i * (shape.h + PAGE.gap), shape);
-  pen.text(`${at + 1} of ${all.length}`, STAGE.w / 2, 254, CREAM, { align: 'middle' });
+  if (all.length > 1) pen.text(`${at + 1} of ${all.length}`, STAGE.w / 2, 254, CREAM, { align: 'middle' });
 };

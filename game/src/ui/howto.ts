@@ -76,13 +76,14 @@ const carried = (): string => {
   return `T${shares.slice(1, -1).reduce((all, share) => `${all}, ${share}`, shares[0] ?? '').slice(1)} and ${shares.at(-1) ?? ''}.`;
 };
 const union = (): Sheet => ({ title: `The lab and the ${CROSSING}`, notes: [
-  { lesson: 'pods', title: 'Two animals in one', words: `Once you have beaten the bosses of all six areas in one life, the ${CROSSING} button on the start page takes you to the lab. Put an animal in each pod. Then choose which one gives the head, the body, the legs and the tail. Each must give at least one part.` },
+  { lesson: 'pods', title: 'Two animals in one', words: `The ${CROSSING} button on the start page takes you to the lab. Put an animal in each pod. Then choose which one gives the head, the body, the legs and the tail. Each must give at least one part.` },
   { lesson: 'parts', title: 'What each part brings', words: `${carried()} The hexagon in the middle shows the numbers of the new animal.` },
   { lesson: 'gift', title: 'One ability', words: 'You choose the ability of one parent. If it is a move, the new animal needs the part that does it. One ability can never be passed on, and its text says so. Some pairs make a special animal. It has its own numbers and its own ability, whichever parts you choose.' },
   { lesson: 'limit', title: 'Too many points', words: 'If the six numbers of the new animal add up to too much, it loses points from the highest ones. The loss is shown in red.' },
 ] });
-// The page about the lab waits until Unholy Union is open: until then there is no lab to explain.
-export const sheets = (mixing: boolean): readonly Sheet[] => [fight(), attacks(), stats(), after(), life(), ...(mixing ? [union()] : [])];
+// The lab has a page of its own, behind the button there. The others do not mention it.
+export type About = 'game' | 'lab';
+export const sheets = (about: About): readonly Sheet[] => (about === 'lab' ? [union()] : [fight(), attacks(), stats(), after(), life()]);
 
 export const howtoCard: CardText = { icon: 'paw', title: 'how to play', press: { kind: 'desk', to: 'howto' } };
 const SHUT = { kind: 'desk', to: 'shut' } as const;
@@ -98,12 +99,12 @@ const turning = (at: number, count: number): Widget[] => {
   ];
 };
 // Everything on a sheet is read aloud too.
-export const howtoPage = ({ home = 'farm' }: Showing, at: number, mixing: boolean): Page => {
-  const all = sheets(mixing);
+export const howtoPage = ({ home = 'farm' }: Showing, at: number, about: About): Page => {
+  const all = sheets(about);
   const { title, notes } = all[at] ?? fight();
   return {
     place: 'how to play', step: 0, scene: home, zoom: 1, beasts: [],
-    alt: [`How to play, ${at + 1} of ${all.length}. ${title}.`, ...notes.map((note) => `${note.title}: ${note.words}`)].join(' '),
-    widgets: [{ kind: 'sheet', at, mixing }, ...turning(at, all.length)],
+    alt: [`How to play${all.length > 1 ? `, ${at + 1} of ${all.length}` : ''}. ${title}.`, ...notes.map((note) => `${note.title}: ${note.words}`)].join(' '),
+    widgets: [{ kind: 'sheet', at, about }, ...turning(at, all.length)],
   };
 };

@@ -186,7 +186,7 @@ const render = (): void => {
   for (const widget of page.widgets) paint(pen, widget, buttons.touch(widget));
   paintOver(page.zoom);
   canvas.setAttribute('aria-label', aloud(page.alt));
-  buttons.show([...page.widgets, ...(isEnding() || app.choice.desk === 'howto' ? [] : corners(app.asking ? null : away(), speaker.quiet, app.spare.y, dna))].filter((widget) => 'press' in widget), app.scale);
+  buttons.show([...page.widgets, ...(isEnding() || app.choice.desk.endsWith('howto') ? [] : corners(app.asking ? null : away(), speaker.quiet, app.spare.y, dna))].filter((widget) => 'press' in widget), app.scale);
   if (form.hidden === isTyping()) {
     form.hidden = !isTyping();
     if (isTyping()) input.focus();

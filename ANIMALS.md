@@ -44,7 +44,7 @@ VL very low, L low, M medium, H high, VH very high, MAX the most of any animal. 
 | Animal | Health | Attack | Defense | Speed | Dodge | Senses | Leg attack | Ability |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Tiger | H | H | L | H | L | L | claw | Ambush*: hits half again as hard on the first turn |
-| Gorilla | VH | H | L | M | VL | M | punch | Chest beat: more attack and defense |
+| Gorilla | VH | H | L | M | VL | M | punch | Chest beat: +1 attack, +1 defense |
 | Anteater | M | H | L | L | L | VH | claw | Ant snack*: snacks on ants after every fight, healing it |
 | Armadillo | M | VL | VH | L | M | H | claw | Roll up: strikes while guarding, but blocking earns it nothing |
 | Spider monkey | L | M | L | H | H | M | claw | Peekaboo: a punch that blinds |
@@ -97,20 +97,20 @@ One for each part, plus the senses and the reflexes.
 | Head | Saw teeth | bite bleeds |
 | Head | Dread throat | call scares: charge drains |
 | Body | Spines | whoever hits its body gets hurt |
-| Body | Plates | more defense, less speed |
-| Body | Lantern skin | call blinds, a little more dodge |
-| Legs | Shock pads | leg attack stuns, less speed |
-| Legs | Spring tendons | more speed, a little more dodge |
+| Body | Plates | +2 defense, -0.5 speed |
+| Body | Lantern skin | call blinds, +0.5 dodge |
+| Legs | Shock pads | leg attack stuns, -0.5 speed |
+| Legs | Spring tendons | +2 speed, +0.5 dodge |
 | Legs | Adrenal glands | flies into a rage at half health, once a fight |
 | Tail | Stinger | a fully charged body attack poisons |
-| Tail | Club tail | body attack stuns, less speed |
-| Tail | Whip tail | more dodge, less speed |
-| Senses | Third eye | sees through boss feints, more critical hits |
-| Senses | Echolocation | more senses, can't be blinded or dazzled |
-| Senses | Bloodhound | more senses, the bleeding cannot dodge |
-| Reflexes | Loose skin | bites often miss it, a little more dodge |
-| Reflexes | Hair trigger | leg attacks often miss it, a little more dodge |
-| Reflexes | Ragdoll | body attacks often miss it, a little more dodge |
+| Tail | Club tail | body attack stuns, -0.5 speed |
+| Tail | Whip tail | +2 dodge, -0.5 speed |
+| Senses | Third eye | sees through boss feints, +1 senses, +6% critical |
+| Senses | Echolocation | +1.5 senses, can't be blinded or dazzled |
+| Senses | Bloodhound | +2 senses, the bleeding cannot dodge |
+| Reflexes | Loose skin | bites often miss it, +0.5 dodge |
+| Reflexes | Hair trigger | leg attacks often miss it, +0.5 dodge |
+| Reflexes | Ragdoll | body attacks often miss it, +0.5 dodge |
 
 ## Secrets
 

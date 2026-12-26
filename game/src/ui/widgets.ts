@@ -26,6 +26,7 @@ import type { Touch } from './pill.ts';
 import { paintGift, paintGiftLabel, paintPart, paintSign } from './crossrow.ts';
 import { paintPodCross } from './making.ts';
 import { paintPod } from './pods.ts';
+import type { About } from './howto.ts';
 import { paintSheet } from './sheet.ts';
 import { sizeIn, tagsOf } from './tags.ts';
 
@@ -79,7 +80,7 @@ export type Widget =
   | (Pressable & { readonly kind: 'card'; readonly icon: Icon; readonly title: string; readonly note: string; readonly level: number; readonly move: MoveId | null; readonly place: AreaPlace | null; readonly cover: Cover | null; readonly effects: readonly Effect[]; readonly kills: Pips; readonly pips: Pips; readonly odds: Odds | null }) // move: which attack it is; kills: how many it still needs for its next level
   | (Pressable & { readonly kind: 'chip'; readonly kin: Kin; readonly icon: Icon | null; readonly title: string; readonly note: string; readonly price: string; readonly meter: number; readonly left: Pips | null; readonly gene: Gene | null; readonly cover: Cover | null; readonly origin: Origin | null; readonly wound: Wound | null })
   | (Pressable & { readonly kind: 'spot' })
-  | { readonly kind: 'sheet'; readonly at: number; readonly mixing: boolean } // how to play, over everything else
+  | { readonly kind: 'sheet'; readonly at: number; readonly about: About } // how to play, over everything else
   | { readonly kind: 'plate'; readonly x: number; readonly fighter: Fighter; readonly level: number }
   | { readonly kind: 'bar'; readonly part: Exclude<Part, 'body'>; readonly full: number; readonly under: boolean; readonly box: Box } // what is left of a part of yours, over it or under it
   | { readonly kind: 'chart'; readonly x: number; readonly y: number; readonly animals: readonly Rated[] }
@@ -179,7 +180,7 @@ const paintStill = (pen: Pen, widget: Exclude<Widget, InLab | Of<'card' | 'chip'
   switch (widget.kind) {
     case 'spot': break;
     case 'bar': { paintBar(pen, widget); break; }
-    case 'sheet': { paintSheet(pen, widget.at, widget.mixing); break; }
+    case 'sheet': { paintSheet(pen, widget.at, widget.about); break; }
     case 'field': { paintField(pen, widget); break; }
     case 'plate': { paintPlate(pen, widget); break; }
     case 'chart': { paintChart(pen, widget); break; }

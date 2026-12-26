@@ -18,7 +18,7 @@ Marked (P) = proposed by Claude, not yet confirmed by Nick. (M) = decided by the
 5. When the animal dies, all areas reset. Your next animal is any one you beat, extinct ones included, or a cross of two once Unholy Union is open.
    Only base forms unlock an animal; mutants do not.
    Choose from animals beaten in that run's normal areas, plus the six starters. **Beaten animals are always offered as single animals after a death, whether or not Unholy Union is open** (Nick), and an update to the game's rules never loses them. (P) Winning the game offers them too. Mutated areas unlock nothing.
-   **Crossing two animals is called Unholy Union, and it is locked at first.** You play single animals until you have beaten all six areas of round 1 in one life, which is when they mutate; then it stays open for good (Nick, 25 Dec). Mutations are available from the start. When it still took a mutant boss, a careful bot managed it in about one life in three, but almost never with the dog and never with the cat; not measured again since.
+   **Crossing two animals is called Unholy Union, and it is locked at first.** You play single animals until you beat all 6 normal bosses on one life, which is when the areas mutate; then it stays open for good (Nick, 25 Dec). Mutations are available from the start. When it still took a mutant boss, a careful bot managed it in about one life in three, but almost never with the dog and never with the cat; not measured again since.
 6. Go back to where it died and find the body. Its killer is waiting there; beat it to get the body. **One body per run.**
    The body gives DNA ((P) 3, the same as a feast), on top of the usual choice after a win, and a mutation your old animal had, if it had one. No move levels. (P) If it had several, you pick one.
 
@@ -151,7 +151,7 @@ Stats and specials: `ANIMALS.md`.
 - Wind up, hold, strike, freeze, recover. **Getting hurt** (Nick): eyes pressed shut, head thrown back, clearly visible (decided, not in the game yet). The title is one colour.
 
 ## Pages
-**How to play** (Nick), six sheets of small pictures: opens once for each new player, then from the home page and Settings. The sixth, about the lab, is there only once Unholy Union is open. It explains the rules and names no animal: how each one plays differently is for the player to find out (Nick, 25 Dec). Its numbers come from the rules (`game/src/ui/howto.ts`). If a rule changes, check its sentence.
+**How to play** (Nick), five sheets of small pictures: opens once for each new player, then from the home page and Settings. None of them mentions the lab: that has a sheet of its own, behind How to play in the lab. It explains the rules and names no animal: how each one plays differently is for the player to find out (Nick, 25 Dec). Its numbers come from the rules (`game/src/ui/howto.ts`). If a rule changes, check its sentence.
 Lab (pick one animal, or cross two), Hunt (areas), Record. Slim header, at least 60% less text and fewer buttons.
 - **Profiles:** type your name and the game remembers you. (P) This browser only, no password, one save per name, the last one used opens by itself.
 - **Settings** (Nick), a gear top right: sound, switch player, Restart. Restart asks twice, keeps beaten animals and achievements, and leaves no body.
@@ -164,7 +164,7 @@ Lab (pick one animal, or cross two), Hunt (areas), Record. Slim header, at least
 - **Health plate:** the level is a number; Last Stand is a small heart that empties when used. A small hexagon between the plates compares stats, each name in the colour of its shape, yours green. The enemy has a health bar without a number (Nick).
 - **Body parts** (Nick): small bars above the head, below the legs and above the tail, only on your own animal, without numbers, and hidden while a turn plays. A broken part's bar looks broken. The enemy's parts show on the aim buttons.
 - **Top strip** (Nick): a DNA helix with your number, and boxes that show which fight you are on and which are done.
-- **Start** (Nick, 25 Dec): every life starts on the normal start page (animals, hexagon, Begin). The lab comes up only from the Unholy Union button, which is locked until the bosses of all six areas are beaten in one life. Animal stats are always shown in the hexagon.
+- **Start** (Nick, 25 Dec): every life starts on the normal start page (animals, hexagon, Begin). The lab comes up only from the Unholy Union button, which is locked until you beat all 6 normal bosses on one life. Animal stats are always shown in the hexagon.
 - **Lab** (Nick): two pods, one for each parent. With both filled, you pick who gives each part, and the ability; one you cannot have is grey and says which part it needs. Lost points are red.
 - **Making a cross is a gamble** (Nick; decided, not in the game yet). You pick two animals and who gives which part; that makes health and speed certain. Then one choice, "a clear choice between a safe floor and a targeted gamble":
   - **Safe:** attack, defense, dodge and senses each get a minimum that always holds; the ability is luck. 17 to 19 points in all, no jackpot and no snake eyes (Nick).

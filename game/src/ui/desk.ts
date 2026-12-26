@@ -35,7 +35,7 @@ const renaming = ({ player = '', typed = '', names = [] }: Showing): Question =>
     { icon: 'pencil', cover: 'rename', title: 'rename', press: why === '' ? { kind: 'rename' } : null, hint: why }, back('open'),
   ] };
 };
-const ask = (desk: Exclude<Asked, 'howto'>, showing: Showing): Question => {
+const ask = (desk: Exclude<Asked, 'howto' | 'lab howto'>, showing: Showing): Question => {
   const { player = '' } = showing;
   switch (desk) {
     case 'open': return settings(showing);
@@ -49,8 +49,8 @@ const ask = (desk: Exclude<Asked, 'howto'>, showing: Showing): Question => {
   }
 };
 
-export const deskPage = (desk: Asked, showing: Showing, sheet: number, mixing: boolean): Page => {
-  if (desk === 'howto') return howtoPage(showing, sheet, mixing);
+export const deskPage = (desk: Asked, showing: Showing, sheet: number): Page => {
+  if (desk === 'howto' || desk === 'lab howto') return howtoPage(showing, sheet, desk === 'howto' ? 'game' : 'lab');
   const { alt, words, list } = ask(desk, showing);
   const { caption, typed = '', tick, home = 'farm' } = showing;
   const field: Widget = { kind: 'field', box: FIELD_BOX, words: typed, blink: tick % 12 < 7 };

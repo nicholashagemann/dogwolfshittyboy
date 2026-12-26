@@ -47,7 +47,7 @@ const SPECIES = {
   lynx: animal('lynx', '231444', 2, ['claw', 'glare'], move('vanish', 'strikes and cannot be hit this turn; once a fight', { power: 1, part: 'legs', haste: 1, stance: 'hidden', once: 1 })),
 
   tiger: animal('tiger', '442422', 4, ['claw', 'roar'], trait('ambush', 'hits half again as hard on the first turn', { ambush: 1 })),
-  gorilla: animal('gorilla', '542313', 4, ['punch', 'roar'], move('chest beat', 'more attack and defense', { power: 0, part: 'body', lift: { attack: 1, defense: 1 } })),
+  gorilla: animal('gorilla', '542313', 4, ['punch', 'roar'], move('chest beat', '+1 attack, +1 defense', { power: 0, part: 'body', lift: { attack: 1, defense: 1 } })),
   anteater: animal('anteater', '342225', 3, ['claw', 'glare'], trait('ant snack', 'snacks on ants after every fight, healing it', { snack: 1 })),
   spidermonkey: animal('spider monkey', '232443', 2, ['claw', 'howl'], move('peekaboo', 'a punch that blinds', { power: 0.95, part: 'legs', inflict: 'blind', ripe: 4 })),
   armadillo: animal('armadillo', '315234', 1, ['claw', 'glare'], move('roll up', 'strikes while guarding, but blocking earns it nothing', { power: 0.35, part: 'body', haste: 2, stance: 'rolled' })),

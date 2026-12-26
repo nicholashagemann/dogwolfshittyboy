@@ -29,13 +29,20 @@ const together = (...lists: readonly (readonly SpeciesId[])[]): readonly Species
 const isOver = ({ scene }: Pick<Game, 'scene'>): boolean => scene.at === 'lab' || scene.at === 'won';
 const earnedIn = (game: Won, records: Records): Earned => ({ mixing: game.mixing, found: game.found, grave: game.grave, beaten: beatenIn(game), records });
 
-// Changing any number in the rules changes this by itself. Raise FORMAT when the rules' code changes what a pick does.
+// Changing any number in the rules changes this by itself, and rewording a text does not. Raise FORMAT when the rules' code changes what a pick does.
 const FORMAT = 19;
 const EVERYONE = [...STARTERS, ...AREA_IDS.flatMap((id) => [...area(id).prey, area(id).boss])];
-const numbers = JSON.stringify([RULES, BASICS, CALLS, GUARD, EVERYONE.map(species), MUTATION_IDS.map(mutation), SECRET_IDS.map(secret), AREA_IDS.map(area), mixesOf(['dog', 'cat']), AREA_IDS.map(lastBossOf)]); // the last two: a pick is a place in a list, so the order of the crosses counts too
-let sum = 7;
-for (let i = 0; i < numbers.length; i++) sum = (sum * 31 + numbers.charCodeAt(i)) % 4294967291;
-const STAMP = `${FORMAT}-${sum}`;
+const EVERY_RULE: readonly unknown[] = [RULES, BASICS, CALLS, GUARD, EVERYONE.map(species), MUTATION_IDS.map(mutation), SECRET_IDS.map(secret), AREA_IDS.map(area), mixesOf(['dog', 'cat']), AREA_IDS.map(lastBossOf)]; // the last two: a pick is a place in a list, so the order of the crosses counts too
+export const stampOf = (rules: readonly unknown[]): string => {
+  const numbers = JSON.stringify(rules, (key, value: unknown) => (key === 'text' ? undefined : value));
+  let sum = 7;
+  for (let i = 0; i < numbers.length; i++) sum = (sum * 31 + numbers.charCodeAt(i)) % 4294967291;
+  return `${FORMAT}-${sum}`;
+};
+const STAMP = stampOf(EVERY_RULE);
+// Until 25 December 2026 the texts counted too. These are the same rules, stamped both ways: at the next change of the rules the pair fits no more and does nothing.
+const TWIN = { now: '19-2680030912', was: '19-714415974' } as const;
+export const isSameRules = (version: string, stamp = STAMP): boolean => version === stamp || (version === TWIN.was && stamp === TWIN.now);
 const GENES = [...PARTS, 'senses', 'special'] as const;
 const NAMELESS = '6'; // saves from before players had names
 
@@ -101,12 +108,12 @@ export const read = (text: string): Saved | null => {
   const [before, now, ...picks] = rest;
   const saved = (earned: Earned, list: readonly string[]): Saved | null =>
     ([seed, ...list].every((each) => each !== undefined && each !== '' && Number.isInteger(Number(each))) ? { seed: Number(seed), before: earned, picks: list.map(Number) } : null);
-  if (version === STAMP) return saved(unpack(before), picks);
+  if (isSameRules(version)) return saved(unpack(before), picks);
   if (version === NAMELESS) return saved(NOTHING, rest);
   return /^\d+-\d+$/.test(version) ? saved(keptOf(unpack(before), unpack(now)), []) : null;
 };
 // The run in this save was played under other rules.
-export const isOutdated = (text: string): boolean => /^\d+-\d+ /.test(text) && !text.startsWith(`${STAMP} `);
+export const isOutdated = (text: string): boolean => /^\d+-\d+ /.test(text) && !isSameRules(text.split(' ')[0] ?? '');
 
 // Giving up a life: back to the lab with everything earned and every animal beaten. No body is left, for nothing killed it. (P)
 export const restart = (game: Won, seed: number, records: Records): Saved => ({ seed, before: { ...earnedIn(game, givenUp(records, game.scene)), grave: null }, picks: [] });

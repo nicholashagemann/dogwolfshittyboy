@@ -14,7 +14,7 @@ import { crossIn, pickedFor } from './cross.ts';
 import type { Picked } from './cross.ts';
 import { hexagonAt } from './hexagon.ts';
 import { homeOf, originOf } from './home.ts';
-import { CROSSING } from './news.ts';
+import { CROSSING, KEY } from './news.ts';
 import { chip, picking } from './page.ts';
 import type { At, Choice, Page, Showing } from './page.ts';
 import { spoken } from './pen.ts';
@@ -28,8 +28,7 @@ const MADE = 16; // steps until two animals have become one
 const PODS = [[8, 30, 117, 104], [356, 30, 117, 104]] as const;
 const SIGNS = [[16, 137, 100, 15], [364, 137, 100, 15]] as const;
 const GO = [186, 139, 108, 18] as const;
-const LOCKED = 'beat all six areas first';
-const DARK = 'this pod works once you have beaten the bosses of all six areas in one life';
+const DARK = `this pod does not work yet: ${KEY}`;
 const TAKEN = 'already in the other pod';
 // What you are, or were when you died: it stands ready for the next life.
 const latest = ({ scene, grave }: Game): Genome | null => {
@@ -58,7 +57,7 @@ const seen = ({ game, choice, showing }: Lab): Seen => {
 // ---------- the pods ----------
 const signFor = (id: SpeciesId | null, power: boolean): string => {
   if (id !== null) return species(id).name;
-  return power ? 'add an animal' : LOCKED;
+  return power ? 'add an animal' : KEY;
 };
 // The name in the foot of a pod, and what a screen reader says about the pod and about that name.
 const namesFor = (side: Give, id: SpeciesId | null, power: boolean): { readonly title: string; readonly pod: string; readonly sign: string } => {
@@ -187,7 +186,7 @@ const footOf = ({ game }: Lab): Widget[] => [
   chip([6, 256, 44, 13], { title: 'back', hint: 'to the start page', press: { kind: 'lab', open: false } }),
   chip([52, 256, 44, 13], { title: 'brags', label: `brags, ${counted(game.found.length, 'achievement')}`, press: { kind: 'brag', page: 1 } }),
   chip([98, 256, 46, 13], { title: 'record', hint: 'your best run, and what kills you', press: { kind: 'desk', to: 'record' } }),
-  chip([146, 256, 62, 13], { title: 'how to play', press: { kind: 'desk', to: 'howto' } }),
+  chip([146, 256, 62, 13], { title: 'how to play', press: { kind: 'desk', to: 'lab howto' } }),
 ];
 export const labPage = (game: Game, lab: At<'lab'>, choice: Choice, showing: Showing): Page => {
   const all: Lab = { game, lab, choice, showing };

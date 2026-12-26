@@ -60,7 +60,7 @@ const unlocked = (beaten: number, mixing = false): boolean => {
   const before = { ...atBoss(), mixing };
   const { run, hunt } = at(before, 'fight');
   AREA_IDS.filter((id) => id !== hunt.area).slice(0, beaten).forEach((id) => { run.beaten[id] = 1; });
-  return newsOf(before, finish(before)).some((news) => news.kind === 'words' && news.words === 'unlocked: Unholy Union');
+  return newsOf(before, finish(before)).some((news) => news.kind === 'words' && news.words === 'unlocked: Unholy Union, on the start page. How to play in the lab explains it');
 };
 check('the boss of the sixth area opens Unholy Union, and it is said once', () => {
   assert.deepEqual([unlocked(0), unlocked(4), unlocked(5), unlocked(5, true)], [false, false, true, false]);

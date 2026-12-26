@@ -111,8 +111,8 @@ check('until two can be joined the second pod is dark and says why, and one anim
   const { widgets } = pageFor({ ...lab(STARTERS), mixing: false }, IN_LAB, STILL);
   const [first, second] = podsIn(IN_LAB, { mixing: false });
   assert.deepEqual([first?.press, second?.press, second?.power], [{ kind: 'pod', side: 0 }, null, false]);
-  assert.ok(widgets.some((widget) => widget.kind === 'sign' && widget.title === 'beat all six areas first'));
-  assert.equal(second?.hint, 'this pod works once you have beaten the bosses of all six areas in one life');
+  assert.ok(widgets.some((widget) => widget.kind === 'sign' && widget.title === 'beat all 6 normal bosses on one life'));
+  assert.equal(second?.hint, 'this pod does not work yet: beat all 6 normal bosses on one life');
   assert.ok(widgets.some((widget) => widget.kind === 'chip' && widget.title === 'begin' && widget.press !== null));
   assert.deepEqual(podsIn(IN_LAB)[1]?.press, { kind: 'pod', side: 1 });
 });

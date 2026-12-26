@@ -13,6 +13,7 @@ import { sheets } from '../src/ui/howto.ts';
 import type { Lesson } from '../src/ui/howto.ts';
 import { lean } from '../src/ui/lean.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
+import type { Choice } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
 import { points } from '../src/ui/points.ts';
 import { NO_RECORDS } from '../src/ui/records.ts';
@@ -24,8 +25,10 @@ import { at, check, finish, hunting, ruled } from './arena.ts';
 
 const STILL = { tick: 0, dots: 3, calm: false, doing: null, flash: null, caption: '' };
 const OPEN = { kind: 'desk', to: 'howto' } as const;
+const LAB = { kind: 'desk', to: 'lab howto' } as const;
 const SHUT = { kind: 'desk', to: 'shut' } as const;
-const wordsOf = (lesson: Lesson): string => sheets(true).flatMap(({ notes }) => notes).find((note) => note.lesson === lesson)?.words ?? '';
+const everySheet = () => [...sheets('game'), ...sheets('lab')];
+const wordsOf = (lesson: Lesson): string => everySheet().flatMap(({ notes }) => notes).find((note) => note.lesson === lesson)?.words ?? '';
 
 // Each rule set to something the game would never use, and what the sheet has to say then.
 const SAID: readonly (readonly [Lesson, object, string])[] = [
@@ -58,7 +61,7 @@ check('the two stances it describes are the ones the enemy takes', () => {
 });
 const widthOf = (words: string): number => wideIn(roleFor(1), words) * DOT;
 check('every sentence fits its row at full size, in letters the game has', () => {
-  for (const { notes } of sheets(true)) for (const { title, words } of notes) {
+  for (const { notes } of everySheet()) for (const { title, words } of notes) {
     const { room } = shapeOf(notes.length);
     const lines = wrapped(words, room, widthOf);
     assert.equal(lines.join(' '), words);
@@ -69,14 +72,14 @@ check('every sentence fits its row at full size, in letters the game has', () =>
 });
 
 const pressesIn = (widgets: readonly Widget[]): [string, unknown][] => widgets.flatMap((widget): [string, unknown][] => ('press' in widget ? [[widget.label, widget.press]] : []));
-const sheetAt = (sheet: number, mixing = true) => pageFor({ ...hunting(1, 'dog'), mixing }, { ...UNDECIDED, desk: 'howto', sheet }, STILL);
+const sheetAt = (sheet: number, about: 'game' | 'lab') => pageFor(hunting(1, 'dog'), { ...UNDECIDED, desk: about === 'game' ? 'howto' : 'lab howto', sheet }, STILL);
 check('each sheet is read aloud in full, a click goes on to the next, and the last one closes', () => {
-  for (const mixing of [false, true]) for (const [i, { title, notes }] of sheets(mixing).entries()) {
-    const all = sheets(mixing);
-    const { widgets, alt } = sheetAt(i, mixing);
+  for (const about of ['game', 'lab'] as const) for (const [i, { title, notes }] of sheets(about).entries()) {
+    const all = sheets(about);
+    const { widgets, alt } = sheetAt(i, about);
     const last = i === all.length - 1;
     const presses = new Map(pressesIn(widgets));
-    assert.ok(alt.includes(`${i + 1} of ${all.length}. ${title}`));
+    assert.ok(alt.includes(about === 'game' ? `${i + 1} of 5. ${title}` : `How to play. ${title}`));
     for (const note of notes) assert.ok(alt.includes(`${note.title}: ${note.words}`), note.title);
     const anywhere = widgets.find((widget) => widget.kind === 'spot');
     assert.deepEqual([anywhere?.box, anywhere?.press], [[0, 0, 480, 270], last ? SHUT : { kind: 'sheet', at: i + 1 }]);
@@ -84,14 +87,20 @@ check('each sheet is read aloud in full, a click goes on to the next, and the la
     assert.deepEqual([presses.get('previous page'), presses.get('next page')], [i === 0 ? undefined : { kind: 'sheet', at: i - 1 }, last ? undefined : { kind: 'sheet', at: i + 1 }]);
   }
 });
-check('until Unholy Union is open there is no page about the lab, and not a word about it', () => {
-  assert.deepEqual([sheets(false).length, sheets(true).length], [5, 6]);
-  assert.ok(!/\blab\b|\bpods?\b|unholy union/i.test(JSON.stringify(sheets(false))));
-  assert.deepEqual(sheets(true).slice(0, 5), sheets(false));
-  assert.match(sheets(true)[5]?.title ?? '', /lab.*Unholy Union/);
+check('how to play has five pages and not a word about the lab, whose own page is behind the button in the lab', () => {
+  assert.deepEqual([sheets('game').length, sheets('lab').length], [5, 1]);
+  assert.ok(!/\blab\b|\bpods?\b|unholy union/i.test(JSON.stringify(sheets('game'))));
+  const inLab: Choice = { ...UNDECIDED, lab: true };
+  const open = { ...newGame(1), mixing: true };
+  const button = (choice: Choice) => pageFor(open, choice, STILL).widgets.flatMap((widget) => ('press' in widget && widget.label === 'how to play' && widget.press?.kind === 'desk' ? [widget.press] : []));
+  assert.deepEqual([button(UNDECIDED), button(inLab)], [[OPEN], [LAB]]);
+  const there = lean(LAB, inLab);
+  assert.match(pageFor(open, there, STILL).alt, /^How to play\. The lab and the Unholy Union\./);
+  const back = lean(SHUT, there);
+  assert.deepEqual([back.desk, back.lab], ['shut', true]); // closing it leaves you in the lab
 });
 check('how to play explains the game and names no animal', () => {
-  const told = sheets(true).flatMap(({ title, notes }) => [title].concat(notes.flatMap((note) => [note.title, note.words]))).join(' ');
+  const told = everySheet().flatMap(({ title, notes }) => [title].concat(notes.flatMap((note) => [note.title, note.words]))).join(' ');
   const animals = [...STARTERS, ...AREA_IDS.flatMap((id) => area(id).prey), ...AREA_IDS.map((id) => area(id).boss)].map((id) => species(id).name);
   assert.equal(animals.length, 48);
   for (const name of [...animals, ...SECRET_IDS.map((id) => secret(id).name)]) assert.ok(!new RegExp(`\\b${name}s?\\b`, 'i').test(told), name);

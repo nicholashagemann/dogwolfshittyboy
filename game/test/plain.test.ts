@@ -42,7 +42,7 @@ const blinded = (blind: number): Game => {
 
 check('the picture of a small button is as wide and as high as the button, so nothing repeats or is cut off', () => {
   const sheet = buttonsOn(newGame(1), { desk: 'howto', sheet: 1 });
-  const all = [...buttonsOn(lab(true), { lab: true, pod: 0 }), ...sheet, ...buttonsOn(lab(true), { desk: 'howto', sheet: 5 }), ...buttonsOn(hunting(1, 'dog'))];
+  const all = [...buttonsOn(lab(true), { lab: true, pod: 0 }), ...sheet, ...buttonsOn(lab(true), { desk: 'lab howto', sheet: 0 }), ...buttonsOn(hunting(1, 'dog'))];
   for (const [kin, { art }] of Object.entries(LOOKS)) {
     const found = all.filter((widget) => widget.kind === 'chip' && widget.kin === kin);
     assert.ok(found.length > 0, `nothing on any page is ${kin}`);
