@@ -23,6 +23,7 @@ export const ask = (id, round, about, answers = ['Good', 'Not yet']) => {
   box.className = 'ask'; area.rows = 1; label.append('Note', area); area.oninput = () => write(id, round, about, { note: area.value }, 700); area.onblur = send; box.append(...buttons, label); shown.add({ box, fill }); fill(); return box;
 };
 export const verdictOf = id => notes.get(id)?.pick ?? '';
+export const noteOf = id => notes.get(id) ?? null;
 const listeners = []; export const onNotes = f => listeners.push(f);
 const tell = () => { refresh(); for (const f of listeners) f(); };
 

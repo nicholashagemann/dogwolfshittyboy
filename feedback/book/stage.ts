@@ -1,32 +1,32 @@
 // The viewer: a fight scene from the game itself, with its drawings, its motions, its places and its letters. Only what is asked for is played.
-import { born, moveOf, purebred, titleOf } from '../game/src/rules/creature.ts';
-import type { Creature } from '../game/src/rules/creature.ts';
-import { fighter } from '../game/src/rules/fight.ts';
-import type { Fight, FightEvent, Fighter } from '../game/src/rules/fight.ts';
-import { newGame } from '../game/src/rules/game.ts';
-import type { Game, Run } from '../game/src/rules/game.ts';
-import type { MoveId } from '../game/src/rules/moves.ts';
-import type { SpeciesId } from '../game/src/rules/species.ts';
-import type { PlaceId } from '../game/src/places/places.ts';
-import { paintBeast } from '../game/src/ui/beast.ts';
-import { STAGE } from '../game/src/ui/brush.ts';
-import { dotsFor, jolt } from '../game/src/ui/camera.ts';
-import { fightPage } from '../game/src/ui/duel.ts';
-import { paintEffect, paintLetters } from '../game/src/ui/effects.ts';
-import type { Effect } from '../game/src/ui/effects.ts';
-import { UNDECIDED } from '../game/src/ui/page.ts';
-import { Pen } from '../game/src/ui/pen.ts';
-import { advance, show as shown } from '../game/src/ui/playback.ts';
-import type { Playback } from '../game/src/ui/playback.ts';
-import { appearing } from '../game/src/ui/stack.ts';
-import { Window } from '../game/src/ui/view.ts';
+import { born, moveOf, purebred, titleOf } from '../t2/game/src/rules/creature.ts';
+import type { Creature } from '../t2/game/src/rules/creature.ts';
+import { fighter } from '../t2/game/src/rules/fight.ts';
+import type { Fight, FightEvent, Fighter } from '../t2/game/src/rules/fight.ts';
+import { newGame } from '../t2/game/src/rules/game.ts';
+import type { Game, Run } from '../t2/game/src/rules/game.ts';
+import type { MoveId } from '../t2/game/src/rules/moves.ts';
+import type { SpeciesId } from '../t2/game/src/rules/species.ts';
+import type { PlaceId } from '../t2/game/src/places/places.ts';
+import { paintBeast } from '../t2/game/src/ui/beast.ts';
+import { STAGE } from '../t2/game/src/ui/brush.ts';
+import { dotsFor, jolt } from '../t2/game/src/ui/camera.ts';
+import { fightPage } from '../t2/game/src/ui/duel.ts';
+import { paintEffect, paintLetters } from '../t2/game/src/ui/effects.ts';
+import type { Effect } from '../t2/game/src/ui/effects.ts';
+import { UNDECIDED } from '../t2/game/src/ui/page.ts';
+import { Pen } from '../t2/game/src/ui/pen.ts';
+import { advance, show as shown } from '../t2/game/src/ui/playback.ts';
+import type { Playback } from '../t2/game/src/ui/playback.ts';
+import { appearing } from '../t2/game/src/ui/stack.ts';
+import { Window } from '../t2/game/src/ui/view.ts';
 
 export type Play = MoveId | 'hurt' | 'fall' | 'shed';
 type Wound = 'head' | 'legs' | 'tail';
 const $ = <E extends HTMLElement>(id: string): E => document.getElementById(id) as E;
 const box = $('stage'), scene = $<HTMLCanvasElement>('scene'), letters = $<HTMLCanvasElement>('letters'), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const pen = new Pen(letters, STAGE.w, STAGE.h), view = new Window(scene);
-const run = { dna: 0, beaten: { woods: 0, mountains: 0, jungle: 0, savanna: 0, tundra: 0, delta: 0 }, trophies: [], bosses: [], offer: [], eaten: {} } as Run;
+const run = { dna: 0, beaten: { woods: 0, mountains: 0, jungle: 0, savanna: 0, tundra: 0, delta: 0 }, trophies: [], bosses: [], offer: [], eaten: {} } as unknown as Run, SPARE = { x: 0, y: 0 };
 export const how: { full: boolean; slow: boolean; foe: SpeciesId; wounds: Set<Wound> } = { full: true, slow: false, foe: 'wolf', wounds: new Set() };
 let who: Creature | null = null, place: PlaceId = 'farm', fight: Fight | null = null, playback: Playback | null = null, effects: Effect[] = [], tick = 0, shake = 0, dots = 3, rest = 0, seen = true;
 
@@ -57,7 +57,7 @@ const render = (): void => {
   const now = playback?.game ?? gameWith(fight); if (now.scene.at !== 'fight') return;
   const still = { tick, dots, doing: { you: { kind: 'waiting' }, foe: { kind: 'waiting' } }, flash: null, caption: '', calm: calm.matches } as const;
   const page = fightPage(now, now.scene, { ...UNDECIDED }, playback === null ? still : { ...still, ...shown(playback, tick) }), quakes = !calm.matches && page.beasts.some(({ stage }) => stage.quake >= 0.5);
-  view.paint({ place, zoom: page.zoom, tick, jolt: jolt(shake, quakes, tick), calm: calm.matches }, (inside) => { for (const beast of page.beasts) paintBeast(inside, { ...beast, mark: null }, page.zoom); for (const effect of effects) paintEffect(inside, effect); });
+  view.paint({ place, zoom: page.zoom, tick, jolt: jolt(shake, quakes, tick), calm: calm.matches, spare: SPARE }, (inside) => { for (const beast of page.beasts) paintBeast(inside, { ...beast, mark: null }, { zoom: page.zoom, spare: SPARE }); for (const effect of effects) paintEffect(inside, effect); });
   pen.clear(); for (const effect of effects) paintLetters(pen, effect, page.zoom);
 };
 const frame = (): void => {

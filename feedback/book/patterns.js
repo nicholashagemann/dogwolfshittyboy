@@ -43,7 +43,7 @@ export const PAGES = {
   idle: { name: 'Standing still', picks: ['mammoth', 'elephant', 'bison', 'muskox', 'camel', 'megatherium', 'mammothbison', 'wolfmammoth', 'fortress'], plays: ['hold-special', 'wait', 'tired', 'hold-bite', 'hold-body'], only: true },
   ears: { name: 'Elephant and mammoth ears', picks: ['elephant', 'mammoth', 'juggernaut', 'elewolf', 'mammothlion'], plays: ['call', 'bite', 'guarded', 'hurt', 'special'], close: true, wider: 1.45, only: true },
   saw: { name: 'Saw teeth', picks: ['dog', 'wolf', 'grizzly', 'horse', 'hippo', 'giraffe', 'gorilla', 'elephant'], plays: ['bite', 'call', 'hurt'], close: true, mutation: 'saw' }, // a mutation: on every animal and on the special crosses
-  seven: { name: 'Seven crosses again', picks: ['fortress', 'phantom', 'minotaur', 'evergreen', 'blur', 'ghost', 'hogzilla'], plays: ['body', 'bite', 'leg', 'special', 'guarded', 'hurt'], each: 'again' },
+  seven: { name: 'Seven crosses again', picks: ['fortress', 'phantom', 'minotaur', 'evergreen', 'blur', 'ghost', 'hogzilla'], plays: ['body', 'bite', 'leg', 'special', 'guarded', 'hurt'], each: 'redrawn' },
   crosses: { name: 'Special crosses', plays: ['special', 'bite', 'leg', 'call', 'guarded', 'hurt'], each: 'redrawn' },
 };
 // look: head, body, legs and tail; what stands in the game today when there are more versions of it
@@ -55,7 +55,7 @@ const CROSSES = {
   eyes: ['Dead eye', 'lynx.lynx.cougar.cougar'], ghost: ['Ghost saber', 'smilodon.snowleopard.smilodon.snowleopard'],
 };
 const MIXES = { elewolf: ['Elephant head, wolf', 'elephant.wolf.wolf.wolf'], mammothlion: ['Mammoth head, lion', 'mammoth.lion.lion.lion'], mammothbison: ['Mammoth head, bison', 'mammoth.bison.bison.bison'], wolfmammoth: ['Wolf head, mammoth', 'wolf.mammoth.mammoth.wolf'] }; // plain crosses, for a head on another body
-const LEGS = { loudmouth: 'gorilla', zen: 'capybara', blurB: 'hare' }; // new legs, so a new leg attack
+const LEGS = { loudmouth: 'gorilla', blurB: 'hare' }; // new legs, so a new leg attack
 const HELD = 12, REST = 8, GROUND = '#8ea590';
 const inside = stance => ({ ...stance, off: Math.max(-24, Math.min(24, stance.off * .35)), rise: Math.min(60, stance.rise ?? 0) }); // it stays in the picture
 

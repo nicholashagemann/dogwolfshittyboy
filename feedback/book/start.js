@@ -8,7 +8,7 @@ const CROSSES = { loudmouth: 'Loudmouth', zen: 'Zen', ego: 'Big ego', stampede: 
 const FIRST = { href: '#patterns-crosses', picture: 'crosses', name: 'Special crosses', text: 'All 24, today beside new, Blur in three versions. Second round: markings, eyes, claws and wounds.',
   pages: Object.entries(CROSSES).map(([id, name]) => ({ href: `#patterns-crosses-${id}`, name, ids: [`redrawn-${id}`] })) };
 const THEN = [
-  { href: '#patterns-seven', picture: 'seven', name: 'Seven crosses again', text: 'Fortress, Phantom stripes, Minotaur, Evergreen, Blur, Ghost saber and Hogzilla, after your notes.', ids: many('again-', 'fortress phantom minotaur evergreen blur ghost hogzilla') },
+  { href: '#patterns-seven', picture: 'seven', name: 'Seven crosses again', text: 'Fortress, Phantom stripes, Minotaur, Evergreen, Blur, Ghost saber and Hogzilla, after your notes.', ids: many('redrawn-', 'fortress phantom minotaur evergreen blur ghost hogzilla') },
   { href: '#patterns-idle', picture: 'idle', name: 'The mammoth standing still', text: 'Its head now stays above its shoulders. Others with a hump beside it.', ids: ['pattern-idle'] },
   { href: '#patterns-ears', picture: 'ears', name: 'Elephant and mammoth ears', text: 'Folds, a rolled edge and a shadow. They spread in a call and fold back in pain.', ids: ['pattern-ears'] },
   { href: '#patterns-saw', picture: 'saw', name: 'Saw teeth', text: 'Now inside the mouth, behind the lips. On every animal and special cross.', ids: ['pattern-saw'] },
@@ -17,7 +17,7 @@ const THEN = [
   { href: '#patterns-faces', picture: 'patterns', name: 'Redrawn animals', text: 'What came back in many of your notes, redrawn on every animal. Eight pages.', ids: many('pattern-', 'faces markings hooves necks guard hurt legs stuck') },
   { href: '#making', picture: 'making', name: 'Making a cross', text: 'Safe or risky, the making itself, jackpot and snake eyes. Press everything.', ids: ['making', 'making-choice', 'making-luck', 'making-grade'] },
   { href: '#arena', picture: 'arena', name: 'Boss arena', text: 'One sample, for the tundra. If it is right, the other areas follow.', ids: ['arena-tundra'] },
-  { href: '#moves-antlers', picture: 'antlers', name: 'Great antlers', text: 'The throw, today beside new.', ids: ['move-antlers'] },
+  { href: '#moves-antlers', picture: 'antlers', name: 'Great antlers', text: 'Without full charge the enemy now falls too: once over, onto its back.', ids: ['move-antlers-2'] },
   { href: '#buttons', picture: 'buttons', name: 'Buttons', text: 'Eight sets, redrawn after your last notes.', ids: many('btn-', 'lab-low lab-wood aim-2 names-2 inherit-2 award close-2 skip-2') },
 ];
 const LATER = [['#moves-burp', 'The burp'], ['#moves-starts', 'How attacks start'], ['#finer', 'Finer pixels'], ['#engine', 'One engine']];

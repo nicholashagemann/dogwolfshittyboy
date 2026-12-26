@@ -21,7 +21,7 @@ export const antlers = (main, tabs) => {
     const foes = chips(FOES, foe, id => { foe = id; }); foes[0].classList.add('apart'); row.replaceChildren(...chips(WHO, who, id => { who = id; }), ...(who === 'boar' ? [] : [...foes, ...charges]), el('button', { textContent: 'Again', className: 'side', onclick: go }), slow);
   };
   fill();
-  const root = el('section', { className: 'fix' }, tabs, row, el('div', { className: 'fixpair' }, pair.map(each => each.figure)), el('div', { className: 'fixfoot' }, ask('move-antlers', 'great antlers', 'Great antlers')));
+  const root = el('section', { className: 'fix' }, tabs, row, el('div', { className: 'fixpair' }, pair.map(each => each.figure)), el('div', { className: 'fixfoot' }, ask('move-antlers-2', 'great antlers', 'Great antlers')));
   main.append(root); for (const each of pair) each.set(scene()); if (!waiting) go();
   const frame = () => { for (const each of pair) each.frame(); if (pair.some(each => each.busy())) pause = 0; else if (++pause >= REST) { if (calm.matches) { waiting = true; pause = 0; } else go(); } };
   let last = 0; const loop = now => { if (!root.isConnected) { for (const each of pair) each.stop(); return; } if (!document.hidden && !waiting && now - last >= (how.slow ? 250 : 1000 / 12) - 4) { last = now; frame(); } requestAnimationFrame(loop); }; requestAnimationFrame(loop);

@@ -1,22 +1,28 @@
-import { draw, geneOf, SHEET } from '../game/src/art/animal.ts';
-import { born, canUse, moveOf, nameOf, purebred, ripeOf, statOf, ways } from '../game/src/rules/creature.ts';
-import { mutation, MUTATION_IDS, SLOTS } from '../game/src/rules/moves.ts';
-import { secret, SECRET_IDS } from '../game/src/rules/secrets.ts';
-import { area, AREA_IDS, species, STARTERS, STATS } from '../game/src/rules/species.ts';
-import { UNIQUE, unique } from '../prototype5/unique.js';
-import { UNIQUE_B } from '../prototype5/unique-b.js';
+import { draw, geneOf, SHEET } from '../t2/game/src/art/animal.ts';
+import { born, canUse, moveOf, nameOf, purebred, ripeOf, statOf, ways } from '../t2/game/src/rules/creature.ts';
+import { mutation, MUTATION_IDS, SLOTS } from '../t2/game/src/rules/moves.ts';
+import { secret, SECRET_IDS } from '../t2/game/src/rules/secrets.ts';
+import { area, AREA_IDS, species, STARTERS, STATS } from '../t2/game/src/rules/species.ts';
+import { UNIQUE, unique } from '../t2/prototype5/unique.js';
+import { UNIQUE_B } from '../t2/prototype5/unique-b.js';
 import { LOOK_TEXT, MODELS } from './content.js';
 import { keep, kept } from './kept.js';
-import { ask, onNotes, verdictOf } from './notes.js';
+import { ask, noteOf, onNotes, verdictOf } from './notes.js';
 import { again, demo, how, play, show } from './stage.ts';
 import { start } from './start.js';
 
-const main = document.querySelector('main'), theater = document.getElementById('theater'), SINCE = '26 Dec, seven', SPRITES = 'new sprites', CROSSES = 'crosses round two';
-const judge = (id, round, about) => document.getElementById('verdict').replaceChildren(ask(id, round, about));
+const main = document.querySelector('main'), theater = document.getElementById('theater'), SINCE = '26 Dec, newest everywhere', SPRITES = 'newest sprites', CROSSES = 'newest crosses';
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
+// The answer belongs to the newest drawing. What was said about an earlier one stays readable under it.
+const newest = id => id.replace(/^animal-/, 'newest-').replace(/^special-/, 'redrawn-');
+const judge = (id, round, about, fresh = newest(id)) => {
+  const before = el('p', { className: 'before' }), fill = () => { const { pick = '', note = '' } = (fresh !== id && noteOf(id)) || {}; before.hidden = !pick && !note; before.textContent = `Your note on the drawing before this one: ${[pick && `${pick}.`, note].filter(Boolean).join(' ')}`; };
+  fill(); told = fill; document.getElementById('verdict').replaceChildren(ask(fresh, round, about), before);
+};
+let told = null;
 // A blank page says nothing: whatever goes wrong is written where the animals should be.
 const trouble = error => { console.error(error); main.prepend(Object.assign(document.createElement('p'), { className: 'trouble', textContent: `Something on this page did not load or draw: ${error?.message ?? error}. Reloading may help. If it does not, please pass this line on.` })); };
 addEventListener('error', e => trouble(e.error ?? e.message)); addEventListener('unhandledrejection', e => trouble(e.reason));
-const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
 const title = text => text.charAt(0).toUpperCase() + text.slice(1);
 const SPECIAL = SECRET_IDS.filter(id => LOOK_TEXT[id]);
 const HOMES = [{ place: 'farm', name: 'Farm', ids: STARTERS }, ...AREA_IDS.map(id => ({ place: `wild ${id}`, name: title(area(id).name), later: area(id).mutated.replace(/\b\w/g, c => c.toUpperCase()), ids: [...area(id).prey, area(id).boss], boss: area(id).boss }))];
@@ -51,7 +57,7 @@ const pump = () => { const job = queue.shift(); if (!job) { pumping = false; ret
 const near = new IntersectionObserver(all => { for (const { target, isIntersecting } of all) if (isIntersecting && waiting.has(target)) { const creature = waiting.get(target); waiting.delete(target); near.unobserve(target); queue.push(() => { if (target.isConnected) picture(target, drawn(creature)); }); if (!pumping) { pumping = true; setTimeout(pump, 0); } } }, { rootMargin: '300px' });
 const soon = (canvas, creature) => { canvas.width = 180; canvas.height = 120; waiting.set(canvas, creature); near.observe(canvas); return canvas; };
 const tile = (href, name, creature, place, current, press = () => { location.hash = href; theater.scrollIntoView({ block: 'start' }); }, id = href) => {
-  const a = el('button', { className: 'pick', onclick: press }, soon(el('canvas'), creature), el('b', { textContent: name })); a.dataset.place = place.replace(/^\w+ /, ''); if (id) { a.dataset.verdict = id; a.dataset.pick = verdictOf(id); } if (current) a.setAttribute('aria-current', 'true'); return a;
+  const a = el('button', { className: 'pick', onclick: press }, soon(el('canvas'), creature), el('b', { textContent: name })); a.dataset.place = place.replace(/^\w+ /, ''); if (id) { a.dataset.verdict = newest(id); a.dataset.pick = verdictOf(newest(id)); } if (current) a.setAttribute('aria-current', 'true'); return a;
 };
 const beside = creature => { // the new picture, and today's as soon as it is there
   const now = el('canvas'), old = el('canvas'); picture(now, drawn(creature)); old.width = now.width; old.height = now.height;
@@ -65,7 +71,7 @@ const toggle = (label, get, set) => press(label, b => { set(!get()); b.setAttrib
 const FOES = ['wolf', 'hare', 'pig', 'giraffe', 'mammoth'];
 let current = null;
 const perform = (creature, place) => {
-  const { secret: hidden, genome } = creature, able = id => moveOf(creature, id), leg = able('leg').name, first = able('special') ? 'special' : 'bite', moves = [...(able('special') ? [['special', able('special').name]] : []), ['bite', 'bite'], ['leg', { scratch: 'claw', stomp: 'kick' }[leg] ?? leg], ['body', 'body slam'], ['call', able('call').name], ['guard', 'guard'], ...(hidden === null && genome.special === 'moose' ? [['shed', 'shed']] : []), ['hurt', 'get hurt'], ['fall', 'fall']];
+  const { secret: hidden, genome } = creature, able = id => moveOf(creature, id), leg = able('leg').name, first = able('special') ? 'special' : 'bite', moves = [...(able('special') ? [['special', able('special').name]] : []), ['bite', 'bite'], ['leg', { scratch: 'claw', stomp: 'kick', jab: 'punch' }[leg] ?? leg], ['body', 'body slam'], ['call', able('call').name], ['guard', 'guard'], ...(hidden === null && genome.special === 'moose' ? [['shed', 'shed']] : []), ['hurt', 'get hurt'], ['fall', 'fall']];
   current = creature; document.getElementById('moves').replaceChildren(...moves.map(([id, label]) => { const b = press(title(label), () => play(id)); if (id === 'special') b.className = 'star'; return b; }));
   show(creature, place, first);
 };
@@ -75,7 +81,7 @@ const wound = part => toggle(`Broken ${part}`, () => how.wounds.has(part), on =>
 const foe = el('select', { onchange: () => { how.foe = foe.value; settings(); again(); } }, FOES.map(id => el('option', { value: id, selected: id === how.foe, textContent: nice(id) }))); foe.id = 'foe';
 document.getElementById('extras').replaceChildren(toggle('Full charge', () => how.full, on => { how.full = on; settings(); }), toggle('Slow', () => how.slow, on => { how.slow = on; settings(); }), wound('head'), wound('legs'), wound('tail'), el('label', {}, 'Against ', foe));
 
-onNotes(() => { for (const a of document.querySelectorAll('[data-verdict]')) a.dataset.pick = verdictOf(a.dataset.verdict); });
+onNotes(() => { told?.(); for (const a of document.querySelectorAll('[data-verdict]')) a.dataset.pick = verdictOf(a.dataset.verdict); });
 
 let around = [];
 const step = by => { if (around.length) { const i = around.indexOf(location.hash.slice(1)); location.hash = around[(Math.max(0, i) + by + around.length) % around.length]; } };
@@ -96,8 +102,8 @@ const specials = id => {
   const { name, pair } = secret(id), all = ways(...pair), pick = chosen[id] ?? BEST[id] ?? 0, creature = born(all[pick]), focused = document.activeElement?.id === 'build';
   around = SPECIAL.map(each => `special-${each}`);
   const choose = el('select', { id: 'build', onchange: () => { chosen[id] = Number(choose.value); keep({ chosen }); specials(id); } }, all.flatMap((g, i) => (i % 2 !== pick % 2 ? [] : [el('option', { value: i, selected: i === pick, textContent: `${species(g.head).name} head, ${species(g.body).name} body, ${species(g.legs).name} legs, ${species(g.tail).name} tail` })])));
-  main.replaceChildren(sheet(title(name), `${nice(pair[0])} + ${species(pair[1]).name}`, [el('p', {}, 'In the game today. ', el('a', { href: `#patterns-crosses-${id}`, textContent: 'See it redrawn' })), ownAbility(id), fact('Look', LOOK_TEXT[id].replace(/: press “Face left”|: press any attack and its eyes snap open/, '')), el('label', { className: 'pickone' }, 'Which parts', choose)], creature),
-    el('section', { className: 'group' }, el('h3', { textContent: `All ${SPECIAL.length}, in the game today` }), el('div', { className: 'picks' }, SPECIAL.map(each => tile(`special-${each}`, title(secret(each).name), born(crossOf(each)), 'laboratory', each === id)))));
+  main.replaceChildren(sheet(title(name), `${nice(pair[0])} + ${species(pair[1]).name}`, [ownAbility(id), el('p', {}, el('a', { href: `#patterns-crosses-${id}`, textContent: 'Old and new, moving in step' })), fact('Look', LOOK_TEXT[id].replace(/: press “Face left”|: press any attack and its eyes snap open/, '')), el('label', { className: 'pickone' }, 'Which parts', choose)], creature),
+    el('section', { className: 'group' }, el('h3', { textContent: `All ${SPECIAL.length}` }), el('div', { className: 'picks' }, SPECIAL.map(each => tile(`special-${each}`, title(secret(each).name), born(crossOf(each)), 'laboratory', each === id)))));
   judge(`special-${id}`, CROSSES, `${title(name)}: ${['head', 'body', 'legs', 'tail'].map(p => `${all[pick][p]} ${p}`).join(', ')}`); perform(creature, 'laboratory'); if (focused) document.getElementById('build').focus();
 };
 
