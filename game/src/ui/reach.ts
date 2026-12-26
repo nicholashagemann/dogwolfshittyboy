@@ -66,10 +66,21 @@ const bend = (gene: Gene, pose: Stage, tool: Tool, up: number, growth: number): 
   const along = Math.sqrt(Math.max(0, long * long - rise * rise)) * Math.sign(points.nape[0] - points.neck[0]);
   return { ...NONE, hx: (along - (points.nape[0] - points.neck[0])) / points.size, hy: (points.nape[1] - points.neck[1] - rise) / points.size, head, dy };
 };
+// A great head that never sinks behind its own shoulders only gets lower when the whole front goes down.
+const KNEEL = { dy: 16, tilt: 0.26 };
+const NEAR = 6; // close enough
+const kneeling = (gene: Gene, pose: Stage, tool: Tool, fix: Fix, up: number): Fix => {
+  const down = (much: number): Fix => ({ ...fix, dy: fix.dy + KNEEL.dy * much, tilt: fix.tilt + KNEEL.tilt * much });
+  const places = Array.from({ length: 11 }, (_, i) => ({ much: i / 10, points: pointsOf(gene, plus(pose, down(i / 10))) }));
+  const clear = places.filter(({ points: { low, lip, size } }) => Math.min(low[1], lip[1]) > 6 * size); // no chin or beard in the ground
+  const best = clear.find(({ points }) => points[tool][1] - up < NEAR) ?? clear.at(-1);
+  return best === undefined ? fix : down(best.much);
+};
 const footed = (pose: Stage, { lift, kick, out, tuck }: Fix): Stage => ({ ...pose, paw: [pose.paw[0] + out, pose.paw[1] + lift, pose.paw[2]], rear: [pose.rear[0] + tuck, pose.rear[1] + kick, pose.rear[2]] });
 // A front leg reaches a little further than it stands, and no more: the rest is a leap. The paw has to be past the nose, or the head hides the blow.
 const PAST_NOSE = 4;
 const PULLED = 14; // how far the head can be drawn back for that
+const near = (middle: number, step: number): readonly number[] => Array.from({ length: 33 }, (_, i) => middle + (i % 2 === 0 ? i / 2 : -(i + 1) / 2) * step); // the smallest change first
 const strike = (gene: Gene, pose: Stage, up: number): Fix => {
   const [standing, { size, step, arm, paw, lip }] = [pointsOf(gene, {}), pointsOf(gene, pose)];
   const long = Math.hypot(standing.arm[0] - standing.paw[0], standing.arm[1] - standing.paw[1]) * 1.3 + 6 * size;
@@ -77,9 +88,15 @@ const strike = (gene: Gene, pose: Stage, up: number): Fix => {
   const furthest = arm[0] + Math.sqrt(long * long - high * high);
   const clear = lip[0] + PAST_NOSE * size;
   const ahead = Math.min(furthest, Math.max(paw[0], clear));
-  const wide = pointsOf(gene, { ...pose, paw: [pose.paw[0] + 1, pose.paw[1], pose.paw[2]] }).paw[0] - paw[0];
   const lift = clamp(-LIFT - pose.paw[1], (paw[1] - arm[1] - high) / (size * step), -pose.paw[1]);
-  return { ...NONE, lift, out: (ahead - paw[0]) / wide, hx: -clamp(0, (clear - ahead) / size, PULLED) };
+  // The drawing never stretches a leg, so asking for more does not always bring the paw further: take the least that gets it closest.
+  const missedBy = (out: number): number => {
+    const { arm: [x, y], paw: [far, low] } = pointsOf(gene, footed(pose, { ...NONE, lift, out }));
+    return Math.abs(far - ahead) + 4 * Math.max(0, Math.hypot(x - far, y - low) - long - size / 2);
+  };
+  const best = (outs: readonly number[]): number => outs.reduce((found, each) => { const missed = missedBy(each); return missed < found.missed ? { out: each, missed } : found; }, { out: 0, missed: Infinity }).out;
+  const out = best(near(best(near(0, 4)), 0.25));
+  return { ...NONE, lift, out, hx: -clamp(0, (clear - ahead) / size, PULLED) };
 };
 const raise = (gene: Gene, pose: Stage, tool: Tool, by: number, growth: number): Fix => {
   const { size, long, paw } = pointsOf(gene, pose);
@@ -114,7 +131,7 @@ const attempt = ({ blow, me, it, pose, tool, goal: { low, high, ahead, foot, shi
   const [least, most] = [low, high].map((each) => Math.min(TOP, each * it.growth));
   const wanted = clamp(least ?? 0, now, most ?? TOP);
   const up = HEADED.has(tool) ? wanted + sunk(gene, plus(pose, bend(gene, pose, tool, wanted - pose.rise, growth)), growth) : wanted;
-  const fix = HEADED.has(tool) ? bend(gene, pose, tool, up - pose.rise, growth) : raise(gene, pose, tool, up - now, growth);
+  const fix = HEADED.has(tool) ? kneeling(gene, pose, tool, bend(gene, pose, tool, up - pose.rise, growth), (up - pose.rise) / growth) : raise(gene, pose, tool, up - now, growth);
   const reached = footed(plus(pose, fix), fix);
   const [along, there] = placeOf(blow, me, reached, pointsOf(gene, reached)[tool]);
   const rise = clamp(0, up - there, LEAP);
@@ -138,7 +155,7 @@ export const aimed = (blow: Lunge, name: MotionName): Aimed | null => {
   const plain = attempt({ blow, me, it, pose, tool, goal });
   const tilt = pose.turned ? 0 : -REARED * inAir(plain.rise);
   const final = tilt === 0 ? plain : attempt({ blow, me, it, pose: { ...pose, tilt: pose.tilt + tilt }, tool, goal });
-  return { ...final, further: final.further + past, touch: [final.touch[0] + past, final.touch[1]], fix: { ...final.fix, tilt } };
+  return { ...final, further: final.further + past, touch: [final.touch[0] + past, final.touch[1]], fix: { ...final.fix, tilt: final.fix.tilt + tilt } };
 };
 
 // The furthest it sticks out at the moment of the blow.

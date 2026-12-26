@@ -121,9 +121,9 @@ const controls = (game: Game, fight: Fight, choice: Choice, boxes: ReturnType<ty
 };
 
 // Pointing at the name or the heart on a plate, or at a label under it, says what it is.
-const signs = (x: number, fighter: Fighter, found: Game['found']): Widget[] => [
+const signs = (x: number, fighter: Fighter, enemy: Fighter, found: Game['found']): Widget[] => [
   { box: [x + 3, 26, 62, 11], hint: abilityOf(fighter.creature, found) } as const,
-  ...(standsOf(fighter.creature, fighter.rank) === 0 ? [] : [{ box: [x + 114, 25, 15, 12], hint: 'last stand: survives one killing blow' } as const]), ...tagsOf(fighter, x),
+  ...(standsOf(fighter.creature, fighter.rank) === 0 ? [] : [{ box: [x + 114, 25, 15, 12], hint: 'last stand: survives one killing blow' } as const]), ...tagsOf(fighter, x, enemy),
 ].map(({ box, hint }): Widget => ({ kind: 'spot', box, label: '', hint, press: null, on: false })).concat(livesSpots(fighter, x));
 
 type Cast = { readonly stand: Stand; readonly doing: Readonly<Record<Side, Doing>>; readonly marks: Readonly<Record<Side, Part | null>>; readonly glint: boolean; readonly dark?: number; readonly arrow?: Beast['arrow'] };
@@ -179,7 +179,7 @@ export const fightPage = (game: Game, scene: At<'fight'>, choice: Choice, showin
     alt: `${titleOf(foe.creature)}, ${manner.words}. You have ${points(you.hp)} health, it has ${points(foe.hp)}. ${caption}`,
     widgets: [
       ...cards(list), ...bars, ...plates,
-      ...signs(118, you, game.found), ...signs(336, foe, game.found),
+      ...signs(118, you, foe, game.found), ...signs(336, foe, you, game.found),
       ...(choice.compare && idle ? [{ kind: 'chart', x: 292, y: 93, animals: [you, foe] } as const] : []),
       { kind: 'words', x: 292, y: 230, words: caption },
       ...(idle ? controls(game, fight, choice, boxes) : []),

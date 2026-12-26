@@ -32,8 +32,8 @@ const blow = (you: Creature, move: MoveId, foe: Creature, change: Partial<Moved>
 };
 const plain = (id: SpeciesId): Creature => born(purebred(id));
 
-// How far its paw is past its nose when the blow lands, and how long its front leg is then, next to how long it is when it stands.
-const clawing = (who: SpeciesId, them: SpeciesId, aim: Part): { readonly past: number; readonly long: number; readonly room: number } => {
+// How far its paw is past its nose when the blow lands, how far below its chin, and how long its front leg is then, next to how long it is when it stands.
+const clawing = (who: SpeciesId, them: SpeciesId, aim: Part): { readonly past: number; readonly below: number; readonly long: number; readonly room: number } => {
   const [me, name] = [plain(who), motionOf(plain(who), 'leg')];
   const gene: Gene = geneOf(me);
   const stand = standFor({ you: fighter(me, 'player'), foe: fighter(plain(them), 'prey') });
@@ -41,11 +41,12 @@ const clawing = (who: SpeciesId, them: SpeciesId, aim: Part): { readonly past: n
   const { stage } = carry({ stand, by: 'you', gene, target: geneOf(plain(them)), aim }, name, hit, poseFor({ kind: 'acting', motion: name, t: hit }, 1, 0, 0));
   const [standing, striking] = [pointsOf(gene, {}), pointsOf(gene, stage)];
   const leg = ({ arm, paw, size }: typeof standing): number => Math.hypot(arm[0] - paw[0], arm[1] - paw[1]) / size;
-  return { past: (striking.paw[0] - striking.lip[0]) / striking.size, long: leg(striking), room: leg(standing) * 1.3 + 6 };
+  return { past: (striking.paw[0] - striking.lip[0]) / striking.size, below: (Math.min(striking.low[1], striking.lip[1]) - striking.paw[1]) / striking.size, long: leg(striking), room: leg(standing) * 1.3 + 6 };
 };
 const CLAWS = SPECIES_IDS.filter((id) => motionOf(plain(id), 'leg') !== 'buck');
-check('a paw lands in front of the face, not under it', () => {
-  const hidden = CLAWS.filter((who) => clawing(who, 'horse', 'body').past < 3.5);
+// A short leg does not get past the nose: then the head is held up, and the paw strikes in full view below the chin, level with the face and not back under the chest.
+check('the head never hides the paw: it lands past the nose, or clear below the chin', () => {
+  const hidden = CLAWS.filter((who) => { const { past, below } = clawing(who, 'horse', 'body'); return past < 3.5 && (below < 15 || past < -20); });
   assert.deepEqual(hidden, []);
 });
 check('no front leg grows to reach, however short it is and however tall the enemy', () => {

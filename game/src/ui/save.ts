@@ -34,8 +34,10 @@ const earnedIn = (game: Won, records: Records): Earned => ({ mixing: game.mixing
 const FORMAT = 19;
 const EVERYONE = [...STARTERS, ...AREA_IDS.flatMap((id) => [...area(id).prey, area(id).boss])];
 const EVERY_RULE: readonly unknown[] = [RULES, BASICS, CALLS, GUARD, EVERYONE.map(species), MUTATION_IDS.map(mutation), SECRET_IDS.map(secret), AREA_IDS.map(area), mixesOf(['dog', 'cat']), AREA_IDS.map(lastBossOf)]; // the last two: a pick is a place in a list, so the order of the crosses counts too
+// A name that changed while its rule did not: the stamp still reads the old one, so that no run ends. Empty this at the next change of the rules.
+const ONCE_CALLED = new Map<unknown, string>([['dizzying stripes', 'dazzle']]);
 export const stampOf = (rules: readonly unknown[]): string => {
-  const numbers = JSON.stringify(rules, (key, value: unknown) => (key === 'text' ? undefined : value));
+  const numbers = JSON.stringify(rules, (key, value: unknown) => (key === 'text' ? undefined : ONCE_CALLED.get(value) ?? value));
   let sum = 7;
   for (let i = 0; i < numbers.length; i++) sum = (sum * 31 + numbers.charCodeAt(i)) % 4294967291;
   return `${FORMAT}-${sum}`;

@@ -14,6 +14,7 @@ import { pushed, signed } from './tags.ts';
 type Fact = { readonly short: string; readonly words: string; readonly status?: Status; readonly needs?: number }; // needs: the charge it takes, if it is no status
 const HARMS: Readonly<Record<Status, string>> = { bleed: 'bleeds', poison: 'poisons', stun: 'stuns', blind: 'blinds', fear: 'frightens', rage: 'enrages' };
 
+const percent = (share: number): string => `${Math.round(share * 100)}%`;
 // In the order they matter.
 const KNOBS: readonly { readonly short: string; readonly when: (move: FullMove) => boolean; readonly words: (move: FullMove) => string }[] = [
   { short: 'goes first', when: ({ haste }) => haste === 1, words: () => 'goes first' },
@@ -26,11 +27,11 @@ const KNOBS: readonly { readonly short: string; readonly when: (move: FullMove) 
   { short: 'hurts legs', when: ({ splash }) => splash !== undefined, words: ({ splash = '' }) => `also hurts the ${splash}` },
   { short: 'pierces', when: ({ raw }) => raw > 0, words: ({ raw }) => (raw < 1 ? 'cuts through defense' : 'ignores defense') },
   { short: 'breaks parts', when: ({ maim }) => maim > 0, words: () => 'breaks parts' },
-  { short: 'tears wounds', when: ({ opening }) => opening > 0, words: () => 'worse on a hurt part' },
-  { short: 'finishes', when: ({ finish }) => finish > 0, words: () => 'harder on a weak enemy' },
-  { short: 'finishes', when: ({ easy }) => easy > 0, words: () => 'harder on an enemy below half health' },
-  { short: 'best healthy', when: ({ healthy }) => healthy > 0, words: () => 'stronger while healthy' },
-  { short: 'heals you', when: ({ feeds }) => feeds > 0, words: () => 'heals you by a small part of the damage' },
+  { short: 'tears wounds', when: ({ opening }) => opening > 0, words: ({ opening }) => `up to ${percent(opening)} more damage on a hurt part` },
+  { short: 'finishes', when: ({ finish }) => finish > 0, words: ({ finish }) => `up to ${percent(finish)} more damage, the less health the enemy has` },
+  { short: 'finishes', when: ({ easy }) => easy > 0, words: ({ easy }) => `${percent(easy)} more damage below half health` },
+  { short: 'best healthy', when: ({ healthy }) => healthy > 0, words: ({ healthy }) => `up to ${percent(healthy)} more damage, the healthier you are` },
+  { short: 'heals you', when: ({ feeds }) => feeds > 0, words: ({ feeds }) => `heals you by ${percent(feeds)} of the damage` },
   { short: 'drains', when: ({ drain }) => drain > 0, words: ({ drain }) => `its moves lose ${drain} charge` },
 ];
 
@@ -49,7 +50,7 @@ const shifts = ({ you, foe }: Duel, { sap, lift }: FullMove, times: number): Fac
 // What a signature move does at full charge only.
 const atItsPeak = (move: FullMove): Fact[] => {
   const full: FullMove = { ...move, ...move.peak };
-  const harder = full.power > move.power ? [{ short: 'stronger', words: 'hits harder at full charge', needs: RULES.full }] : [];
+  const harder = full.power > move.power ? [{ short: 'stronger', words: `${percent(full.power / move.power - 1)} more damage at full charge`, needs: RULES.full }] : [];
   return [...harder, ...KNOBS.filter(({ when }) => when(full) && !when(move)).map(({ short, words }) => ({ short, words: `${words(full)} at full charge`, needs: RULES.full }))];
 };
 const factsOf = (duel: Duel, id: MoveId): Fact[] => {
@@ -82,7 +83,6 @@ const plainly = (creature: Creature, id: MoveId, facts: readonly Fact[]): string
 // A level only makes a blow harder, so a move that never strikes has none.
 export const levelShown = (creature: Creature, id: MoveId): number => ((moveOf(creature, id)?.power ?? 0) > 0 ? levelOf(creature, id) : 0);
 // The real chances of this blow, from the same rules that roll the dice. A call always works, so it has none.
-const percent = (chance: number): string => `${Math.round(chance * 100)}%`;
 export const oddsIn = (fight: Fight, plan: Plan): string => {
   const odds = oddsOf(fight, 'you', plan);
   if (odds === null) return '';

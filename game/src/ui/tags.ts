@@ -13,9 +13,9 @@ import { spoken } from './pen.ts';
 // What is wrong with an animal, and how far its numbers have been pushed: little labels under its health, each explained when you point at it.
 export type Mood = Status | 'up' | 'down' | 'used';
 type Tag = { readonly words: string; readonly mood: Mood; readonly hint: string; readonly box: readonly [number, number, number, number] };
-const STATUS_HINTS: Readonly<Record<Status, string>> = {
-  bleed: 'loses more health', poison: 'loses a little health every turn', stun: 'loses its next turn',
-  blind: 'hits half as often, cannot aim', fear: 'loses charge every turn', rage: 'hits harder but cannot guard',
+const STATUS_HINTS: Readonly<Record<Exclude<Status, 'bleed'>, string>> = {
+  poison: `loses ${RULES.poison * 100} health every turn`, stun: 'loses its next turn',
+  blind: 'hits half as often, cannot aim', fear: 'loses charge every turn', rage: `does ${Math.round((RULES.rage - 1) * 100)}% more damage but cannot guard`,
 };
 export const signed = (value: number): string => (value > 0 ? `+${value}` : String(value));
 const turns = (count: number): string => `${count} more turn${count === 1 ? '' : 's'}`;
@@ -41,7 +41,8 @@ const lasting = (status: Status, left: number): string => {
   if (status === 'poison' || status === 'stun') return '';
   return status === 'bleed' ? `, for ${left} turn${left === 1 ? '' : 's'}` : `, ${turns(left)}`;
 };
-const statusTag = (each: Status, left: number): Label => ({ words: each, mood: each, hint: `${each}: ${STATUS_HINTS[each]}${lasting(each, left)}` });
+const bleeding = (deep: number): string => `loses ${100 * RULES.bleed * (1 + deep)} health every turn`; // deep: how much worse the enemy makes it
+const statusTag = (each: Status, left: number, deep: number): Label => ({ words: each, mood: each, hint: `${each}: ${each === 'bleed' ? bleeding(deep) : STATUS_HINTS[each]}${lasting(each, left)}` });
 const statTag = (stat: Stat, by: number): Label => ({ words: `${stat} ${signed(by)}`, mood: by > 0 ? 'up' : 'down', hint: `${stat} ${signed(by)} for the rest of this fight` });
 // What an ability is doing right now, and what it can do only once a fight and has done.
 const abilityTags = ({ creature, waited, edge, quick, shed, drank, raged, awake, ringing }: Fighter): Label[] => {
@@ -59,9 +60,10 @@ const abilityTags = ({ creature, waited, edge, quick, shed, drank, raged, awake,
   ];
   return tags.flatMap(([shown, tag]) => (shown ? [tag] : []));
 };
-export const tagsOf = (fighter: Fighter, x: number): Tag[] => {
+export const tagsOf = (fighter: Fighter, x: number, enemy?: Fighter): Tag[] => {
   const { status, mods } = fighter;
-  return placed([...abilityTags(fighter), ...STATUSES.filter((each) => status[each] > 0).map((each) => statusTag(each, status[each])), ...STATS.filter((each) => mods[each] !== 0).map((each) => statTag(each, mods[each]))], x);
+  const deep = enemy === undefined ? 0 : RULES.deep * perk(enemy.creature, 'ghost saber');
+  return placed([...abilityTags(fighter), ...STATUSES.filter((each) => status[each] > 0).map((each) => statusTag(each, status[each], deep)), ...STATS.filter((each) => mods[each] !== 0).map((each) => statTag(each, mods[each]))], x);
 };
 
 // What a move did to anyone's numbers. The turn is recorded just before they change, so it is found by comparing with what came next.

@@ -44,14 +44,14 @@ const ridge = (k, t) => {
 // Plated hide over any round part, given its centre line. The hexagons are laid out on the curved skin itself, so they squeeze together where it turns away and shrink where the part gets thin,
 // and each one is a raised bump with its own light and shade.
 const SUN = [-.447, -.745, .496], MIX = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], H3 = Math.sqrt(3);
-const cellOf = (x, y, s) => { const q = x * 2 / 3 / s, r = (-x / 3 + H3 / 3 * y) / s; let a = Math.round(q), c = Math.round(r); const e = Math.round(-q - r), da = Math.abs(a - q), dc = Math.abs(c - r), de = Math.abs(e + q + r); if (da > dc && da > de) a = -c - e; else if (dc > de) c = -a - e; return [s * 1.5 * a, s * H3 * (c + a / 2)]; };
+export const cellOf = (x, y, s) => { const q = x * 2 / 3 / s, r = (-x / 3 + H3 / 3 * y) / s; let a = Math.round(q), c = Math.round(r); const e = Math.round(-q - r), da = Math.abs(a - q), dc = Math.abs(c - r), de = Math.abs(e + q + r); if (da > dc && da > de) a = -c - e; else if (dc > de) c = -a - e; return [s * 1.5 * a, s * H3 * (c + a / 2)]; };
 // Every pixel of a round part, with where it sits on the skin: u along it, phi round it (0 faces you, -1.57 is the top), and the way the skin faces there.
-const skin = (k, S, { thin, R, allow, reach = 1.08, start = 1, end = 1 }, visit) => {
+export const skin = (k, S, { thin, R, allow, only, reach = 1.08, start = 1, end = 1 }, visit) => {
   const { out, zx, zy } = k, size = zy(1) - zy(0), U = [0], n = S.length - 1;
   for (let i = 1; i <= n; i++) U.push(U[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]) * R / Math.max(thin, (S[i][2] + S[i - 1][2]) / 2));
   const box = q => [Math.min(...S.map(v => v[q] - v[2] * reach)), Math.max(...S.map(v => v[q] + v[2] * reach))], [x0, x1] = box(0), [y0, y1] = box(1), tall = allow ? 26 : 0;
   for (let Y = Math.max(0, Math.round(zy(y0 - tall))); Y <= Math.min(H - 1, GY + OY - 1, zy(y1)); Y++) for (let X = Math.max(0, Math.round(zx(x0))); X <= Math.min(W - 1, zx(x1)); X++) {
-    const i = Y * W + X; if (out.t[i] < 0 || (allow && !allow(X, Y, i))) continue;
+    const i = Y * W + X; if (out.t[i] < 0 || (allow && !allow(X, Y, i)) || (only && !only(i))) continue; // allow also looks for skin above the part itself
     const px = GX + (X + .5 - GX - OX) / size, py = GY + (Y + .5 - GY - OY) / size; let q = 0, best = 1e9;
     for (let c = 0; c <= n; c++) { const d = (px - S[c][0]) ** 2 + (py - S[c][1]) ** 2; if (d < best) { best = d; q = c; } }
     const A = S[Math.max(0, q - 1)], E = S[Math.min(n, q + 1)], m = Math.hypot(E[0] - A[0], E[1] - A[1]) || 1, ax = (E[0] - A[0]) / m, ay = (E[1] - A[1]) / m, side = ax < -.2 ? -1 : 1, qx = -ay * side, qy = ax * side; // along the part, and across it
@@ -61,10 +61,10 @@ const skin = (k, S, { thin, R, allow, reach = 1.08, start = 1, end = 1 }, visit)
     visit({ X, Y, i, u, phi, v, px, long: U[n], ax, ay, qx, qy });
   }
 };
-const sunOf = ({ p }) => [p.flip ? -SUN[0] : SUN[0], SUN[1], SUN[2]];
+export const sunOf = ({ p }) => [p.flip ? -SUN[0] : SUN[0], SUN[1], SUN[2]];
 // How much sun falls on a bump on that skin: a leans along the part, c across it.
-const litAt = ({ phi, ax, ay, qx, qy }, a, c, sun) => { const turn = clamp(phi, -1.35, 1.35), sn = Math.sin(turn), cs = Math.cos(turn), N = [qx * (sn + c * cs) + ax * a, qy * (sn + c * cs) + ay * a, cs - c * sn]; return (N[0] * sun[0] + N[1] * sun[1] + N[2] * sun[2]) / Math.hypot(...N); };
-const toneOf = l => l > .93 ? 5 : l > .68 ? 4 : l > .3 ? 3 : l > -.1 ? 2 : 1;
+export const litAt = ({ phi, ax, ay, qx, qy }, a, c, sun) => { const turn = clamp(phi, -1.35, 1.35), sn = Math.sin(turn), cs = Math.cos(turn), N = [qx * (sn + c * cs) + ax * a, qy * (sn + c * cs) + ay * a, cs - c * sn]; return (N[0] * sun[0] + N[1] * sun[1] + N[2] * sun[2]) / Math.hypot(...N); };
+export const toneOf = l => l > .93 ? 5 : l > .68 ? 4 : l > .3 ? 3 : l > -.1 ? 2 : 1;
 export const hide = (k, S, { s, R, fade, dark = 0, ...rest }) => {
   const { out, g } = k, ramp = out.ramp(tint(g.coat, 'stone', .42)), sun = sunOf(k);
   skin(k, S, { ...rest, R, thin: R * 2.3 / s }, at => {
@@ -79,6 +79,18 @@ export const hide = (k, S, { s, R, fade, dark = 0, ...rest }) => {
 const backLine = ({ out, zx, zy }, S) => { const size = zy(1) - zy(0), old = out.t.slice(), top = new Map(); return X => { if (top.has(X)) return top.get(X); const x = GX + (X - GX - OX) / size; let q = S[0]; for (const v of S) if (v[0] <= x) q = v; let Y = Math.round(zy(q[1])); const stop = Y - (q[2] + 26) * size; while (Y > stop && Y > 1 && old[(Y - 1) * W + X] >= 0) Y--; top.set(X, Y); return Y; }; };
 // One thorn, coat-coloured where it leaves the skin and pale at the point.
 const thorn = ({ out, tube, g }, x, y, n, lean, w) => out.stamp(tube([[x, y + 1, w], [x - lean * .3, y - n * .5, w * .62], [x - lean, y - n, .1]], { hatch: 0, mark: (X, Y, v, t) => t < .18 ? 1 : t < .4 ? Math.min(v, 2) : Math.min(5, v + (t > .7 ? 2 : 1)) }), tint(g.coat, 'keratin', .7));
+// The top and bottom of an outline at x.
+const across = (P, x) => { const Y = P.flatMap(([x0, y0], i) => { const [x1, y1] = P[(i + 1) % P.length]; return (x0 <= x) === (x1 <= x) ? [] : [y0 + (x - x0) / (x1 - x0) * (y1 - y0)]; }); return [Math.min(...Y), Math.max(...Y)]; };
+// How far a jaw must drop before teeth show between the lips: heavy lips need more than thin ones.
+const ajar = D => {
+  const most = D.tongue ? .2 : .4; // any wider and a long tongue comes out
+  const J = D.jaw, need = 4.6 * clamp(span(D), .8, 1.15), end = J.teeth[0][0], xs = J.p.map(v => v[0]), to = Math.max(...D.shape.map(v => v[0])) - .5;
+  for (let a = .1; a < most; a += .02) {
+    const open = a / .3 < 1 ? a / .3 : 1, q = J.rest * open + a, c = Math.cos(q), n = Math.sin(q);
+    for (let x = end * .45; x <= end; x += 1) { const y = across(J.p, clamp(x, Math.min(...xs) + .5, Math.max(...xs) - .5))[0], X = J.at[0] + x * c - y * n, Y = J.at[1] - (D.shut ?? 3) * (1 - open) + x * n + y * c; if (X < to && Y - across(D.shape, X)[1] >= need) return a; }
+  }
+  return most;
+};
 const edged = (out, T, how) => { out.rim = true; out.stamp(T, 'bone', how); out.rim = false; };
 // A thin line that only ever shows on the animal itself.
 const thread = ({ out, spline, blank, zx, zy }, P, ramp, tone, n) => {
@@ -148,21 +160,26 @@ export const MUTANTS = {
     paint: ({ h, D, put, zx, zy, hex, tick }) => loop(2, i => { const t = (tick * .045 + i * .5) % 1, s = Math.max(.8, span(D)), [x, y] = h([D.fangs[0][0] - 3 - i * 6 * s, D.lipY + (i ? 7 : 10) * s]), Y = zy(y) + t * t * 34, c = hex(i ? '#74d84e' : '#c4f76c'); if (Y > GY + OY - 1) return; put(zx(x), Y, c); put(zx(x), Y + 1, c); put(zx(x) + 1, Y + 1, c); }),
   },
   saw: {
-    data: D => (D.trunk ? D : { ...D, bare: 1 }), // the old teeth fall out
-    head: ({ out, h, j, D, p, poly, blank, spline }) => {
+    data: D => (D.trunk ? D : { ...D, bare: 1, ajar: ajar(D), ...(D.tongue && { shut: 0 }) }), // the old teeth fall out, and the mouth never quite shuts over the new ones
+    head: ({ out, h, j, D, g, poly, blank, spline, zx, zy }) => {
       const nick = (to, x, y, n) => out.stamp(poly(blank(), [[x - 1, y + n * .55], [x + 1, y + n * .55], [x - .2, y + n]].map(to), 3), 'gore', { line: false });
-      if (D.trunk && D.tusks) { // no teeth to speak of, so the tusks grow the saw
-        for (const P of D.tusks) { const S = spline(P); loop(6, i => { const q = S[Math.floor((.3 + i * .12) * (S.length - 1))], n = 5.4 - i * .4; edged(out, poly(blank(), [[q[0] - 2.2, q[1]], [q[0] + 2.2, q[1]], [q[0] + 1.4, q[1] + q[2] + n]].map(h), 5)); nick(h, q[0] + 1.2, q[1] + q[2] - 1, n); }); }
+      if (D.trunk && D.tusks) { // no teeth to speak of, so the tusks grow the saw, all of a piece with the tusk
+        for (const P of D.tusks) { const S = spline(P); const m = Math.floor(.12 * (S.length - 1)), gapped = Math.hypot(S[m * 5][0] - S[m * 4][0], S[m * 5][1] - S[m * 4][1]), big = clamp(gapped / 5.6, 1, 1.5); loop(6, i => { const q = S[Math.floor((.3 + i * .12) * (S.length - 1))], n = (5.4 - i * .4) * big, was = [out.t.slice(), out.r.slice()], T = (poly(blank(), [[q[0] - 2.2 * big, q[1]], [q[0] + 2.2 * big, q[1]], [q[0] + 1.4, q[1] + q[2] + n]].map(h), 5)); edged(out, T); for (let e = 0; e < T.length; e++) if (T[e] < 0 && out.ramps[was[1][e]] === 'bone') { out.t[e] = was[0][e]; out.r[e] = was[1][e]; } nick(h, q[0] + 1.2, q[1] + q[2] - 1, n); }); }
         return;
       }
-      // One saw blade along the lip: a single row of even points, outlined as one piece.
-      const S = spline(D.lip.map(v => [...v, 1])), front = D.lip[0][0] - .5, back = Math.min(...D.lip.map(v => v[0])), long = Math.min(front - back, 23), n = Math.max(4, Math.round(long / 4.4)), w = long / n, s = clamp(span(D), .8, 1.15);
-      const lipAt = x => S.reduce((a, q) => Math.abs(q[0] - x) < Math.abs(a[0] - x) ? q : a)[1], gum = x => Math.max(lipAt(x), D.lipY - 2) - .6;
-      const blade = (to, at, len) => { const T = blank(); loop(n, i => { const a = front - i * w, c = a - w; poly(T, [[a, at(a)], [a - w * .5, at(a - w * .5) + len(i)], [c, at(c)]].map(to), 5); poly(T, [[a, at(a) - 1], [a, at(a) + 1], [c, at(c) + 1], [c, at(c) - 1]].map(to), 4); }); edged(out, T, { line: false }); };
-      if (p.jaw > .12) blade(j, () => 1, i => -(5 - i * .25) * s); // the lower blade shows when it bites
-      const len = i => (6.4 - i * .35) * s; blade(h, gum, len); nick(h, front - w * .5, gum(front), len(0)); if (n > 4) nick(h, front - w * 3.5, gum(front - w * 3), len(3));
+      // Two rows of even points inside the mouth: the upper row hangs from behind the upper lip, the lower one stands behind the lower lip, half a tooth further back so they close like a saw.
+      // Whatever is not over the open mouth is hidden, so the lips always lie in front.
+      const M = out.ramp('mouth'), J = D.jaw, s = clamp(span(D), .8, 1.15), end = J.teeth[0][0], hole = poly(blank(), [h([2, D.lipY - 9]), h([D.fangs[0][0] + 2, D.lipY - 9]), j([end + 2, 4]), j([0, 4])], 1);
+      const gap = hole.map((v, i) => (v >= 0 && out.r[i] === M && out.t[i] >= 0 ? 1 : 0)), inside = T => T.map((v, i) => (gap[i] ? v : -1)), points = [];
+      const rim = (to, P, x, low) => { const [a, b] = across(P, x), way = low ? 1 : -1, y = low ? b : a; for (let v = -5; v < 7; v += .25) { const [X, Y] = to([x, y + v * way]); if (gap[Math.round(zy(Y)) * W + Math.round(zx(X))]) return y + v * way; } return y; }, xs = P => P.map(v => v[0]), row = (to, P, low, front, back, len, shift) => {
+        const n = clamp(Math.round((front - back) / (slim ? 5 : 4.2)), slim ? 2 : 3, 6), w = (front - back) / n, T = blank(), way = low ? 1 : -1, at = x => rim(to, P, clamp(x, Math.min(...xs(P)) + .5, Math.max(...xs(P)) - .5), low);
+        loop(n, i => { const a = front - (i + shift) * w, c = a - w, m = (a + c) / 2, y = at(m); points.push([m - .6, y + way * (len - i * .3) * s]); poly(T, [[a, y - way * 3], [a, y], [m - .6, y + way * (len - i * .3) * s], [c, y], [c, y - way * 3]].map(to), 5); }); return T; };
+      // Each point is rooted where the lip really ends, whatever a cross has drawn over it.
+      const front = D.lip[0][0] - .5, long = clamp(front - Math.min(...D.lip.map(v => v[0])), 9, 23), slim = long * (g.size || 1) < 15 && !D.tongue || g.cross === 'zen'; // a small mouth has room for one row of bigger points
+      const lower = inside(row(j, J.p, false, end + 1, Math.max(end + 1 - long, 1), 4.4, .5)); points.length = 0; const upper = inside(row(h, D.shape, true, front, front - long, 5.6, 0));
+      if (!slim) edged(out, lower, { line: false }); edged(out, upper, { line: false }); // the upper points stand in front
+      for (const [x, y] of slim ? points.slice(0, 1) : [points[0], points[2]]) out.stamp(poly(blank(), [[x - 1.6, y - 2.4], [x + 1.6, y - 2.4], [x + 1, y + 1], [x - 1, y + 1]].map(h), 3).map((v, i) => (upper[i] >= 0 ? v : -1)), 'gore', { line: false }); // the bite bleeds
     },
-    paint: ({ h, D, put, zx, zy, hex, tick }) => { if (D.trunk) return; const t = (tick * .04) % 1, [x, y] = h([D.lip[0][0] - 2, D.lipY + 6]), Y = zy(y) + t * t * 30; if (Y < GY + OY - 1) { put(zx(x), Y, hex('#dc3a34')); put(zx(x), Y + 1, hex('#a81a26')); } },
   },
   dread: { // a collar in the animal's own colour. It lies half folded, and flares with staring eyes when it calls or bites
     top: 1, // always over the glands
@@ -256,7 +273,7 @@ export const MUTANTS = {
   echo: {
     ear: (k, ox, far) => {
       const { out, poly, blank, h, D, g, tick } = k, [x, y] = earRoot(D), s = Math.max(.8, span(D)), turn = (tick % 40 < 4 ? .14 : 0) + (far ? .3 : 0), c = Math.cos(turn), n = Math.sin(turn), at = P => P.map(([u, v]) => h([x + ox + (u * c - v * n) * s, y + 2 + (u * n + v * c) * s])), T = blank();
-      poly(T, at([[5, 2], [9, -9], [9, -22], [3, -36], [-1, -42], [-9, -33], [-15, -22], [-14, -9], [-6, 2]]), 3); poly(T, at([[-1, -42], [-9, -33], [-15, -22], [-14, -9], [-11.5, -9], [-12.4, -21], [-7.4, -31]]), 4); poly(T, at([[5, 2], [9, -9], [9, -22], [7, -22], [7, -10], [3, 1]]), 2); out.stamp(T, g.headCoat || g.coat, { far });
+      poly(T, at([[5, 2], [9, -9], [9, -22], [3, -36], [-1, -42], [-9, -33], [-15, -22], [-14, -9], [-6, 2]]), 3); poly(T, at([[-1, -42], [-9, -33], [-15, -22], [-14, -9], [-11.5, -9], [-12.4, -21], [-7.4, -31]]), 4); poly(T, at([[5, 2], [9, -9], [9, -22], [7, -22], [7, -10], [3, 1]]), 2); (k.memo.ears ||= []).push(T); out.stamp(T, g.headCoat || g.coat, { far });
       cup(k, at, [[3, -2], [6, -10], [6, -21], [1, -33], [-1, -36], [-7, -29], [-11, -20], [-10, -9], [-4, -1]], { far });
     },
     paint: ({ h, D, put, zx, zy, hex, tick }) => { const [x, y] = h([D.lip[0][0] + 2, D.lipY - 1]), X = zx(x), Y = zy(y); loop(3, i => { const t = (tick * .035 + i / 3) % 1, r = 5 + t * 30, c = hex(t < .4 ? '#ffffff' : t < .75 ? '#a8e8ff' : '#5aa8e0'); for (let a = -.75; a <= .75; a += 1 / r) if (X + r < W - 2 && (t < .6 || Math.floor(a * r) % 3)) put(X + Math.cos(a) * r, Y + Math.sin(a) * r, c); }); },
@@ -366,4 +383,4 @@ export const wear = (g, extra, ids) => {
   const bodyData = extra.some(l => l.build) ? extra.reduce((B, l) => l.build?.(B) ?? B, g.bodyData || BODY[g.body]) : g.bodyData, own = extra.reduce((q, l) => l.genes?.(q) ?? q, g);
   return { ...own, ...(bodyData && { bodyData }), headData, look: { ...look, has: [...(g.look?.has || []), ...ids] } };
 };
-export const mutate = (g, ids) => wear(g, ids.flatMap(id => { const { after, ...look } = unique(g, id)?.look || {}, one = { ...MUTANTS[id], ...look }; return after ? [one, { paint: after }] : [one]; }), ids);
+export const mutate = (g, ids) => wear(g, ids.flatMap(id => { if (id === 'plates' && g.scaled) return []; /* its own scales turn into hexagons */ const { after, ...look } = unique(g, id)?.look || {}, one = { ...MUTANTS[id], ...look }; return after ? [one, { paint: after }] : [one]; }), ids);

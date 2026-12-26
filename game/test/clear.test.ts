@@ -125,7 +125,7 @@ check('statuses and changed numbers stay under the health bar, each explained, a
   assert.deepEqual(tagsOf(you, 336), []);
   you.status.rage = 2;
   you.mods.attack = -2;
-  assert.deepEqual(tagsOf(you, 336).map(({ words, hint }) => [words, hint]), [['rage', 'rage: hits harder but cannot guard, 2 more turns'], ['attack -2', 'attack -2 for the rest of this fight']]);
+  assert.deepEqual(tagsOf(you, 336).map(({ words, hint }) => [words, hint]), [['rage', 'rage: does 35% more damage but cannot guard, 2 more turns'], ['attack -2', 'attack -2 for the rest of this fight']]);
   Object.assign(you.status, { bleed: 1, poison: 1, stun: 1, blind: 1, fear: 1 });
   for (const stat of ['defense', 'speed', 'dodge', 'senses'] as const) you.mods[stat] = -3;
   Object.assign(you, { edge: true, quick: true, waited: 3 });

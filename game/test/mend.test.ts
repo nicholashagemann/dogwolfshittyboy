@@ -101,6 +101,6 @@ check('bleeding counts down, poison only says what it does', () => {
     Object.assign(you.status, { bleed, poison: 3 });
     return tagsOf(you, 0).map(({ hint }) => hint);
   };
-  assert.deepEqual(hints(3), ['bleed: loses more health, for 3 turns', 'poison: loses a little health every turn']);
-  assert.equal(hints(1)[0], 'bleed: loses more health, for 1 turn');
+  assert.deepEqual(hints(3), ['bleed: loses 3 health every turn, for 3 turns', 'poison: loses 1.5 health every turn']);
+  assert.equal(hints(1)[0], 'bleed: loses 3 health every turn, for 1 turn');
 });

@@ -17,7 +17,7 @@ const at = (v, k) => v.map(n => n * k);
 
 // Heads resize as data: everything measured from the head's centre is multiplied.
 const deep = (v, k, key) => typeof v === 'number' ? v * k : Array.isArray(v) ? v.map(n => deep(n, k)) : v && typeof v === 'object' ? resizeHead(v, k) : v;
-const KEEP = new Set(['ear', 'eyeMap', 'iris', 'earTone', 'earOver', 'toothEdge', 'rest', 'tone', 'ramp', 'shut', 'at', 'flow', 'slim']);
+const KEEP = new Set(['ear', 'eyeMap', 'iris', 'earTone', 'earOver', 'earFront', 'lifts', 'toothEdge', 'rest', 'tone', 'ramp', 'shut', 'at', 'flow', 'slim', 'nod', 'coat']);
 const TONED = new Set(['planes', 'headMark', 'earPlanes', 'near', 'far', 'lock']); // lists of [tone, points]
 export const resizeHead = (D, k) => Object.fromEntries(Object.entries(D).map(([key, v]) =>
   [key, KEEP.has(key) && !(key === 'at' && D.p) ? v : TONED.has(key) && Array.isArray(v) ? v.map(([t, P]) => [t, deep(P, k)]) : key === 'toothSize' ? v * k : deep(v, k)]));
@@ -57,6 +57,11 @@ const neckOf = ([dx, dy], high, fits) => {
 };
 const carries = (B, D) => Math.hypot(D.at[0] - B.chest[0], D.at[1] - B.chest[1]) / -B.chest[1];
 
+// Front legs from one parent and hind legs from another: these hind legs, sized to this body.
+export const withHind = (g, id) => {
+  const B = g.bodyData || BODY[g.body], own = BEASTS[id], L = { ...LEGS, ...BODY[own.body] }, tall = B.hip[1] / L.hip[1];
+  return { ...g, bodyData: { ...B, hindLeg: { paw: L.paw, whole: L.whole, kick: L.kick, flick: L.flick, shin: L.shin, leg: L.leg * (B.hip[2] / L.hip[2]) ** .6, hock: at(L.hock, tall), seg: at(L.seg, tall), pawSize: L.pawSize, fold: L.fold, blunt: L.blunt, claws: L.claws, clawsOut: L.clawsOut } } };
+};
 const BOLD = new Set(['zebraLeg', 'giraffeLeg', 'tigerThigh']); // legs everybody knows by their pattern
 const SAME = { leg: .72, marked: .5, tail: .7, fur: .8, face: .68, hair: .75, skin: .45 }; // how far each borrowed coat goes toward the body's: enough left to tell the parents apart
 export const MIXED = .3; // enough to see both parents, not enough to turn muddy
@@ -73,7 +78,7 @@ export function hybrid({ head, body, legs, tail }, mixed = 0) {
   const kl = body === legs ? 1 : grow(Bl, gl, ordinary && stand > 1 ? .75 : .55), kh = body === head ? 1 : grow(Bh, gh) ** .8;
   const lift = clearance(Bl) * kl - clearance(Bb), up = ([x, y, r]) => [x, y - lift, r]; // the body rides as high as its legs
   const tall = (-Bb.hip[1] + lift) / -Bl.hip[1];
-  const B = { ...Bb, hip: up(Bb.hip), mid: up(Bb.mid), chest: up(Bb.chest), leg: Bl.leg * kl, paw: Bl.paw, shin: Bl.shin, hock: at(Bl.hock, tall), seg: at(Bl.seg, tall),
+  const B = { ...Bb, hip: up(Bb.hip), mid: up(Bb.mid), chest: up(Bb.chest), leg: Bl.leg * kl, paw: Bl.paw, whole: Bl.whole, kick: Bl.kick, flick: Bl.flick, stretch: Bl.stretch, shin: Bl.shin, hock: at(Bl.hock, tall), seg: at(Bl.seg, tall),
     apart: Bb.apart ?? (Bl.apart && Math.min(Bl.apart, 15)), edge: Bl.edge, farTop: Bl.farTop, farTone: Bl.farTone, reach: Bl.reach, blunt: Bl.blunt, claws: Bl.claws };
   if (legs !== body) { B.hindX = (Bb.hindX ?? LEGS.hindX); B.foreX = (Bb.foreX ?? LEGS.foreX); }
   const D0 = HEAD[gh.head], D = kh === 1 ? { ...D0 } : resizeHead(D0, kh);

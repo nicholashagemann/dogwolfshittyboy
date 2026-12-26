@@ -5,7 +5,7 @@ import type { Amount, Change, Keys, Limb, MotionName } from './motions.ts';
 // Where an animal is and how it stands in one frame of whatever it is doing.
 type Reach = readonly [x: number, y: number, spin: number];
 export type Stage = Readonly<Record<'tick' | 'dy' | 'tilt' | 'head' | 'hx' | 'hy' | 'jaw' | 'tail', number>> & Readonly<Record<Limb, Reach>> & {
-  readonly blink: boolean;
+  readonly blink: boolean; readonly wince: boolean; // wince: its eyes pressed shut in pain
   readonly off: number; readonly rise: number; // how far it has lunged, and how high it is off the ground
   readonly turned: boolean; readonly glare: boolean; readonly quake: number;
   readonly fade: number; // 0 solid to 1 gone
@@ -74,6 +74,6 @@ export const poseFor = (doing: Doing, hp: number, tick: number, phase: number): 
   return {
     tick, off: sum('off'), rise: sum('rise'), dy: sum('dy'), tilt: sum('tilt'), head: sum('head'), hx: sum('hx'), hy: sum('hy'), jaw: sum('jaw'), tail: sum('tail'),
     paw: reach('paw'), far: reach('far'), rear: reach('rear'), rearFar: reach('rearFar'),
-    turned: sum('turn') >= 0.5, glare: sum('glare') >= 0.5, quake: sum('quake'), fade: sum('fade'), over: sum('over') >= 0.5, ball: sum('ball') >= 0.5, trunk: sum('trunk'), swell: sum('swell'), sink: sum('sink'), wet: sum('wet') >= 0.5, hold: sum('hold'), blink: doing.kind === 'hurt' || sum('shut') >= 0.5 || (tick + phase) % 47 < 2,
+    turned: sum('turn') >= 0.5, glare: sum('glare') >= 0.5, quake: sum('quake'), fade: sum('fade'), over: sum('over') >= 0.5, ball: sum('ball') >= 0.5, trunk: sum('trunk'), swell: sum('swell'), sink: sum('sink'), wet: sum('wet') >= 0.5, hold: sum('hold'), wince: doing.kind === 'hurt', blink: doing.kind === 'hurt' || sum('shut') >= 0.5 || (tick + phase) % 47 < 2,
   };
 };

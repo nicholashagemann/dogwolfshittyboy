@@ -60,7 +60,7 @@ check('a kicking leg is never longer than the animal\'s leg', () => {
     const { stage } = carry(blow, name, hit, poseFor({ kind: 'acting', motion: name, t: hit }, 1, 0, 0));
     const [standing, kicking] = [pointsOf(blow.gene, {}), pointsOf(blow.gene, stage)];
     const long = ({ hip, hind }: typeof standing): number => Math.hypot(hip[0] - hind[0], hip[1] - hind[1]) / standing.size;
-    assert.ok(long(kicking) < long(standing) * 1.25, `${who}: ${long(kicking)}, standing ${long(standing)}`); // it stands with its knees a little bent
+    assert.ok(long(kicking) < long(standing) * (who === 'hare' ? 2.4 : 1.25), `${who}: ${long(kicking)}, standing ${long(standing)}`); // it stands with its knees a little bent; a hare sits on a leg folded in three, and throws all of it out
   }
 });
 check('the part you aim at is the part that is touched', () => {

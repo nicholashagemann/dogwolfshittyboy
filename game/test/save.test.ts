@@ -11,7 +11,7 @@ import { concentrate } from '../src/rules/focus.ts';
 import { RULES } from '../src/rules/balance.ts';
 import { mutation, MUTATION_IDS } from '../src/rules/moves.ts';
 import { SECRET_IDS } from '../src/rules/secrets.ts';
-import { STARTERS } from '../src/rules/species.ts';
+import { species, STARTERS } from '../src/rules/species.ts';
 import type { SpeciesId } from '../src/rules/species.ts';
 import { at, check, finish, hunting } from './arena.ts';
 
@@ -80,6 +80,12 @@ check('rewording a text ends no run, but changing a number does', () => {
 check('a run saved while the texts still counted goes on, for as long as the rules stay the same', () => {
   const [then, now] = ['19-714415974', '19-2680030912'];
   assert.deepEqual([isSameRules(then, now), isSameRules(now, now), isSameRules(then, '19-5'), isSameRules(then, '20-2680030912'), isSameRules('19-5', now)], [true, true, false, false, false]);
+});
+check('the new name of the zebra stripes ends no run', () => {
+  const { special } = species('zebra');
+  assert.ok(special.kind === 'trait');
+  assert.equal(special.name, 'dizzying stripes');
+  assert.ok(isSameRules('19-2680030912'));
 });
 const kinds = (actions: readonly Action[]): string[] => actions.map((action) => (action.do === 'turn' ? `${action.plan.move} ${action.plan.aim} ${String(action.plan.focus)}` : action.do));
 check('a run from when a guard could be focused plays back as it was, though the game offers that no more', () => {
