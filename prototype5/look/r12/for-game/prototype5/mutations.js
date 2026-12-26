@@ -46,12 +46,12 @@ const ridge = (k, t) => {
 const SUN = [-.447, -.745, .496], MIX = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], H3 = Math.sqrt(3);
 export const cellOf = (x, y, s) => { const q = x * 2 / 3 / s, r = (-x / 3 + H3 / 3 * y) / s; let a = Math.round(q), c = Math.round(r); const e = Math.round(-q - r), da = Math.abs(a - q), dc = Math.abs(c - r), de = Math.abs(e + q + r); if (da > dc && da > de) a = -c - e; else if (dc > de) c = -a - e; return [s * 1.5 * a, s * H3 * (c + a / 2)]; };
 // Every pixel of a round part, with where it sits on the skin: u along it, phi round it (0 faces you, -1.57 is the top), and the way the skin faces there.
-export const skin = (k, S, { thin, R, allow, reach = 1.08, start = 1, end = 1 }, visit) => {
+export const skin = (k, S, { thin, R, allow, only, reach = 1.08, start = 1, end = 1 }, visit) => {
   const { out, zx, zy } = k, size = zy(1) - zy(0), U = [0], n = S.length - 1;
   for (let i = 1; i <= n; i++) U.push(U[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]) * R / Math.max(thin, (S[i][2] + S[i - 1][2]) / 2));
   const box = q => [Math.min(...S.map(v => v[q] - v[2] * reach)), Math.max(...S.map(v => v[q] + v[2] * reach))], [x0, x1] = box(0), [y0, y1] = box(1), tall = allow ? 26 : 0;
   for (let Y = Math.max(0, Math.round(zy(y0 - tall))); Y <= Math.min(H - 1, GY + OY - 1, zy(y1)); Y++) for (let X = Math.max(0, Math.round(zx(x0))); X <= Math.min(W - 1, zx(x1)); X++) {
-    const i = Y * W + X; if (out.t[i] < 0 || (allow && !allow(X, Y, i))) continue;
+    const i = Y * W + X; if (out.t[i] < 0 || (allow && !allow(X, Y, i)) || (only && !only(i))) continue; // allow also looks for skin above the part itself
     const px = GX + (X + .5 - GX - OX) / size, py = GY + (Y + .5 - GY - OY) / size; let q = 0, best = 1e9;
     for (let c = 0; c <= n; c++) { const d = (px - S[c][0]) ** 2 + (py - S[c][1]) ** 2; if (d < best) { best = d; q = c; } }
     const A = S[Math.max(0, q - 1)], E = S[Math.min(n, q + 1)], m = Math.hypot(E[0] - A[0], E[1] - A[1]) || 1, ax = (E[0] - A[0]) / m, ay = (E[1] - A[1]) / m, side = ax < -.2 ? -1 : 1, qx = -ay * side, qy = ax * side; // along the part, and across it
@@ -273,7 +273,7 @@ export const MUTANTS = {
   echo: {
     ear: (k, ox, far) => {
       const { out, poly, blank, h, D, g, tick } = k, [x, y] = earRoot(D), s = Math.max(.8, span(D)), turn = (tick % 40 < 4 ? .14 : 0) + (far ? .3 : 0), c = Math.cos(turn), n = Math.sin(turn), at = P => P.map(([u, v]) => h([x + ox + (u * c - v * n) * s, y + 2 + (u * n + v * c) * s])), T = blank();
-      poly(T, at([[5, 2], [9, -9], [9, -22], [3, -36], [-1, -42], [-9, -33], [-15, -22], [-14, -9], [-6, 2]]), 3); poly(T, at([[-1, -42], [-9, -33], [-15, -22], [-14, -9], [-11.5, -9], [-12.4, -21], [-7.4, -31]]), 4); poly(T, at([[5, 2], [9, -9], [9, -22], [7, -22], [7, -10], [3, 1]]), 2); out.stamp(T, g.headCoat || g.coat, { far });
+      poly(T, at([[5, 2], [9, -9], [9, -22], [3, -36], [-1, -42], [-9, -33], [-15, -22], [-14, -9], [-6, 2]]), 3); poly(T, at([[-1, -42], [-9, -33], [-15, -22], [-14, -9], [-11.5, -9], [-12.4, -21], [-7.4, -31]]), 4); poly(T, at([[5, 2], [9, -9], [9, -22], [7, -22], [7, -10], [3, 1]]), 2); (k.memo.ears ||= []).push(T); out.stamp(T, g.headCoat || g.coat, { far });
       cup(k, at, [[3, -2], [6, -10], [6, -21], [1, -33], [-1, -36], [-7, -29], [-11, -20], [-10, -9], [-4, -1]], { far });
     },
     paint: ({ h, D, put, zx, zy, hex, tick }) => { const [x, y] = h([D.lip[0][0] + 2, D.lipY - 1]), X = zx(x), Y = zy(y); loop(3, i => { const t = (tick * .035 + i / 3) % 1, r = 5 + t * 30, c = hex(t < .4 ? '#ffffff' : t < .75 ? '#a8e8ff' : '#5aa8e0'); for (let a = -.75; a <= .75; a += 1 / r) if (X + r < W - 2 && (t < .6 || Math.floor(a * r) % 3)) put(X + Math.cos(a) * r, Y + Math.sin(a) * r, c); }); },

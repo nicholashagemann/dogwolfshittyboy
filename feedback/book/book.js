@@ -16,10 +16,7 @@ const main = document.querySelector('main'), theater = document.getElementById('
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
 // The answer belongs to the newest drawing. What was said about an earlier one stays readable under it.
 const newest = id => (id.startsWith('special-') ? crossKey(id.slice(8)) : id.replace(/^animal-/, 'newest-'));
-const judge = (id, round, about, fresh = newest(id)) => {
-  const before = el('p', { className: 'before' }), fill = () => { const prior = earlier(fresh) ?? (fresh !== id ? id : null), { pick = '', note = '' } = (prior && noteOf(prior)) || {}; before.hidden = !pick && !note; before.textContent = `Your note on the drawing before this one: ${[pick && `${pick}.`, note].filter(Boolean).join(' ')}`; };
-  fill(); told = fill; document.getElementById('verdict').replaceChildren(ask(fresh, round, about), before);
-};
+const judge = (id, round, about, fresh = newest(id)) => { told = null; document.getElementById('verdict').replaceChildren(ask(fresh, round, about)); }; // an empty box for each animal; older notes are not shown here
 let told = null;
 // A blank page says nothing: whatever goes wrong is written where the animals should be.
 const trouble = error => { console.error(error); main.prepend(Object.assign(document.createElement('p'), { className: 'trouble', textContent: `Something on this page did not load or draw: ${error?.message ?? error}. Reloading may help. If it does not, please pass this line on.` })); };

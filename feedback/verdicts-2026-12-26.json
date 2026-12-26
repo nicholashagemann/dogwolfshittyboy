@@ -1,0 +1,1109 @@
+[
+ {
+  "id": "animal-skunk",
+  "about": "Skunk",
+  "at": "2026-12-23T07:05:19.096Z",
+  "note": "",
+  "pick": "Good",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T07:05:19.261883Z"
+ },
+ {
+  "id": "animal-irishelk",
+  "about": "Irish elk",
+  "at": "2026-12-23T07:07:43.149Z",
+  "note": "great antlers needs to be a cooler animation, like have it toss the opponent in the air or something",
+  "pick": "Not yet",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T07:07:43.263783Z"
+ },
+ {
+  "id": "animal-grizzly",
+  "about": "Grizzly",
+  "at": "2026-12-23T07:10:08.533Z",
+  "note": "maul and claw windup looks the same. broken leg parts are too close together. ",
+  "pick": "Not yet",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T07:10:08.674706Z"
+ },
+ {
+  "id": "animal-cougar",
+  "about": "Cougar",
+  "at": "2026-12-23T07:10:39.946Z",
+  "note": "broken tail needs to fall all the way on the ground",
+  "pick": "Not yet",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T07:10:40.190142Z"
+ },
+ {
+  "id": "animal-bighorn",
+  "about": "Bighorn ram",
+  "at": "2026-12-23T07:11:27.364Z",
+  "note": "make sure windup for skull ram and kick are not too similar",
+  "pick": "Good",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T07:11:27.49491Z"
+ },
+ {
+  "id": "btn-aim",
+  "about": "Head, Body, Legs and Tail",
+  "at": "2026-12-23T08:36:15.758Z",
+  "note": "these are good but I don't love the colors. the brown body button is good. the grayed out is good once one is broken (but you can still target it!). the gold for selected is good. I don't like the head or leg colors though. ",
+  "pick": "Not yet",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:36:15.866806Z"
+ },
+ {
+  "id": "btn-gear",
+  "about": "Settings gear",
+  "at": "2026-12-23T08:36:22.709Z",
+  "note": "today is fine",
+  "pick": "",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:36:23.599443Z"
+ },
+ {
+  "id": "btn-off",
+  "about": "Sound and music off",
+  "at": "2026-12-23T08:36:23.907Z",
+  "note": "",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:36:24.009507Z"
+ },
+ {
+  "id": "btn-settings",
+  "about": "Settings",
+  "at": "2026-12-23T08:36:25.557Z",
+  "note": "",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:36:25.66978Z"
+ },
+ {
+  "id": "btn-sure",
+  "about": "Rename, restart, delete and again",
+  "at": "2026-12-23T08:36:26.824Z",
+  "note": "",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:36:26.951437Z"
+ },
+ {
+  "id": "btn-row",
+  "about": "Focus and the fight log",
+  "at": "2026-12-23T08:36:44.666Z",
+  "note": "change is good",
+  "pick": "",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:36:45.486023Z"
+ },
+ {
+  "id": "btn-scales",
+  "about": "Compare stats",
+  "at": "2026-12-23T08:36:52.923Z",
+  "note": "",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:36:53.046306Z"
+ },
+ {
+  "id": "btn-skip",
+  "about": "Skip",
+  "at": "2026-12-23T08:37:03.692Z",
+  "note": "skip button is good but polish the rabbit",
+  "pick": "",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:37:04.512452Z"
+ },
+ {
+  "id": "btn-arrows",
+  "about": "Arrows beside the animals",
+  "at": "2026-12-23T08:37:12.324Z",
+  "note": "I like it!",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:37:12.431232Z"
+ },
+ {
+  "id": "btn-pages",
+  "about": "Arrows and Done in How to play",
+  "at": "2026-12-23T08:37:24.640Z",
+  "note": "",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:37:24.779554Z"
+ },
+ {
+  "id": "btn-older",
+  "about": "Older, in the fight log",
+  "at": "2026-12-23T08:37:27.540Z",
+  "note": "",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:37:27.649778Z"
+ },
+ {
+  "id": "btn-close",
+  "about": "Close",
+  "at": "2026-12-23T08:37:38.653Z",
+  "note": "good! but clean up the bones a bit. ",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:37:39.483273Z"
+ },
+ {
+  "id": "btn-names",
+  "about": "Player names",
+  "at": "2026-12-23T08:38:25.623Z",
+  "note": "I like the idea but clean it up. I don't know why you have a dashed line - I think the background should be the area and then a a part of the animal's face so the player can tell who is who.",
+  "pick": "Not yet",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:38:25.766393Z"
+ },
+ {
+  "id": "btn-senses",
+  "about": "Senses",
+  "at": "2026-12-23T08:38:30.290Z",
+  "note": "",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:38:30.421627Z"
+ },
+ {
+  "id": "btn-more",
+  "about": "More achievements",
+  "at": "2026-12-23T08:38:33.674Z",
+  "note": "",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:38:33.799118Z"
+ },
+ {
+  "id": "btn-inherit",
+  "about": "A mutation from your old body",
+  "at": "2026-12-23T08:38:53.474Z",
+  "note": "make these the same as the normal mutation buttons (how they would look on the animal)",
+  "pick": "Not yet",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:38:53.583001Z"
+ },
+ {
+  "id": "btn-shut",
+  "about": "A button you cannot press now",
+  "at": "2026-12-23T08:39:00.640Z",
+  "note": "",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:39:00.779017Z"
+ },
+ {
+  "id": "btn-labels",
+  "about": "Labels",
+  "at": "2026-12-23T08:39:24.044Z",
+  "note": "fine for now, will come back to this. it's an improvement tho",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:39:24.175374Z"
+ },
+ {
+  "id": "btn-brags",
+  "about": "Achievements",
+  "at": "2026-12-23T08:40:05.642Z",
+  "note": "I like it! I want clicking on an earned achivement to bring up a small achivement pop-up with a little sprite and text stating what the achivement did",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-23T08:40:06.479205Z"
+ },
+ {
+  "id": "animal-cat",
+  "about": "Cat",
+  "at": "2026-12-23T09:12:10.156Z",
+  "note": "love the unique claw animation. I think the get hurt animation needs to be a bit more dramatic and a bit more visible. good otherwise",
+  "pick": "Good",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:12:11.023149Z"
+ },
+ {
+  "id": "animal-dog",
+  "about": "Dog",
+  "at": "2026-12-23T09:12:23.015Z",
+  "note": "the get hurt animation needs to be a bit more dramatic. ",
+  "pick": "Good",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:12:23.837989Z"
+ },
+ {
+  "id": "animal-horse",
+  "about": "Horse",
+  "at": "2026-12-23T09:13:10.060Z",
+  "note": "horse's hair is a bit thin in the middle. body to neck blend could be a teensy bit better, there's a small pixel offset. overall very good though.",
+  "pick": "Good",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:13:10.176402Z"
+ },
+ {
+  "id": "animal-goat",
+  "about": "Goat",
+  "at": "2026-12-23T09:13:38.554Z",
+  "note": "",
+  "pick": "Good",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:13:38.673205Z"
+ },
+ {
+  "id": "animal-bull",
+  "about": "Longhorn",
+  "at": "2026-12-23T09:14:29.791Z",
+  "note": "still has the rolling head issue with hook 'em and growl. also hooves should wrap all the way around the feet, not look like slip ons lol.",
+  "pick": "Not yet",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:14:30.645353Z"
+ },
+ {
+  "id": "animal-pig",
+  "about": "Pig",
+  "at": "2026-12-23T09:14:46.775Z",
+  "note": "growl is good now! love the new texture on the face",
+  "pick": "Good",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:14:47.63282Z"
+ },
+ {
+  "id": "animal-wolf",
+  "about": "Wolf",
+  "at": "2026-12-23T09:14:58.978Z",
+  "note": "",
+  "pick": "Good",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:14:59.12106Z"
+ },
+ {
+  "id": "animal-moose",
+  "about": "Moose",
+  "at": "2026-12-23T09:15:29.505Z",
+  "note": "head lowers a bit too much without a clear neck for the bite and the growl",
+  "pick": "Not yet",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:15:29.617894Z"
+ },
+ {
+  "id": "animal-porcupine",
+  "about": "Porcupine",
+  "at": "2026-12-23T09:16:29.731Z",
+  "note": "head goes too up and to the left during guard. this may be an issue with other animals too I usually don't fully check the guard animation",
+  "pick": "Good",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:16:30.555767Z"
+ },
+ {
+  "id": "animal-opossum",
+  "about": "Opossum",
+  "at": "2026-12-23T09:17:50.957Z",
+  "note": "broken leg looks very weird! why does the leg move back? the stump is an improvement though",
+  "pick": "Not yet",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:17:51.152149Z"
+ },
+ {
+  "id": "animal-boar",
+  "about": "Boar",
+  "at": "2026-12-23T09:17:57.003Z",
+  "note": "head roll is bad for tusk rip. fine for bite. okay for growl. guard is fine. ",
+  "pick": "Not yet",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:17:57.173331Z"
+ },
+ {
+  "id": "special-stink",
+  "about": "Stink bomb: skunk head, porcupine body, porcupine legs, skunk tail",
+  "at": "2026-12-23T09:19:36.853Z",
+  "note": "looks GOOD!",
+  "pick": "Good",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:19:36.987046Z"
+ },
+ {
+  "id": "special-dogwolf",
+  "about": "Dogwolf: dog head, wolf body, dog legs, wolf tail",
+  "at": "2026-12-23T09:19:41.535Z",
+  "note": "looks great",
+  "pick": "Good",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:19:41.657635Z"
+ },
+ {
+  "id": "special-undying",
+  "about": "Undying: opossum head, wolverine body, wolverine legs, opossum tail",
+  "at": "2026-12-23T09:20:59.273Z",
+  "note": "looks fantastic",
+  "pick": "Good",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:20:59.380511Z"
+ },
+ {
+  "id": "special-bone",
+  "about": "Bone eater: daeodon head, hyena body, hyena legs, daeodon tail",
+  "at": "2026-12-23T09:29:54.153Z",
+  "note": "love the design but it needs a touch up. the spots don't move as the creature does. the head needs to match the body better. I like the design of the eye but it looks weird as it is. let's keep the head being so large compared to the body though lol. I like the jaw (is that a bone jaw?) but let's make it look more like whatever it's supposed to be like. teeth should look more ferocious and coming out of the jaw not imposed on top of it. off to a great start but needs a lot of work",
+  "pick": "Not yet",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:29:54.98225Z"
+ },
+ {
+  "id": "special-eyes",
+  "about": "Dead eye: lynx head, lynx body, cougar legs, cougar tail",
+  "at": "2026-12-23T09:30:38.317Z",
+  "note": "pretty good! let's make the spots extend into the legs a bit and then fade, same with the tail (just a little bit). ",
+  "pick": "Good",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:30:38.435214Z"
+ },
+ {
+  "id": "special-minotaur",
+  "about": "Minotaur: bull head, gigantopithecus body, gigantopithecus legs, bull tail",
+  "at": "2026-12-23T09:31:52.057Z",
+  "note": "okay this design has so much potential but it still has a long ways to go. first the horns should have depth and not both be on one side of the head. second the head needs some texture consistent with the body. the fists are okay. the nose ring needs to actually be attached to the nose (so not a full ring and actually touching the nose) also let's make the body not just the exact same as the giant ape but a hybrid. back legs are hooves. ",
+  "pick": "Not yet",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:31:52.894669Z"
+ },
+ {
+  "id": "special-reaper",
+  "about": "Reaper: anteater head, megatherium body, megatherium legs, anteater tail",
+  "at": "2026-12-23T09:32:42.071Z",
+  "note": "pretty good for now. I love how ridiculous the fat butt looks. ",
+  "pick": "Good",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:32:42.909891Z"
+ },
+ {
+  "id": "special-evergreen",
+  "about": "Evergreen: irishelk head, irishelk body, moose legs, moose tail",
+  "at": "2026-12-23T09:33:44.617Z",
+  "note": "needs to be more of a hybrid body-wise, and the trees look bad the branches are just stacked on top, they should blend more and the trees should be BIGGER. bushes look okay but it needs to look more like hair would, so tapering off towards the head and the butt. strong start though.",
+  "pick": "Not yet",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:33:44.762829Z"
+ },
+ {
+  "id": "special-juggernaut",
+  "about": "Juggernaut: elephant head, elephant body, rhino legs, rhino tail",
+  "at": "2026-12-23T09:35:09.636Z",
+  "note": "pretty good but the ears (like the elephant) need a bit of work, they're not bad though, but the skin overall needs more consistent texture. also the trunk should have less of a border with the skin. we can keep the lava cracks or whatever though",
+  "pick": "Good",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:35:09.764217Z"
+ },
+ {
+  "id": "special-devil",
+  "about": "Devil horns: goat head, goat body, sable legs, sable tail",
+  "at": "2026-12-23T09:36:14.982Z",
+  "note": "on the fall two weird orangeish squares appear that shouldn't happen. overall great though",
+  "pick": "Good",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:36:15.135792Z"
+ },
+ {
+  "id": "special-ego",
+  "about": "Big ego: cat head, lion body, lion legs, cat tail",
+  "at": "2026-12-23T09:37:42.082Z",
+  "note": "make the face the house cat face but scaled up to the lion. currently the mouth looks weird. and the ears don't look like they're attached to the head. this could also be improved for the wolf (and maybe other animals with ears like this? less of a sharp border, more blend). also give the body the house cat style lol, like the fur. I think the mane looks good but it seems like the head is kinda off center to the mane and the mane looks flat?",
+  "pick": "Not yet",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:37:42.205702Z"
+ },
+ {
+  "id": "special-headbanger",
+  "about": "Headbanger: bighorn head, bighorn body, muskox legs, muskox tail",
+  "at": "2026-12-23T09:38:06.115Z",
+  "note": "this looks good",
+  "pick": "Good",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:38:06.246859Z"
+ },
+ {
+  "id": "special-highhorse",
+  "about": "High horse: horse head, giraffe body, giraffe legs, horse tail",
+  "at": "2026-12-23T09:39:07.316Z",
+  "note": "absolutely hilarious. make the entire body one uniform thing, so it looks more like an animal and less like a cross, so something between horse skin and giraffe spots and I think it's ready. the monocle and hat is hilarious. maybe the tail could be a bit of a hybrid? ",
+  "pick": "Good",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:39:07.443988Z"
+ },
+ {
+  "id": "special-loudmouth",
+  "about": "Loudmouth: gorilla head, hippo body, hippo legs, gorilla tail",
+  "at": "2026-12-23T09:40:14.447Z",
+  "note": "should be punch not kick for the move. a great start but needs a lot more blending, come up with one skin to apply across the animal. body shape looks great though, just need to work on texture. give it the hippo's back legs. ",
+  "pick": "Good",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:40:15.320112Z"
+ },
+ {
+  "id": "special-ninetails",
+  "about": "Nine tails: arcticfox head, arcticfox body, spidermonkey legs, spidermonkey tail",
+  "at": "2026-12-23T09:40:52.086Z",
+  "note": "a good start but it should look beautiful, right now the neck is just too short I think and is missing the texture from the rest of the fur. keep the legs as they are, they're great. ",
+  "pick": "Good",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:40:52.19021Z"
+ },
+ {
+  "id": "special-unbreakable",
+  "about": "Unbreakable: honeybadger head, honeybadger body, wombat legs, wombat tail",
+  "at": "2026-12-23T09:41:53.198Z",
+  "note": "a good start but there's like a scar or something on the head that looks weird and behind the forehead too. the head plate should look more like the other ones and have a better transition between the two. overall a strong start. make sure it has wombat features too. ",
+  "pick": "Not yet",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:41:53.337913Z"
+ },
+ {
+  "id": "special-hogzilla",
+  "about": "Hogzilla: pig head, polarbear body, polarbear legs, pig tail",
+  "at": "2026-12-23T09:43:09.746Z",
+  "note": "love the look, the head needs to meet the body a bit better, the movement is kinda weird. close though. also the face texture should at least kinda match the body texture. the head goes a bit too far down without a neck during the bite. head goes a bit too far up during body slam. overall it just needs a better neck.",
+  "pick": "Good",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:43:10.557292Z"
+ },
+ {
+  "id": "special-awakening",
+  "about": "Rude awakening: grizzly head, buffalo body, buffalo legs, grizzly tail",
+  "at": "2026-12-23T09:44:31.395Z",
+  "note": "not a bad start but make the front legs bear and decide on one texture to apply across the whole body. the horns look weird - find a way to have both the horns and the ears where the depth is correct. the horns look just flat and stacked on top of each other right now. love the eye though.",
+  "pick": "Not yet",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:44:32.225585Z"
+ },
+ {
+  "id": "special-stampede",
+  "about": "Stampede: bison head, bison body, boar legs, boar tail",
+  "at": "2026-12-23T09:45:28.683Z",
+  "note": "make the body more a hybrid between a warthog and bison but keep the bison fur. this one also has the hooves issue, just fix that globally. face looks great but horns could use a bit better depth? look flat. ",
+  "pick": "Good",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-23T09:45:28.811864Z"
+ },
+ {
+  "id": "animal-lynx",
+  "about": "Lynx",
+  "at": "2026-12-23T09:47:00.917Z",
+  "note": "vanish animation looks amazing. fur texture and spots should have a better transition into the face. also there's like one shoulder patch without any spots and it looks weird. spots also do not move with the body - another consistent issue. ",
+  "pick": "",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:47:01.788459Z"
+ },
+ {
+  "id": "animal-bison",
+  "about": "Bison",
+  "at": "2026-12-23T09:47:25.887Z",
+  "note": "",
+  "pick": "Good",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:47:26.004731Z"
+ },
+ {
+  "id": "animal-wombat",
+  "about": "Wombat",
+  "at": "2026-12-23T09:47:47.180Z",
+  "note": "body looks good but ears should have less of a border to where they touch the body.",
+  "pick": "Good",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:47:47.358941Z"
+ },
+ {
+  "id": "animal-smilodon",
+  "about": "Sabertooth",
+  "at": "2026-12-23T09:48:37.730Z",
+  "note": "left tooth on the saber looks like it's floating more than coming out of the mouth. decent depth on the teeth though. overall pretty good. ",
+  "pick": "Good",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:48:37.852443Z"
+ },
+ {
+  "id": "animal-tiger",
+  "about": "Tiger",
+  "at": "2026-12-23T09:49:27.914Z",
+  "note": "head needs fur texture. whiskers need to be clearer and show up against the stripes. overall pretty good. STRIPES DON\"T MOVE WITH THE BODY THOUGH WTF",
+  "pick": "Not yet",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:49:28.031584Z"
+ },
+ {
+  "id": "animal-anteater",
+  "about": "Anteater",
+  "at": "2026-12-23T09:50:01.264Z",
+  "note": "this actually came out pretty well. ears should be in front of the fur. ",
+  "pick": "Good",
+  "round": "new sprites",
+  "updatedAt": "2026-12-23T09:50:01.396482Z"
+ },
+ {
+  "id": "special-blur",
+  "about": "Blur: hare head, cheetah body, cheetah legs, hare tail",
+  "at": "2026-12-26T06:44:21.312Z",
+  "note": "make the bag legs rabbit legs and the front ones cheetah legs",
+  "pick": "Good",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-26T06:44:21.426385Z"
+ },
+ {
+  "id": "special-phantom",
+  "about": "Phantom stripes: tiger head, zebra body, zebra legs, tiger tail",
+  "at": "2026-12-26T06:45:52.206Z",
+  "note": "copy the stripe pattern of the tiger on the body and the zebra on the legs but keep the current glowing animation",
+  "pick": "Not yet",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-26T06:45:53.025608Z"
+ },
+ {
+  "id": "special-zen",
+  "about": "Zen: capybara head, camel body, camel legs, capybara tail",
+  "at": "2026-12-26T06:46:47.735Z",
+  "note": "head needs to be further forward by a lot. fix that and i'll see about the rest. also give it capybara legs instead lol and a camel tail. MOVE THE HEAD FORWARD. previous comments still apply. ",
+  "pick": "Not yet",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-26T06:46:48.535836Z"
+ },
+ {
+  "id": "special-fortress",
+  "about": "Fortress: armadillo head, mammoth body, mammoth legs, armadillo tail",
+  "at": "2026-12-26T06:48:33.019Z",
+  "note": "okay let's this: keep the current head design and the tail and the body, get rid of the weird thing behind the head, move the head forward and up (it looks sunk in), and then apply an armadillo texture to the entire body (with depth, as it would look on an armadillo). this one still needs a lot of work. I like that the trunk has the armadillo armor too.",
+  "pick": "Not yet",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-26T06:48:33.786116Z"
+ },
+ {
+  "id": "special-ghost",
+  "about": "Ghost saber: smilodon head, snowleopard body, smilodon legs, snowleopard tail",
+  "at": "2026-12-26T06:48:51.226Z",
+  "note": "almost done, spots on neck aren't visible enough",
+  "pick": "Good",
+  "round": "crosses round two",
+  "updatedAt": "2026-12-26T06:48:52.049268Z"
+ },
+ {
+  "id": "btn-crack-thin",
+  "about": "Broken part, A: thin cracks",
+  "at": "2026-12-26T07:05:17.014Z",
+  "note": "good but crack should show power is halved, so a 73 (rounded value) in red. also make the cracks reach a bit further left",
+  "pick": "Not yet",
+  "round": "buttons",
+  "updatedAt": "2026-12-26T07:05:17.839536Z"
+ },
+ {
+  "id": "btn-skip-2",
+  "about": "Skip",
+  "at": "2026-12-26T07:05:34.903Z",
+  "note": "before is good, it wasn't put in the game",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-26T07:05:35.017028Z"
+ },
+ {
+  "id": "btn-lab-wood",
+  "about": "Wooden buttons for the lab on a phone",
+  "at": "2026-12-26T07:06:21.586Z",
+  "note": "",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-26T07:06:21.701641Z"
+ },
+ {
+  "id": "btn-aim-2",
+  "about": "Head, Body, Legs and Tail",
+  "at": "2026-12-26T07:06:59.430Z",
+  "note": "B but make tail's color a bit more distinct - I recommend A's tail color",
+  "pick": "B",
+  "round": "buttons",
+  "updatedAt": "2026-12-26T07:07:00.254442Z"
+ },
+ {
+  "id": "btn-names-2",
+  "about": "Player names",
+  "at": "2026-12-26T07:08:04.470Z",
+  "note": "why does junior not have an icon",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-26T07:08:04.610852Z"
+ },
+ {
+  "id": "btn-inherit-2",
+  "about": "A mutation from your old body",
+  "at": "2026-12-26T07:08:13.536Z",
+  "note": "yes add in",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-26T07:08:14.346845Z"
+ },
+ {
+  "id": "btn-award",
+  "about": "Achievement pop-up",
+  "at": "2026-12-26T07:10:00.738Z",
+  "note": "yes, let's also make an achivement animation that plays on the bottom of the screen when a player gets an achivement. also tusk, tusk - the elephant should have a broken jaw. get rid of 'kiss of death' and 'dogwolf' and the text after dogwolf. there should just be the achivement name and the text underneath. try to make the text underneath funny too. ",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-26T07:10:01.574501Z"
+ },
+ {
+  "id": "btn-close-2",
+  "about": "Close",
+  "at": "2026-12-26T07:10:11.739Z",
+  "note": "",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-26T07:10:11.853459Z"
+ },
+ {
+  "id": "move-antlers",
+  "about": "Great antlers",
+  "at": "2026-12-26T07:11:12.951Z",
+  "note": "without full charge animation should still have the animal falling, just not as dramatic",
+  "pick": "Good",
+  "round": "great antlers",
+  "updatedAt": "2026-12-26T07:11:13.773203Z"
+ },
+ {
+  "id": "move-burp",
+  "about": "The burp after a feast",
+  "at": "2026-12-26T07:11:20.174Z",
+  "note": "",
+  "pick": "Good",
+  "round": "burp",
+  "updatedAt": "2026-12-26T07:11:20.292559Z"
+ },
+ {
+  "id": "arena-tundra",
+  "about": "Boss arena, tundra",
+  "at": "2026-12-26T07:12:36.116Z",
+  "note": "mammoth looks good but make more boss arenas - each boss' arena should be in its area, why is giant sloth also in tundra??? mammoth and mammoth round two arenas look good let's make the rest",
+  "pick": "Good",
+  "round": "the arena",
+  "updatedAt": "2026-12-26T07:12:37.015232Z"
+ },
+ {
+  "id": "pattern-faces",
+  "about": "Faces",
+  "at": "2026-12-26T07:12:52.504Z",
+  "note": "",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:12:52.633218Z"
+ },
+ {
+  "id": "redrawn-ego",
+  "about": "Big ego",
+  "at": "2026-12-26T07:31:44.801Z",
+  "note": "previous version looks better, keep that. work on the cat's face a bit but the new one does not look good. also make it so the cat's face is centered in the mane",
+  "pick": "Not yet",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:31:44.929615Z"
+ },
+ {
+  "id": "redrawn-fortress",
+  "about": "Fortress",
+  "at": "2026-12-26T07:32:08.820Z",
+  "note": "new version looks great! but make it so that one tusk is above the trunk and one below",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:32:09.081724Z"
+ },
+ {
+  "id": "redrawn-blurB",
+  "about": "Blur, hare legs",
+  "at": "2026-12-26T07:33:44.757Z",
+  "note": "",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:33:45.61672Z"
+ },
+ {
+  "id": "redrawn-blur",
+  "about": "Blur, rabbit behind",
+  "at": "2026-12-26T07:33:58.501Z",
+  "note": "this is the version to use - add claws to the back legs though",
+  "pick": "",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:33:59.32538Z"
+ },
+ {
+  "id": "redrawn-minotaur",
+  "about": "Minotaur",
+  "at": "2026-12-26T07:34:45.355Z",
+  "note": "new version is very good but face is too dissimilar to the previous one, the new face is too dissimilar to current art style. horns and everything else looks great though, a big improvement, let's work from this",
+  "pick": "Not yet",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:34:45.559093Z"
+ },
+ {
+  "id": "redrawn-evergreen",
+  "about": "Evergreen",
+  "at": "2026-12-26T07:35:06.309Z",
+  "note": "looks amazing. keep.",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:35:06.511406Z"
+ },
+ {
+  "id": "redrawn-bone",
+  "about": "Bone eater",
+  "at": "2026-12-26T07:35:18.772Z",
+  "note": "looks great!!!",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:35:19.056268Z"
+ },
+ {
+  "id": "redrawn-awakening",
+  "about": "Rude awakening",
+  "at": "2026-12-26T07:35:41.439Z",
+  "note": "head needs to be a bit higher but new version looks great",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:35:41.585626Z"
+ },
+ {
+  "id": "redrawn-zen",
+  "about": "Zen",
+  "at": "2026-12-26T07:36:24.749Z",
+  "note": "okay keep the camel legs lol, just take today's version, add camel tail, make the feet like a capybara's, and move the head forward ",
+  "pick": "Not yet",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:36:24.8732Z"
+ },
+ {
+  "id": "redrawn-unbreakable",
+  "about": "Unbreakable",
+  "at": "2026-12-26T07:36:37.294Z",
+  "note": "looks good! keep.",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:36:37.496076Z"
+ },
+ {
+  "id": "redrawn-phantom",
+  "about": "Phantom stripes",
+  "at": "2026-12-26T07:36:46.033Z",
+  "note": "ooh this is perfect",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:36:46.152707Z"
+ },
+ {
+  "id": "redrawn-juggernaut",
+  "about": "Juggernaut",
+  "at": "2026-12-26T07:37:07.043Z",
+  "note": "keep! but the rear tusk needs to be lowered a bit, bit too high",
+  "pick": "",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:37:07.901182Z"
+ },
+ {
+  "id": "redrawn-stampede",
+  "about": "Stampede",
+  "at": "2026-12-26T07:37:16.934Z",
+  "note": "keep!",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:37:17.165818Z"
+ },
+ {
+  "id": "redrawn-hogzilla",
+  "about": "Hogzilla",
+  "at": "2026-12-26T07:37:25.132Z",
+  "note": "keep!",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:37:25.313495Z"
+ },
+ {
+  "id": "redrawn-ninetails",
+  "about": "Nine tails",
+  "at": "2026-12-26T07:38:02.981Z",
+  "note": "neck needs a better blend when it hits the legs now, the transition from legs to neck to head is weird on the underside. still better than before, keep",
+  "pick": "Not yet",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:38:03.864898Z"
+ },
+ {
+  "id": "redrawn-highhorse",
+  "about": "High horse",
+  "at": "2026-12-26T07:38:13.355Z",
+  "note": "keep!",
+  "pick": "",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:38:14.206489Z"
+ },
+ {
+  "id": "redrawn-loudmouth",
+  "about": "Loudmouth",
+  "at": "2026-12-26T07:38:19.051Z",
+  "note": "keep!",
+  "pick": "",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:38:19.935078Z"
+ },
+ {
+  "id": "redrawn-dogwolf",
+  "about": "Dogwolf",
+  "at": "2026-12-26T07:38:37.085Z",
+  "note": "keep! but ears need a bit of an outline, not as sharp as before",
+  "pick": "",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:38:37.919432Z"
+ },
+ {
+  "id": "redrawn-stink",
+  "about": "Stink bomb",
+  "at": "2026-12-26T07:38:46.370Z",
+  "note": "good!",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:38:46.483005Z"
+ },
+ {
+  "id": "redrawn-undying",
+  "about": "Undying",
+  "at": "2026-12-26T07:39:12.108Z",
+  "note": "",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:39:12.247272Z"
+ },
+ {
+  "id": "redrawn-reaper",
+  "about": "Reaper",
+  "at": "2026-12-26T07:39:21.593Z",
+  "note": "",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:39:21.716435Z"
+ },
+ {
+  "id": "redrawn-devil",
+  "about": "Devil horns",
+  "at": "2026-12-26T07:39:26.098Z",
+  "note": "",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:39:26.209158Z"
+ },
+ {
+  "id": "redrawn-headbanger",
+  "about": "Headbanger",
+  "at": "2026-12-26T07:39:31.099Z",
+  "note": "",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:39:31.233415Z"
+ },
+ {
+  "id": "redrawn-eyes",
+  "about": "Dead eye",
+  "at": "2026-12-26T07:39:34.299Z",
+  "note": "",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:39:34.422931Z"
+ },
+ {
+  "id": "redrawn-ghost",
+  "about": "Ghost saber",
+  "at": "2026-12-26T07:39:57.838Z",
+  "note": "",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:39:57.950693Z"
+ },
+ {
+  "id": "again-fortress",
+  "about": "Fortress",
+  "at": "2026-12-26T07:47:28.696Z",
+  "note": "",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:47:28.929655Z"
+ },
+ {
+  "id": "pattern-idle",
+  "about": "Standing still",
+  "at": "2026-12-26T07:55:05.791Z",
+  "note": "the hooves look great, apply this fix to every animal with hooves if you haven't already. camel looks good. giant sloth still needs work, its toes have too much of an outline and it just doesn't look natural - the claws should look natural coming out of the toes and the toes should be blended into the foot.. mammoth head w bison looks good - tusks here look good, elephant tusks should be similar (but smaller obviously). wolf head with mammoth looks good. ",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T07:55:06.775361Z"
+ },
+ {
+  "id": "btn-crack-2",
+  "about": "Broken part",
+  "at": "2026-12-26T07:56:00.747Z",
+  "note": "good! let's add. ",
+  "pick": "Good",
+  "round": "buttons",
+  "updatedAt": "2026-12-26T07:56:00.876666Z"
+ },
+ {
+  "id": "btn-lab-low",
+  "about": "The lab’s five low buttons",
+  "at": "2026-12-26T07:59:40.660Z",
+  "note": "how does the player know whether they're doing the safe bet or the risky bet? this looks good and let's apply it, but after the union is made there should be an option between begin and discard, there should be something above which has 3 lights on and says '3 mutations left' and then counts down whenever you discard, final option should be between begin and 'choose a pure animal'.",
+  "pick": "",
+  "round": "buttons",
+  "updatedAt": "2026-12-26T07:59:40.936052Z"
+ },
+ {
+  "id": "making",
+  "about": "Making a creature",
+  "at": "2026-12-26T08:03:49.064Z",
+  "note": "animation looks amazing let's keep it",
+  "pick": "Good",
+  "round": "the lab",
+  "updatedAt": "2026-12-26T08:03:49.177593Z"
+ },
+ {
+  "id": "pattern-saw",
+  "about": "Saw teeth",
+  "at": "2026-12-26T08:06:27.457Z",
+  "note": "new saw teeth look good but should be a bit bigger",
+  "pick": "Good",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T08:06:28.270091Z"
+ },
+ {
+  "id": "making-choice",
+  "about": "Safe or risky",
+  "at": "2026-12-26T08:09:24.834Z",
+  "note": "safe's icon doesn't look enough like a heart. we also need to keep some parts of the previous build so the player could tell what parts they could pick and what parts they couldn't. also player should still get to pick choice of body and legs. consult my previous instructions on how the lab build should work, it's not what I said. ",
+  "pick": "Not yet",
+  "round": "the lab",
+  "updatedAt": "2026-12-26T08:09:25.638852Z"
+ },
+ {
+  "id": "making-luck",
+  "about": "Jackpot and snake eyes",
+  "at": "2026-12-26T08:09:54.570Z",
+  "note": "both jackpot and snake eyes animations are good. oh keep the vials!!! that's great. ",
+  "pick": "",
+  "round": "the lab",
+  "updatedAt": "2026-12-26T08:09:55.37055Z"
+ },
+ {
+  "id": "making-grade",
+  "about": "How well they suit",
+  "at": "2026-12-26T08:10:21.080Z",
+  "note": "animation here is great, keep",
+  "pick": "",
+  "round": "the lab",
+  "updatedAt": "2026-12-26T08:10:21.945919Z"
+ },
+ {
+  "id": "animal-arcticfox",
+  "about": "Arctic fox",
+  "at": "2026-12-26T08:11:09.503Z",
+  "note": "",
+  "pick": "",
+  "round": "new sprites",
+  "updatedAt": "2026-12-26T08:11:10.321024Z"
+ },
+ {
+  "id": "animal-hyena",
+  "about": "Hyena",
+  "at": "2026-12-26T08:13:03.446Z",
+  "note": "get rid of the back and forth, just have the animation be a neck grab and bite down",
+  "pick": "Good",
+  "round": "new sprites",
+  "updatedAt": "2026-12-26T08:13:03.567147Z"
+ },
+ {
+  "id": "newest-megatherium",
+  "about": "Giant sloth",
+  "at": "2026-12-26T08:50:52.947Z",
+  "note": "better, but make the fur texture extend to the feet as well. make sure giant claws has the same start animation and tell regardless of whether it's fully charged or not - this should apply to all signature moves.",
+  "pick": "Good",
+  "round": "newest sprites",
+  "updatedAt": "2026-12-26T08:50:53.796865Z"
+ },
+ {
+  "id": "redrawn2-fortress",
+  "about": "Fortress",
+  "at": "2026-12-26T08:52:25.543Z",
+  "note": "bro what did you do to the tusks, only two tusks. I meant that there should be the front tusk, the trunk, and the back tusk depth-wise. the viewer sees the front tusk in front of the trunk and the back tusk behind it. revert the added tusks to the previous iteration and work from there",
+  "pick": "Not yet",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T08:52:25.674283Z"
+ },
+ {
+  "id": "redrawn2-zen",
+  "about": "Zen",
+  "at": "2026-12-26T08:52:53.102Z",
+  "note": "the neck is too long now - keep the previous build and just make it so the head is in a more natural spot, move it to the right so it doesn't overlap with the humps.",
+  "pick": "Not yet",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T08:52:53.210487Z"
+ },
+ {
+  "id": "redrawn2-minotaur",
+  "about": "Minotaur",
+  "at": "2026-12-26T08:53:05.638Z",
+  "note": "this looks better! let's keep it for now.",
+  "pick": "",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T08:53:06.499775Z"
+ },
+ {
+  "id": "redrawn2-ego",
+  "about": "Big ego",
+  "at": "2026-12-26T08:53:43.149Z",
+  "note": "just keep the first iteration, the today one. i'll come back to this later",
+  "pick": "",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T08:53:44.012586Z"
+ },
+ {
+  "id": "redrawn2-blur",
+  "about": "Blur",
+  "at": "2026-12-26T08:54:13.446Z",
+  "note": "blur looks great, just blend the back feet into the legs better and apply the texture to the feet as well",
+  "pick": "",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T08:54:14.300947Z"
+ },
+ {
+  "id": "redrawn2-awakening",
+  "about": "Rude awakening",
+  "at": "2026-12-26T08:54:57.362Z",
+  "note": "revert the horns to today's version. keep everything else. ",
+  "pick": "",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T08:54:58.23215Z"
+ },
+ {
+  "id": "redrawn2-ninetails",
+  "about": "Nine tails",
+  "at": "2026-12-26T08:55:52.426Z",
+  "note": "neck still needs a better blend, it's too long right now. like the today version has no neck and this new one has a huge neck, find something in between. keep everything else about the new version though",
+  "pick": "Not yet",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T08:55:52.616823Z"
+ },
+ {
+  "id": "redrawn2-dogwolf",
+  "about": "Dogwolf",
+  "at": "2026-12-26T08:56:02.135Z",
+  "note": "looks great, let's keep it",
+  "pick": "",
+  "round": "patterns",
+  "updatedAt": "2026-12-26T08:56:02.943433Z"
+ },
+ {
+  "id": "arena-delta",
+  "about": "Boss arena, delta",
+  "at": "2026-12-26T08:57:34.863Z",
+  "note": "the giant sloth delta looks good but the claw marks extend past the cliff in two places, make sure the claw marks do not do that. get rid of the eyes in the cave for round two giant sloth since the boss is obviously already outside",
+  "pick": "Not yet",
+  "round": "the giant sloth’s arena",
+  "updatedAt": "2026-12-26T08:57:35.789166Z"
+ }
+]

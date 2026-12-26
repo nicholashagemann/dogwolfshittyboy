@@ -1,7 +1,7 @@
 // The first page lists what still waits for an answer, and nothing else. The last page lists every answer given.
 // Both are made from the one list in things.js, so a thing is never in two places.
 import { noteOf, onNotes } from './notes.js';
-import { answers, earlier, GROUPS, isJudged, THINGS, waits } from './things.js';
+import { answers, earlier, GROUPS, isJudged, pastNote, THINGS, waits } from './things.js';
 const PICTURES = import.meta.glob('./start/*.png', { eager: true, query: '?url', import: 'default' });
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
 const said = ({ pick, note }) => [pick && `${pick}.`, note.trim()].filter(Boolean).join(' ');
@@ -10,7 +10,7 @@ let listening = false, now = null;
 const live = fill => { fill(); now = fill; if (!listening) { listening = true; onNotes(() => now?.()); } };
 
 const card = thing => {
-  const done = thing.ids.filter(isJudged).length, last = thing.ids.map(earlier).map(id => id && noteOf(id)).find(note => note && (note.pick || note.note.trim()));
+  const done = thing.ids.filter(isJudged).length, last = thing.ids.map(earlier).map(id => id && pastNote(id)).find(note => note && (note.pick || note.note.trim()));
   return el('a', { href: thing.href, className: 'todo' },
     thing.picture ? el('img', { src: PICTURES[`./start/${thing.picture}.png`], alt: '' }) : [],
     el('div', {}, el('h4', { textContent: thing.name }), el('p', { textContent: thing.text }),

@@ -1,0 +1,30 @@
+// The game's own fight, twice: with the motions judged last (t3) and with the newest (t4).
+import * as L0 from '../t3/game/src/rules/creature.ts';
+import * as L1 from '../t3/game/src/rules/fight.ts';
+import * as L2 from '../t3/game/src/rules/game.ts';
+import * as L3 from '../t3/game/src/ui/beast.ts';
+import * as L4 from '../t3/game/src/ui/brush.ts';
+import * as L5 from '../t3/game/src/ui/camera.ts';
+import * as L6 from '../t3/game/src/ui/duel.ts';
+import * as L7 from '../t3/game/src/ui/effects.ts';
+import * as L8 from '../t3/game/src/ui/page.ts';
+import * as L9 from '../t3/game/src/ui/pen.ts';
+import * as L10 from '../t3/game/src/ui/playback.ts';
+import * as L11 from '../t3/game/src/ui/stack.ts';
+import * as L12 from '../t3/game/src/ui/view.ts';
+import * as N0 from '../t4/game/src/rules/creature.ts';
+import * as N1 from '../t4/game/src/rules/fight.ts';
+import * as N2 from '../t4/game/src/rules/game.ts';
+import * as N3 from '../t4/game/src/ui/beast.ts';
+import * as N4 from '../t4/game/src/ui/brush.ts';
+import * as N5 from '../t4/game/src/ui/camera.ts';
+import * as N6 from '../t4/game/src/ui/duel.ts';
+import * as N7 from '../t4/game/src/ui/effects.ts';
+import * as N8 from '../t4/game/src/ui/page.ts';
+import * as N9 from '../t4/game/src/ui/pen.ts';
+import * as N10 from '../t4/game/src/ui/playback.ts';
+import * as N11 from '../t4/game/src/ui/stack.ts';
+import * as N12 from '../t4/game/src/ui/view.ts';
+
+export const LIVE = { born: L0.born, moveOf: L0.moveOf, purebred: L0.purebred, fighter: L1.fighter, newGame: L2.newGame, paintBeast: L3.paintBeast, STAGE: L4.STAGE, dotsFor: L5.dotsFor, jolt: L5.jolt, fightPage: L6.fightPage, paintEffect: L7.paintEffect, paintLetters: L7.paintLetters, UNDECIDED: L8.UNDECIDED, Pen: L9.Pen, advance: L10.advance, show: L10.show, appearing: L11.appearing, Window: L12.Window };
+export const NEXT = { born: N0.born, moveOf: N0.moveOf, purebred: N0.purebred, fighter: N1.fighter, newGame: N2.newGame, paintBeast: N3.paintBeast, STAGE: N4.STAGE, dotsFor: N5.dotsFor, jolt: N5.jolt, fightPage: N6.fightPage, paintEffect: N7.paintEffect, paintLetters: N7.paintLetters, UNDECIDED: N8.UNDECIDED, Pen: N9.Pen, advance: N10.advance, show: N10.show, appearing: N11.appearing, Window: N12.Window };

@@ -1,0 +1,33 @@
+--- a/mutations.js
++++ b/mutations.js
+@@ -160,11 +160,11 @@
+     paint: ({ h, D, put, zx, zy, hex, tick }) => loop(2, i => { const t = (tick * .045 + i * .5) % 1, s = Math.max(.8, span(D)), [x, y] = h([D.fangs[0][0] - 3 - i * 6 * s, D.lipY + (i ? 7 : 10) * s]), Y = zy(y) + t * t * 34, c = hex(i ? '#74d84e' : '#c4f76c'); if (Y > GY + OY - 1) return; put(zx(x), Y, c); put(zx(x), Y + 1, c); put(zx(x) + 1, Y + 1, c); }),
+   },
+   saw: {
+-    data: D => (D.trunk ? D : { ...D, bare: 1, ajar: ajar(D), ...(D.tongue && { shut: 0 }) }), // the old teeth fall out, and the mouth never quite shuts over the new ones
++    data: D => (D.trunk ? D : { ...D, bare: 1, ajar: Math.min(D.tongue ? .2 : .42, ajar(D) + .09), ...(D.tongue && { shut: 0 }) }), // the old teeth fall out, and the mouth never quite shuts over the new ones
+     head: ({ out, h, j, D, g, poly, blank, spline, zx, zy }) => {
+       const nick = (to, x, y, n) => out.stamp(poly(blank(), [[x - 1, y + n * .55], [x + 1, y + n * .55], [x - .2, y + n]].map(to), 3), 'gore', { line: false });
+       if (D.trunk && D.tusks) { // no teeth to speak of, so the tusks grow the saw, all of a piece with the tusk
+-        for (const P of D.tusks) { const S = spline(P); const m = Math.floor(.12 * (S.length - 1)), gapped = Math.hypot(S[m * 5][0] - S[m * 4][0], S[m * 5][1] - S[m * 4][1]), big = clamp(gapped / 5.6, 1, 1.5); loop(6, i => { const q = S[Math.floor((.3 + i * .12) * (S.length - 1))], n = (5.4 - i * .4) * big, was = [out.t.slice(), out.r.slice()], T = (poly(blank(), [[q[0] - 2.2 * big, q[1]], [q[0] + 2.2 * big, q[1]], [q[0] + 1.4, q[1] + q[2] + n]].map(h), 5)); edged(out, T); for (let e = 0; e < T.length; e++) if (T[e] < 0 && out.ramps[was[1][e]] === 'bone') { out.t[e] = was[0][e]; out.r[e] = was[1][e]; } nick(h, q[0] + 1.2, q[1] + q[2] - 1, n); }); }
++        for (const P of D.tusks) { const S = spline(P); const m = Math.floor(.12 * (S.length - 1)), gapped = Math.hypot(S[m * 5][0] - S[m * 4][0], S[m * 5][1] - S[m * 4][1]), big = clamp(gapped / 4.6, 1.2, 1.8); loop(6, i => { const q = S[Math.floor((.3 + i * .12) * (S.length - 1))], n = (5.4 - i * .4) * big, was = [out.t.slice(), out.r.slice()], T = (poly(blank(), [[q[0] - 2.2 * big, q[1]], [q[0] + 2.2 * big, q[1]], [q[0] + 1.4, q[1] + q[2] + n]].map(h), 5)); edged(out, T); for (let e = 0; e < T.length; e++) if (T[e] < 0 && out.ramps[was[1][e]] === 'bone') { out.t[e] = was[0][e]; out.r[e] = was[1][e]; } nick(h, q[0] + 1.2, q[1] + q[2] - 1, n); }); }
+         return;
+       }
+       // Two rows of even points inside the mouth: the upper row hangs from behind the upper lip, the lower one stands behind the lower lip, half a tooth further back so they close like a saw.
+@@ -172,12 +172,12 @@
+       const M = out.ramp('mouth'), J = D.jaw, s = clamp(span(D), .8, 1.15), end = J.teeth[0][0], hole = poly(blank(), [h([2, D.lipY - 9]), h([D.fangs[0][0] + 2, D.lipY - 9]), j([end + 2, 4]), j([0, 4])], 1);
+       const gap = hole.map((v, i) => (v >= 0 && out.r[i] === M && out.t[i] >= 0 ? 1 : 0)), inside = T => T.map((v, i) => (gap[i] ? v : -1)), points = [];
+       const rim = (to, P, x, low) => { const [a, b] = across(P, x), way = low ? 1 : -1, y = low ? b : a; for (let v = -5; v < 7; v += .25) { const [X, Y] = to([x, y + v * way]); if (gap[Math.round(zy(Y)) * W + Math.round(zx(X))]) return y + v * way; } return y; }, xs = P => P.map(v => v[0]), row = (to, P, low, front, back, len, shift) => {
+-        const n = clamp(Math.round((front - back) / (slim ? 5 : 4.2)), slim ? 2 : 3, 6), w = (front - back) / n, T = blank(), way = low ? 1 : -1, at = x => rim(to, P, clamp(x, Math.min(...xs(P)) + .5, Math.max(...xs(P)) - .5), low);
+-        loop(n, i => { const a = front - (i + shift) * w, c = a - w, m = (a + c) / 2, y = at(m); points.push([m - .6, y + way * (len - i * .3) * s]); poly(T, [[a, y - way * 3], [a, y], [m - .6, y + way * (len - i * .3) * s], [c, y], [c, y - way * 3]].map(to), 5); }); return T; };
++        const n = clamp(Math.round((front - back) / (slim ? 5.6 : 5)), slim ? 2 : 3, 5), w = (front - back) / n, T = blank(), way = low ? 1 : -1, at = x => rim(to, P, clamp(x, Math.min(...xs(P)) + .5, Math.max(...xs(P)) - .5), low);
++        loop(n, i => { const a = front - (i + shift) * w, c = a - w, m = (a + c) / 2, y = at(m); points.push([m - .6, y + way * (len - i * .3) * s]); poly(T, [[a, y - way * 3], [a - w * .06, y], [m - .6, y + way * (len - i * .3) * s], [c + w * .1, y], [c, y - way * 3]].map(to), 5); }); return T; };
+       // Each point is rooted where the lip really ends, whatever a cross has drawn over it.
+       const front = D.lip[0][0] - .5, long = clamp(front - Math.min(...D.lip.map(v => v[0])), 9, 23), slim = long * (g.size || 1) < 15 && !D.tongue || g.cross === 'zen'; // a small mouth has room for one row of bigger points
+-      const lower = inside(row(j, J.p, false, end + 1, Math.max(end + 1 - long, 1), 4.4, .5)); points.length = 0; const upper = inside(row(h, D.shape, true, front, front - long, 5.6, 0));
+-      if (!slim) edged(out, lower, { line: false }); edged(out, upper, { line: false }); // the upper points stand in front
++      const lower = inside(row(j, J.p, false, end + 1, Math.max(end + 1 - long, 1), 5, .5)); points.length = 0; const upper = inside(row(h, D.shape, true, front, front - long, 7.4, 0));
++      if (!slim) { edged(out, lower, { line: false }); const near = i => upper[i] < 0 && lower[i] >= 0 && [i - 1, i + 1, i - W, i + W, i + W - 1, i + W + 1, i - W - 1, i - W + 1].some(n => upper[n] >= 0); for (let i = 0; i < upper.length; i++) if (near(i)) { out.t[i] = 0; out.r[i] = M; } } edged(out, upper, { line: false }); // the upper points stand in front
+       for (const [x, y] of slim ? points.slice(0, 1) : [points[0], points[2]]) out.stamp(poly(blank(), [[x - 1.6, y - 2.4], [x + 1.6, y - 2.4], [x + 1, y + 1], [x - 1, y + 1]].map(h), 3).map((v, i) => (upper[i] >= 0 ? v : -1)), 'gore', { line: false }); // the bite bleeds
+     },
+   },

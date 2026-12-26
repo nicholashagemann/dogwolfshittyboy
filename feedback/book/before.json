@@ -1,0 +1,294 @@
+{
+"animal-skunk": {
+"pick": "Good",
+"note": ""
+},
+"animal-irishelk": {
+"pick": "Not yet",
+"note": "great antlers needs to be a cooler animation, like have it toss the opponent in the air or something"
+},
+"animal-grizzly": {
+"pick": "Not yet",
+"note": "maul and claw windup looks the same. broken leg parts are too close together. "
+},
+"animal-cougar": {
+"pick": "Not yet",
+"note": "broken tail needs to fall all the way on the ground"
+},
+"animal-bighorn": {
+"pick": "Good",
+"note": "make sure windup for skull ram and kick are not too similar"
+},
+"animal-cat": {
+"pick": "Good",
+"note": "love the unique claw animation. I think the get hurt animation needs to be a bit more dramatic and a bit more visible. good otherwise"
+},
+"animal-dog": {
+"pick": "Good",
+"note": "the get hurt animation needs to be a bit more dramatic. "
+},
+"animal-horse": {
+"pick": "Good",
+"note": "horse's hair is a bit thin in the middle. body to neck blend could be a teensy bit better, there's a small pixel offset. overall very good though."
+},
+"animal-goat": {
+"pick": "Good",
+"note": ""
+},
+"animal-bull": {
+"pick": "Not yet",
+"note": "still has the rolling head issue with hook 'em and growl. also hooves should wrap all the way around the feet, not look like slip ons lol."
+},
+"animal-pig": {
+"pick": "Good",
+"note": "growl is good now! love the new texture on the face"
+},
+"animal-wolf": {
+"pick": "Good",
+"note": ""
+},
+"animal-moose": {
+"pick": "Not yet",
+"note": "head lowers a bit too much without a clear neck for the bite and the growl"
+},
+"animal-porcupine": {
+"pick": "Good",
+"note": "head goes too up and to the left during guard. this may be an issue with other animals too I usually don't fully check the guard animation"
+},
+"animal-opossum": {
+"pick": "Not yet",
+"note": "broken leg looks very weird! why does the leg move back? the stump is an improvement though"
+},
+"animal-boar": {
+"pick": "Not yet",
+"note": "head roll is bad for tusk rip. fine for bite. okay for growl. guard is fine. "
+},
+"special-stink": {
+"pick": "Good",
+"note": "looks GOOD!"
+},
+"special-dogwolf": {
+"pick": "Good",
+"note": "looks great"
+},
+"special-undying": {
+"pick": "Good",
+"note": "looks fantastic"
+},
+"special-bone": {
+"pick": "Not yet",
+"note": "love the design but it needs a touch up. the spots don't move as the creature does. the head needs to match the body better. I like the design of the eye but it looks weird as it is. let's keep the head being so large compared to the body though lol. I like the jaw (is that a bone jaw?) but let's make it look more like whatever it's supposed to be like. teeth should look more ferocious and coming out of the jaw not imposed on top of it. off to a great start but needs a lot of work"
+},
+"special-eyes": {
+"pick": "Good",
+"note": "pretty good! let's make the spots extend into the legs a bit and then fade, same with the tail (just a little bit). "
+},
+"special-minotaur": {
+"pick": "Not yet",
+"note": "okay this design has so much potential but it still has a long ways to go. first the horns should have depth and not both be on one side of the head. second the head needs some texture consistent with the body. the fists are okay. the nose ring needs to actually be attached to the nose (so not a full ring and actually touching the nose) also let's make the body not just the exact same as the giant ape but a hybrid. back legs are hooves. "
+},
+"special-reaper": {
+"pick": "Good",
+"note": "pretty good for now. I love how ridiculous the fat butt looks. "
+},
+"special-evergreen": {
+"pick": "Not yet",
+"note": "needs to be more of a hybrid body-wise, and the trees look bad the branches are just stacked on top, they should blend more and the trees should be BIGGER. bushes look okay but it needs to look more like hair would, so tapering off towards the head and the butt. strong start though."
+},
+"special-juggernaut": {
+"pick": "Good",
+"note": "pretty good but the ears (like the elephant) need a bit of work, they're not bad though, but the skin overall needs more consistent texture. also the trunk should have less of a border with the skin. we can keep the lava cracks or whatever though"
+},
+"special-devil": {
+"pick": "Good",
+"note": "on the fall two weird orangeish squares appear that shouldn't happen. overall great though"
+},
+"special-ego": {
+"pick": "Not yet",
+"note": "make the face the house cat face but scaled up to the lion. currently the mouth looks weird. and the ears don't look like they're attached to the head. this could also be improved for the wolf (and maybe other animals with ears like this? less of a sharp border, more blend). also give the body the house cat style lol, like the fur. I think the mane looks good but it seems like the head is kinda off center to the mane and the mane looks flat?"
+},
+"special-headbanger": {
+"pick": "Good",
+"note": "this looks good"
+},
+"special-highhorse": {
+"pick": "Good",
+"note": "absolutely hilarious. make the entire body one uniform thing, so it looks more like an animal and less like a cross, so something between horse skin and giraffe spots and I think it's ready. the monocle and hat is hilarious. maybe the tail could be a bit of a hybrid? "
+},
+"special-loudmouth": {
+"pick": "Good",
+"note": "should be punch not kick for the move. a great start but needs a lot more blending, come up with one skin to apply across the animal. body shape looks great though, just need to work on texture. give it the hippo's back legs. "
+},
+"special-ninetails": {
+"pick": "Good",
+"note": "a good start but it should look beautiful, right now the neck is just too short I think and is missing the texture from the rest of the fur. keep the legs as they are, they're great. "
+},
+"special-unbreakable": {
+"pick": "Not yet",
+"note": "a good start but there's like a scar or something on the head that looks weird and behind the forehead too. the head plate should look more like the other ones and have a better transition between the two. overall a strong start. make sure it has wombat features too. "
+},
+"special-hogzilla": {
+"pick": "Good",
+"note": "love the look, the head needs to meet the body a bit better, the movement is kinda weird. close though. also the face texture should at least kinda match the body texture. the head goes a bit too far down without a neck during the bite. head goes a bit too far up during body slam. overall it just needs a better neck."
+},
+"special-awakening": {
+"pick": "Not yet",
+"note": "not a bad start but make the front legs bear and decide on one texture to apply across the whole body. the horns look weird - find a way to have both the horns and the ears where the depth is correct. the horns look just flat and stacked on top of each other right now. love the eye though."
+},
+"special-stampede": {
+"pick": "Good",
+"note": "make the body more a hybrid between a warthog and bison but keep the bison fur. this one also has the hooves issue, just fix that globally. face looks great but horns could use a bit better depth? look flat. "
+},
+"animal-lynx": {
+"pick": "",
+"note": "vanish animation looks amazing. fur texture and spots should have a better transition into the face. also there's like one shoulder patch without any spots and it looks weird. spots also do not move with the body - another consistent issue. "
+},
+"animal-bison": {
+"pick": "Good",
+"note": ""
+},
+"animal-wombat": {
+"pick": "Good",
+"note": "body looks good but ears should have less of a border to where they touch the body."
+},
+"animal-smilodon": {
+"pick": "Good",
+"note": "left tooth on the saber looks like it's floating more than coming out of the mouth. decent depth on the teeth though. overall pretty good. "
+},
+"animal-tiger": {
+"pick": "Not yet",
+"note": "head needs fur texture. whiskers need to be clearer and show up against the stripes. overall pretty good. STRIPES DON\"T MOVE WITH THE BODY THOUGH WTF"
+},
+"animal-anteater": {
+"pick": "Good",
+"note": "this actually came out pretty well. ears should be in front of the fur. "
+},
+"special-blur": {
+"pick": "Good",
+"note": "make the bag legs rabbit legs and the front ones cheetah legs"
+},
+"special-phantom": {
+"pick": "Not yet",
+"note": "copy the stripe pattern of the tiger on the body and the zebra on the legs but keep the current glowing animation"
+},
+"special-zen": {
+"pick": "Not yet",
+"note": "head needs to be further forward by a lot. fix that and i'll see about the rest. also give it capybara legs instead lol and a camel tail. MOVE THE HEAD FORWARD. previous comments still apply. "
+},
+"special-fortress": {
+"pick": "Not yet",
+"note": "okay let's this: keep the current head design and the tail and the body, get rid of the weird thing behind the head, move the head forward and up (it looks sunk in), and then apply an armadillo texture to the entire body (with depth, as it would look on an armadillo). this one still needs a lot of work. I like that the trunk has the armadillo armor too."
+},
+"special-ghost": {
+"pick": "Good",
+"note": "almost done, spots on neck aren't visible enough"
+},
+"redrawn-ego": {
+"pick": "Not yet",
+"note": "previous version looks better, keep that. work on the cat's face a bit but the new one does not look good. also make it so the cat's face is centered in the mane"
+},
+"redrawn-fortress": {
+"pick": "Good",
+"note": "new version looks great! but make it so that one tusk is above the trunk and one below"
+},
+"redrawn-blurB": {
+"pick": "Good",
+"note": ""
+},
+"redrawn-blur": {
+"pick": "",
+"note": "this is the version to use - add claws to the back legs though"
+},
+"redrawn-minotaur": {
+"pick": "Not yet",
+"note": "new version is very good but face is too dissimilar to the previous one, the new face is too dissimilar to current art style. horns and everything else looks great though, a big improvement, let's work from this"
+},
+"redrawn-evergreen": {
+"pick": "Good",
+"note": "looks amazing. keep."
+},
+"redrawn-bone": {
+"pick": "Good",
+"note": "looks great!!!"
+},
+"redrawn-awakening": {
+"pick": "Good",
+"note": "head needs to be a bit higher but new version looks great"
+},
+"redrawn-zen": {
+"pick": "Not yet",
+"note": "okay keep the camel legs lol, just take today's version, add camel tail, make the feet like a capybara's, and move the head forward "
+},
+"redrawn-unbreakable": {
+"pick": "Good",
+"note": "looks good! keep."
+},
+"redrawn-phantom": {
+"pick": "Good",
+"note": "ooh this is perfect"
+},
+"redrawn-juggernaut": {
+"pick": "",
+"note": "keep! but the rear tusk needs to be lowered a bit, bit too high"
+},
+"redrawn-stampede": {
+"pick": "Good",
+"note": "keep!"
+},
+"redrawn-hogzilla": {
+"pick": "Good",
+"note": "keep!"
+},
+"redrawn-ninetails": {
+"pick": "Not yet",
+"note": "neck needs a better blend when it hits the legs now, the transition from legs to neck to head is weird on the underside. still better than before, keep"
+},
+"redrawn-highhorse": {
+"pick": "",
+"note": "keep!"
+},
+"redrawn-loudmouth": {
+"pick": "",
+"note": "keep!"
+},
+"redrawn-dogwolf": {
+"pick": "",
+"note": "keep! but ears need a bit of an outline, not as sharp as before"
+},
+"redrawn-stink": {
+"pick": "Good",
+"note": "good!"
+},
+"redrawn-undying": {
+"pick": "Good",
+"note": ""
+},
+"redrawn-reaper": {
+"pick": "Good",
+"note": ""
+},
+"redrawn-devil": {
+"pick": "Good",
+"note": ""
+},
+"redrawn-headbanger": {
+"pick": "Good",
+"note": ""
+},
+"redrawn-eyes": {
+"pick": "Good",
+"note": ""
+},
+"redrawn-ghost": {
+"pick": "Good",
+"note": ""
+},
+"again-fortress": {
+"pick": "Good",
+"note": ""
+},
+"animal-hyena": {
+"pick": "Good",
+"note": "get rid of the back and forth, just have the animation be a neck grab and bite down"
+}
+}

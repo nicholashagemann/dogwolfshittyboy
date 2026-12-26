@@ -1,0 +1,49 @@
+--- a/game/src/ui/specials.ts
++++ b/game/src/ui/specials.ts
+@@ -20,8 +20,8 @@
+ const ROARING: Change = { off: 10, dy: 5, tilt: 0.07, head: 0.04, hx: 13, hy: 3, jaw: 1, swell: 0.7, quake: 0.6 };
+ const BLOWN: Change = { tilt: -0.1, dy: 5, head: -0.36, hx: -6, tail: 0.9, shut: 1, jaw: 0.2, paw: [10, 0], far: [7, 0], rear: [-3, 0] }; // leans into it and slides
+ const CLAMPED: Change = { off: 82, dy: 5, tilt: 0.09, head: 0.16, hx: 7, hy: 6, paw: [12, 0], far: [9, 0], tail: 0.5 };
+-const TUGGED: Change = { ...CLAMPED, off: 76, tilt: -0.05, head: -0.02, hy: 0, hx: 2 };
+-const WRENCHED: Change = { ...CLAMPED, off: 84, dy: 7, tilt: 0.13, head: 0.52, hy: 12, hx: 9 };
++const GRIPPING: Change = { ...CLAMPED, jaw: 0.5 }; // teeth in, not yet through
++const THROAT: Change = { head: -0.5, hy: -5, hx: 2, jaw: 0.5 }; // whoever is held by the neck looks up
+ const HEAVED: Change = { tilt: -0.56, head: 0.22, hx: -5, hy: -4, paw: [25, -46], far: [22, -42], jaw: 0.3 };
+ const DROPPED: Change = { off: 74, dy: 7, tilt: 0.1, head: 0.26, hx: -7, hy: 5, paw: [26, -2], far: [23, 0], rear: [-5, 0] };
+ const DIVING: Change = { tilt: 1.1, head: 0.2, paw: [10, -6], far: [12, -4], rear: [-16, -8, 0.8], rearFar: [-13, -6, 0.8], tail: -0.8 };
+@@ -115,13 +115,13 @@
+   thunder: { gesture: 'howl', hit: 12,
+     keys: [[0, { ...INHALING, swell: 0.4, off: 0, glare: 1 }], [5, INHALING], [9, { ...INHALING, off: -13, tilt: -0.24, head: -0.55, swell: 1.5 }], [10, { ...INHALING, off: -13, tilt: -0.24, head: -0.55, swell: 1.5 }], [12, { ...ROARING, off: 20, swell: 1.3, quake: 1 }], ...shaking([13, 25], { ...ROARING, off: 22, swell: 1.3, quake: 1 }, { ...ROARING, off: 22, hx: 9, hy: 5, swell: 1, jaw: 0.86, quake: 1 }), [25, { ...ROARING, off: 18, jaw: 0.7 }], [31, {}]],
+     them: [[0, {}], [12, {}], [14, { ...BLOWN, off: -14 }], ...shaking([15, 25], { ...BLOWN, off: -23, dy: 7 }, { ...BLOWN, off: -25, dy: 8, head: -0.46, tail: 0.7 }), [25, { ...BLOWN, off: -25 }], [31, {}]] },
+-  // Easy pickings: gets its teeth in, braces its front feet and shakes until something cracks.
+-  worry: { gesture: 'bite', hit: 13,
+-    keys: [[0, { head: 0.3, hy: 16, hx: 5, jaw: 0.35, dy: 5, tilt: 0.07, tail: 0.4 }], [3, { off: -10, dy: 8, tilt: 0.06, head: 0.2, hy: 14, jaw: 0.85, tail: 0.5 }], [6, { ...CLAMPED, off: 70, dy: 1, jaw: 0.85 }], [7, CLAMPED], [8, CLAMPED], ...shaking([9, 13], TUGGED, WRENCHED), [13, { ...WRENCHED, quake: 0.5 }], [15, WRENCHED], [20, {}]],
+-    them: [[0, {}], [6, {}], [7, { off: 2, head: 0.1, jaw: 0.4 }], ...shaking([9, 13], { off: 5, tilt: 0.05, head: 0.2, jaw: 0.5 }, { off: -3, tilt: -0.04, head: -0.15, jaw: 0.6 }), [13, { dy: 9, tilt: 0.07, head: 0.4, jaw: 0.9 }], [15, { dy: 9, tilt: 0.07, head: 0.35, jaw: 0.7 }], [20, {}]] },
+-  savage: { gesture: 'bite', hit: 21,
+-    keys: [[0, { head: 0.3, hy: 16, hx: 5, jaw: 0.35, dy: 5, tilt: 0.07, tail: 0.4, glare: 1 }], [3, { off: -14, dy: 10, tilt: 0.06, head: 0.2, hy: 14, jaw: 0.95, tail: 0.6, glare: 1 }], [6, { ...CLAMPED, off: 70, dy: 1, jaw: 0.95 }], [7, CLAMPED], [9, CLAMPED], ...shaking([10, 19], TUGGED, WRENCHED), [19, { ...TUGGED, off: 76, tilt: -0.14, head: -0.12 }], [21, { ...WRENCHED, head: 0.8, hy: 18, dy: 9, quake: 1 }], [24, { ...WRENCHED, head: 0.8, hy: 18, dy: 9 }], [30, {}]],
+-    them: [[0, {}], [6, {}], [7, { off: 2, head: 0.1, jaw: 0.5, shut: 1 }], ...shaking([10, 19], { off: 8, tilt: 0.08, head: 0.25, jaw: 0.6 }, { off: -5, tilt: -0.07, head: -0.2, jaw: 0.8, paw: [5, -5] }), [19, { off: 7, tilt: 0.05, head: -0.1, jaw: 0.6 }], [21, { dy: 16, tilt: 0.12, head: 0.55, jaw: 1, shut: 1 }], [24, { dy: 15, tilt: 0.1, head: 0.5, jaw: 0.7, shut: 1 }], [30, {}]] },
++  // Easy pickings: gets its teeth into the neck, holds on without moving, and bites down once.
++  worry: { gesture: 'bite', hit: 11,
++    keys: [[0, { head: 0.3, hy: 13, hx: 1, jaw: 0.6, dy: 3, tilt: 0.2, tail: 0.65 }], [3, { off: -10, dy: 4, tilt: 0.17, head: 0.06, hy: 10, jaw: 0.9, tail: 0.65 }], [6, { ...CLAMPED, off: 70, dy: 1, jaw: 0.9 }], [7, GRIPPING], [10, GRIPPING], [11, { ...CLAMPED, quake: 0.5 }], [13, { ...CLAMPED, dy: 10 }], [15, { ...CLAMPED, dy: 10 }], [20, {}]],
++    them: [[0, {}], [6, {}], [7, THROAT], [10, THROAT], [11, { ...THROAT, jaw: 0.9 }], [13, { ...THROAT, dy: 6, tilt: 0.05, jaw: 0.8 }], [15, { ...THROAT, dy: 6, tilt: 0.05 }], [20, {}]] },
++  savage: { gesture: 'bite', hit: 16,
++    keys: [[0, { head: 0.3, hy: 13, hx: 1, jaw: 0.6, dy: 3, tilt: 0.2, tail: 0.65, glare: 1 }], [3, { off: -14, dy: 4, tilt: 0.17, head: 0.06, hy: 10, jaw: 0.95, tail: 0.6, glare: 1 }], [6, { ...CLAMPED, off: 70, dy: 1, jaw: 0.95 }], [7, GRIPPING], [12, { ...GRIPPING, glare: 1 }], [15, { ...GRIPPING, jaw: 0.8, glare: 1 }], [16, { ...CLAMPED, quake: 1 }], [19, { ...CLAMPED, dy: 15 }], [23, { ...CLAMPED, dy: 15 }], [30, {}]],
++    them: [[0, {}], [6, {}], [7, { ...THROAT, shut: 1 }], [9, THROAT], [15, THROAT], [16, { ...THROAT, jaw: 1, shut: 1 }], [19, { ...THROAT, dy: 11, tilt: 0.08, jaw: 1, shut: 1 }], [23, { ...THROAT, dy: 11, tilt: 0.08, jaw: 0.7, shut: 1 }], [30, {}]] },
+   // Neck swing: plants its feet, and the whole neck comes over like a hammer. At full charge it goes round once first.
+   flail: { gesture: 'slam', hit: 9,
+     keys: [[0, { ...neck(-8), dy: 3 }], [4, { ...neck(-62), dy: 6, off: -6, paw: [8, 0], rear: [-6, 0] }], [5, { ...neck(-66), dy: 6, off: -8, paw: [8, 0], rear: [-6, 0] }], [7, { ...neck(5), off: 40 }], [8, { ...neck(52), off: 66 }], [9, { ...neck(82), off: 80, dy: 5, tilt: 0.06 }], [11, { ...neck(98), off: 80, dy: 7, tilt: 0.07 }], [18, {}]] },
+--- a/game/src/ui/reach.ts
++++ b/game/src/ui/reach.ts
+@@ -37,10 +37,11 @@
+   return isOnTop(name) ? { ...at(0), low: top, high: top } : { ...at(front - 3 * size), low: middle * 0.6, high: middle * 1.4 };
+ };
+ const goalOn = (target: Gene, aim: Part, name: MotionName): Goal => {
+-  const { lip, skull, chest, rump, toes, shoulder, size } = pointsOf(target, {});
++  const { lip, skull, chest, rump, toes, shoulder, neck, nape, size } = pointsOf(target, {});
+   const [foot, shin] = [toes[0], shoulder[0]];
+   const [breast, back] = [chest[1], reachOf(target).spots.body[1] + 9 * size];
+   if (isOnTop(name)) return { ...at(chest[0] * -0.35), low: Math.max(back - 6 * size, breast + 6 * size), high: Math.max(back - 6 * size, breast + 6 * size) }; // it lands on the back, whatever it aims at
++  if (name === 'worry' || name === 'savage') return { ...at((neck[0] + nape[0]) / 2), low: Math.min(neck[1], nape[1]), high: Math.max(neck[1], nape[1]) }; // by the neck, whatever it aims at
+   if (aim === 'head') return { ...at((lip[0] + skull[0]) / 2), low: Math.min(lip[1], skull[1]), high: skull[1] + 6 * size };
+   if (aim === 'legs') return { ahead: shin, foot, shin, low: 4, high: breast * 0.5 };
+   if (aim === 'tail') return { ...at(rump[0] + 14 * size), low: rump[1] * 0.7, high: rump[1] };
