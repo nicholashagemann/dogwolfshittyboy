@@ -13,7 +13,7 @@ import { changesOf } from './tags.ts';
 
 // What is said over an animal's head, at the moment it happens. All of it is read from what the turn recorded, so it cannot drift from the rules.
 export type Tone = 'up' | 'down' | 'status' | 'guard' | 'dodge' | 'part' | 'focus' | 'charge' | 'over' | 'stand' | 'bleed';
-export type Letter = { readonly on: Side; readonly words: string; readonly tone: Tone; readonly part?: Part }; // part: if it is about one part, and not about all of the animal
+export type Letter = { readonly on: Side; readonly words: string; readonly tone: Tone; readonly part?: Part; readonly wide?: boolean }; // part: if it is about one part, and not about all of the animal. wide: too long for one side, so it has its row to itself
 type Of<Kind extends FightEvent['kind']> = Extract<FightEvent, { kind: Kind }>;
 
 const TAKES_HOLD: Readonly<Record<Status, string>> = { bleed: 'bleeding', poison: 'poisoned', stun: 'stunned', blind: 'blinded', fear: 'afraid', rage: 'enraged' };
@@ -97,6 +97,9 @@ export const lettersFor = (event: FightEvent, was: Fight, next: Fight | null): L
 };
 // Focus is spent before anyone moves.
 export const focusLetters = ({ you }: Fight): Letter[] => [{ on: 'you', tone: 'focus', words: perk(you.creature, 'blood focus') > 0 ? 'blood focus' : '-1 Focus' }];
+
+// Tried on a guard, focus does nothing (Nick's words).
+export const REFUSED: Letter = { on: 'you', tone: 'down', words: "Focus doesn't work on guard!", wide: true };
 
 const strikesOf = (events: readonly FightEvent[]): Of<'move'>[] => events.filter((event) => event.kind === 'move');
 const FRIGHT = { tone: 'charge', words: 'fear: -1 Charge' } as const;

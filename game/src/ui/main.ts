@@ -27,7 +27,7 @@ import { mealPage, pageFor, whoPage } from './pages.ts';
 import { aloud, Pen } from './pen.ts';
 import { tidy } from './players.ts';
 import { hear } from './heard.ts';
-import { advance, show } from './playback.ts';
+import { advance, playbackOf, show } from './playback.ts';
 import type { Playback } from './playback.ts';
 import { homeOf } from './home.ts';
 import { paintRemains } from './remains.ts';
@@ -81,7 +81,7 @@ const play = (action: Action): void => {
   Object.assign(app, { records: tally(app.records, before, app.game), pool: poolAfter(app.pool, app.game) });
   app.saved = { ...app.saved, picks: [...app.saved.picks, index] };
   app.choice = afresh({ ...choice, aim: aimAfter(before.scene, app.game.scene, choice.aim), focus: false, compare: false }, app.game.scene);
-  app.playback = app.game.events.length > 0 ? { game: before, events: app.game.events, t: 0, focused: action.do === 'turn' && action.plan.focus } : null;
+  app.playback = playbackOf(before, app.game, action, choice);
   app.effects = []; // whatever the last turn still had to say
   app.meal = mealAfter(before, app.game, action, app.dots);
   if (action.do === 'mutate') say('mutate');

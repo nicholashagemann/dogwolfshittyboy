@@ -13,10 +13,10 @@ import { endLetters, focusLetters, lettersFor } from '../src/ui/letters.ts';
 import type { Letter } from '../src/ui/letters.ts';
 import { UNDECIDED } from '../src/ui/page.ts';
 import { pageFor } from '../src/ui/pages.ts';
-import { advance } from '../src/ui/playback.ts';
-import type { Playback } from '../src/ui/playback.ts';
-import { appearing, rowsOf, stack } from '../src/ui/stack.ts';
+import { playbackOf } from '../src/ui/playback.ts';
+import { rowsOf, stack } from '../src/ui/stack.ts';
 import { at, check, hunting, landed, SEEDS } from './arena.ts';
+import { play, wordsIn } from './turns.ts';
 import type { Setup } from './arena.ts';
 
 // Everything one turn says, in order.
@@ -148,21 +148,6 @@ check('a minotaur spends blood, everyone else spends focus', () => {
   assert.deepEqual(focusLetters(fight).map(({ words }) => words), ['-1 Focus']);
 });
 
-// A whole turn as the screen plays it, with everything that hangs in the air at each step.
-const play = (before: Game, after: Game, focused: boolean, dots = 3): Effect[][] => {
-  const steps: Effect[][] = [];
-  let effects: Effect[] = [];
-  let playing: Playback | null = { game: before, events: after.events, t: 0, focused };
-  while (playing !== null) {
-    effects = effects.map((effect) => ({ ...effect, life: effect.life - 1 })).filter(({ life }) => life > 0);
-    const frame = advance(playing);
-    effects = appearing(effects, { ...frame, playing, game: after, dots });
-    steps.push(effects);
-    playing = frame.playback;
-  }
-  return steps;
-};
-const wordsIn = (effects: readonly Effect[]): string[] => effects.flatMap((effect) => (effect.kind === 'said' ? [effect.words] : []));
 check('focus is spent at the first step, and what happens at the end of the turn is still there when you may choose again', () => {
   const game = { ...hunting(1, 'dog'), seed: 3 };
   at(game, 'fight').fight.you.status.fear = 1;
@@ -183,14 +168,15 @@ check('when you leave a fight, none of its words hang over the next page', () =>
   }
 });
 
-// No two things that can be read on the same animal share a row, and nobody's words cross to the other side.
+// No two things that can be read on the same animal share a row, and nobody's words cross to the other side, unless they have the whole row to themselves.
+const isWide = (effect: Effect): boolean => effect.kind === 'said' && effect.wide === true;
 const clash = (effects: readonly Effect[], zoom: number): string | null => {
   for (const side of ['you', 'foe'] as const) {
-    const rows = effects.flatMap((effect) => ('on' in effect && effect.on === side ? [rowsOf(effect, zoom)] : [])).filter((row) => row !== null).toSorted(([a], [b]) => a - b);
+    const rows = effects.flatMap((effect) => ('on' in effect && (effect.on === side || isWide(effect)) ? [rowsOf(effect, zoom)] : [])).filter((row) => row !== null).toSorted(([a], [b]) => a - b);
     if (rows.some(([top], i) => top < (rows[i - 1]?.[1] ?? -Infinity) - 0.01)) return `${side}: ${JSON.stringify(effects)}`;
     if (rows.some(([top, bottom]) => top < 48 || bottom > 214)) return `${side} leaves the screen: ${JSON.stringify(rows)}`;
   }
-  const [mine, theirs] = (['you', 'foe'] as const).map((side) => effects.flatMap((effect) => (effect.kind === 'said' && effect.on === side ? [effect.span] : []))[0]);
+  const [mine, theirs] = (['you', 'foe'] as const).map((side) => effects.flatMap((effect) => (effect.kind === 'said' && effect.on === side && !isWide(effect) ? [effect.span] : []))[0]);
   return mine !== undefined && theirs !== undefined && mine[1] >= theirs[0] ? 'the sides overlap' : null;
 };
 // One fight, a different choice each turn, and everything in the air at each step of it.
@@ -203,7 +189,9 @@ const wholeFight = (seed: number, id: SpeciesId): { readonly effects: Effect[]; 
     const action = turns[(seed * 7 + i * 13) % turns.length];
     assert.ok(action !== undefined);
     const after = act(game, action);
-    steps.push(...play(game, after, action.plan.focus).map((effects) => ({ effects, zoom })));
+    const playing = playbackOf(game, after, action, { focus: action.plan.focus || action.plan.move === 'guard' }); // and tries focus on every guard
+    assert.ok(playing !== null);
+    steps.push(...play(game, after, playing).map((effects) => ({ effects, zoom })));
     game = after;
   }
   return steps;
@@ -212,6 +200,7 @@ check('through hundreds of real turns no letters cover each other or a damage nu
   const steps = STARTERS.flatMap((id) => SEEDS.slice(0, 25).flatMap((seed) => wholeFight(seed, id)));
   for (const { effects, zoom } of steps) assert.equal(clash(effects, zoom), null);
   assert.ok(steps.filter(({ effects }) => wordsIn(effects).length > 1).length > 1000);
+  assert.ok(steps.some(({ effects }) => effects.some(isWide)));
 });
 check('many letters at once each get a row, also over a giant', () => {
   const { fight } = at(hunting(1, 'dog'), 'fight');

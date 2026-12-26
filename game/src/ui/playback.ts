@@ -1,5 +1,5 @@
 import type { Fight, FightEvent, Side } from '../rules/fight.ts';
-import type { Game } from '../rules/game.ts';
+import type { Action, Game } from '../rules/game.ts';
 import { livesOf } from '../rules/lives.ts';
 import { WORLD } from '../places/plot.ts';
 import { standFor } from './camera.ts';
@@ -15,12 +15,18 @@ import { lengthOf, motion } from './motions.ts';
 import type { MotionName } from './motions.ts';
 import { anchorOf, BURST, burstsFor, fearAfter } from './moods.ts';
 import type { Burst } from './moods.ts';
-import type { Showing } from './page.ts';
+import type { Choice, Showing } from './page.ts';
 import { answerAt, FLINCH } from './reaction.ts';
 
 // Playing back a turn. `game` is what the screen shows: it catches up with each event as that event lands.
-export type Playback = { readonly game: Game; readonly events: readonly FightEvent[]; readonly t: number; readonly focused?: boolean; readonly shed?: Side | null }; // focused: you spent focus on this turn, which shows when it begins
+export type Playback = { readonly game: Game; readonly events: readonly FightEvent[]; readonly t: number; readonly focused?: boolean; readonly refused?: boolean; readonly shed?: Side | null }; // focused: you spent focus on this turn, refused: you tried to on a guard. Both show when it begins
 export type Frame = { readonly playback: Playback | null; readonly landed: FightEvent | null; readonly shake: number }; // shake: how hard what landed shakes the screen
+
+// What a step of the game leaves to be played, if anything happened in it.
+export const playbackOf = (before: Game, after: Game, action: Action, { focus }: Pick<Choice, 'focus'>): Playback | null => {
+  const plan = action.do === 'turn' ? action.plan : null;
+  return after.events.length === 0 ? null : { game: before, events: after.events, t: 0, focused: plan?.focus === true, refused: focus && plan?.move === 'guard' };
+};
 
 const NOTE = 9; // frames spent on anything that is not an attack
 const PAUSE = 5;

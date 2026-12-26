@@ -4,7 +4,7 @@ import { WORLD } from '../places/plot.ts';
 import { FIELD, standFor, toScreen, zoomFor } from './camera.ts';
 import { INSIDE, SAID, STAND } from './effects.ts';
 import type { Effect } from './effects.ts';
-import { endLetters, focusLetters, lettersFor, partLetters } from './letters.ts';
+import { endLetters, focusLetters, lettersFor, partLetters, REFUSED } from './letters.ts';
 import type { Letter } from './letters.ts';
 import { backed, FACING, middleOf, partEffects, raised, spotOn } from './blow.ts';
 import { effectsOf, fightIn, lastEffects } from './playback.ts';
@@ -27,7 +27,7 @@ export const rowsOf = (effect: Effect, zoom: number): Rows | null => {
 // First over the animal, then higher and higher, and under it when there is no more room above.
 const tallOf = (tone: Letter['tone']): number => (tone === 'stand' ? HEIGHT.stand : HEIGHT.plain);
 const rowsOn = (effects: readonly Effect[], side: Side, zoom: number): Rows[] =>
-  effects.flatMap((effect) => ('on' in effect && effect.on === side ? [rowsOf(effect, zoom)] : [])).filter((rows) => rows !== null);
+  effects.flatMap((effect) => ('on' in effect && (effect.on === side || (effect.kind === 'said' && effect.wide === true)) ? [rowsOf(effect, zoom)] : [])).filter((rows) => rows !== null);
 const freeRow = (over: number, height: number, taken: readonly Rows[]): number => {
   const start = Math.max(CEILING, over);
   const above = Array.from({ length: Math.floor((start - CEILING) / ROW) + 1 }, (_, i) => start - i * ROW);
@@ -56,14 +56,14 @@ export const stack = (effects: readonly Effect[], letters: readonly Letter[], fi
   const sides = sidesOf(fight, zoom);
   const stand = standFor(fight);
   const all = [...effects];
-  for (const { on, words, tone, part } of letters) {
+  for (const { on, words, tone, part, wide = false } of letters) {
     const { back, up } = over[on] ?? { back: 0, up: 0 };
     const [them, d] = [stand[on], FACING[on]];
     const [x, head] = toScreen([(part === undefined ? middleOf(them, d) : spotOn(them, d, part).x) - d * back, spotOn(them, d, 'head').y - up], zoom);
     const [, crown] = toScreen([0, WORLD.floor - them.reach.top * them.growth - up], zoom);
     const height = tallOf(tone);
     const y = freeRow(Math.min(head - 34 / zoom + HEIGHT.plain, crown - 1) - height, height, rowsOn(all, on, zoom));
-    all.push({ kind: 'said', on, words, tone, x, y, span: sides[on], life: tone === 'stand' ? STAND : SAID });
+    all.push({ kind: 'said', on, words, tone, x, y, wide, span: wide ? [sides.you[0], sides.foe[1]] : sides[on], life: tone === 'stand' ? STAND : SAID });
   }
   return all;
 };
@@ -82,6 +82,7 @@ const overIn = (landed: FightEvent): Over => {
   return { [landed.by === 'you' ? 'foe' : 'you']: { back: backed(landed, standFor(landed.after)), up: raised(landed) } };
 };
 
+const firstLetters = ({ focused = false, refused = false }: Playback, was: Fight): Letter[] => [...(focused ? focusLetters(was) : []), ...(refused ? [REFUSED] : [])];
 // Everything that appears at this step of a turn, on top of what is still there.
 type Moment = Omit<Frame, 'shake'> & { readonly playing: Playback; readonly game: Game; readonly dots: number }; // game: how it stands once the turn is over
 export const appearing = (effects: readonly Effect[], moment: Moment): Effect[] => {
@@ -90,7 +91,7 @@ export const appearing = (effects: readonly Effect[], moment: Moment): Effect[] 
   const end = fightIn(game);
   if (was === null) return [...effects];
   const zoom = zoomFor(standFor(was), dots);
-  const begun = playing.focused === true && playing.t === 0 ? stack(effects, focusLetters(was), was, zoom) : [...effects];
+  const begun = playing.t === 0 ? stack(effects, firstLetters(playing, was), was, zoom) : [...effects];
   const shown = landed === null ? partHit(begun, moment, was, zoom) : stack(makeRoom([...begun, ...effectsOf(landed, was)], zoom), lettersFor(landed, was, playing.events[1]?.after ?? end), was, zoom, overIn(landed));
   if (playback !== null) return shown;
   return end === null ? [] : stack([...shown, ...lastEffects(game)], endLetters(game), end, zoom); // the fight is over: nothing of it hangs over the next page

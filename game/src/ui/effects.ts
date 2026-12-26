@@ -16,7 +16,7 @@ export type Effect =
   | (Spot & { readonly kind: Mark | 'spark' | 'dust' | 'whiff' | 'crack'; readonly life: number })
   | { readonly kind: 'mood'; readonly status: Status; readonly x: number; readonly y: number; readonly life: number }
   | (Words & { readonly kind: 'number' })
-  | (Words & { readonly kind: 'said'; readonly tone: Tone; readonly span: readonly [from: number, to: number] }); // this one is placed on the screen, not in the world
+  | (Words & { readonly kind: 'said'; readonly wide?: boolean; readonly tone: Tone; readonly span: readonly [from: number, to: number] }); // this one is placed on the screen, not in the world
 export const LIFE: Readonly<Record<Mark | 'whiff' | 'crack', number>> = { crack: 18, whiff: 5, claw: 7, slam: 8, howl: 11, guard: 10 };
 type Rects = Pick<Brush, 'rect'>;
 
