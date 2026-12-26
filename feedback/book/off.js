@@ -7,5 +7,7 @@ export const OFF = {
   hurt: [['zebra', 'shut eye is lost in the stripes'], ['anteater', 'tiny eye, mouth barely open'], ['irishelk', 'eye too small, tight against the antler'], ['mammoth', 'loose teeth, no mouth'], ['elephant', 'loose teeth, no mouth']],
   legs: [['armadillo', 'bones almost touch'], ['snowleopard', 'hardly any bone on the upper part'], ['honeybadger', 'gap still short']],
   stuck: [['longhorn', 'teeth are a grey clump']],
+  saw: [['spidermonkey', 'mouth too small: only one or two points show'], ['hare', 'looks like buck teeth, not a saw'], ['anteater', 'only a thin row of points']],
+  idle: [['mammoth', 'ready to kick: the toenails float on the wool']],
   crosses: [['stampede', 'the ghosts\' faces are still hidden behind its hump'], ['stink', 'its raised claws have no toes'], ['fortress', 'the tusks hide most of its open mouth']],
 };

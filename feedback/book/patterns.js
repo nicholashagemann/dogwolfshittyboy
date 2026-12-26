@@ -7,6 +7,7 @@ import * as E1 from '../t1/prototype5/beast.js';
 import { maim as maim1 } from '../t1/prototype5/gore.js';
 import { hybrid as cross1, MIXED as M1 } from '../t1/prototype5/hybrid.js';
 import { dress as dress1 } from '../t1/prototype5/looks.js';
+import { mutate as mutate1 } from '../t1/prototype5/mutations.js';
 import * as NEXT from '../t2/game/src/rules/creature.ts';
 import { poseFor as poseNew } from '../t2/game/src/ui/motion.ts';
 import { lengthOf as longNew, motionOf as newOf } from '../t2/game/src/ui/motions.ts';
@@ -15,6 +16,7 @@ import * as E2 from '../t2/prototype5/beast.js';
 import { maim as maim2 } from '../t2/prototype5/gore.js';
 import { hybrid as cross2, MIXED as M2 } from '../t2/prototype5/hybrid.js';
 import { dress as dress2 } from '../t2/prototype5/looks.js';
+import { mutate as mutate2 } from '../t2/prototype5/mutations.js';
 import { AREA_IDS, area, species, STARTERS } from '../t1/game/src/rules/species.ts';
 import { keep, kept } from './kept.js';
 import { ask } from './notes.js';
@@ -24,8 +26,8 @@ import { how } from './stage.ts';
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
 const title = text => text.charAt(0).toUpperCase() + text.slice(1), nice = id => title(species(id).name);
 const SIDES = [
-  { name: 'Today', C: TODAY, pose: poseToday, motionOf: todayOf, lengthOf: longToday, answer: answerToday, E: E1, maim: maim1, cross: cross1, mixed: M1, dress: dress1 },
-  { name: 'New', C: NEXT, pose: poseNew, motionOf: newOf, lengthOf: longNew, answer: answerNew, E: E2, maim: maim2, cross: cross2, mixed: M2, dress: dress2 },
+  { name: 'Today', C: TODAY, pose: poseToday, motionOf: todayOf, lengthOf: longToday, answer: answerToday, E: E1, maim: maim1, cross: cross1, mixed: M1, dress: dress1, mutate: mutate1 },
+  { name: 'New', C: NEXT, pose: poseNew, motionOf: newOf, lengthOf: longNew, answer: answerNew, E: E2, maim: maim2, cross: cross2, mixed: M2, dress: dress2, mutate: mutate2 },
 ];
 const EVERYONE = [...STARTERS, ...AREA_IDS.flatMap(id => [...area(id).prey, area(id).boss])];
 // picks: the animals named in the notes first, then some others. plays: what they do, in turn.
@@ -38,6 +40,9 @@ export const PAGES = {
   hurt: { name: 'Getting hurt', picks: ['dog', 'cat', 'wolf', 'capybara', 'horse', 'grizzly', 'elephant'], plays: ['hurt'] },
   legs: { name: 'Broken leg', picks: ['opossum', 'grizzly', 'dog', 'horse', 'rhino', 'lion', 'giraffe'], plays: ['call', 'bite'], broken: true },
   stuck: { name: 'Teeth, ears, tails', picks: ['smilodon', 'boar', 'anteater', 'wombat', 'elephant', 'goat', 'mammoth'], plays: ['bite', 'call'] },
+  idle: { name: 'Standing still', picks: ['mammoth', 'elephant', 'bison', 'muskox', 'camel', 'megatherium', 'mammothbison', 'wolfmammoth', 'fortress'], plays: ['hold-special', 'wait', 'tired', 'hold-bite', 'hold-body'], only: true },
+  ears: { name: 'Elephant and mammoth ears', picks: ['elephant', 'mammoth', 'juggernaut', 'elewolf', 'mammothlion'], plays: ['call', 'bite', 'guarded', 'hurt', 'special'], close: true, wider: 1.45, only: true },
+  saw: { name: 'Saw teeth', picks: ['dog', 'wolf', 'grizzly', 'horse', 'hippo', 'giraffe', 'gorilla', 'elephant'], plays: ['bite', 'call', 'hurt'], close: true, mutation: 'saw' }, // a mutation: on every animal and on the special crosses
   crosses: { name: 'Special crosses', plays: ['special', 'bite', 'leg', 'call', 'guarded', 'hurt'], each: true },
 };
 // look: head, body, legs and tail; what stands in the game today when there are more versions of it
@@ -48,6 +53,7 @@ const CROSSES = {
   ninetails: ['Nine tails', 'arcticfox.arcticfox.spidermonkey.spidermonkey'], highhorse: ['High horse', 'horse.giraffe.giraffe.horse'], loudmouth: ['Loudmouth', 'gorilla.hippo.hippo.gorilla'], dogwolf: ['Dogwolf', 'dog.wolf.dog.wolf'], stink: ['Stink bomb', 'skunk.porcupine.porcupine.skunk'], undying: ['Undying', 'opossum.wolverine.wolverine.opossum'], reaper: ['Reaper', 'anteater.megatherium.megatherium.anteater'], devil: ['Devil horns', 'goat.goat.sable.sable'], headbanger: ['Headbanger', 'bighorn.bighorn.muskox.muskox'],
   eyes: ['Dead eye', 'lynx.lynx.cougar.cougar'], ghost: ['Ghost saber', 'smilodon.snowleopard.smilodon.snowleopard'],
 };
+const MIXES = { elewolf: ['Elephant head, wolf', 'elephant.wolf.wolf.wolf'], mammothlion: ['Mammoth head, lion', 'mammoth.lion.lion.lion'], mammothbison: ['Mammoth head, bison', 'mammoth.bison.bison.bison'], wolfmammoth: ['Wolf head, mammoth', 'wolf.mammoth.mammoth.wolf'] }; // plain crosses, for a head on another body
 const LEGS = { loudmouth: 'gorilla', zen: 'capybara', blurB: 'hare' }; // new legs, so a new leg attack
 const HELD = 12, REST = 8, GROUND = '#8ea590';
 const inside = stance => ({ ...stance, off: Math.max(-24, Math.min(24, stance.off * .35)), rise: Math.min(60, stance.rise ?? 0) }); // it stays in the picture
@@ -55,30 +61,33 @@ const inside = stance => ({ ...stance, off: Math.max(-24, Math.min(24, stance.of
 export const patterns = (main, hash) => {
   const [asked, who] = (hash ?? '').split('-');
   const key = asked in PAGES ? asked : kept.pattern in PAGES ? kept.pattern : 'faces', page = PAGES[key]; keep({ pattern: key });
-  const names = page.each ? Object.fromEntries(Object.entries(CROSSES).map(([id, [name]]) => [id, name])) : Object.fromEntries(EVERYONE.map(id => [id, nice(id)])), picks = page.picks ?? Object.keys(CROSSES), off = OFF[key] ?? [];
+  const names = page.each ? Object.fromEntries(Object.entries(CROSSES).map(([id, [name]]) => [id, name])) : Object.fromEntries([...EVERYONE.map(id => [id, nice(id)]), ...(page.mutation || page.only ? Object.entries({ ...CROSSES, ...MIXES }).map(([id, [name]]) => [id, name]) : [])].filter(([id]) => !page.only || page.picks.includes(id))), picks = page.picks ?? Object.keys(CROSSES), off = OFF[key] ?? [];
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), part = document.createElement('canvas'), chosen = `pattern-${key}`;
   let broken = Boolean(page.broken), id = names[who] ? who : names[kept[chosen]] ? kept[chosen] : picks[0], cells = [], turn = 0, t = 0, tick = 0, room = [0, 0, 1, 1], still = calm.matches;
   const tabs = el('div', { className: 'fixtabs', role: 'navigation' }, Object.entries(PAGES).map(([each, { name }]) => { const a = el('a', { href: `#patterns-${each}`, textContent: name }); if (each === key) a.setAttribute('aria-current', 'page'); return a; })); tabs.setAttribute('aria-label', 'Patterns');
   const row = el('div', { className: 'fixrow' }), pair = el('div', { className: 'fixpair' }), foot = el('div', { className: 'fixfoot' }), left = el('div', { className: 'stilloff' });
 
   const cellOf = side => {
-    const { C, E, name } = side, look = page.each ? (name === 'Today' ? CROSSES[id][2] ?? id : id) : null, [head, body, legs, tail] = look ? CROSSES[id][1].split('.') : [id, id, id, id];
-    const plain = side.cross({ head, body, legs, tail }, look ? 0 : side.mixed), whole = look ? side.dress(plain, look) : plain, gene = broken ? side.maim(whole, ['legs']) : whole;
-    const own = C.born(look ? { ...C.purebred(body), head, body, legs: (name === 'New' && LEGS[look]) || legs, tail, bite: head, call: head } : C.purebred(id)), canvas = el('canvas'); canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', `${names[id]}, ${name.toLowerCase()}`);
+    const { C, E, name } = side, look = id in CROSSES ? (name === 'Today' ? CROSSES[id][2] ?? id : id) : null, mixed = Boolean(look) || id in MIXES, [head, body, legs, tail] = mixed ? (CROSSES[id] ?? MIXES[id])[1].split('.') : [id, id, id, id];
+    const plain = side.cross({ head, body, legs, tail }, look ? 0 : side.mixed), whole = look ? side.dress(plain, look) : plain, worn = page.mutation ? side.mutate(whole, [page.mutation]) : whole, gene = broken ? side.maim(worn, ['legs']) : worn;
+    const own = C.born(mixed ? { ...C.purebred(body), head, body, legs: (name === 'New' && LEGS[look]) || legs, tail, bite: head, call: head } : C.purebred(id)), canvas = el('canvas'); canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', `${names[id]}, ${name.toLowerCase()}`);
     const plays = page.plays.map(kind => {
       if (kind === 'guarded' || kind === 'hurt') { // what the game itself makes of a blow, from its first frame on
         const { keys, kind: doing } = side.answer({ kind: 'move', by: 'you', id: 'bite', move: C.moveOf(own, 'bite'), aim: 'body', result: kind === 'hurt' ? 'hit' : 'guarded', critical: false, full: false, damage: kind === 'hurt' ? .3 : 0 }, 'bite', gene), first = keys[0][0];
         return { long: keys.at(-1)[0] - first, at: n => ({ kind: doing, keys, t: first + n }) };
       }
+      if (kind === 'wait' || kind === 'tired') return { long: 26, hp: kind === 'tired' ? .2 : 1, at: () => ({ kind: 'waiting' }) };
+      const hold = kind.startsWith('hold-'); if (hold) kind = kind.slice(5); // between two turns an animal stands in the first pose of what it will do next
       let motion; try { motion = side.motionOf(own, kind); } catch { motion = side.motionOf(own, 'bite'); }
+      if (hold) { const doing = { kind: 'threatening', motion }; return { long: 22, threat: doing, at: () => doing }; }
       return { long: side.lengthOf(motion), threat: { kind: 'threatening', motion }, at: n => ({ kind: 'acting', motion, t: n }) };
     });
     return { ...side, gene, canvas, plays, figure: el('figure', {}, canvas, el('figcaption', { textContent: name })) };
   };
-  const stanceOf = (cell, play, at) => { const { long, threat, at: acting } = play; return inside(cell.pose(at < HELD ? threat ?? { kind: 'waiting' } : at < HELD + long ? acting(at - HELD) : { kind: 'waiting' }, 1, tick, 0)); };
+  const stanceOf = (cell, play, at) => { const { long, threat, at: acting } = play; return inside(cell.pose(at < HELD ? threat ?? { kind: 'waiting' } : at < HELD + long ? acting(at - HELD) : { kind: 'waiting' }, play.hp ?? 1, tick, 0)); };
   const seen = (E, px, into, up, aside) => { new Uint32Array(px.buffer, px.byteOffset, E.W * E.H).forEach((dot, i) => { if (!dot) return; const y = (i - i % E.W) / E.W - E.GY - up, x = i % E.W - E.GX + aside; into[0] = Math.min(into[0], x); into[1] = Math.min(into[1], y); into[2] = Math.max(into[2], x); into[3] = Math.max(into[3], y); }); };
   const measure = () => { // one room for both, so they stay the same size
-    if (page.close) { const { E, gene } = cells[1], out = {}; E.draw(gene, { out }); const [x, y] = out.head, s = 30 * (gene.size || 1) * E.FINE; room = [x - E.GX - s * 1.15, y - E.GY - s * .75, x - E.GX + s * 1.5, y - E.GY + s * 1.15]; return; }
+    if (page.close) { const { E, gene } = cells[1], out = {}; E.draw(gene, { out }); const [x, y] = out.head, s = 30 * (gene.size || 1) * E.FINE * (page.wider ?? 1); room = [x - E.GX - s * 1.15, y - E.GY - s * .75, x - E.GX + s * 1.5, y - E.GY + s * 1.15]; return; }
     const into = [0, 0, 0, 0]; for (const cell of cells) for (const play of cell.plays) for (const at of [0, HELD + Math.round(play.long * .35), HELD + Math.round(play.long * .6)]) { const stance = stanceOf(cell, play, at); seen(cell.E, cell.E.draw(cell.gene, stance), into, stance.rise, stance.off); } room = into;
   };
   const paint = cell => {
@@ -96,7 +105,7 @@ export const patterns = (main, hash) => {
   const leg = el('button', { textContent: 'Broken leg', className: 'side', onclick: () => { broken = !broken; leg.setAttribute('aria-pressed', broken); open(); leg.focus(); } }); leg.setAttribute('aria-pressed', broken);
   const open = () => {
     size.disconnect(); cells = SIDES.map(cellOf); turn = 0; t = 0; pair.replaceChildren(...cells.map(cell => cell.figure)); measure(); for (const { canvas } of cells) size.observe(canvas);
-    const others = page.each ? [] : EVERYONE.filter(each => !picks.includes(each)), more = el('select', { onchange: () => more.value && choose(more.value, true) }, el('option', { value: '', textContent: 'Another animal' }), others.map(each => el('option', { value: each, textContent: names[each], selected: each === id }))); more.setAttribute('aria-label', 'Another animal');
+    const others = page.each ? [] : Object.keys(names).filter(each => !picks.includes(each)), more = el('select', { onchange: () => more.value && choose(more.value, true) }, el('option', { value: '', textContent: 'Another animal' }), others.map(each => el('option', { value: each, textContent: names[each], selected: each === id }))); more.setAttribute('aria-label', 'Another animal');
     row.replaceChildren(...picks.map(each => { const b = el('button', { textContent: names[each], onclick: () => choose(each, true) }); b.dataset.id = each; b.setAttribute('aria-pressed', each === id); return b; }), ...(others.length ? [more] : []), ...(page.each ? [leg] : []), slow);
     if (page.each || !foot.firstChild) foot.replaceChildren(ask(page.each ? `redrawn-${id}` : `pattern-${key}`, 'patterns', page.each ? names[id] : page.name));
     left.replaceChildren(...(off.length ? [el('h3', { textContent: 'Not right yet' }), el('ul', {}, off.map(([who, what]) => { const b = el('button', { textContent: names[who], onclick: () => { choose(who, false); root.scrollIntoView({ block: 'start' }); } }); if (who === id) b.setAttribute('aria-current', 'true'); return el('li', {}, b, ` ${what}`); }))] : []));
