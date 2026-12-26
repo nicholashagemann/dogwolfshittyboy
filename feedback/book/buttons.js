@@ -4,6 +4,7 @@ const PICTURES = import.meta.glob('./buttons/*.png', { eager: true, query: '?url
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
 // id, name, what changed, [caption, picture], answers, wide: one above the other
 const AGAIN = [
+  ['skip-2', 'Skip', 'The same button and the same leap, with the rabbit drawn again. The game still has the plain one.', [['Before', 'old-skip'], ['New', 'new-skip'], ['In the game today', 'now-skip']], undefined, ''],
   ['lab-low', 'The lab’s five low buttons', 'Unholy Union, Begin, Brags, Record and How to play, drawn for the low buttons of the new lab.', [['With two animals', 'crop-low-union'], ['When the cross is not possible', 'crop-low-grey'], ['With one animal', 'crop-low-begin'], ['Along the bottom', 'crop-low-row'], ['In the lab', 'new-low-union']], undefined, 'sets low'],
   ['lab-wood', 'Wooden buttons for the lab on a phone', 'Back, Done and two arrows. That small lab is not built yet.', [['Proposed', 'new-wood']], undefined, 'over'],
   ['aim-2', 'Head, Body, Legs and Tail', 'New colours for head, legs and tail; the brown body stays. A broken part is a lighter grey than last time, with white letters, because you can still aim at it. Gold is the one you aim at. The three rows: tail broken, tail whole, aiming at the broken tail.', [['Today', 'now-aim'], ['A: fur and earth', 'new-aim-A'], ['B: blue and green', 'new-aim-B'], ['C: all brown', 'new-aim-C']], ['A', 'B', 'C', 'None of these'], 'sets'],
@@ -11,7 +12,6 @@ const AGAIN = [
   ['inherit-2', 'A mutation from your old body', 'The normal mutation buttons, showing it on your animal, along the bottom like at home.', [['Today', 'now-inherit'], ['Proposed', 'new-inherit']], undefined, 'over narrow'],
   ['award', 'Achievement pop-up', 'Click an earned achievement and this opens: the animal, what you did, and what it gives. Click anywhere to close it. Three examples.', [['Proposed', 'new-award']], undefined, 'over'],
   ['close-2', 'Close', 'Cleaner bones.', [['Before', 'old-close'], ['Proposed', 'new-close']], undefined, ''],
-  ['skip-2', 'Skip', 'The game’s own Arctic hare.', [['Before', 'old-skip'], ['Proposed', 'new-skip']], undefined, ''],
 ];
 const SETTLED = [['settings', 'Settings'], ['sure', 'Rename, restart, delete and again'], ['off', 'Sound and music off'], ['row', 'Focus and the fight log', 1], ['scales', 'Compare stats'], ['arrows', 'Arrows beside the animals', 1], ['pages', 'Arrows and Done in How to play', 1], ['older', 'Older, in the fight log'], ['senses', 'Senses'], ['more', 'More achievements'], ['shut', 'A button you cannot press now'], ['labels', 'Labels', 1], ['brags', 'Achievements', 1]];
 const picture = (file, name, caption) => el('figure', {}, el('img', { className: file, src: PICTURES[`./buttons/${file}.png`], alt: `${name}, ${caption.toLowerCase()}` }), el('figcaption', { textContent: caption }));
