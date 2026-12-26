@@ -11,7 +11,7 @@ import { ask, onNotes, verdictOf } from './notes.js';
 import { again, demo, how, play, show } from './stage.ts';
 import { start } from './start.js';
 
-const main = document.querySelector('main'), theater = document.getElementById('theater'), SINCE = '25 Dec, skip', SPRITES = 'new sprites', CROSSES = 'crosses round two';
+const main = document.querySelector('main'), theater = document.getElementById('theater'), SINCE = '26 Dec, cracks', SPRITES = 'new sprites', CROSSES = 'crosses round two';
 const judge = (id, round, about) => document.getElementById('verdict').replaceChildren(ask(id, round, about));
 // A blank page says nothing: whatever goes wrong is written where the animals should be.
 const trouble = error => { console.error(error); main.prepend(Object.assign(document.createElement('p'), { className: 'trouble', textContent: `Something on this page did not load or draw: ${error?.message ?? error}. Reloading may help. If it does not, please pass this line on.` })); };
