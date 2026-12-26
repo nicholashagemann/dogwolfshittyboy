@@ -16,7 +16,7 @@ const many = (before, ids) => ids.split(' ').map(id => before + id);
 export const GROUPS = ['Special crosses', 'Animals', 'Buttons and screens', 'Moves', 'Arenas'];
 // Newest first within each group. `said`: answered in words outside the book, so it does not wait.
 export const THINGS = [
-  ...Object.entries(CROSSES).map(([id, name]) => ({ group: 'Special crosses', name, href: `#patterns-crosses-${id}`, ids: [crossKey(id)], picture: AGAIN[id] ? `cross-${id}` : undefined, text: AGAIN[id] ?? 'Today beside new, every move.' })),
+  ...Object.entries(CROSSES).map(([id, name]) => ({ group: 'Special crosses', name, href: AGAIN[id] ? `#patterns-crosses-${id}` : `#special-${id}`, ids: [crossKey(id)], picture: AGAIN[id] ? `cross-${id}` : undefined, text: AGAIN[id] ?? 'Today beside new, every move.' })),
   { group: 'Animals', name: 'Elephant', href: '#animal-elephant', picture: 'elephant', ids: ['newest-elephant'], text: 'Tusks curved like the mammoth’s, smaller.' },
   { group: 'Animals', name: 'Giant sloth', href: '#animal-megatherium', picture: 'sloth', ids: ['newest-megatherium'], text: 'Claws grow out of the toes, the toes out of the foot. No outline between them.' },
   { group: 'Animals', name: 'Elephant and mammoth ears', href: '#patterns-ears', picture: 'ears', ids: ['pattern-ears'], text: 'Folds, a rolled edge and a shadow. They spread in a call and fold back in pain.' },
@@ -28,6 +28,8 @@ export const THINGS = [
   { group: 'Buttons and screens', name: 'Aim buttons, player names, achievements', href: '#buttons', picture: 'buttons', ids: many('btn-', 'aim-3 names-3 award-2 toast'), text: 'Aim in B with the olive tail, a paw print for a new player, the achievement card with one funny line, and what plays when you earn one.' },
   { group: 'Buttons and screens', name: 'Buttons you have judged', href: '#buttons', ids: many('btn-', 'crack-2 skip-2 inherit-2 close-2 lab-low lab-wood'), text: 'Broken part, Skip, a mutation from your old body, Close, the lab’s buttons.' },
   { group: 'Moves', name: 'Great antlers', href: '#moves-antlers', picture: 'antlers', ids: ['move-antlers-2'], text: 'Without full charge the enemy now falls too: once over, onto its back.' },
+  { group: 'Moves', name: 'How attacks start', href: '#moves-starts', ids: many('move-', 'grizzly-leg-special bighorn-leg-special smilodon-leg-special polarbear-leg-special rhino-body-special boar-bite-special boar-body-special bull-body-special capybara-leg-call lion-call-special mammoth-bite-special elephant-bite-special hyena-bite-special bison-body-special megatherium-leg-special megatherium-body-guard gigantopithecus-body-guard wombat-bite-call armadillo-body-special snowleopard-body-special dog-bite-call tiger-body-guard'), text: 'The start of each attack, today beside new: two attacks of one animal at a time, so they are easy to tell apart. No hurry.' },
+  { group: 'Moves', name: 'In a fight', href: '#moves-blows', ids: many('note-', 'dog cat porcupine opossum bull boar moose tiger lynx grizzly horse legs'), text: 'Getting hurt, guarding and a few attacks, today beside new, in the game’s own fight. No hurry.' },
   { group: 'Moves', name: 'The burp after a feast', href: '#moves-burp', ids: ['move-burp'], text: 'The sound and the little cloud.' },
   { group: 'Arenas', name: 'Giant sloth’s arena, delta', href: '#arena', picture: 'arena-delta', ids: ['arena-delta'], text: 'A burrow in the river bank; round two is the mutated one. If this is the right direction, the other bosses follow, each in its own area.' },
   { group: 'Arenas', name: 'Boss arena, tundra', href: '#arena', picture: 'arena', ids: ['arena-tundra'], text: 'The mammoth’s arena.' },
@@ -49,12 +51,13 @@ export const nextAfter = hash => { const list = waiting(), at = list.findIndex(t
 
 // Where an answer's drawing is shown, and which kind of thing it is, from its key alone.
 const KINDS = [
-  [/^(redrawn2?|special)-(.+)$/, 'Special crosses', m => (m[1] === 'special' ? `#special-${m[2]}` : `#patterns-crosses-${m[2]}`)],
+  [/^(redrawn2?|special)-(.+)$/, 'Special crosses', m => (SECOND.includes(m[2]) && m[1] !== 'special' ? `#patterns-crosses-${m[2]}` : `#special-${m[2]}`)],
   [/^(newest|animal)-(.+)$/, 'Animals', m => `#animal-${m[2]}`],
   [/^pattern-(.+)$/, 'Animals', m => `#patterns-${m[1]}`],
   [/^(mutation|cross|again)-/, 'Animals', m => (m[1] === 'mutation' ? '#mutations' : m[1] === 'cross' ? '#splicer' : '#patterns')],
   [/^(btn-|making)/, 'Buttons and screens', m => (m[1] === 'making' ? '#making' : '#buttons')],
   [/^move-(antlers|burp)?/, 'Moves', m => `#moves-${m[1] ?? 'starts'}`],
+  [/^note-/, 'Moves', () => '#moves-blows'],
   [/^arena-/, 'Arenas', () => '#arena'],
 ];
 const placeOf = id => { for (const [test, group, href] of KINDS) { const m = test.exec(id); if (m) return { group, href: href(m) }; } return { group: 'Animals', href: '#animals' }; };

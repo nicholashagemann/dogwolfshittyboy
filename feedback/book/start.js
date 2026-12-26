@@ -1,6 +1,6 @@
 // The first page lists what still waits for an answer, and nothing else. The last page lists every answer given.
 // Both are made from the one list in things.js, so a thing is never in two places.
-import { noteOf, onNotes, verdictOf } from './notes.js';
+import { noteOf, onNotes } from './notes.js';
 import { answers, earlier, GROUPS, isJudged, THINGS, waits } from './things.js';
 const PICTURES = import.meta.glob('./start/*.png', { eager: true, query: '?url', import: 'default' });
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat()); return e; };
@@ -25,9 +25,10 @@ export const start = main => {
     main.replaceChildren(
       el('section', { className: 'intro' }, el('h2', { textContent: 'To judge' }),
         el('p', { className: 'count', textContent: count ? `${count} ${count === 1 ? 'thing waits' : 'things wait'} for your answer. Newest first. Each one leaves this list once you have answered.` : 'Nothing waits for your answer.' }),
-        el('p', { textContent: 'Open one, look at it moving, and answer under it. “Next to judge” at the top then takes you to the following one.' })),
+        el('p', { textContent: 'Open one and answer under it. “Next” at the top takes you to the following one.' })),
       ...GROUPS.map(group => [group, list.filter(thing => thing.group === group)]).filter(([, things]) => things.length).map(([group, things]) =>
-        el('section', { className: 'todos' }, el('h3', { textContent: `${group} (${things.length})` }), el('div', { className: things.some(thing => thing.picture) ? 'grid' : 'grid plain' }, things.map(card)))));
+        el('section', { className: 'todos' }, el('h3', { textContent: `${group} (${things.length})` }), el('div', { className: things.some(thing => thing.picture) ? 'grid' : 'grid plain' }, things.map(card)))),
+      el('p', { className: 'done' }, el('a', { href: '#judged', textContent: 'Your answers so far' })));
   });
 };
 
@@ -49,4 +50,7 @@ export const judged = main => {
       }));
   });
 };
-export { verdictOf };
+// On top of the buttons: the two screens that belong with them.
+export const areas = () => el('section', { className: 'todos areas' }, el('div', { className: 'grid' },
+  ...[['#making', 'lab', 'The lab', 'Safe or risky, the making, the lights that count down. Press everything.'], ['#arena', 'arena-delta', 'Boss arenas', 'The mammoth’s in the tundra, the giant sloth’s in the delta. The others follow.']].map(([href, picture, name, text]) =>
+    el('a', { href, className: 'todo' }, el('img', { src: PICTURES[`./start/${picture}.png`], alt: '' }), el('div', {}, el('h4', { textContent: name }), el('p', { textContent: text }))))), el('h2', { textContent: 'Buttons' }));

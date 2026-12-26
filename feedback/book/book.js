@@ -9,7 +9,7 @@ import { LOOK_TEXT, MODELS } from './content.js';
 import { keep, kept } from './kept.js';
 import { ask, noteOf, onNotes, verdictOf } from './notes.js';
 import { again, demo, how, play, show } from './stage.ts';
-import { judged, start } from './start.js';
+import { areas, judged, start } from './start.js';
 import { crossKey, earlier, nextAfter } from './things.js';
 
 const main = document.querySelector('main'), theater = document.getElementById('theater'), SINCE = '26 Dec, three pages', SPRITES = 'newest sprites', CROSSES = 'newest crosses';
@@ -28,6 +28,7 @@ const title = text => text.charAt(0).toUpperCase() + text.slice(1);
 const SPECIAL = SECRET_IDS.filter(id => LOOK_TEXT[id]);
 const HOMES = [{ place: 'farm', name: 'Farm', ids: STARTERS }, ...AREA_IDS.map(id => ({ place: `wild ${id}`, name: title(area(id).name), later: area(id).mutated.replace(/\b\w/g, c => c.toUpperCase()), ids: [...area(id).prey, area(id).boss], boss: area(id).boss }))];
 const EVERYONE = HOMES.flatMap(({ ids }) => ids), homeOf = id => HOMES.find(({ ids }) => ids.includes(id)), nice = id => title(species(id).name);
+const EVERYONE_SHOWN = [...EVERYONE.map(each => `animal-${each}`), ...SPECIAL.map(each => `special-${each}`)]; // the arrows walk through all of them
 const ownName = (creature, id) => unique(geneOf({ ...creature, mutations: [] }), id)?.name ?? (id === 'spines' && creature.genome.body === 'porcupine' ? 'Acupuncture' : undefined);
 
 const NS = 'http://www.w3.org/2000/svg', svg = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; };
@@ -89,11 +90,17 @@ const step = by => { if (around.length) { const i = around.indexOf(location.hash
 document.getElementById('prev').onclick = () => step(-1); document.getElementById('next').onclick = () => step(1);
 addEventListener('keydown', e => { if (e.target.matches('select, textarea')) return; if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
 
+// Under every sheet: three ways on, then every animal by its home, then every special cross. One page for all of them.
+const more = (href, textContent) => el('a', { href, className: 'more', textContent });
+const shelves = here => [
+  el('section', { className: 'ways' }, more('#splicer', 'Cross any two'), more('#mutations', 'Mutations'), more('#moves', 'Moves and animations')),
+  ...HOMES.map(home => el('section', { className: 'group' }, el('h3', { textContent: home.later ? `${home.name}, then ${home.later}` : home.name }), el('div', { className: 'picks' }, home.ids.map(each => tile(`animal-${each}`, nice(each), born(purebred(each)), home.place, here === `animal-${each}`))))),
+  el('section', { className: 'group' }, el('h3', { textContent: `Special crosses, all ${SPECIAL.length}` }), el('div', { className: 'picks' }, SPECIAL.map(each => tile(`special-${each}`, title(secret(each).name), born(crossOf(each)), 'laboratory', here === `special-${each}`)))),
+];
 const animals = id => {
   const { place, name, boss } = homeOf(id), creature = born(purebred(id)), pair = SPECIAL.find(s => secret(s).pair.includes(id)), partner = pair && secret(pair).pair.find(p => p !== id);
-  around = EVERYONE.map(each => `animal-${each}`);
-  main.replaceChildren(sheet(nice(id), `${name}${id === boss ? ', extinct' : ''}`, [abilityOf(id), ...(pair ? [fact('Special partner', `${nice(partner)}, for ${secret(pair).name}.`)] : [])], creature),
-    ...HOMES.map(home => el('section', { className: 'group' }, el('h3', { textContent: home.later ? `${home.name}, then ${home.later}` : home.name }), el('div', { className: 'picks' }, home.ids.map(each => tile(`animal-${each}`, nice(each), born(purebred(each)), home.place, each === id))))));
+  around = EVERYONE_SHOWN;
+  main.replaceChildren(sheet(nice(id), `${name}${id === boss ? ', extinct' : ''}`, [abilityOf(id), ...(pair ? [fact('Special partner', `${nice(partner)}, for ${secret(pair).name}.`)] : [])], creature), ...shelves(`animal-${id}`));
   judge(`animal-${id}`, SPRITES, nice(id)); perform(creature, place);
 };
 
@@ -101,10 +108,10 @@ const BEST = { dogwolf: 2, stink: 4, blur: 4, undying: 4, phantom: 6, zen: 4, fo
 const crossOf = id => ways(...secret(id).pair)[chosen[id] ?? BEST[id] ?? 0];
 const specials = id => {
   const { name, pair } = secret(id), all = ways(...pair), pick = chosen[id] ?? BEST[id] ?? 0, creature = born(all[pick]), focused = document.activeElement?.id === 'build';
-  around = SPECIAL.map(each => `special-${each}`);
+  around = EVERYONE_SHOWN;
   const choose = el('select', { id: 'build', onchange: () => { chosen[id] = Number(choose.value); keep({ chosen }); specials(id); } }, all.flatMap((g, i) => (i % 2 !== pick % 2 ? [] : [el('option', { value: i, selected: i === pick, textContent: `${species(g.head).name} head, ${species(g.body).name} body, ${species(g.legs).name} legs, ${species(g.tail).name} tail` })])));
   main.replaceChildren(sheet(title(name), `${nice(pair[0])} + ${species(pair[1]).name}`, [ownAbility(id), el('p', {}, el('a', { href: `#patterns-crosses-${id}`, textContent: 'Old and new, moving in step' })), fact('Look', LOOK_TEXT[id].replace(/: press “Face left”|: press any attack and its eyes snap open/, '')), el('label', { className: 'pickone' }, 'Which parts', choose)], creature),
-    el('section', { className: 'group' }, el('h3', { textContent: `All ${SPECIAL.length}` }), el('div', { className: 'picks' }, SPECIAL.map(each => tile(`special-${each}`, title(secret(each).name), born(crossOf(each)), 'laboratory', each === id)))));
+    ...shelves(`special-${id}`));
   judge(`special-${id}`, CROSSES, `${title(name)}: ${['head', 'body', 'legs', 'tail'].map(p => `${all[pick][p]} ${p}`).join(', ')}`); perform(creature, 'laboratory'); if (focused) document.getElementById('build').focus();
 };
 
@@ -150,14 +157,13 @@ const route = () => { try { go(); } catch (error) { main.replaceChildren(); trou
 const go = () => {
   queue.length = 0; waiting.clear(); near.disconnect(); theater.className = ''; theater.hidden = false; main.className = '';
   const open = location.hash.slice(1), hash = open || (kept.since === SINCE && typeof kept.open === 'string' && kept.open) || 'start', [view, ...rest] = hash.split('-'), id = rest.join('-'), tab = { start: 'start', judged: 'judged', fix: 'fixes', fixes: 'fixes', moves: 'moves', patterns: 'patterns', pattern: 'patterns', faces: 'patterns', face: 'patterns', buttons: 'buttons', lab: 'lab', making: 'making', arena: 'arena', animal: 'animals', special: 'special', secret: 'special', secrets: 'special', splicer: 'splicer', mutations: 'mutations', finer: 'finer', engine: 'engine' }[view] ?? 'animals';
-  const group = document.querySelector(`#pages a[href="#${tab}"]`)?.parentElement.dataset.group;
-  for (const a of document.querySelectorAll('header a, #pages a')) if (a.dataset.group ? a.dataset.group === group : a.getAttribute('href') === `#${tab}`) a.setAttribute('aria-current', a.dataset.group ? 'true' : 'page'); else a.removeAttribute('aria-current');
-  for (const row of document.querySelectorAll('#pages div')) { row.hidden = row.dataset.group !== group; const here = row.querySelector('[aria-current]'); if (here) row.scrollLeft = here.offsetLeft - row.offsetLeft - 60; }
+  const group = { start: 'judge', judged: 'judge', buttons: 'things', making: 'things', arena: 'things', lab: 'things' }[tab] ?? 'book';
+  for (const a of document.querySelectorAll('#groups a')) if (a.dataset.group === group) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
   if (!open) { try { history.replaceState(null, '', `#${hash}`); } catch { location.hash = hash; return; } }
   keep({ open: hash, since: SINCE });
-  if (tab === 'start') { theater.hidden = true; around = []; main.replaceChildren(); start(main); } else if (tab === 'judged') { theater.hidden = true; around = []; main.replaceChildren(); judged(main); } else if (tab === 'fixes') fixing(id).catch(trouble); else if (tab === 'patterns') patternsPage(view === 'patterns' ? id : 'faces').catch(trouble); else if (tab === 'special') specials(SPECIAL.includes(id) ? id : SPECIAL[0]); else if (tab === 'splicer') splicer(); else if (tab === 'mutations') mutations(...(EVERYONE.includes(kept.mutant?.[0]) && MUTATION_IDS.includes(kept.mutant[1]) ? kept.mutant : [])); else if (tab === 'finer') lazy(() => import('./finer.js'), 'finer').catch(trouble); else if (tab === 'moves') judging(id).catch(trouble); else if (tab === 'buttons') lazy(() => import('./buttons.js'), 'buttons').catch(trouble); else if (tab === 'arena') lazy(() => import('./bossarena.js'), 'arena').catch(trouble); else if (tab === 'making') lazy(() => import('./making.js'), 'making').catch(trouble); else if (tab === 'lab') lazy(() => import('./lab.js'), 'lab').catch(trouble); else if (tab === 'engine') lazy(() => import('./engine.js'), 'engine').catch(trouble); else animals(EVERYONE.includes(id) ? id : 'megatherium');
+  if (tab === 'start') { theater.hidden = true; around = []; main.replaceChildren(); start(main); } else if (tab === 'judged') { theater.hidden = true; around = []; main.replaceChildren(); judged(main); } else if (tab === 'fixes') fixing(id).catch(trouble); else if (tab === 'patterns') patternsPage(view === 'patterns' ? id : 'faces').catch(trouble); else if (tab === 'special') specials(SPECIAL.includes(id) ? id : SPECIAL[0]); else if (tab === 'splicer') splicer(); else if (tab === 'mutations') mutations(...(EVERYONE.includes(kept.mutant?.[0]) && MUTATION_IDS.includes(kept.mutant[1]) ? kept.mutant : [])); else if (tab === 'finer') lazy(() => import('./finer.js'), 'finer').catch(trouble); else if (tab === 'moves') judging(id).catch(trouble); else if (tab === 'buttons') lazy(() => import('./buttons.js'), 'buttons').then(() => { if (location.hash === '#buttons') main.prepend(areas()); }).catch(trouble); else if (tab === 'arena') lazy(() => import('./bossarena.js'), 'arena').catch(trouble); else if (tab === 'making') lazy(() => import('./making.js'), 'making').catch(trouble); else if (tab === 'lab') lazy(() => import('./lab.js'), 'lab').catch(trouble); else if (tab === 'engine') lazy(() => import('./engine.js'), 'engine').catch(trouble); else animals(EVERYONE.includes(id) ? id : 'megatherium');
 };
 // One press from any page to the next thing that waits.
-const nextUp = () => { const link = document.getElementById('nextup'), here = location.hash, thing = here === '#start' || here === '#judged' ? null : nextAfter(here); link.hidden = !thing; if (thing) { link.href = thing.href; link.textContent = `Next to judge: ${thing.name}`; } };
+const nextUp = () => { const link = document.getElementById('nextup'), here = location.hash, thing = here === '#start' || here === '#judged' ? null : nextAfter(here); link.hidden = !thing; if (thing) { link.href = thing.href; link.textContent = `Next: ${thing.name}`; } };
 onNotes(nextUp); addEventListener('hashchange', () => { route(); nextUp(); }); route(); nextUp();
 Object.assign(window, { book: { demo, play, EVERYONE, SPECIAL, drawn, born, purebred, crossOf, now: () => current, left: () => waiting.size + queue.length } });

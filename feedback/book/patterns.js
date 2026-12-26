@@ -20,7 +20,7 @@ import { mutate as mutate2 } from '../t2/prototype5/mutations.js';
 import { AREA_IDS, area, species, STARTERS } from '../t1/game/src/rules/species.ts';
 import { keep, kept } from './kept.js';
 import { ask } from './notes.js';
-import { beforeLine, crossKey } from './things.js';
+import { beforeLine, crossKey, SECOND } from './things.js';
 import { OFF } from './off.js';
 import { how } from './stage.ts';
 
@@ -44,7 +44,7 @@ export const PAGES = {
   idle: { name: 'Standing still', picks: ['mammoth', 'elephant', 'bison', 'muskox', 'camel', 'megatherium', 'mammothbison', 'wolfmammoth', 'fortress'], plays: ['hold-special', 'wait', 'tired', 'hold-bite', 'hold-body'], only: true },
   ears: { name: 'Elephant and mammoth ears', picks: ['elephant', 'mammoth', 'juggernaut', 'elewolf', 'mammothlion'], plays: ['call', 'bite', 'guarded', 'hurt', 'special'], close: true, wider: 1.45, only: true },
   saw: { name: 'Saw teeth', picks: ['dog', 'wolf', 'grizzly', 'horse', 'hippo', 'giraffe', 'gorilla', 'elephant'], plays: ['bite', 'call', 'hurt'], close: true, mutation: 'saw' }, // a mutation: on every animal and on the special crosses
-  crosses: { name: 'Special crosses', plays: ['special', 'bite', 'leg', 'call', 'guarded', 'hurt'], each: 'redrawn' },
+  crosses: { name: 'Special crosses', picks: SECOND, plays: ['special', 'bite', 'leg', 'call', 'guarded', 'hurt'], each: 'redrawn' },
 };
 // look: head, body, legs and tail; what stands in the game today when there are more versions of it
 const CROSSES = {
@@ -65,7 +65,7 @@ export const patterns = (main, hash) => {
   const names = page.each ? Object.fromEntries(Object.entries(CROSSES).filter(([id]) => !page.picks || page.picks.includes(id)).map(([id, [name]]) => [id, name])) : Object.fromEntries([...EVERYONE.map(id => [id, nice(id)]), ...(page.mutation || page.only ? Object.entries({ ...CROSSES, ...MIXES }).map(([id, [name]]) => [id, name]) : [])].filter(([id]) => !page.only || page.picks.includes(id))), picks = page.picks ?? Object.keys(CROSSES), off = OFF[key] ?? [];
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), part = document.createElement('canvas'), chosen = `pattern-${key}`;
   let broken = Boolean(page.broken), id = names[who] ? who : names[kept[chosen]] ? kept[chosen] : picks[0], cells = [], turn = 0, t = 0, tick = 0, room = [0, 0, 1, 1], still = calm.matches;
-  const tabs = el('div', { className: 'fixtabs', role: 'navigation' }, Object.entries(PAGES).map(([each, { name }]) => { const a = el('a', { href: `#patterns-${each}`, textContent: name }); if (each === key) a.setAttribute('aria-current', 'page'); return a; })); tabs.setAttribute('aria-label', 'Patterns');
+  const tabs = el('div', { className: 'fixtabs', role: 'navigation' }, Object.entries(PAGES).map(([each, { name }]) => { const a = el('a', { href: `#patterns-${each}`, textContent: name }); if (each === key) a.setAttribute('aria-current', 'page'); return a; })); tabs.setAttribute('aria-label', 'Patterns'); tabs.hidden = true; // one thing at a time: each is opened from the To judge page
   const row = el('div', { className: 'fixrow' }), pair = el('div', { className: 'fixpair' }), foot = el('div', { className: 'fixfoot' }), left = el('div', { className: 'stilloff' });
 
   const cellOf = side => {

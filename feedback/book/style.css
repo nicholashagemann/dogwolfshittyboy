@@ -86,3 +86,8 @@ main:has(>.button){display:grid;grid-template-columns:repeat(auto-fill,minmax(mi
 @media(max-width:1000px){.todos .grid{grid-template-columns:1fr 1fr}.todos .grid.plain{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.todos .grid,.todos .grid.plain{grid-template-columns:1fr}#nextup{order:4;width:100%;justify-content:center}}
 .todo img{object-position:50% 80%}
+.ways{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.more{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#4a3a68;color:var(--paper);font-weight:600;text-decoration:none}.more:hover{outline:2px solid var(--gold)}
+.fixtabs[hidden]{display:none}.start .done{margin-top:34px}.start .done a{font-weight:600}
+.areas{margin:0 0 30px}.areas .grid{grid-template-columns:1fr 1fr;max-width:900px}.areas h2{margin-top:34px}
+@media(max-width:600px){#groups a{white-space:normal;text-align:center;line-height:1.15;font-size:15px}.areas .grid{grid-template-columns:1fr}}
+.todo{color:var(--paper)}.areas{margin:0;padding:24px 20px 6px}
